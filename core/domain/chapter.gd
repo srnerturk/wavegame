@@ -11,6 +11,12 @@ var budgets: Array[int]
 var layouts: Array[StringName]
 var boss: StringName
 var boss_layout: StringName
+## The goal that opens this chapter. Empty when it is there from the start.
+var opened_by := &""
+## The goals reached by setting foot in it, by meeting its boss and by slaying it, if there are any.
+var entry_goal := &""
+var meeting_goal := &""
+var victory_goal := &""
 ## Most of every wave.
 var crowd := EnemyCatalog.RUNNER
 ## Comes out side by side now and then, and always in the last wave.

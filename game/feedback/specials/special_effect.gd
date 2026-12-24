@@ -29,6 +29,10 @@ static func create(sword_id: StringName, beam: Beam, bearer: Player) -> SpecialE
 			effect = HorizonEffect.new()
 		&"hammer":
 			effect = SunfallEffect.new()
+		&"daggers":
+			effect = ThousandCutsEffect.new()
+		&"whip":
+			effect = CometTailEffect.new()
 		_:
 			effect = SunriseEffect.new()
 	effect._beam = beam

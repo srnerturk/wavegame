@@ -43,15 +43,15 @@ Ayrıntı: `2026-12-24-faz-4d-menuler.md`. Kodlandı, oyun sahibinin denemesini 
 Ayrıntı: `2026-12-24-faz-4e-hikaye-ve-sinematik.md`, çizgi roman tarzı seçildi, sahneler, sesler ve müzik bağlandı; oyun sahibinin izlemesi bekleniyor. Oyunun tamamı 4 ya da 5 bölüm olacak.
 
 ## Aşama 4: Bölüm 2
-Ayrıntı: `2026-12-24-faz-5a-bolum-2.md`. Deneme odası kodlandı, oynanmayı bekliyor.
+Ayrıntı: `2026-12-24-faz-5a-bolum-2.md`. Kodlandı, oynanmayı bekliyor; sesler, müzik ve sinematikler kaldı.
 
-- [ ] Deneme odası: büyük, merdivenli, iki katlı tek oda. Beğenilirse kalanı yapılır
-- [ ] Menüde bölüm seçimi; Bölüm 2 kilitliyken nasıl açılacağı görünür
-- [ ] Bölüm kavramı: her bölümün kendi odaları, düşmanları, bütçeleri, boss'u, görünümü ve müziği
-- [ ] Yeni harita görünümü ve 8 oda
-- [ ] Yeni düşmanlar; en az biri yükseklik farkını kullanır
-- [ ] Yeni silahlar
-- [ ] Yeni boss
+- [x] Deneme odası: büyük, merdivenli, iki katlı tek oda. Beğenilirse kalanı yapılır
+- [x] Menüde bölüm seçimi; Bölüm 2 kilitliyken nasıl açılacağı görünür
+- [x] Bölüm kavramı: her bölümün kendi odaları, düşmanları, bütçeleri, boss'u, görünümü ve müziği
+- [x] Yeni harita görünümü ve 8 oda
+- [x] Yeni düşmanlar; en az biri yükseklik farkını kullanır
+- [x] Yeni silahlar
+- [x] Yeni boss
 - [ ] Bölüm 2'nin sesleri ve müziği (ücretli, önce fiyat)
 
 Merdivenin bedeli: kurallar bugün düz bir zeminde çalışır, düşmanların yüksekliği kilitlidir ve

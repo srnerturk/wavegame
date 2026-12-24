@@ -86,3 +86,27 @@ func test_its_elite_rises_too() -> void:
 func test_turning_to_ice_is_heard() -> void:
 	var report := fight.damage_enemies([1], _health())
 	assert_true(StrikeSounds.CHILL in StrikeSounds.aftermath(report))
+
+
+func test_the_bell_wakes_every_statue() -> void:
+	fight.add_enemy(2, EnemyCatalog.find(SOLDIER))
+	_hit(_health())
+	assert_eq(fight.wake_statues(), [1] as Array[int])
+	assert_eq(fight.frozen_seconds_of(1), 0.0)
+	assert_eq(fight.wake_statues(), [] as Array[int], "it stands only once")
+
+
+func test_whoever_the_bell_woke_can_rise_once_more() -> void:
+	_hit(_health())
+	fight.wake_statues()
+	assert_true(_hit(_health()).became_statue)
+	fight.tick(Frost.STATUE_SECONDS + 0.01, true)
+	assert_true(_hit(_health()).died, "without the bell the next death is the last")
+
+
+func test_the_bell_does_not_melt_the_ice_of_a_spell() -> void:
+	_hit(_health())
+	fight.tick(Frost.STATUE_SECONDS + 0.01, true)
+	fight.cast(Spell.find(Spell.ICE_WAVE), Vector2.ZERO, Vector2.RIGHT, [ArenaSession.Target.new(1, Vector2(1, 0), 0.4)])
+	assert_eq(fight.wake_statues(), [] as Array[int])
+	assert_gt(fight.frozen_seconds_of(1), 0.0)

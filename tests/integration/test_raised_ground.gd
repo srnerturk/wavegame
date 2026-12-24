@@ -170,3 +170,51 @@ func test_the_hall_is_larger_and_so_is_the_place_enemies_come_from() -> void:
 		var place := _place_of(enemy)
 		assert_true(is_equal_approx(absf(place.x), 14.2) or is_equal_approx(absf(place.y), 9.2), str(place))
 		assert_almost_eq(enemy.global_position.y, room.relief.height_at(place), 0.01)
+
+
+func test_an_arrow_shot_from_the_terrace_sinks_instead_of_dropping() -> void:
+	var arrow: Arrow = load("res://game/enemies/arrow.tscn").instantiate()
+	arrow.prey = prey
+	arrow.relief = room.relief
+	arrow.direction = Vector2.DOWN
+	arrow.position = room.relief.on_ground(Vector2(0, -5))
+	prey.position = Vector3(12, 0, 8)
+	add_child_autofree(arrow)
+	var last := [arrow.global_position.y, 0.0]
+	await wait_until(func() -> bool:
+		last[1] = maxf(last[1], last[0] - arrow.global_position.y)
+		last[0] = arrow.global_position.y
+		return arrow.global_position.z > 3.0, 2.0)
+	assert_lt(last[1], 0.5)
+	assert_almost_eq(arrow.global_position.y, 0.0, 0.01)
+
+
+func test_the_rampart_archer_shoots_into_the_yard_without_leaving_its_post() -> void:
+	prey.position = Ground.to_world(Vector2(10, 9))
+	var archer := _enter("rampart_archer", Vector2(-10, -8))
+	watch_signals(archer)
+	await wait_for_signal(archer.threat_released, 3.0)
+	assert_signal_emitted(archer, "threat_released")
+	assert_almost_eq(_place_of(archer), Vector2(-10, -8), Vector2.ONE * 0.1)
+
+
+func test_the_rampart_archer_backs_away_but_never_down_the_stairs() -> void:
+	var archer := _enter("rampart_archer", Vector2(11, -4))
+	prey.position = room.relief.on_ground(Vector2(9, -7))
+	await wait_seconds(2.5)
+	assert_almost_eq(archer.global_position.y, HEIGHT, 0.01)
+
+
+func test_whoever_holds_high_ground_comes_out_on_the_terrace() -> void:
+	var spawner := EnemySpawner.new()
+	spawner.prey = prey
+	spawner.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child_autofree(spawner)
+	spawner.move_into(room)
+	var enemies: Array[Enemy] = []
+	spawner.spawned.connect(func(enemy: Enemy, _kind: StringName) -> void: enemies.append(enemy))
+	for i in 20:
+		spawner.spawn([EnemyCatalog.RAMPART_ARCHER])
+	for enemy in enemies:
+		assert_almost_eq(enemy.global_position.y, HEIGHT, 0.01)
+		assert_gt(_place_of(enemy).distance_to(_place_of(prey)), spawner.safe_distance - 0.01)

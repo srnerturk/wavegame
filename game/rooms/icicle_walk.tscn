@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/rampart_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://game/rooms/frozen_guard.tscn" id="guard"]
+[ext_resource type="PackedScene" path="res://game/hazards/falling_icicle.tscn" id="icicle"]
+
+[node name="IcicleWalk" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(30, 20)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="FrozenGuard1" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 1.5)
+
+[node name="FrozenGuard2" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 1.5)
+
+[node name="Icicle1" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -7.8)
+
+[node name="Icicle2" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -5.6)
+head_start_seconds = 0.8
+
+[node name="Icicle3" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -7.6)
+head_start_seconds = 1.6
+
+[node name="Icicle4" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -7.6)
+head_start_seconds = 2.4
+
+[node name="Icicle5" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -5.6)
+head_start_seconds = 1.6
+
+[node name="Icicle6" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -7.8)
+head_start_seconds = 0.8

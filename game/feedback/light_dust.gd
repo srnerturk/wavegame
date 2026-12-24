@@ -70,6 +70,9 @@ static func _place_in(beam: Beam, along: Vector2) -> Vector2:
 	if beam is LineBeam:
 		var side := along.orthogonal() * (beam as LineBeam).width * randf_range(-0.5, 0.5)
 		return along * beam.reach * randf() + side
+	if beam is TwinBeam:
+		var blade: PlacedBeam = (beam as TwinBeam).blades(Vector2.ZERO, along).pick_random()
+		return _place_in(blade.beam, blade.direction)
 	var half := PI
 	if beam is ArcBeam:
 		half = deg_to_rad((beam as ArcBeam).arc_degrees) / 2.0

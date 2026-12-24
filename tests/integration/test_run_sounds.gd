@@ -66,6 +66,15 @@ func test_every_sound_has_recordings_and_a_channel() -> void:
 		assert_false(entry.recordings.has(null), entry.id)
 
 
+func test_the_bell_is_heard_when_it_rings() -> void:
+	var ringer: BellRinger = load("res://game/enemies/bell_ringer.tscn").instantiate()
+	ringer.prey = run.get_node("Player")
+	run.add_child(ringer)
+	sounds.follow(ringer, EnemyCatalog.BELL_RINGER)
+	ringer.bell_rung.emit()
+	assert_true(RunSounds.BELL in _played())
+
+
 func test_only_the_fire_bar_goes_round() -> void:
 	for entry in board.library.entries:
 		for recording in entry.recordings:
@@ -95,7 +104,8 @@ func test_every_sword_is_heard_with_its_special() -> void:
 		sounds.special_released(sword.id)
 	assert_eq(_played(), [
 		&"swing_dawn", &"special_sunrise", &"swing_spear", &"special_horizon",
-		&"swing_hammer", &"special_sunfall"])
+		&"swing_hammer", &"special_sunfall",
+		&"swing_daggers", &"special_thousand_cuts", &"swing_whip", &"special_comet_tail"])
 
 
 func test_an_echo_is_heard_from_further_away() -> void:
@@ -316,13 +326,13 @@ func test_the_golem_is_heard_whenever_it_roars() -> void:
 	golem.prey = run.get_node("Player")
 	run.add_child(golem)
 	sounds.follow(golem, EnemyCatalog.EMBER_GOLEM)
-	assert_eq(_played().count(RunSounds.GOLEM_ROAR), 1, "it enters roaring")
+	assert_eq(_played().count(&"golem_roar"), 1, "it enters roaring")
 	await wait_seconds(0.2)
 	golem.enter_stage(2)
-	assert_eq(_played().count(RunSounds.GOLEM_ROAR), 2)
+	assert_eq(_played().count(&"golem_roar"), 2)
 
 
 func test_the_golem_bursts_loudly() -> void:
-	(run.get_node("BossStage") as BossStage).burst.emit()
-	assert_has(_played(), RunSounds.GOLEM_BURST)
+	(run.get_node("BossStage") as BossStage).burst.emit(EnemyCatalog.EMBER_GOLEM)
+	assert_has(_played(), &"golem_burst")
 

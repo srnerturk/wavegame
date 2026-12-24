@@ -16,15 +16,15 @@ func cancel() -> void:
 
 func _begin() -> void:
 	_has_landed = false
-	_golem.perform(&"slam")
+	_boss.perform(&"slam")
 	_lanes = LANES.instantiate()
-	_lanes.prey = _golem.prey
-	_lanes.lay(Ground.to_plane(_golem.prey.global_position), randf() < 0.5)
-	_golem.threat_released.emit(_lanes)
+	_lanes.prey = _boss.prey
+	_lanes.lay(Ground.to_plane(_boss.prey.global_position), randf() < 0.5)
+	_boss.threat_released.emit(_lanes)
 
 
 func _proceed(_delta: float) -> bool:
 	if not _has_landed and _seconds >= _lanes.warning_seconds:
 		_has_landed = true
-		_golem.ground_shaken.emit(_golem.global_position + Ground.to_world(_golem.facing), 1.5)
+		_boss.ground_shaken.emit(_boss.global_position + Ground.to_world(_boss.facing), 1.5)
 	return _seconds >= SECONDS

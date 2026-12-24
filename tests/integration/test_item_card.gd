@@ -2,7 +2,7 @@ extends GutTest
 ## Every card shows what it offers, and all of it fits on the card.
 
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
-const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici"]
+const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici", "ikiz_hancer", "isik_kamcisi"]
 
 
 var _language := TranslationServer.get_locale()

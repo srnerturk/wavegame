@@ -6,6 +6,8 @@ extends Resource
 @export var recordings: Array[AudioStream] = []
 @export var bus := &"Action"
 @export var volume_db := 0.0
+## Lets one recording serve as another voice.
+@export_range(0.5, 2.0) var pitch := 1.0
 ## How far the pitch may stray to either side, so that repetition does not tire the ear.
 @export_range(0.0, 0.2) var pitch_share := 0.0
 @export var max_voices := 1

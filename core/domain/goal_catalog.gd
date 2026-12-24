@@ -11,9 +11,13 @@ const ICE_KILLS := &"ice_kills"
 const HIGH_SCORE := &"high_score"
 const LAST_HEART := &"last_heart"
 const TRAPPER := &"trapper"
+const RAMPARTS_ENTERED := &"ramparts_entered"
+const COMMANDER_SLAIN := &"commander_slain"
 
 const SPEAR := &"spear"
 const HAMMER := &"hammer"
+const DAGGERS := &"daggers"
+const WHIP := &"whip"
 
 static var _goals: Array[Goal] = [
 	Goal.new(BOSS_MET, SPEAR, 1),
@@ -25,6 +29,8 @@ static var _goals: Array[Goal] = [
 	Goal.new(HIGH_SCORE, ItemCatalog.GREEDY_LIGHT, 50000),
 	Goal.new(LAST_HEART, ItemCatalog.LAST_BREATH, 1),
 	Goal.new(TRAPPER, ItemCatalog.TRAP_MASTER, 30, true),
+	Goal.new(RAMPARTS_ENTERED, DAGGERS, 1),
+	Goal.new(COMMANDER_SLAIN, WHIP, 1),
 ]
 
 

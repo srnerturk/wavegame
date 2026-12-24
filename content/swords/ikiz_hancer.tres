@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SwordResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://adapters/sword_resource.gd" id="1"]
+[ext_resource type="PackedScene" path="res://content/models/swords/dagger.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"daggers"
+swings_per_second = 4.4
+shape = 3
+reach = 3.4
+arc_degrees = 22.0
+width = 0.9
+damage = 8
+special_shape = 2
+special_reach = 6.0
+special_damage = 50
+model = ExtResource("2")
+second_model = ExtResource("2")

@@ -32,11 +32,11 @@ func covers(origin: Vector2, direction: Vector2, target: Vector2, target_radius:
 
 func widened(factor: float) -> Beam:
 	var arc := minf(_arc_degrees * factor, MAX_ARC_DEGREES)
-	return ArcBeam.new(_reach, arc, _damage, _is_finisher)
+	return _reshaped(_reach, arc, _damage, _is_finisher)
 
 
 func lengthened(factor: float) -> Beam:
-	return ArcBeam.new(_reach * factor, _arc_degrees, _damage, _is_finisher)
+	return _reshaped(_reach * factor, _arc_degrees, _damage, _is_finisher)
 
 
 func forked(origin: Vector2, direction: Vector2) -> Array[PlacedBeam]:
@@ -56,8 +56,13 @@ func reflected(origin: Vector2, direction: Vector2, walls: WallProbe) -> PlacedB
 
 
 func with_damage(new_damage: int) -> Beam:
-	return ArcBeam.new(_reach, _arc_degrees, new_damage, _is_finisher)
+	return _reshaped(_reach, _arc_degrees, new_damage, _is_finisher)
 
 
 func as_finisher() -> Beam:
-	return ArcBeam.new(_reach, _arc_degrees, _damage, true)
+	return _reshaped(_reach, _arc_degrees, _damage, true)
+
+
+## Another one of its own kind.
+func _reshaped(new_reach: float, new_arc: float, new_damage: int, finishes: bool) -> ArcBeam:
+	return ArcBeam.new(new_reach, new_arc, new_damage, finishes)

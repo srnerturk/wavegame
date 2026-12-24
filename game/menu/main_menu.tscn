@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://content/swords/safak.tres" id="sword"]
 [ext_resource type="PackedScene" path="res://game/menu/settings_screen.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://game/menu/how_to_play_screen.tscn" id="how_to"]
+[ext_resource type="PackedScene" path="res://game/menu/chapter_screen.tscn" id="chapters"]
 [ext_resource type="Script" path="res://game/menu/screen_sounds.gd" id="sounds"]
 [ext_resource type="Script" path="res://game/sound/soundboard.gd" id="board"]
 [ext_resource type="Resource" path="res://content/sounds/library.tres" id="library"]
@@ -119,6 +120,8 @@ theme_override_font_sizes/font_size = 42
 text = "MENU_QUIT"
 
 [node name="SettingsScreen" parent="." instance=ExtResource("settings")]
+
+[node name="ChapterScreen" parent="." instance=ExtResource("chapters")]
 
 [node name="HowToPlayScreen" parent="." instance=ExtResource("how_to")]
 

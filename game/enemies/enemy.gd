@@ -13,6 +13,8 @@ signal threat_released(threat: Threat)
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
 const KNOCKBACK_DISTANCE := 0.5
+## On ice a push does not end where it would on stone.
+const KNOCKBACK_GLIDE_SPEED := 6.0
 ## Below this share of its speed an enemy counts as stuck behind another one.
 const BLOCKED_SPEED_SHARE := 0.3
 const DETOUR_DEGREES := 70.0
@@ -45,6 +47,9 @@ var _ice: FrostShell
 ## Starts at a random point so a crowd does not look for its path in the same frame.
 var _seconds_until_repath := randf() * REPATH_SECONDS
 var _is_blocked := false
+## How it glides over ice, in metres per second.
+var _drift := Vector2.ZERO
+var _has_walked := false
 ## Which way this enemy steps around others, so that a crowd surrounds its prey.
 var _detour_side := 1.0 if randf() < 0.5 else -1.0
 var _tint := StandardMaterial3D.new()
@@ -74,10 +79,14 @@ func _physics_process(delta: float) -> void:
 		_emerge(delta)
 		return
 	if _ice:
+		_glide(delta)
 		return
 	_update_slow(delta)
 	velocity = Vector3.ZERO
+	_has_walked = false
 	_act(delta)
+	if not _has_walked:
+		_glide(delta)
 	_body.rotation.y = -facing.angle()
 	_body.move(Ground.to_plane(velocity).rotated(-facing.angle()) / speed)
 
@@ -88,6 +97,8 @@ func _physics_process(delta: float) -> void:
 
 func knock_back(direction: Vector2) -> void:
 	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
+	if _is_on_ice():
+		_drift = direction * KNOCKBACK_GLIDE_SPEED
 	_body.flash()
 	# An attack goes on whatever hits it, so its body must not pretend otherwise.
 	if not _body.is_playing(ATTACK):
@@ -116,6 +127,11 @@ func freeze(seconds: float) -> void:
 	if _ice == null:
 		_ice = FrostShell.create(body_radius)
 		add_child(_ice)
+
+
+## The ice lets go before its time.
+func thaw() -> void:
+	_frozen_seconds = 0.0
 
 
 func burn(seconds: float) -> void:
@@ -201,8 +217,22 @@ func _approach(delta: float) -> void:
 
 
 func _walk(heading: Vector2) -> void:
-	velocity = Ground.to_world(heading * speed * _pace())
+	var wanted := heading * speed * _pace()
+	_drift = Slide.towards(_drift, wanted, get_physics_process_delta_time()) if _is_on_ice() else wanted
+	velocity = Ground.to_world(_drift)
+	_has_walked = true
 	move_and_slide()
+
+
+## Ice carries on whoever stops walking.
+func _glide(delta: float) -> void:
+	_drift = Slide.towards(_drift, Vector2.ZERO, delta) if _is_on_ice() else Vector2.ZERO
+	if _drift != Vector2.ZERO:
+		move_and_collide(Ground.to_world(_drift * delta))
+
+
+func _is_on_ice() -> bool:
+	return relief.is_icy(Ground.to_plane(global_position))
 
 
 ## Share of its speed it can use now.

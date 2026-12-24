@@ -11,10 +11,10 @@ func before_each() -> void:
 	run = load("res://game/run/run.tscn").instantiate()
 	add_child_autofree(run)
 	var frames := 0
-	while run._golem == null and frames < 60:
+	while run._boss == null and frames < 60:
 		await wait_physics_frames(1)
 		frames += 1
-	golem = run._golem
+	golem = run._boss
 
 
 func after_each() -> void:

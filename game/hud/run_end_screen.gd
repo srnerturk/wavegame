@@ -38,7 +38,7 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_line.visible = not run.did_win
 	_line.text = DEFEAT_LINES.pick_random()
 	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
-	_room.text = _describe_end(run)
+	_room.text = _describe_end(run) + _describe_opened(tracker)
 	_show_items(run.inventory.items)
 	_show_unlocked(tracker.reached)
 	_show_goals(tracker.progress)
@@ -47,9 +47,18 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 
 
 func _describe_end(run: RunSession) -> String:
+	var boss := run.chapter.boss.to_upper()
 	if run.did_win:
-		return tr("RUN_BOSS_SLAIN")
-	return tr("RUN_BOSS_REACHED") if run.is_boss_fight else tr("RUN_ROOM") % run.room_number
+		return tr("RUN_SLAIN_" + boss)
+	return tr("RUN_REACHED_" + boss) if run.is_boss_fight else tr("RUN_ROOM") % run.room_number
+
+
+## A chapter that this run has opened.
+func _describe_opened(tracker: ProgressTracker) -> String:
+	for chapter in ChapterCatalog.all():
+		if GoalCatalog.find(chapter.opened_by) in tracker.reached:
+			return "     " + tr("CHAPTER_OPENED") % tr(ItemCard.chapter_key(chapter))
+	return ""
 
 
 func _show_items(items: Array[Item]) -> void:

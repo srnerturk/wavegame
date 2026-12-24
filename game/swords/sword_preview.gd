@@ -6,6 +6,7 @@ const HEIGHT := 170.0
 const TURN_SPEED := 1.2
 ## All swords are shown at the same scale, so the spear looks as long as it is.
 const VIEW_SIZE := 2.35
+const PAIR_DISTANCE := 0.42
 const TILT_DEGREES := -68.0
 const SILHOUETTE := Color(0.13, 0.13, 0.22)
 const AMBIENT := Color(0.55, 0.62, 0.95)
@@ -17,6 +18,10 @@ var _is_silhouette := false
 static func create(sword: SwordResource) -> SwordPreview:
 	var preview := SwordPreview.new()
 	preview._sword = sword.model.instantiate()
+	if sword.second_model:
+		var second: Node3D = sword.second_model.instantiate()
+		second.position.x = PAIR_DISTANCE
+		preview._sword.add_child(second)
 	return preview
 
 

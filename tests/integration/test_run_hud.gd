@@ -76,6 +76,9 @@ func test_the_boss_shows_its_name_and_its_health_instead_of_the_room() -> void:
 
 func test_the_boss_bar_is_marked_where_the_stages_begin() -> void:
 	var bar: BossBar = hud.get_node("Boss")
+	run.skip_to_boss()
+	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
+	_show()
 	await wait_process_frames(2)
 	var marks := bar.health.get_children()
 	assert_eq(marks.size(), 2)

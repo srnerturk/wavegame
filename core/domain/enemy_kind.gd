@@ -28,7 +28,11 @@ var is_horde := false
 var has_shield := false
 ## Its first death only turns it to ice for a while.
 var rises_again := false
+## Comes out on a terrace and stays there, if the room has one.
+var holds_high_ground := false
 var is_boss := false
+## Only for a boss: the shares of its health at which its next stages begin.
+var stage_thresholds: Array[float] = []
 var is_elite := false
 
 
@@ -53,8 +57,9 @@ func as_special(p_cost: float, p_max_alive: int) -> EnemyKind:
 	return self
 
 
-func as_boss() -> EnemyKind:
+func as_boss(thresholds: Array[float] = BossStages.THRESHOLDS) -> EnemyKind:
 	is_boss = true
+	stage_thresholds = thresholds
 	return self
 
 
@@ -70,6 +75,7 @@ func to_elite(elite_id: StringName, elite_health: int, elite_cost: float) -> Ene
 	elite.body = id
 	elite.has_shield = has_shield
 	elite.rises_again = rises_again
+	elite.holds_high_ground = holds_high_ground
 	elite.is_elite = true
 	elite.cost = elite_cost
 	elite.max_alive = 1
@@ -85,6 +91,11 @@ func share_of(element: Element) -> int:
 
 func rising_again() -> EnemyKind:
 	rises_again = true
+	return self
+
+
+func on_high_ground() -> EnemyKind:
+	holds_high_ground = true
 	return self
 
 

@@ -51,6 +51,10 @@ func is_unlocked(content_id: StringName) -> bool:
 	return goal == null or is_reached(goal)
 
 
+func is_open(chapter: Chapter) -> bool:
+	return chapter.opened_by.is_empty() or is_reached(GoalCatalog.find(chapter.opened_by))
+
+
 func unlocked_items() -> Array[Item]:
 	return ItemCatalog.all().filter(func(item: Item) -> bool: return is_unlocked(item.id))
 

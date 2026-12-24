@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/grand_stairs_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://game/rooms/frozen_guard.tscn" id="guard"]
+
+[node name="GrandStairs" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(30, 20)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="FrozenGuard1" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 2.5)
+
+[node name="FrozenGuard2" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 2.5)
+
+[node name="FrozenGuard3" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 6)

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/grand_stairs_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/ice_sheet.gd" id="ice"]
+[ext_resource type="PackedScene" path="res://game/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://game/rooms/frozen_guard.tscn" id="guard"]
+
+[node name="FrozenStairs" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(30, 20)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Ice1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6)
+script = ExtResource("ice")
+size = Vector2(13, 5.2)
+
+[node name="Spikes1" parent="." instance=ExtResource("spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, 3.6)
+
+[node name="Spikes2" parent="." instance=ExtResource("spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 3.6)
+head_start_seconds = 1.8
+
+[node name="FrozenGuard1" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 0.4)
+
+[node name="FrozenGuard2" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 0.4)

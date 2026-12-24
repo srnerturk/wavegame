@@ -91,6 +91,8 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 | Şafak | 120° yay | 4 m | 10 | 2,5 | Baştan açık |
 | Mızrak Işığı | 1 m enli çizgi | 9 m | 14 | 1,8 | İlk kez boss'a ulaş |
 | Güneş Çekici | 360° patlama | 3,2 m | 20 | 0,9 | Toplam 1.000 düşman öldür |
+| İkiz Hançer | 22° ayrılan, 0,9 m enli iki çizgi | 3,4 m | 8 | 4,4 | Donmuş Surlar'a ilk kez gir |
+| Işık Kamçısı | 60° ince yay | 6,5 m | 9, son 1,6 m'de 18 | 1,5 | Şafaksız Komutan'ı yen |
 
 Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
 yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
@@ -186,6 +188,8 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 | Kor Goblini | Koşucu gibi; yanmaz, iki kat uzun donar ve yavaşlar | 20 | 60 | 2 | 7 |
 | Donmuş Asker (Bölüm 2) | İlk ölümde 4 sn buz heykeli olur, kırılmazsa tam canla kalkar | 10 | 45 | 1,5 | 1 |
 | Kar Kurdu (Bölüm 2) | 3'lü gelir, 0,45 sn çöküp 4 m sıçrar, terastan atlar | 10 | 25 | 1 | 1 |
+| Sur Okçusu (Bölüm 2) | Terastan inmez, 1 sn nişan alıp uzağa hızlı ok atar | 15 | 70 | 2,5 | 2 |
+| Çancı (Bölüm 2) | Dövüşmez; 1,2 sn savurup çalar, heykeller hemen kalkar | 25 | 120 | 3 | 4 |
 
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
@@ -198,6 +202,8 @@ fazlası yer açıldıkça gelir.
 | Diken zemini | 0,7 sn uyarı, 1 sn açık, 2 sn kapalı | 2 |
 | Alev püskürteci | 0,7 sn uyarı, 1,5 sn alev, 2 sn kapalı | 4 |
 | Dönen ateş çubuğu | Sürekli ve sabit hızda döner | 7 |
+| Buz zemini (Bölüm 2) | Hasar vermez; oyuncu da düşman da kayar (hız saniyede 9 m/sn değişir), itilen düşman uzağa savrulur, atılma kaymayı bitirir | 3 |
+| Düşen buz (Bölüm 2) | 1 sn uyarı, 1,3 m yarıçapa düşer, 2,2 sn ara | 5 |
 
 Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyordu); böylece oyuncu onları silah gibi kullanabilir.
 İlk odadan sonra her oda bir ya da iki yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,
@@ -209,6 +215,11 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 1. %100-60: Yumruk (uyarılı daire) ve düz hat boyunca koşu.
 2. %60-25: Koşucu çağırır, zeminde yanan şeritler açar.
 3. %25-0: Hızlanır, dönen ateş çubuklarını vücudundan çıkarır.
+
+**Bölüm 2'nin boss'u: Şafaksız Komutan, 1.000 can, 8.000 puan.**
+1. %100-50: Peş peşe iki kesik (uyarılı daireler) ve dar bir şerit boyunca hamle.
+2. %50-0: Üç kesik, üç kola ayrılan buz hilalleri, Donmuş Asker çağırır.
+3. Canı bitince 3 sn buz heykeli olur, zarar görmez; %35 canla kalkar. Kar fırtınası başlar, hızlanır ve üst üste üç hamle yapar.
 
 ## 8. Görsel şölen ve okunabilirlik
 

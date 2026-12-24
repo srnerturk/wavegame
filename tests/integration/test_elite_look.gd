@@ -25,6 +25,7 @@ func test_an_elite_grows_larger_and_wears_a_crown(
 	params: Array = use_parameters([
 		[EnemyCatalog.ELITE_RUNNER, EnemyCatalog.RUNNER],
 		[EnemyCatalog.ELITE_SOLDIER, EnemyCatalog.FROZEN_SOLDIER],
+		[EnemyCatalog.ELITE_RAMPART_ARCHER, EnemyCatalog.RAMPART_ARCHER],
 		[EnemyCatalog.ELITE_ARCHER, EnemyCatalog.ARCHER],
 		[EnemyCatalog.ELITE_SHIELDBEARER, EnemyCatalog.SHIELDBEARER],
 	])

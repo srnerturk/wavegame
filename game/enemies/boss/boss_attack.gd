@@ -1,7 +1,7 @@
 @abstract
 class_name BossAttack
 extends Node3D
-## One thing the golem can do. The golem decides when, the attack knows how.
+## One thing a boss can do. The boss decides when, the attack knows how.
 
 @export var first_stage := 1
 @export var cooldown_seconds := 3.0
@@ -9,7 +9,7 @@ extends Node3D
 var _seconds := 0.0
 var _cooldown_left := 0.0
 
-@onready var _golem: EmberGolem = get_parent()
+@onready var _boss: Boss = get_parent()
 
 
 func cool_down(delta: float) -> void:
@@ -17,7 +17,7 @@ func cool_down(delta: float) -> void:
 
 
 func is_ready() -> bool:
-	return _golem.stage >= first_stage and _cooldown_left <= 0.0 and _is_in_place()
+	return _boss.stage >= first_stage and _cooldown_left <= 0.0 and _is_in_place()
 
 
 func start() -> void:

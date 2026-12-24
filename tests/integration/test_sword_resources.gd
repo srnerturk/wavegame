@@ -25,3 +25,21 @@ func test_hammer() -> void:
 	assert_true(sword.beam is BurstBeam)
 	assert_eq([sword.beam.reach, sword.beam.damage, sword.seconds_per_swing], [3.2, 20, 1.0 / 0.9])
 	assert_eq([sword.special.reach, sword.special.damage], [5.0, 80])
+
+
+func test_daggers() -> void:
+	var sword := _load("ikiz_hancer")
+	assert_true(sword.beam is TwinBeam)
+	assert_lt(sword.seconds_per_swing, _load("safak").seconds_per_swing / 1.5, "very fast")
+	assert_lt(sword.beam.reach, _load("safak").beam.reach, "but short")
+	for tenth in range(1, 35):
+		assert_true(sword.beam.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(tenth / 10.0, 0), 0.3),
+			"whoever is aimed at is hit, even %.1f m away" % (tenth / 10.0))
+	assert_true(sword.special is BurstBeam)
+
+
+func test_whip() -> void:
+	var sword := _load("isik_kamcisi")
+	assert_true(sword.beam is WhipBeam)
+	assert_between(sword.beam.reach, 6.0, 8.0)
+	assert_true(sword.special is BurstBeam)

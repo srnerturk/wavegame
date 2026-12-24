@@ -1,7 +1,7 @@
 """Draws frames of an exported character, to check what the game will get.
 
 blender --background --python art/preview.py -- OUT.png MODEL HELD VIEW CLIP:SECONDS ...
-VIEW is front, side, back or game. HELD is like hand.R=swords/dawn, or "-".
+VIEW is front, side, back or game; game*0.6 comes closer. HELD is like hand.R=swords/dawn, or "-".
 """
 import os
 import sys
@@ -32,6 +32,7 @@ def pose(rig, clip, seconds):
 
 def main():
     out, model, held, view, *shots = sys.argv[sys.argv.index("--") + 1 :]
+    view, _, closer = view.partition("*")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = FPS
@@ -61,11 +62,14 @@ def main():
         scene.collection.objects.link(lamp)
         lamp.rotation_euler = turn
     camera = bpy.data.cameras.new("c")
-    camera.type, camera.ortho_scale = "ORTHO", 2.7
+    # A boss needs more room than a soldier, for what it lifts over its head as well.
+    tall = max(v.co.z for o in rig.children if o.type == "MESH" for v in o.data.vertices)
+    room = max(2.7, tall * 1.85)
+    camera.type, camera.ortho_scale = "ORTHO", room * float(closer or 1)
     eye = bpy.data.objects.new("c", camera)
     scene.collection.objects.link(eye)
     eye.location = VIEWS[view]
-    target = Vector((0.1, 0, 0.92))
+    target = Vector((0.1, 0, (0.34 if not closer else 0.3) * room))
     eye.rotation_euler = (target - eye.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = eye
     scene.render.engine, scene.cycles.device, scene.cycles.samples = "CYCLES", "CPU", 12

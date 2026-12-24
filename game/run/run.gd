@@ -14,6 +14,14 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"fire_wheel": preload("res://game/rooms/fire_wheel.tscn"),
 	&"twin_wheels": preload("res://game/rooms/twin_wheels.tscn"),
 	&"rampart_terrace": preload("res://game/rooms/rampart_terrace.tscn"),
+	&"grand_stairs": preload("res://game/rooms/grand_stairs.tscn"),
+	&"spiked_yard": preload("res://game/rooms/spiked_yard.tscn"),
+	&"frozen_yard": preload("res://game/rooms/frozen_yard.tscn"),
+	&"frozen_stairs": preload("res://game/rooms/frozen_stairs.tscn"),
+	&"icicle_walk": preload("res://game/rooms/icicle_walk.tscn"),
+	&"guarded_dais": preload("res://game/rooms/guarded_dais.tscn"),
+	&"last_watch": preload("res://game/rooms/last_watch.tscn"),
+	&"commander_yard": preload("res://game/rooms/commander_yard.tscn"),
 }
 const LOOKS: Dictionary[StringName, ChapterLook] = {
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/chapters/fading_cathedral.tres"),
@@ -23,6 +31,8 @@ const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/safak.tres"),
 	preload("res://content/swords/mizrak_isigi.tres"),
 	preload("res://content/swords/gunes_cekici.tres"),
+	preload("res://content/swords/ikiz_hancer.tres"),
+	preload("res://content/swords/isik_kamcisi.tres"),
 ]
 const HIT_FREEZE := 0.03
 const FINISHER_FREEZE := 0.06
@@ -61,9 +71,11 @@ const TRIAL_ITEMS := 6
 
 ## Survives reloading the scene, so a new run starts with the same sword.
 static var _sword: SwordResource
+## Chosen in the menu, and kept from run to run like the sword.
+static var _chapter := ChapterCatalog.FADING_CATHEDRAL
 ## For trying out the boss without the rooms before it. Only in debug builds.
 static var _is_boss_trial := false
-## For trying out the second chapter while it is being built. Only in debug builds.
+## For trying out the second chapter before it is unlocked. Only in debug builds.
 static var _is_chapter_trial := false
 ## For trying out every sword and item without touching the player's progress. Only in debug builds.
 static var _is_everything_open := false
@@ -76,7 +88,7 @@ var _progress: Progress
 var _tracker: ProgressTracker
 var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
-var _golem: EmberGolem
+var _boss: Boss
 var _are_doors_open := false
 var _is_pulling := false
 var _special_effect: SpecialEffect
@@ -121,7 +133,7 @@ func _ready() -> void:
 	_pause_screen.restart_requested.connect(_restart)
 	_pause_screen.menu_requested.connect(_go_to_menu)
 	_boss_stage.over.connect(_on_boss_gone)
-	_boss_stage.burst.connect(_sounds.golem_burst)
+	_boss_stage.burst.connect(_sounds.boss_burst)
 	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	_story.prepare(_progress, progress_store)
@@ -175,6 +187,7 @@ func _start_run() -> void:
 	_special_stage.wear(LOOKS[_session.chapter.id])
 	_tracker = ProgressTracker.new(_session, _progress, progress_store)
 	_tracker.goal_reached.connect(_on_goal_reached)
+	_tracker.run_began()
 	_player.equip(_sword)
 	if _is_boss_trial:
 		_prepare_boss_trial()
@@ -182,9 +195,7 @@ func _start_run() -> void:
 
 
 func _choose_chapter() -> Chapter:
-	if _is_chapter_trial:
-		return ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)
-	return ChapterCatalog.first()
+	return ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS if _is_chapter_trial else _chapter)
 
 
 func _prepare_boss_trial() -> void:
@@ -274,14 +285,20 @@ func _enter_room() -> void:
 	if _session.is_room_cursed:
 		_hud.announce("CURSED_ROOM")
 	if _session.is_boss_fight:
+		_meet_boss()
+
+
+## Only the golem has scenes of its own so far.
+func _meet_boss() -> void:
+	if _session.chapter.boss == EnemyCatalog.EMBER_GOLEM:
 		_hold_still()
 		_story.tell_golem_rising(_room, _go_on, _begin_boss_fight)
 
 
 func _begin_boss_fight() -> void:
 	_player.set_active(true)
-	if _golem:
-		_golem.stay(BossStages.CHANGE_SECONDS - Enemy.EMERGE_SECONDS)
+	if _boss:
+		_boss.stay(BossStages.CHANGE_SECONDS - Enemy.EMERGE_SECONDS)
 
 
 func _on_chest_opened() -> void:
@@ -350,13 +367,15 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 	enemy.threat_released.connect(_on_threat_released)
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(_on_bomber_exploded.bind(enemy))
-	elif enemy is EmberGolem:
-		_golem = enemy
-		_golem.prey_crushed.connect(_hurt_player.bind(true))
-		_golem.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
-		_boss_stage.enter(_golem)
+	elif enemy is BellRinger:
+		(enemy as BellRinger).bell_rung.connect(_on_bell_rung.bind(enemy))
+	elif enemy is Boss:
+		_boss = enemy
+		_boss.prey_crushed.connect(_hurt_player.bind(true))
+		_boss.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
+		_boss_stage.enter(_boss, kind)
 		if _story.is_telling:
-			_golem.stay(GolemRising.ROAR_SECONDS)
+			_boss.stay(GolemRising.ROAR_SECONDS)
 
 
 func _on_threat_released(threat: Threat) -> void:
@@ -369,6 +388,15 @@ func _on_threat_released(threat: Threat) -> void:
 
 func _on_enemies_struck(ids: Array[int]) -> void:
 	_show_hits(_session.hazard_struck(ids), _session.fight.tier)
+
+
+func _on_bell_rung(ringer: Enemy) -> void:
+	_add_effect(
+		BlastEffect.create(BellRinger.WAVE_RADIUS, SpellEffect.ICE),
+		ringer.global_position + Vector3.UP * BEAM_HEIGHT
+	)
+	for id in _session.fight.wake_statues():
+		_enemies[id].thaw()
 
 
 func _on_bomber_exploded(bomber: Enemy) -> void:
@@ -603,7 +631,7 @@ func _show_hits(report: StrikeReport, tier: int) -> void:
 		_enemies[id].freeze(_session.fight.frozen_seconds_of(id))
 	for hit in report.hits:
 		_show_hit(hit, tier, report.is_finisher)
-	if _golem:
+	if _boss:
 		_follow_boss(report, tier)
 	_open_doors_if_cleared()
 
@@ -612,25 +640,29 @@ func _follow_boss(report: StrikeReport, tier: int) -> void:
 	if _session.did_win:
 		_end_boss_fight(report, tier)
 	else:
-		_golem.enter_stage(_session.fight.boss.stages.current)
+		_boss.enter_stage(_session.fight.boss.stages.current)
 
 
 func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 	_player.set_active(false)
 	get_tree().call_group(THREAT_GROUP, "queue_free")
 	for enemy: Enemy in _enemies.values():
-		if enemy != _golem:
+		if enemy != _boss:
 			_show_remains(enemy, _away_from_player(enemy), BeamEffect.core_color(tier))
 	_enemies.clear()
 	for hit in report.hits:
-		if hit.enemy_id == _golem.get_instance_id():
-			_show_points(hit, _golem.global_position, tier)
-	_boss_stage.fall(_golem)
-	_golem = null
+		if hit.enemy_id == _boss.get_instance_id():
+			_show_points(hit, _boss.global_position, tier)
+	_boss_stage.fall(_boss)
+	_boss = null
 
 
 func _on_boss_gone(place: Vector3) -> void:
 	_hold_still()
+	if _session.chapter.boss != EnemyCatalog.EMBER_GOLEM:
+		_go_on()
+		_show_result()
+		return
 	_story.tell_first_light(place, func() -> void:
 		_go_on()
 		_show_result())
@@ -663,7 +695,7 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	if hit.broke_shield:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)
-	if hit.died and enemy != _golem:
+	if hit.died and enemy != _boss:
 		_show_points(hit, place, tier)
 		_show_remains(enemy, away, _color_of_death(hit, tier))
 		if hit.shattered:
@@ -673,7 +705,8 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	enemy.knock_back(away)
 	if hit.slow_seconds > 0.0:
 		enemy.slow(hit.slow_seconds)
-	if hit.became_statue:
+	# A boss has a fall of its own.
+	if hit.became_statue and enemy != _boss:
 		enemy.freeze(Frost.STATUE_SECONDS)
 
 

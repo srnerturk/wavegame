@@ -42,8 +42,8 @@ func test_every_goal_opens_something_different_that_exists() -> void:
 	var opened := {}
 	for goal in GoalCatalog.all():
 		opened[goal.unlocks] = true
-		assert_true(goal.unlocks in [&"spear", &"hammer"] or ItemCatalog.find(goal.unlocks) != null)
-	assert_eq(opened.size(), 9)
+		assert_true(goal.unlocks in [&"spear", &"hammer", &"daggers", &"whip"] or ItemCatalog.find(goal.unlocks) != null)
+	assert_eq(opened.size(), 11)
 
 
 func test_complete_progress_opens_everything() -> void:
@@ -81,3 +81,11 @@ func test_a_scene_of_the_story_is_new_until_it_was_seen() -> void:
 func test_nothing_is_new_when_everything_is_open() -> void:
 	for scene in Story.SCENES:
 		assert_true(Progress.complete().has_seen(scene), scene)
+
+
+func test_the_ramparts_open_when_the_golem_has_fallen() -> void:
+	var ramparts := ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)
+	assert_true(progress.is_open(ChapterCatalog.first()))
+	assert_false(progress.is_open(ramparts))
+	progress.advance(GoalCatalog.find(GoalCatalog.BOSS_SLAIN), 1)
+	assert_true(progress.is_open(ramparts))

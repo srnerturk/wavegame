@@ -112,6 +112,7 @@ func _take_off(state: State, length: float) -> void:
 
 ## The body follows a curve of its own, whatever the ground below it does.
 func _fly(flight_speed: float, seconds: float) -> void:
+	_drift = Vector2.ZERO
 	velocity = Ground.to_world(facing * flight_speed)
 	move_and_slide()
 	var share := minf(1.0, _state_seconds / seconds)

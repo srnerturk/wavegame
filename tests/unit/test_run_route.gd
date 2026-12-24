@@ -69,3 +69,13 @@ func _rooms(picks: Array) -> Array[RunRoute.Step]:
 	return RunRoute.new(ScriptedRandom.new(script)).steps.filter(
 		func(step: RunRoute.Step) -> bool: return step.kind == RunRoute.Kind.ROOM
 	)
+
+
+func test_no_room_comes_twice_while_another_one_waits() -> void:
+	for chapter_id: StringName in [ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS]:
+		for run_seed in 10:
+			var seen := {}
+			for step in RunRoute.new(EngineRandomSource.new(run_seed), ChapterCatalog.find(chapter_id)).steps:
+				if step.kind == RunRoute.Kind.ROOM:
+					assert_false(seen.has(step.layout), "%s in %s" % [step.layout, chapter_id])
+					seen[step.layout] = true

@@ -42,6 +42,8 @@ var dash_ratio: float:
 		return _dash.ratio
 
 var _dash := Dash.new()
+## How it glides over ice.
+var _drift := Vector2.ZERO
 var _dash_direction := Vector2.ZERO
 var _invulnerable_seconds := 0.0
 var _slash_buffer_seconds := 0.0
@@ -73,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	var movement := _read_movement()
 	_update_aim(movement)
 	_update_dash(movement)
-	_move(movement)
+	_move(movement, delta)
 	_update_slash(delta)
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
@@ -93,6 +95,10 @@ func set_active(is_active: bool) -> void:
 
 func equip(sword: SwordResource) -> void:
 	_body.hold(sword.model)
+	if sword.second_model:
+		_body.hold(sword.second_model, CharacterModel.LEFT_HAND)
+	else:
+		_body.drop(CharacterModel.LEFT_HAND)
 
 
 func sword_place() -> Vector3:
@@ -114,6 +120,7 @@ func set_dash_cooldown(seconds: float) -> void:
 func place_at(place: Vector3) -> void:
 	global_position = place
 	velocity = Vector3.ZERO
+	_drift = Vector2.ZERO
 	_footing.stand()
 
 
@@ -173,9 +180,14 @@ func _update_dash(movement: Vector2) -> void:
 		dash_started.emit(_dash_direction)
 
 
-func _move(movement: Vector2) -> void:
-	var planar := _dash_direction * DASH_SPEED if _dash.is_active else movement * SPEED
-	velocity = Ground.to_world(planar)
+func _move(movement: Vector2, delta: float) -> void:
+	var is_gliding := relief.is_icy(Ground.to_plane(global_position))
+	if _dash.is_active:
+		_drift = Vector2.ZERO
+		velocity = Ground.to_world(_dash_direction * DASH_SPEED)
+	else:
+		_drift = Slide.towards(_drift, movement * SPEED, delta) if is_gliding else movement * SPEED
+		velocity = Ground.to_world(_drift)
 	_body.move(movement.rotated(-aim.angle()))
 	var from := Ground.to_plane(global_position)
 	move_and_slide()

@@ -19,8 +19,8 @@ func _ready() -> void:
 	seed(int(OS.get_environment("SEED")))
 	_is_hard = OS.get_environment("MODE") == "hard"
 	Run._sword = Run.SWORDS[int(OS.get_environment("SWORD"))]
-	Run._is_boss_trial = OS.get_environment("MODE") == "boss"
-	Run._is_chapter_trial = OS.get_environment("MODE") == "ramparts"
+	Run._is_boss_trial = OS.get_environment("MODE") in ["boss", "commander"]
+	Run._is_chapter_trial = OS.get_environment("MODE") in ["ramparts", "commander"]
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	add_child(_run)
 	_session = _run._session
@@ -32,8 +32,8 @@ func _ready() -> void:
 		await _step()
 	_press("slash", false)
 	await _wait(60)
-	print("BOT end: won %s, score %d, %.0f s, items %s" % [
-		_session.did_win, _session.total_score, _frames / 60.0,
+	print("BOT end: hearts lost %d, won %s, score %d, %.0f s, items %s" % [
+		_hearts_lost, _session.did_win, _session.total_score, _frames / 60.0,
 		_session.inventory.items.map(func(item: Item) -> StringName: return item.id)])
 	get_tree().quit()
 

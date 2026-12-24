@@ -9,4 +9,4 @@ extends Marker3D
 
 
 func to_rise() -> Relief.Rise:
-	return Relief.Rise.new(Rect2(Ground.to_plane(position) - size / 2.0, size), height, climb)
+	return Relief.Rise.new(Rect2(Ground.to_plane(global_position) - size / 2.0, size), height, climb)

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/yard_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://game/rooms/dais.tscn" id="dais"]
+[ext_resource type="Script" path="res://game/rooms/ice_sheet.gd" id="ice"]
+[ext_resource type="PackedScene" path="res://game/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://game/hazards/falling_icicle.tscn" id="icicle"]
+
+[node name="LastWatch" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(30, 20)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Dais1" parent="." instance=ExtResource("dais")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+
+[node name="Ice1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, 0)
+script = ExtResource("ice")
+size = Vector2(7, 11)
+
+[node name="Ice2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 0)
+script = ExtResource("ice")
+size = Vector2(7, 11)
+
+[node name="Spikes1" parent="." instance=ExtResource("spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 4)
+
+[node name="Spikes2" parent="." instance=ExtResource("spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 4)
+head_start_seconds = 1.8
+
+[node name="Icicle1" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -7.8)
+
+[node name="Icicle2" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -7.4)
+head_start_seconds = 1.2
+
+[node name="Icicle3" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -7.4)
+head_start_seconds = 2.4
+
+[node name="Icicle4" parent="." instance=ExtResource("icicle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -7.8)
+head_start_seconds = 1.2

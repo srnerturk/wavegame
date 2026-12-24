@@ -2,7 +2,7 @@ class_name RunSounds
 extends Node
 ## Gives the events of a run their sounds. Nothing in the game depends on what is heard.
 
-## The ember mage is missing: the embers it lights give the warning.
+## The ember mage is missing: the embers it lights give the warning. The bell speaks for its ringer.
 const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.RUNNER: &"runner_windup",
 	EnemyCatalog.FROSTLING: &"runner_windup",
@@ -12,10 +12,13 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.SNOW_WOLF: &"swarm_windup",
 	EnemyCatalog.SHIELDBEARER: &"shieldbearer_windup",
 	EnemyCatalog.ARCHER: &"archer_aim",
+	EnemyCatalog.RAMPART_ARCHER: &"archer_aim",
 	EnemyCatalog.BOMBER: &"bomber_fuse",
+	EnemyCatalog.DAWNLESS_COMMANDER: &"shieldbearer_windup",
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
-	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall"
+	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
+	&"daggers": &"special_thousand_cuts", &"whip": &"special_comet_tail"
 }
 const SPELLS: Dictionary[StringName, StringName] = {
 	Spell.ICE_WAVE: &"ice_chill", Spell.FLAME_WAVE: &"ember_seed_blast"
@@ -26,12 +29,14 @@ const HURT := &"player_hurt"
 const DEATH := &"player_death"
 const EMERGE := &"enemy_emerge"
 const BLAST := &"bomber_blast"
+const BELL := &"bell_toll"
 const ARROW := &"arrow_release"
 const EMBERS := &"ember_warning"
 const FIRE := &"fire_burn"
 const SPIKES_WARNING := &"spikes_warning"
 const SPIKES := &"spikes_rise"
 const FLAME_WARNING := &"flame_warning"
+const ICICLE := &"mirror_flash"
 const FIRE_BAR := &"fire_bar_loop"
 const SPECIAL_WINDUP := &"special_windup"
 const PULL := &"black_hole_pull"
@@ -39,8 +44,12 @@ const CONFIRM := &"ui_confirm"
 const MOVE := &"ui_move"
 const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
-const GOLEM_ROAR := &"golem_roar"
-const GOLEM_BURST := &"golem_burst"
+const ROARS: Dictionary[StringName, StringName] = {
+	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_call"
+}
+const BURSTS: Dictionary[StringName, StringName] = {
+	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall"
+}
 const DEATH_INTERVAL := 0.04
 const DEFEAT_FADE_SECONDS := 0.3
 
@@ -120,8 +129,8 @@ func chest_opened() -> void:
 	_board.play(EMERGE)
 
 
-func golem_burst() -> void:
-	_board.play(GOLEM_BURST)
+func boss_burst(kind: StringName) -> void:
+	_board.play(BURSTS[kind])
 
 
 ## What belongs to a scene of the story.
@@ -151,9 +160,11 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 	var body := EnemyCatalog.find(kind).body
 	if WINDUPS.has(body):
 		enemy.attack_started.connect(_warn.bind(WINDUPS[body], enemy))
-	if enemy is EmberGolem:
-		_warn(GOLEM_ROAR, enemy)
-		(enemy as EmberGolem).roared.connect(_warn.bind(GOLEM_ROAR, enemy))
+	if enemy is Boss:
+		_warn(ROARS[kind], enemy)
+		(enemy as Boss).roared.connect(_warn.bind(ROARS[kind], enemy))
+	if enemy is BellRinger:
+		(enemy as BellRinger).bell_rung.connect(_warn.bind(BELL, enemy))
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(
 			func() -> void: _board.play_at(BLAST, enemy.global_position))
@@ -200,9 +211,12 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 	_board.hush(trap)
 	match phase:
 		HazardCycle.Phase.WARNING:
-			_warn(SPIKES_WARNING if trap is Spikes else FLAME_WARNING, trap)
+			_warn(FLAME_WARNING if trap is FlameJet else SPIKES_WARNING, trap)
 		HazardCycle.Phase.OPEN:
-			_warn(SPIKES if trap is Spikes else FIRE, trap)
+			if trap is FallingIcicle:
+				_board.play_at(ICICLE, trap.global_position)
+			else:
+				_warn(SPIKES if trap is Spikes else FIRE, trap)
 
 
 ## A screen that opens puts the focus somewhere itself. That is not the player's move.

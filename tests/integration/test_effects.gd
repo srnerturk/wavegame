@@ -2,7 +2,7 @@ extends GutTest
 ## The feast for the eyes must never get in the way of the fight.
 
 const LONGEST_SPECIAL := 1.5
-const SWORDS := [&"dawn", &"spear", &"hammer"]
+const SWORDS := [&"dawn", &"spear", &"hammer", &"daggers", &"whip"]
 const TIER := 0
 
 var bearer: Player
