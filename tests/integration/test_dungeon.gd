@@ -1,9 +1,10 @@
 extends GutTest
 ## What a fight relies on in every room, however it is decorated.
 
+## In a room of the usual size. A larger one may have more.
 const MOST_TRIANGLES := 60000
 const MOST_DECORATIVE_LIGHTS := 4
-const OBSTACLES := ["pillar", "post", "divider"]
+const OBSTACLES := ["pillar", "post", "divider", "frozen_guard"]
 const SCENERY := "res://content/models/dungeon/%s.glb"
 ## Rooms are 20 by 14 metres. Bodies cannot come closer to a wall than this.
 const WALKABLE := Vector2(9.45, 6.45)
@@ -49,7 +50,8 @@ func test_a_room_stays_cheap_to_draw(layout: StringName = use_parameters(Run.LAY
 	var triangles := 0
 	for mesh: MeshInstance3D in _meshes(room):
 		triangles += mesh.mesh.get_faces().size() / 3
-	assert_lt(triangles, MOST_TRIANGLES, layout)
+	var share := room.size.x * room.size.y / (Room.USUAL_SIZE.x * Room.USUAL_SIZE.y)
+	assert_lt(triangles, MOST_TRIANGLES * share, layout)
 	var lights := room.find_children("*", "OmniLight3D", true, false).filter(
 		func(light: Node) -> bool: return light.get_parent().name == "Decoration"
 	)
@@ -86,7 +88,7 @@ func test_walls_near_the_camera_stay_low() -> void:
 
 
 func test_only_danger_glows_red_or_orange(
-	model: String = use_parameters(["walls", "floor", "pillar", "post", "divider", "portal", "hard_portal"])
+	model: String = use_parameters(["walls", "floor", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "frozen_guard"])
 ) -> void:
 	for mesh: MeshInstance3D in _meshes(_add(SCENERY % model)):
 		for i in mesh.mesh.get_surface_count():

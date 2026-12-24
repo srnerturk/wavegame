@@ -1,7 +1,7 @@
 extends GutTest
 ## The mark on the floor covers exactly the ground that is about to hurt, from its first moment.
 
-const RINGS := {"runner": 1.2, "swarmling": 1.0, "shieldbearer": 1.5, "bomber": Bomber.BLAST_RADIUS}
+const RINGS := {"runner": 1.2, "swarmling": 1.0, "shieldbearer": 1.5, "frozen_soldier": 1.4, "bomber": Bomber.BLAST_RADIUS}
 
 var prey: Node3D
 

@@ -11,8 +11,8 @@ const HEIGHT := 0.025
 static func create(beam: Beam, color: Color) -> GroundScar:
 	var scar := GroundScar.new()
 	var line := beam as LineBeam
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(line.reach, line.width) if line else Vector2.ONE * beam.reach * 2.0
+	var plane := GroundPlane.new()
+	plane.cover(Vector2(line.reach, line.width) if line else Vector2.ONE * beam.reach * 2.0)
 	if line:
 		plane.center_offset = Vector3(line.reach / 2.0, 0.0, 0.0)
 	var material := SpecialEffect.shader_material(SHADER, color)

@@ -12,7 +12,7 @@ enum Shape { CIRCLE, SQUARE, LANE }
 @export var size := Vector2.ONE * 2.0:
 	set(value):
 		size = value
-		_plane.size = size
+		_plane.cover(size)
 		set_instance_shader_parameter("size", size)
 
 var progress := 0.0:
@@ -20,7 +20,7 @@ var progress := 0.0:
 		progress = clampf(value, 0.0, 1.0)
 		set_instance_shader_parameter("progress", progress)
 
-var _plane := PlaneMesh.new()
+var _plane := GroundPlane.new()
 var _filling: Tween
 
 

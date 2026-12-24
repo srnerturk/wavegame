@@ -27,8 +27,8 @@ static func create(radius: float, color: Color) -> BlastEffect:
 
 func _ready() -> void:
 	var material := SpecialEffect.shader_material(SHADER, _color)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * 2.0
+	var plane := GroundPlane.new()
+	plane.cover(Vector2.ONE * 2.0, GroundPlane.GRAIN / _radius)
 	mesh = plane
 	material_override = material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

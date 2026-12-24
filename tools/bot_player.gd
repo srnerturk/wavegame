@@ -20,6 +20,7 @@ func _ready() -> void:
 	_is_hard = OS.get_environment("MODE") == "hard"
 	Run._sword = Run.SWORDS[int(OS.get_environment("SWORD"))]
 	Run._is_boss_trial = OS.get_environment("MODE") == "boss"
+	Run._is_chapter_trial = OS.get_environment("MODE") == "ramparts"
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	add_child(_run)
 	_session = _run._session
@@ -107,7 +108,7 @@ func _open_chest() -> void:
 
 func _leave_room() -> void:
 	var x := 5.0 if _is_hard and _session.offers_hard_door else 0.0
-	_run._player.place_at(Vector3(x, 0.0, -4.0))
+	_run._player.place_at(Vector3(x, 0.0, 3.0 - _run._room.size.y / 2.0))
 	for i in 300:
 		if _session.state != State.DOOR_OPEN:
 			break

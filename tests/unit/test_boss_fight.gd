@@ -115,5 +115,5 @@ func test_a_heavy_blow_takes_two_hearts_and_a_seal_stops_all_of_it() -> void:
 
 func test_the_boss_never_joins_an_ordinary_room() -> void:
 	for room in range(1, 9):
-		for kind in EnemyCatalog.specials_known_in(room):
+		for kind in ChapterCatalog.first().specials_known_in(room):
 			assert_false(kind.is_boss)

@@ -19,13 +19,19 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	_sun_energy = sun.light_energy
-	_ambient_energy = world.environment.ambient_light_energy
+	_remember_light()
 	_camera_size = camera.size
 
 
 func _exit_tree() -> void:
 	world.environment.ambient_light_energy = _ambient_energy
+
+
+func wear(look: ChapterLook) -> void:
+	world.environment = look.environment
+	sun.light_color = look.sun_color
+	sun.light_energy = look.sun_energy
+	_remember_light()
 
 
 func dim() -> void:
@@ -34,6 +40,11 @@ func dim() -> void:
 
 func restore() -> void:
 	_change_to(1.0, 1.0, RESTORE_SECONDS)
+
+
+func _remember_light() -> void:
+	_sun_energy = sun.light_energy
+	_ambient_energy = world.environment.ambient_light_energy
 
 
 func _change_to(light_share: float, zoom_share: float, seconds: float) -> void:

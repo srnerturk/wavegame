@@ -3,11 +3,16 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 // Frost that runs over the floor, and stays for a moment as fern-like veins.
 
 #include "res://game/feedback/noise.gdshaderinc"
+#include "res://game/feedback/ground.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(0.3, 0.72, 1.0);
 uniform float reach = 5.0;
 uniform float grown = 0.0;
 uniform float fade = 0.0;
+
+void vertex() {
+	VERTEX = follow_ground(VERTEX, MODEL_MATRIX);
+}
 
 void fragment() {
 	vec2 at = (UV - 0.5) * 2.0;

@@ -184,6 +184,8 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 | Kor Büyücü | Oyuncunun altına 1,2 sn sonra yanan alan açar | 30 | 120 | 3 | 8 |
 | Buz Goblini | Koşucu gibi; donmaz ve yavaşlamaz, ateşten iki kat etkilenir | 20 | 60 | 2 | 4 |
 | Kor Goblini | Koşucu gibi; yanmaz, iki kat uzun donar ve yavaşlar | 20 | 60 | 2 | 7 |
+| Donmuş Asker (Bölüm 2) | İlk ölümde 4 sn buz heykeli olur, kırılmazsa tam canla kalkar | 10 | 45 | 1,5 | 1 |
+| Kar Kurdu (Bölüm 2) | 3'lü gelir, 0,45 sn çöküp 4 m sıçrar, terastan atlar | 10 | 25 | 1 | 1 |
 
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.

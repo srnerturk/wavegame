@@ -26,8 +26,8 @@ func _take_position(delta: float) -> bool:
 
 func _sees_prey() -> bool:
 	var query := PhysicsRayQueryParameters3D.create(
-		global_position + Vector3.UP * EYE_HEIGHT,
-		prey.global_position + Vector3.UP * EYE_HEIGHT,
+		Ground.to_world(Ground.to_plane(global_position), EYE_HEIGHT),
+		Ground.to_world(Ground.to_plane(prey.global_position), EYE_HEIGHT),
 		WALL_LAYER
 	)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()

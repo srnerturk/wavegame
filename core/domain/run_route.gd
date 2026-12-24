@@ -4,15 +4,12 @@ extends RefCounted
 
 enum Kind { ROOM, SHOP, BOSS, SPELL }
 
-const BUDGETS: Array[int] = [24, 28, 32, 36, 42, 48, 52, 58]
-const ROOMS_WITH_TWO_WAVES := 2
 ## A shop follows these rooms.
 const ROOMS_BEFORE_SHOPS: Array[int] = [3, 7]
 ## A spell is learned after this room.
 const ROOM_BEFORE_SPELL := 2
 ## A cursed chest shows itself once these are cleared.
 const ROOMS_WITH_CHEST: Array[int] = [4, 6]
-const BOSS_LAYOUT := &"open_hall"
 const ROOMS_WITH_HARD_VERSION: Array[int] = [5, 8]
 
 
@@ -32,15 +29,18 @@ var steps: Array[Step]:
 	get:
 		return _steps
 
+var _chapter: Chapter
 var _steps: Array[Step] = []
 
 
-func _init(random: RandomSource) -> void:
+func _init(random: RandomSource, chapter: Chapter = ChapterCatalog.first()) -> void:
+	_chapter = chapter
 	var previous_layout := &""
-	for index in BUDGETS.size():
+	for index in chapter.budgets.size():
 		var room_number := index + 1
-		var layouts := LayoutCatalog.suited_for(room_number)
-		layouts.erase(previous_layout)
+		var layouts := chapter.layouts_suited_for(room_number)
+		if layouts.size() > 1:
+			layouts.erase(previous_layout)
 		previous_layout = layouts[random.pick_index(layouts.size())]
 		_steps.append(_room(room_number, previous_layout))
 		if room_number in ROOMS_BEFORE_SHOPS:
@@ -54,8 +54,8 @@ func _room(number: int, layout: StringName) -> Step:
 	var step := Step.new()
 	step.kind = Kind.ROOM
 	step.number = number
-	step.budget = BUDGETS[number - 1]
-	step.wave_count = 2 if number <= ROOMS_WITH_TWO_WAVES else 3
+	step.budget = _chapter.budgets[number - 1]
+	step.wave_count = _chapter.waves_in(number)
 	step.layout = layout
 	step.has_hard_version = number in ROOMS_WITH_HARD_VERSION
 	return step
@@ -77,5 +77,5 @@ func _spell() -> Step:
 func _boss() -> Step:
 	var step := Step.new()
 	step.kind = Kind.BOSS
-	step.layout = BOSS_LAYOUT
+	step.layout = _chapter.boss_layout
 	return step

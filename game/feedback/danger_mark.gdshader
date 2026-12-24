@@ -10,6 +10,10 @@ instance uniform int shape = 0; // 0 circle, 1 square, 2 lane
 instance uniform float progress = 0.0;
 
 #include "res://game/feedback/noise.gdshaderinc"
+#include "res://game/feedback/ground.gdshaderinc"
+
+// The same as DangerMark.HEIGHT.
+const float CLEARANCE = 0.08;
 
 float stroke(vec2 at, vec2 from, vec2 to, float width) {
 	vec2 line = to - from;
@@ -56,6 +60,10 @@ void draw_lane(vec2 at, vec2 half_size, float time, out vec3 light, out float co
 	light = ember * (crest * 1.3 + tail * 1.2 + edge * 1.4 + body * reached * 0.12) * strength;
 	light += hot * (crest * 0.7 + tail * tail * 0.8 + edge * 0.5) * strength * mix(0.3, 1.0, reached);
 	cover = ends * clamp(body * 0.45 + (crest + tail) * 0.8 * strength + edge * 0.8, 0.0, 0.95);
+}
+
+void vertex() {
+	VERTEX = lie_on_ground(VERTEX, MODEL_MATRIX, CLEARANCE);
 }
 
 void fragment() {

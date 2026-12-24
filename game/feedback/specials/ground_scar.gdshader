@@ -4,11 +4,16 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 // It has no outline, so nobody takes it for a warning.
 
 #include "res://game/feedback/noise.gdshaderinc"
+#include "res://game/feedback/ground.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(1.0, 0.86, 0.5);
 uniform vec2 size = vec2(8.0); // in metres
 uniform bool is_lane = false;
 uniform float cooled : hint_range(0.0, 1.0) = 0.0;
+
+void vertex() {
+	VERTEX = follow_ground(VERTEX, MODEL_MATRIX);
+}
 
 void fragment() {
 	vec2 at = (UV - 0.5) * size;

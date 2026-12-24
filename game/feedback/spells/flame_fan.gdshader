@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 // hurts the player.
 
 #include "res://game/feedback/noise.gdshaderinc"
+#include "res://game/feedback/ground.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(1.0, 0.86, 0.5);
 uniform vec3 tip_color : source_color = vec3(1.0, 0.5, 0.62);
@@ -11,6 +12,10 @@ uniform float reach = 6.5;
 uniform float half_angle = 0.785;
 uniform float grown = 0.0;
 uniform float fade = 0.0;
+
+void vertex() {
+	VERTEX = follow_ground(VERTEX, MODEL_MATRIX);
+}
 
 void fragment() {
 	vec2 at = (UV - 0.5) * 2.0;

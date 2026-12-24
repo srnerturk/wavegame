@@ -9,7 +9,7 @@ The owner plays and decides; answer in Turkish, in plain full sentences, outcome
 |---|---|---|
 | `core/domain` | rules: beams, items, spells, enemies, combo, shop, route | nothing |
 | `core/application` | `RunSession` (one run), `ArenaSession` (one fight), `StrikeReport`, `SpellCast` | domain |
-| `adapters` | walls, chance, sword resources, `Ground` (2D rules ↔ 3D world) | core |
+| `adapters` | walls, chance, sword resources, `Ground` (2D rules ↔ 3D world), `Relief` (how high the ground is) | core |
 | `game` | scenes, enemies, effects, HUD, menus, sound; starts in `game/menu`, `game/run/run.gd` wires a run | everything |
 | `content` | swords, models, icons, sounds, `text/strings.csv` | |
 | `art` | Blender scripts that build `content/models` and `content/icons` | |

@@ -4,6 +4,8 @@ extends RefCounted
 
 const BRITTLE_FACTOR := 1.5
 const GREED_BONUS := 1.25
+## A blow this many times stronger than what it strikes leaves nothing that could rise again.
+const OVERKILL_FACTOR := 3
 ## Absorbs floating point drift when frame times are summed.
 const TIME_TOLERANCE := 0.0001
 
@@ -18,6 +20,7 @@ class Combatant:
 	var frozen_seconds := 0.0
 	## Null unless it is on fire.
 	var burn: Burn
+	var may_rise: bool
 	## Null for everyone but a boss.
 	var stages: BossStages
 
@@ -36,6 +39,7 @@ class Combatant:
 	func _init(p_kind: EnemyKind) -> void:
 		kind = p_kind
 		health = kind.health
+		may_rise = kind.rises_again
 		if kind.has_shield:
 			shield = Shield.new()
 		if kind.is_boss:
@@ -350,7 +354,9 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		damage = roundi(damage * BRITTLE_FACTOR)
 	if enemy.is_frozen:
 		damage = maxi(damage, enemy.health)
-	enemy.health -= damage
+	var becomes_statue := _turns_to_ice(enemy, damage, source)
+	if not becomes_statue:
+		enemy.health -= damage
 	if enemy.stages:
 		enemy.stages.weakened_to(enemy.health_ratio)
 	var hit := StrikeReport.Hit.new()
@@ -360,6 +366,11 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	hit.multiplier = 1 if enemy.kind.is_boss else _combo.multiplier
 	hit.died = enemy.health <= 0
 	hit.shattered = enemy.is_frozen
+	hit.became_statue = becomes_statue
+	if becomes_statue:
+		enemy.may_rise = false
+		enemy.health = enemy.kind.health
+		enemy.frozen_seconds = Frost.STATUE_SECONDS
 	if hit.died:
 		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
 		hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())
@@ -368,6 +379,18 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	else:
 		_combo.register_hit()
 	return hit
+
+
+## Whether this blow would slay somebody who rises again. Fire and ice prevent it.
+func _turns_to_ice(enemy: Combatant, damage: int, source: StrikeReport.Source) -> bool:
+	return (
+		enemy.may_rise
+		and damage >= enemy.health
+		and damage < enemy.kind.health * OVERKILL_FACTOR
+		and not enemy.is_frozen
+		and enemy.burn == null
+		and source != StrikeReport.Source.BURN
+	)
 
 
 ## Raises points and gold alike.

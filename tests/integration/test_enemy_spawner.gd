@@ -39,7 +39,7 @@ func test_nobody_in_a_pack_stands_on_another() -> void:
 	for i in PACKS:
 		var places := _spawn_pack()
 		for a in places.size():
-			assert_true(Rect2(-EnemySpawner.HALF_EXTENTS, EnemySpawner.HALF_EXTENTS * 2.0).grow(0.01).has_point(places[a]))
+			assert_true(Rect2(-9.2, -6.2, 18.4, 12.4).grow(0.01).has_point(places[a]))
 			for b in a:
 				nearest = minf(nearest, places[a].distance_to(places[b]))
 	assert_gt(nearest, 0.56, "two bodies wide")
