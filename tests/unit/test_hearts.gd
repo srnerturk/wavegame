@@ -39,3 +39,13 @@ func test_shields_do_not_stack() -> void:
 	hearts.raise_shield()
 	hearts.take_hit()
 	assert_eq(hearts.take_hit(), Hearts.Outcome.HURT)
+
+
+func test_a_lower_maximum_takes_a_heart_but_never_the_last(
+	params: Array = use_parameters([[0, 4], [2, 2], [4, 1]])
+) -> void:
+	for i in params[0]:
+		hearts.take_hit()
+	hearts.lower_maximum()
+	assert_eq(hearts.maximum, 4)
+	assert_eq(hearts.current, params[1])

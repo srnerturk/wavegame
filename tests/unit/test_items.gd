@@ -19,7 +19,7 @@ func _own(ids: Array[StringName]) -> void:
 
 
 func _shape(walls: WallProbe = FakeWalls.none()) -> Swing:
-	var beam := Beam.new(4.0, 120.0, 10, false)
+	var beam := ArcBeam.new(4.0, 120.0, 10, false)
 	return inventory.shape(Swing.single(beam, Vector2.ZERO, Vector2.RIGHT), walls)
 
 
@@ -91,5 +91,53 @@ func test_the_order_of_purchase_does_not_matter() -> void:
 
 func test_a_finisher_stays_a_finisher() -> void:
 	_own([MIRROR, FORK, REACH])
-	var finisher := Swing.single(Beam.new(4.0, 180.0, 15, true), Vector2.ZERO, Vector2.RIGHT)
+	var finisher := Swing.single(ArcBeam.new(4.0, 180.0, 15, true), Vector2.ZERO, Vector2.RIGHT)
 	assert_true(inventory.shape(finisher, FakeWalls.none()).is_finisher)
+
+
+func _shape_beam(beam: Beam, walls: WallProbe = FakeWalls.none()) -> Swing:
+	return inventory.shape(Swing.single(beam, Vector2.ZERO, Vector2.RIGHT), walls)
+
+
+func test_a_mirrored_line_travels_only_its_remaining_reach() -> void:
+	_own([MIRROR])
+	var swing := _shape_beam(LineBeam.new(9.0, 1.0, 14), _wall_ahead(6.0))
+	assert_eq(swing.beams.size(), 2)
+	assert_almost_eq(swing.beams[1].beam.reach, 3.0, 0.001)
+	assert_eq(swing.beams[1].beam.damage, 7)
+
+
+func test_a_mirrored_burst_returns_as_an_arc_from_the_nearest_wall() -> void:
+	_own([MIRROR])
+	var swing := _shape_beam(BurstBeam.new(3.5, 24), FakeWalls.at(Vector2(0, 2), Vector2.UP))
+	assert_eq(swing.beams.size(), 2)
+	assert_almost_eq(swing.beams[1].origin, Vector2(0, 2), Vector2.ONE * 0.001)
+	assert_eq(swing.beams[1].direction, Vector2.UP)
+	assert_eq(swing.beams[1].beam.arc_degrees, 120.0)
+
+
+func test_a_forked_line_splits_to_both_sides() -> void:
+	_own([FORK])
+	var swing := _shape_beam(LineBeam.new(9.0, 1.0, 14))
+	assert_eq(swing.beams.size(), 3)
+	assert_eq(swing.damage_to(Vector2.from_angle(deg_to_rad(20)) * 6.0, RADIUS), 7)
+
+
+func test_a_forked_burst_gains_an_outer_ring() -> void:
+	_own([FORK])
+	var swing := _shape_beam(BurstBeam.new(3.5, 24))
+	assert_eq(swing.damage_to(Vector2(2, 0), RADIUS), 24)
+	assert_eq(swing.damage_to(Vector2(-4.7, 0), RADIUS), 12)
+
+
+func test_brittle_ice_is_offered_only_to_owners_of_the_ice_core() -> void:
+	var count := ItemCatalog.all().size()
+	assert_eq(count, 15)
+	assert_false(_offered_ids().has(ItemCatalog.BRITTLE_ICE))
+	_own([ItemCatalog.ICE_CORE])
+	assert_true(_offered_ids().has(ItemCatalog.BRITTLE_ICE))
+
+
+func _offered_ids() -> Array:
+	return ItemCatalog.pick_unowned(inventory, 100, ScriptedRandom.new()).map(
+		func(item: Item) -> StringName: return item.id)

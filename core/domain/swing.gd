@@ -2,6 +2,8 @@ class_name Swing
 extends RefCounted
 ## Every beam released by one swing. The first one is the sword's own.
 
+enum Kind { SLASH, ECHO, SPECIAL }
+
 var beams: Array[PlacedBeam]:
 	get:
 		return _beams
@@ -14,19 +16,37 @@ var is_finisher: bool:
 	get:
 		return main.beam.is_finisher
 
+var kind: Kind:
+	get:
+		return _kind
+
+var breaks_shields: bool:
+	get:
+		return is_finisher or _kind == Kind.SPECIAL
+
 var _beams: Array[PlacedBeam]
+var _kind: Kind
 
 
-func _init(p_beams: Array[PlacedBeam]) -> void:
+func _init(p_beams: Array[PlacedBeam], p_kind := Kind.SLASH) -> void:
 	_beams = p_beams
+	_kind = p_kind
 
 
 static func single(beam: Beam, origin: Vector2, direction: Vector2) -> Swing:
 	return Swing.new([PlacedBeam.new(beam, origin, direction)])
 
 
+static func special(beam: Beam, origin: Vector2, direction: Vector2) -> Swing:
+	return Swing.new([PlacedBeam.new(beam, origin, direction)], Kind.SPECIAL)
+
+
+func echoed() -> Swing:
+	return Swing.new(_beams, Kind.ECHO)
+
+
 func with_added(extra: Array[PlacedBeam]) -> Swing:
-	return Swing.new(_beams + extra)
+	return Swing.new(_beams + extra, _kind)
 
 
 ## Overlapping beams do not add up: the strongest one counts. Zero means a miss.

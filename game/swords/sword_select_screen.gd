@@ -1,0 +1,28 @@
+class_name SwordSelectScreen
+extends CanvasLayer
+## Lets the player pick the sword for the next run.
+
+signal chosen(sword: SwordResource)
+
+const CARD_SCENE := preload("res://game/shop/item_card.tscn")
+
+@onready var _cards: HBoxContainer = %Cards
+
+
+func _ready() -> void:
+	hide()
+
+
+func open(swords: Array[SwordResource]) -> void:
+	for sword in swords:
+		var card: ItemCard = CARD_SCENE.instantiate()
+		card.pressed.connect(_on_card_pressed.bind(sword))
+		_cards.add_child(card)
+		card.show_sword(sword)
+	show()
+	(_cards.get_child(0) as ItemCard).grab_focus()
+
+
+func _on_card_pressed(sword: SwordResource) -> void:
+	hide()
+	chosen.emit(sword)

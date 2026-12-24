@@ -1,6 +1,6 @@
 # Faz 3B Uygulama Planı: Kılıçlar ve Özel Saldırılar
 
-Durum: onay bekliyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: kodlandı, oyun sahibinin denemesi bekleniyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Her koşunun farklı görünmesi ve farklı oynanması; şölenin zirvesi olan özel saldırının gelmesi.
 
@@ -96,48 +96,48 @@ yalnızca hızını ve rengini gösterir.
 Görev 1-4 önce test yazılarak yapılır. Her görevin sonunda bütün testler yeşildir.
 
 ### Görev 1: Hüzme şekilleri ve kılıçlar
-- [ ] Şafak'ın bütün eski testleri değişmeden geçer
-- [ ] Çizgi: önündeki 9 m'yi ve yarı enine değen gövdeyi kapsar, arkasını kapsamaz
-- [ ] Daire: yönden bağımsız kapsar; halka, içindekini kapsamaz
-- [ ] Üçüncü vuruş ve kombo her şekilde doğru ölçüyü büyütür
-- [ ] Güneş Çekici durmadan vurunca üçüncü vuruşa ulaşır; bekleme + 0,4 sn boşlukta seri sıfırlanır
-- [ ] Ayna Kırığı ve Çatal Işık çizgi ve dairede yukarıdaki kurallarla çalışır
+- [x] Şafak'ın bütün eski testleri değişmeden geçer
+- [x] Çizgi: önündeki 9 m'yi ve yarı enine değen gövdeyi kapsar, arkasını kapsamaz
+- [x] Daire: yönden bağımsız kapsar; halka, içindekini kapsamaz
+- [x] Üçüncü vuruş ve kombo her şekilde doğru ölçüyü büyütür
+- [x] Güneş Çekici durmadan vurunca üçüncü vuruşa ulaşır; bekleme + 0,4 sn boşlukta seri sıfırlanır
+- [x] Ayna Kırığı ve Çatal Işık çizgi ve dairede yukarıdaki kurallarla çalışır
 
 ### Görev 2: Özel saldırı
-- [ ] 25 ölümde dolar, fazlası birikmez, kullanınca boşalır; dolu değilken atılamaz
-- [ ] Özel saldırının öldürdükleri dolum vermez, skor ve kombo verir
-- [ ] Her kılıcın özel hüzmesi tablodaki gibidir ve kalkanı kırar
+- [x] 25 ölümde dolar, fazlası birikmez, kullanınca boşalır; dolu değilken atılamaz
+- [x] Özel saldırının öldürdükleri dolum vermez, skor ve kombo verir
+- [x] Her kılıcın özel hüzmesi tablodaki gibidir ve kalkanı kırar
 
 ### Görev 3: İsabet ve ölüm eşyaları
-- [ ] Zincir en yakın 2 vurulmamış düşmana sıçrar, sıçrama yeniden sıçramaz
-- [ ] Yankı yalnızca üçüncü vuruşta gelir, yeni yankı ve Kor Tohumu patlaması başlatmaz
-- [ ] Yavaşlama 2 sn sürer; Kırılgan Buz yalnızca o sürede %50 artırır
-- [ ] Son Nefes yalnızca 1 kalpte, yalnızca hüzmede iki katına çıkarır
+- [x] Zincir en yakın 2 vurulmamış düşmana sıçrar, sıçrama yeniden sıçramaz
+- [x] Yankı yalnızca üçüncü vuruşta gelir, yeni yankı ve Kor Tohumu patlaması başlatmaz
+- [x] Yavaşlama 2 sn sürer; Kırılgan Buz yalnızca o sürede %50 artırır
+- [x] Son Nefes yalnızca 1 kalpte, yalnızca hüzmede iki katına çıkarır
 
 ### Görev 4: Koşu eşyaları
-- [ ] Açgözlü Işık: 30 puan 38 olur, azami kalp 4'e iner, 1 kalpteki oyuncu ölmez
-- [ ] Rüzgâr Çizmesi: atılma 0,6 sn'de yenilenir
-- [ ] Tuzak Ustası: tuzak hasarı 15 olur, Patlayan'ın hasarı değişmez
-- [ ] Kırılgan Buz, Buz Özü yokken teklif edilmez
-- [ ] Bütün eşyalar aynı anda alındığında hiçbir vuruş sonsuz zincire girmez
+- [x] Açgözlü Işık: 30 puan 38 olur, azami kalp 4'e iner, 1 kalpteki oyuncu ölmez
+- [x] Rüzgâr Çizmesi: atılma 0,6 sn'de yenilenir
+- [x] Tuzak Ustası: tuzak hasarı 15 olur, Patlayan'ın hasarı değişmez
+- [x] Kırılgan Buz, Buz Özü yokken teklif edilmez
+- [x] Bütün eşyalar aynı anda alındığında hiçbir vuruş sonsuz zincire girmez
 
 ### Görev 5: Sahne ve ekranlar
 - [ ] Kılıç seçimi: üç kart, kılıç modeli, tek cümlelik oynanış tarifi; fare, klavye ve gamepad
 - [ ] Sağ tık ve gamepad Y özel saldırıyı atar; dolum göstergesi dolunca parlar ve belli olur
 - [ ] Işık İzi yolu, sıçrama şimşeği, yankı ve kara delik görünür
-- [ ] Donma, yavaş çekim ve ölüm birbirini bozmaz; `R` ve "Tekrar" zamanı hep normale döndürür
+- [x] Donma, yavaş çekim ve ölüm birbirini bozmaz; `R` ve "Tekrar" zamanı hep normale döndürür
 
 ### Görev 6: Şölen
 - [ ] Özel saldırıda ekran kararır, kamera yaklaşır, saldırının adı görünür, hüzme patlar, şok dalgası
   yayılır; hepsi 1,5 saniyeyi geçmez
 - [ ] Üç kılıcın özel saldırısı birbirinden farklı görünür
-- [ ] Rahatlık ayarları gelene kadar tam ekran beyaz parlama kullanılmaz
+- [x] Rahatlık ayarları gelene kadar tam ekran beyaz parlama kullanılmaz
 - [ ] Kararma sırasında kırmızı uyarılar görünür kalır
 
 ### Görev 7: Doğrulama ve onay
-- [ ] Tam test takımı yeşil, `core` temizlik kontrolü sonuçsuz
-- [ ] Bot üç kılıçla birer koşuyu, biri 15 eşyanın hepsiyle, hatasız bitirir
-- [ ] Botla kılıçların oda temizleme süreleri karşılaştırılır (hedef: en hızlı ile en yavaş arası %30'un altı)
+- [x] Tam test takımı yeşil, `core` temizlik kontrolü sonuçsuz
+- [x] Bot üç kılıçla birer koşuyu, biri 15 eşyanın hepsiyle, hatasız bitirir
+- [x] Botla kılıçların oda temizleme süreleri karşılaştırılır (hedef: en hızlı ile en yavaş arası %30'un altı)
 - [ ] Oyun sahibi iki farklı kılıçla oynar ve şunları yanıtlar:
   1. Hangi kılıcı bir daha seçersin, hangisini seçmezsin?
   2. Özel saldırı "vay be" dedirtti mi, çok mu sık ya da seyrek geldi?

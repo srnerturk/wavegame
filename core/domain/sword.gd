@@ -1,31 +1,25 @@
 class_name Sword
 extends RefCounted
-## What a sword's plain swing looks like before the series and combo change it.
+## A sword is the beam of its plain swing, its rhythm and its special attack.
 
-var reach: float:
+var beam: Beam:
 	get:
-		return _reach
+		return _beam
 
-var arc_degrees: float:
+var special: Beam:
 	get:
-		return _arc_degrees
-
-var damage: int:
-	get:
-		return _damage
+		return _special
 
 var seconds_per_swing: float:
 	get:
 		return 1.0 / _swings_per_second
 
-var _reach: float
-var _arc_degrees: float
-var _damage: int
+var _beam: Beam
 var _swings_per_second: float
+var _special: Beam
 
 
-func _init(p_reach: float, p_arc_degrees: float, p_damage: int, p_swings_per_second: float) -> void:
-	_reach = p_reach
-	_arc_degrees = p_arc_degrees
-	_damage = p_damage
+func _init(p_beam: Beam, p_swings_per_second: float, p_special: Beam) -> void:
+	_beam = p_beam
 	_swings_per_second = p_swings_per_second
+	_special = p_special

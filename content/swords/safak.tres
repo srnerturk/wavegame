@@ -4,7 +4,12 @@
 
 [resource]
 script = ExtResource("1")
+id = &"dawn"
+swings_per_second = 2.5
+shape = 0
 reach = 4.0
 arc_degrees = 120.0
 damage = 10
-swings_per_second = 2.5
+special_shape = 2
+special_reach = 7.0
+special_damage = 40

@@ -1,13 +1,14 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://game/run/run.gd" id="1"]
 [ext_resource type="Script" path="res://game/run/iso_camera.gd" id="2"]
 [ext_resource type="Script" path="res://game/feedback/camera_shake.gd" id="3"]
-[ext_resource type="Script" path="res://game/feedback/hit_stop.gd" id="4"]
+[ext_resource type="Script" path="res://game/feedback/time_control.gd" id="4"]
 [ext_resource type="Script" path="res://game/enemies/enemy_spawner.gd" id="5"]
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://game/hud/run_hud.tscn" id="7"]
-[ext_resource type="Resource" path="res://content/swords/safak.tres" id="8"]
+[ext_resource type="PackedScene" path="res://game/swords/sword_select_screen.tscn" id="8"]
+[ext_resource type="Script" path="res://game/feedback/special_stage.gd" id="13"]
 [ext_resource type="PackedScene" path="res://game/shop/shop_screen.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://game/hud/run_end_screen.tscn" id="10"]
 [ext_resource type="Script" path="res://game/run/fade.gd" id="11"]
@@ -26,7 +27,6 @@ glow_bloom = 0.05
 
 [node name="Run" type="Node3D"]
 script = ExtResource("1")
-sword = ExtResource("8")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -52,10 +52,18 @@ target = NodePath("../Player")
 [node name="CameraShake" type="Node" parent="IsoCamera"]
 script = ExtResource("3")
 
-[node name="HitStop" type="Node" parent="."]
+[node name="TimeControl" type="Node" parent="."]
 script = ExtResource("4")
 
 [node name="RunHud" parent="." instance=ExtResource("7")]
+
+[node name="SpecialStage" type="Node" parent="." node_paths=PackedStringArray("sun", "world", "camera")]
+script = ExtResource("13")
+sun = NodePath("../Sun")
+world = NodePath("../WorldEnvironment")
+camera = NodePath("../IsoCamera")
+
+[node name="SwordSelectScreen" parent="." instance=ExtResource("8")]
 
 [node name="ShopScreen" parent="." instance=ExtResource("9")]
 

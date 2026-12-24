@@ -2,6 +2,8 @@ class_name Inventory
 extends RefCounted
 ## The items owned in this run and their combined powers.
 
+signal item_added(item: Item)
+
 var items: Array[Item]:
 	get:
 		return _items
@@ -36,6 +38,11 @@ func add(item: Item) -> void:
 		_shapes.append(item.shape)
 		_shapes.sort_custom(func(a: ShapeEffect, b: ShapeEffect) -> bool:
 			return a.order() < b.order())
+	item_added.emit(item)
+
+
+func can_use(item: Item) -> bool:
+	return item.needs.is_empty() or has(item.needs)
 
 
 func has(id: StringName) -> bool:

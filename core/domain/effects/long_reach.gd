@@ -11,5 +11,4 @@ func order() -> Order:
 
 func apply(swing: Swing, _walls: WallProbe) -> Swing:
 	var main := swing.main
-	var longer := main.beam.with_reach(main.beam.reach * REACH_FACTOR)
-	return Swing.single(longer, main.origin, main.direction)
+	return Swing.single(main.beam.lengthened(REACH_FACTOR), main.origin, main.direction)

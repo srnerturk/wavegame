@@ -14,6 +14,11 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"fire_wheel": preload("res://game/rooms/fire_wheel.tscn"),
 	&"twin_wheels": preload("res://game/rooms/twin_wheels.tscn"),
 }
+const SWORDS: Array[SwordResource] = [
+	preload("res://content/swords/safak.tres"),
+	preload("res://content/swords/mizrak_isigi.tres"),
+	preload("res://content/swords/gunes_cekici.tres"),
+]
 const HIT_FREEZE := 0.03
 const FINISHER_FREEZE := 0.06
 const DEATH_FREEZE := 0.25
@@ -29,19 +34,36 @@ const DEFEAT_PAUSE_SECONDS := 0.6
 const STEEL_COLOR := Color(0.8, 0.9, 1.0)
 const SPARKS := 5
 const THREAT_GROUP := "threats"
+const ECHO_DELAY := 0.3
+const TRAIL_REACH := 0.5
+const SPECIAL_SECONDS := 0.8
+const SPECIAL_TIME_SCALE := 0.3
+const SPECIAL_WINDUP_SECONDS := 0.4
+const SPECIAL_SHAKE := 0.45
+const SPECIAL_FREEZE := 0.12
+const SPECIAL_WAVE_RADIUS := 7.0
+const PULL_REACH := 8.0
+const PULL_NEAREST := 2.0
+## In game time, which runs slow during a special attack.
+const PULL_SPEED := 60.0
 
-@export var sword: SwordResource
+## Survives reloading the scene, so a new run starts with the same sword.
+static var _sword: SwordResource
 
 var _session: RunSession
 var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
 var _are_doors_open := false
+var _is_pulling := false
+var _struck_by_dash: Dictionary[int, bool] = {}
 
 @onready var _player: Player = $Player
 @onready var _spawner: EnemySpawner = $EnemySpawner
 @onready var _camera: IsoCamera = $IsoCamera
 @onready var _camera_shake: CameraShake = $IsoCamera/CameraShake
-@onready var _hit_stop: HitStop = $HitStop
+@onready var _time: TimeControl = $TimeControl
+@onready var _special_stage: SpecialStage = $SpecialStage
+@onready var _sword_screen: SwordSelectScreen = $SwordSelectScreen
 @onready var _hud: RunHud = $RunHud
 @onready var _shop_screen: ShopScreen = $ShopScreen
 @onready var _reward_screen: RewardScreen = $RewardScreen
@@ -50,21 +72,48 @@ var _are_doors_open := false
 
 
 func _ready() -> void:
-	_session = RunSession.new(
-		sword.to_sword(),
-		PhysicsWallProbe.new(get_world_3d()),
-		EngineRandomSource.new(randi())
-	)
 	_player.slash_requested.connect(_on_slash_requested)
+	_player.special_requested.connect(_on_special_requested)
+	_player.dash_started.connect(func() -> void: _struck_by_dash.clear())
+	_player.dashed.connect(_on_player_dashed)
 	_spawner.spawned.connect(_on_enemy_spawned)
+	_sword_screen.chosen.connect(_on_sword_chosen)
 	_shop_screen.left.connect(_on_shop_left)
 	_reward_screen.chosen.connect(_on_reward_chosen)
 	_end_screen.retried.connect(_restart)
+	_end_screen.sword_change_requested.connect(_change_sword)
+	if _sword:
+		_start_run()
+	else:
+		_wait_for_sword()
+
+
+func _wait_for_sword() -> void:
+	set_process(false)
+	set_physics_process(false)
+	_player.set_active(false)
+	_sword_screen.open(SWORDS)
+
+
+func _on_sword_chosen(sword: SwordResource) -> void:
+	_sword = sword
+	set_process(true)
+	set_physics_process(true)
+	_start_run()
+
+
+func _start_run() -> void:
+	_session = RunSession.new(
+		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi())
+	)
+	_player.equip(_sword)
 	_enter_room()
 
 
 func _physics_process(delta: float) -> void:
 	_spawner.spawn(_session.tick(delta))
+	if _is_pulling:
+		_pull_enemies(delta)
 
 
 func _process(_delta: float) -> void:
@@ -80,6 +129,11 @@ func _restart() -> void:
 	get_tree().reload_current_scene()
 
 
+func _change_sword() -> void:
+	_sword = null
+	_restart()
+
+
 func _enter_room() -> void:
 	if _room:
 		_room.queue_free()
@@ -90,6 +144,7 @@ func _enter_room() -> void:
 	_are_doors_open = false
 	add_child(_room)
 	_player.place_at(_room.entrance())
+	_player.set_dash_cooldown(_session.dash_cooldown_seconds)
 	_player.set_active(true)
 	_camera.snap()
 
@@ -183,7 +238,7 @@ func _hurt_player() -> void:
 
 
 func _lose() -> void:
-	_hit_stop.freeze(DEATH_FREEZE)
+	_time.freeze(DEATH_FREEZE)
 	_player.set_active(false)
 	_spawner.freeze_all()
 	_shatter(_player.global_position, Vector2.ZERO, BeamEffect.core_color(0))
@@ -197,8 +252,79 @@ func _on_slash_requested() -> void:
 	if swing == null:
 		return
 	_player.clear_slash_request()
+	_release(swing, tier)
+	var echo := _session.echo_of(swing)
+	if echo:
+		create_tween().tween_callback(_release_echo.bind(echo, tier)).set_delay(ECHO_DELAY)
+
+
+## The fight may have ended since the finisher.
+func _release_echo(echo: Swing, tier: int) -> void:
+	if _session.state == RunSession.State.FIGHTING:
+		_release(echo, tier)
+
+
+func _release(swing: Swing, tier: int) -> void:
 	_show_swing(swing, tier)
 	_show_report(_session.strike(swing, _targets()), tier)
+
+
+func _on_special_requested() -> void:
+	if _session.state != RunSession.State.FIGHTING or not _session.is_special_ready:
+		return
+	if _player.is_protected:
+		return
+	_player.is_protected = true
+	_is_pulling = _session.pulls_before_special
+	_time.slow(SPECIAL_SECONDS, SPECIAL_TIME_SCALE)
+	_special_stage.dim()
+	_hud.announce_special("SWORD_%s_SPECIAL" % String(_sword.id).to_upper())
+	var tween := create_tween().set_ignore_time_scale(true)
+	tween.tween_callback(_release_special).set_delay(SPECIAL_WINDUP_SECONDS)
+	tween.tween_callback(_end_special).set_delay(SPECIAL_SECONDS - SPECIAL_WINDUP_SECONDS)
+
+
+func _release_special() -> void:
+	_is_pulling = false
+	var origin := Ground.to_plane(_player.global_position)
+	var swing := _session.try_special(origin, _player.aim)
+	var tier := BeamEffect.CORE_COLORS.size() - 1
+	_player.play_swing()
+	_add_effect(
+		BeamEffect.create(swing.main, tier, 1.0).as_special(), Ground.to_world(origin)
+	)
+	var wave_radius := minf(swing.main.beam.reach, SPECIAL_WAVE_RADIUS)
+	for radius: float in [wave_radius * 0.5, wave_radius]:
+		_add_effect(
+			BlastEffect.create(radius, BeamEffect.rim_color(tier)),
+			Ground.to_world(origin, BEAM_HEIGHT)
+		)
+	_time.freeze(SPECIAL_FREEZE)
+	_camera_shake.shake(SPECIAL_SHAKE)
+	_show_strike(_session.strike(swing, _targets()), tier)
+
+
+func _end_special() -> void:
+	_player.is_protected = false
+	_special_stage.restore()
+
+
+func _pull_enemies(delta: float) -> void:
+	var center := Ground.to_plane(_player.global_position)
+	for id in _find_enemies_within(center, PULL_REACH):
+		_enemies[id].pull_towards(center, PULL_NEAREST, PULL_SPEED * delta)
+
+
+func _on_player_dashed(from: Vector2, to: Vector2) -> void:
+	if not _session.has_light_trail or from.is_equal_approx(to):
+		return
+	_add_effect(TrailEffect.create(to - from), Ground.to_world((from + to) / 2.0, 0.04))
+	var ids: Array[int] = []
+	for id in _find_enemies_within(to, TRAIL_REACH):
+		if not _struck_by_dash.has(id):
+			_struck_by_dash[id] = true
+			ids.append(id)
+	_show_hits(_session.trail_struck(ids), _session.fight.tier)
 
 
 func _targets() -> Array[ArenaSession.Target]:
@@ -227,8 +353,16 @@ func _show_swing(swing: Swing, tier: int) -> void:
 func _show_report(report: StrikeReport, tier: int) -> void:
 	if report.hits.is_empty():
 		return
-	_hit_stop.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
+	_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
 	_camera_shake.shake(FINISHER_SHAKE if report.is_finisher else HIT_SHAKE)
+	_show_strike(report, tier)
+
+
+func _show_strike(report: StrikeReport, tier: int) -> void:
+	for link in report.chain_links:
+		_add_effect(
+			LightningEffect.create(link.to - link.from), Ground.to_world(link.from, BEAM_HEIGHT)
+		)
 	for center in report.blast_centers:
 		_add_effect(
 			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.BLAST_COLOR),

@@ -8,7 +8,7 @@ var _next_id := 0
 
 
 func before_each() -> void:
-	run = RunSession.new(Sword.new(4.0, 120.0, 10, 2.5), FakeWalls.none(), ScriptedRandom.new())
+	run = RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new())
 
 
 ## Plays the current room: every enemy that comes out is slain at once.
@@ -20,7 +20,7 @@ func _clear_room() -> void:
 
 func _slay(kind: StringName = EnemyCatalog.RUNNER) -> void:
 	run.strike(
-		Swing.single(Beam.new(4.0, 120.0, 100, false), Vector2.ZERO, Vector2.RIGHT), [_enter(kind)]
+		Swing.single(ArcBeam.new(4.0, 120.0, 100, false), Vector2.ZERO, Vector2.RIGHT), [_enter(kind)]
 	)
 
 
@@ -210,3 +210,88 @@ func test_an_enemy_that_destroys_itself_pays_nothing_but_counts_as_gone() -> voi
 			run.enemy_expired(_enter(id).id)
 	assert_eq(run.state, State.DOOR_OPEN)
 	assert_eq(run.total_score, 0)
+
+
+func _charge_fully() -> void:
+	for i in SpecialCharge.KILLS_NEEDED:
+		_slay()
+
+
+func _use_special(target_count: int) -> StrikeReport:
+	var targets: Array[ArenaSession.Target] = []
+	for i in target_count:
+		targets.append(_enter(EnemyCatalog.RUNNER))
+	return run.strike(run.try_special(Vector2.ZERO, Vector2.RIGHT), targets)
+
+
+func test_the_special_needs_twenty_five_kills() -> void:
+	for i in 24:
+		_slay()
+	assert_false(run.is_special_ready)
+	assert_null(run.try_special(Vector2.ZERO, Vector2.RIGHT))
+	_slay()
+	assert_true(run.is_special_ready)
+	assert_eq(run.special_ratio, 1.0)
+
+
+func test_using_the_special_empties_it_and_its_kills_do_not_refill_it() -> void:
+	_charge_fully()
+	_slay()
+	var score := run.total_score
+	assert_eq(_use_special(3).kill_count, 3)
+	assert_eq(run.special_ratio, 0.0)
+	assert_gt(run.total_score, score)
+
+
+func test_the_special_uses_the_swords_own_beam_untouched_by_items() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.FORKED_LIGHT))
+	_charge_fully()
+	var swing := run.try_special(Vector2.ZERO, Vector2.RIGHT)
+	assert_eq(swing.beams.size(), 1)
+	assert_eq(swing.main.beam.reach, 7.0)
+	assert_eq(swing.main.beam.damage, 40)
+
+
+func test_echo_repeats_only_real_finishers() -> void:
+	var plain := Swing.single(ArcBeam.new(4.0, 120.0, 10, false), Vector2.ZERO, Vector2.RIGHT)
+	var finisher := Swing.single(ArcBeam.new(4.0, 180.0, 15, true), Vector2.ZERO, Vector2.RIGHT)
+	assert_null(run.echo_of(finisher), "not owned")
+	run.inventory.add(ItemCatalog.find(ItemCatalog.ECHO))
+	assert_null(run.echo_of(plain))
+	var echo := run.echo_of(finisher)
+	assert_not_null(echo)
+	assert_null(run.echo_of(echo))
+
+
+func test_last_breath_doubles_the_beam_at_one_heart() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.LAST_BREATH))
+	var swing := Swing.single(ArcBeam.new(4.0, 120.0, 10), Vector2.ZERO, Vector2.RIGHT)
+	assert_eq(run.strike(swing, [_enter(EnemyCatalog.EMBER_MAGE)]).hits[0].damage, 10)
+	for i in 4:
+		run.player_was_hit()
+	assert_eq(run.strike(swing, [_enter(EnemyCatalog.EMBER_MAGE)]).hits[0].damage, 20)
+
+
+func test_greedy_light_costs_a_heart() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.GREEDY_LIGHT))
+	assert_eq(run.hearts.maximum, 4)
+	assert_eq(run.hearts.current, 4)
+
+
+func test_trap_master_strengthens_traps_but_not_bombers() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.TRAP_MASTER))
+	assert_eq(run.hazard_struck([_enter(EnemyCatalog.EMBER_MAGE).id]).hits[0].damage, 15)
+	assert_eq(run.bomber_struck([_enter(EnemyCatalog.EMBER_MAGE).id]).hits[0].damage, 10)
+
+
+func test_light_trail_hurts_only_for_its_owner() -> void:
+	var id := _enter(EnemyCatalog.EMBER_MAGE).id
+	assert_eq(run.trail_struck([id]).hits.size(), 0)
+	run.inventory.add(ItemCatalog.find(ItemCatalog.LIGHT_TRAIL))
+	assert_eq(run.trail_struck([id]).hits[0].damage, 8)
+
+
+func test_wind_boots_shorten_the_dash_cooldown() -> void:
+	assert_eq(run.dash_cooldown_seconds, 1.0)
+	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
+	assert_eq(run.dash_cooldown_seconds, 0.6)

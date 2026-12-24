@@ -64,6 +64,14 @@ func knock_back(direction: Vector2) -> void:
 	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
 
 
+## Slides towards a point without passing the given distance from it.
+func pull_towards(center: Vector2, nearest_distance: float, step: float) -> void:
+	var offset := center - Ground.to_plane(global_position)
+	var way := minf(step, offset.length() - nearest_distance)
+	if way > 0.0:
+		move_and_collide(Ground.to_world(offset.normalized() * way))
+
+
 func slow(seconds: float) -> void:
 	_slow_seconds = seconds
 	_set_tint(CHILLED_TINT)

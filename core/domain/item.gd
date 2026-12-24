@@ -8,6 +8,8 @@ var shape: ShapeEffect
 var blast: DeathBlast
 var chill: Chill
 var grants_shield := false
+## Another item without which this one does nothing. Empty when it works alone.
+var needs := &""
 
 
 func _init(p_id: StringName, p_price: int) -> void:
@@ -32,4 +34,9 @@ func with_chill(effect: Chill) -> Item:
 
 func with_shield() -> Item:
 	grants_shield = true
+	return self
+
+
+func that_needs(item_id: StringName) -> Item:
+	needs = item_id
 	return self

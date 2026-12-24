@@ -11,13 +11,14 @@ const RIM_COLORS: Array[Color] = [
 ]
 const HEIGHT := 0.6
 const TRAIL_HEIGHT := 0.03
-const INNER_RADIUS := 0.5
 const SWEEP_SECONDS := 0.06
 const FADE_SECONDS := 0.14
 const TRAIL_SECONDS := 0.5
 const FINISHER_STRENGTH := 1.7
 const TRAIL_STRENGTH := 0.5
-const SEGMENTS := 40
+const SPECIAL_STRENGTH := 2.4
+const SPECIAL_FADE_SECONDS := 0.45
+const LONGEST_LIGHT_RANGE := 14.0
 const MAX_LIGHTS := 8
 const LIGHT_GROUP := "beam_lights"
 
@@ -26,6 +27,7 @@ var _direction: Vector2
 var _tier: int
 var _sweep_sign: float
 var _delay: float
+var _is_special := false
 
 
 ## The delay lets a reflected beam follow the one that hit the wall.
@@ -41,15 +43,33 @@ static func create(
 	return effect
 
 
+func as_special() -> BeamEffect:
+	_is_special = true
+	return self
+
+
 func _ready() -> void:
-	var mesh := _build_mesh()
-	var strength := FINISHER_STRENGTH if _beam.is_finisher else 1.0
-	_play(_add_layer(mesh, HEIGHT, strength), FADE_SECONDS)
-	if _beam.is_finisher:
+	var mesh := BeamMesh.build(_beam, _direction, _sweep_sign)
+	var leaves_trail := _beam.is_finisher or _is_special
+	var strength := 1.0
+	if _is_special:
+		strength = SPECIAL_STRENGTH
+	elif _beam.is_finisher:
+		strength = FINISHER_STRENGTH
+	var fade := SPECIAL_FADE_SECONDS if _is_special else FADE_SECONDS
+	_play(_add_layer(mesh, HEIGHT, strength), fade)
+	if leaves_trail:
 		_play(_add_layer(mesh, TRAIL_HEIGHT, TRAIL_STRENGTH), TRAIL_SECONDS)
 	_flash_light(strength)
-	var afterglow := TRAIL_SECONDS if _beam.is_finisher else FADE_SECONDS
+	if _beam is BurstBeam:
+		_open_outwards()
+	var afterglow := TRAIL_SECONDS if leaves_trail else fade
 	create_tween().tween_callback(queue_free).set_delay(_delay + SWEEP_SECONDS + afterglow)
+
+
+func _open_outwards() -> void:
+	scale = Vector3(0.3, 1.0, 0.3)
+	create_tween().tween_property(self, "scale", Vector3.ONE, SWEEP_SECONDS)
 
 
 static func core_color(tier: int) -> Color:
@@ -91,22 +111,12 @@ func _flash_light(strength: float) -> void:
 	var light := OmniLight3D.new()
 	light.light_color = core_color(_tier)
 	light.light_energy = 4.0 * strength
-	light.omni_range = _beam.reach * 1.5
-	light.position = Ground.to_world(_direction * _beam.reach * 0.5, 1.2)
+	light.omni_range = minf(_beam.reach * 1.5, LONGEST_LIGHT_RANGE)
+	light.position = Ground.to_world(_light_place(), 1.2)
 	light.add_to_group(LIGHT_GROUP)
 	add_child(light)
 	create_tween().tween_property(light, "light_energy", 0.0, SWEEP_SECONDS + FADE_SECONDS)
 
 
-func _build_mesh() -> ArrayMesh:
-	var half_arc := deg_to_rad(_beam.arc_degrees) / 2.0 * _sweep_sign
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in SEGMENTS + 1:
-		var along := float(i) / SEGMENTS
-		var ray := _direction.rotated(lerpf(-half_arc, half_arc, along))
-		surface.set_uv(Vector2(along, 0.0))
-		surface.add_vertex(Ground.to_world(ray * INNER_RADIUS))
-		surface.set_uv(Vector2(along, 1.0))
-		surface.add_vertex(Ground.to_world(ray * _beam.reach))
-	return surface.commit()
+func _light_place() -> Vector2:
+	return Vector2.ZERO if _beam is BurstBeam else _direction * _beam.reach * 0.5

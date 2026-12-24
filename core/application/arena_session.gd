@@ -2,6 +2,11 @@ class_name ArenaSession
 extends RefCounted
 ## One continuous fight: resolves swings and strikes into damage, combo and score.
 
+const BRITTLE_FACTOR := 1.5
+const GREED_BONUS := 1.25
+## Absorbs floating point drift when frame times are summed.
+const TIME_TOLERANCE := 0.0001
+
 
 class Combatant:
 	extends RefCounted
@@ -9,6 +14,7 @@ class Combatant:
 	var kind: EnemyKind
 	var health: int
 	var shield: Shield
+	var slow_seconds := 0.0
 
 	func _init(p_kind: EnemyKind) -> void:
 		kind = p_kind
@@ -89,28 +95,33 @@ func try_swing(origin: Vector2, direction: Vector2) -> Swing:
 	return _inventory.shape(Swing.single(beam, origin, direction), _walls)
 
 
-func strike(swing: Swing, targets: Array[Target]) -> StrikeReport:
+## Power multiplies the damage of beams only.
+func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeReport:
 	var report := StrikeReport.new()
 	report.is_finisher = swing.is_finisher
 	for target in _nearest_first(targets, swing.main.origin):
 		var beams := swing.beams_covering(target.position, target.radius)
 		if beams.is_empty() or not _enemies.has(target.id):
 			continue
-		var hit := _hit_with_beams(target, beams, swing.is_finisher)
+		var hit := _hit_with_beams(target, beams, swing.breaks_shields, power)
 		report.hits.append(hit)
-		if hit.died and _inventory.blast:
+		if hit.died and _inventory.blast and swing.kind != Swing.Kind.ECHO:
 			report.blast_centers.append(target.position)
+	if _inventory.has(ItemCatalog.CHAIN_SPARK):
+		_chain(targets, report)
 	for center in report.blast_centers:
 		_explode(center, targets, report)
 	return report
 
 
 ## Harm that does not come from the player's sword. It still counts as the player's doing.
-func damage_enemies(ids: Array[int], amount: int) -> StrikeReport:
+func damage_enemies(
+	ids: Array[int], amount: int, source := StrikeReport.Source.HAZARD
+) -> StrikeReport:
 	var report := StrikeReport.new()
 	for id in ids:
 		if _enemies.has(id):
-			report.hits.append(_hit(id, amount, StrikeReport.Source.HAZARD))
+			report.hits.append(_hit(id, amount, source))
 	return report
 
 
@@ -120,26 +131,30 @@ func break_combo() -> void:
 
 func tick(delta: float, is_combo_running: bool) -> void:
 	_series.tick(delta)
+	for enemy: Combatant in _enemies.values():
+		enemy.slow_seconds = maxf(0.0, enemy.slow_seconds - delta)
 	if is_combo_running:
 		_combo.tick(delta)
 
 
 func _hit_with_beams(
-	target: Target, beams: Array[PlacedBeam], is_finisher: bool
+	target: Target, beams: Array[PlacedBeam], breaks_shields: bool, power: float
 ) -> StrikeReport.Hit:
 	var shield := _enemies[target.id].shield
 	var unblocked := beams.filter(func(placed: PlacedBeam) -> bool:
 		return shield == null or not shield.blocks(placed.origin - target.position, target.facing))
-	if unblocked.is_empty() and not is_finisher:
+	if unblocked.is_empty() and not breaks_shields:
 		return _block(target.id)
 	var broke_shield := unblocked.is_empty()
 	if broke_shield:
 		shield.shatter()
 		unblocked = beams
-	var hit := _hit(target.id, Swing.strongest(unblocked), StrikeReport.Source.BEAM)
+	var damage := roundi(Swing.strongest(unblocked) * power)
+	var hit := _hit(target.id, damage, StrikeReport.Source.BEAM)
 	hit.broke_shield = broke_shield
 	if _inventory.chill and not hit.died:
 		hit.slow_seconds = Chill.SECONDS
+		_enemies[target.id].slow_seconds = Chill.SECONDS
 	return hit
 
 
@@ -150,6 +165,22 @@ func _block(id: int) -> StrikeReport.Hit:
 	hit.multiplier = _combo.multiplier
 	_combo.register_hit()
 	return hit
+
+
+func _chain(targets: Array[Target], report: StrikeReport) -> void:
+	var struck_ids := {}
+	for hit in report.hits:
+		struck_ids[hit.enemy_id] = not hit.blocked
+	var struck: Dictionary[int, Vector2] = {}
+	var others: Dictionary[int, Vector2] = {}
+	for target in targets:
+		if struck_ids.get(target.id, false):
+			struck[target.id] = target.position
+		elif not struck_ids.has(target.id) and _enemies.has(target.id):
+			others[target.id] = target.position
+	for link in Chain.leaps(struck, others):
+		report.chain_links.append(link)
+		report.hits.append(_hit(link.target_id, Chain.DAMAGE, StrikeReport.Source.CHAIN))
 
 
 func _explode(center: Vector2, targets: Array[Target], report: StrikeReport) -> void:
@@ -167,6 +198,8 @@ func _nearest_first(targets: Array[Target], from: Vector2) -> Array[Target]:
 
 func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit:
 	var enemy := _enemies[id]
+	if enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE):
+		damage = roundi(damage * BRITTLE_FACTOR)
 	enemy.health -= damage
 	var hit := StrikeReport.Hit.new()
 	hit.enemy_id = id
@@ -175,9 +208,13 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	hit.multiplier = _combo.multiplier
 	hit.died = enemy.health <= 0
 	if hit.died:
-		hit.points_awarded = _score.add(enemy.kind.points, _combo.multiplier)
+		hit.points_awarded = _score.add(enemy.kind.points, _combo.multiplier, _score_bonus())
 		_enemies.erase(id)
 		_combo.register_kill()
 	else:
 		_combo.register_hit()
 	return hit
+
+
+func _score_bonus() -> float:
+	return GREED_BONUS if _inventory.has(ItemCatalog.GREEDY_LIGHT) else 1.0

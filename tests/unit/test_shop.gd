@@ -23,9 +23,9 @@ func test_offers_four_different_items() -> void:
 
 
 func test_does_not_offer_owned_items() -> void:
-	inventory.add(ItemCatalog.find(ItemCatalog.MIRROR_SHARD))
-	inventory.add(ItemCatalog.find(ItemCatalog.FORKED_LIGHT))
-	inventory.add(ItemCatalog.find(ItemCatalog.ICE_CORE))
+	var catalog := ItemCatalog.all()
+	for item in catalog.slice(0, catalog.size() - 3):
+		inventory.add(item)
 	var offers := _open().offers
 	assert_eq(offers.size(), 3)
 	for offer in offers:
