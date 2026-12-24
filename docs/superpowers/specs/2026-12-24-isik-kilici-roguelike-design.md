@@ -192,7 +192,7 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
   Genişlik her renk
   basamağında %10, en fazla %30 artar ve vuruş alanını da büyütür.
 - **Tehlike rengi ayrıdır:** Parlak kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
-  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir.
+  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
   ölürse donma bir kez uygulanır.
 - **Rahatlık ayarları:** Sarsıntı ve parlama kapatılabilir ya da azaltılabilir.

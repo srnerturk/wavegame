@@ -1,6 +1,6 @@
 class_name Charger
 extends Enemy
-## Runs up to its prey, warns with a ring, then strikes everything inside it.
+## Runs up to its prey, marks the ground around it, then strikes everything inside it.
 
 enum State { CHASING, WINDING_UP, RECOVERING }
 
@@ -11,11 +11,12 @@ enum State { CHASING, WINDING_UP, RECOVERING }
 var _state := State.CHASING
 var _state_seconds := 0.0
 
-@onready var _warning: Node3D = $Warning
+@onready var _warning: DangerMark = $Warning
 
 
 func _ready() -> void:
 	super()
+	_warning.cover_circle(attack_range)
 	_warning.hide()
 
 
@@ -28,7 +29,7 @@ func _act(delta: float) -> void:
 			else:
 				_approach(delta)
 		State.WINDING_UP:
-			_warning.scale = Vector3.ONE * attack_range * lerpf(0.3, 1.0, minf(_state_seconds / windup_seconds, 1.0))
+			_warning.progress = _state_seconds / windup_seconds
 			if _state_seconds >= windup_seconds:
 				_enter(State.RECOVERING)
 				if _offset_to_prey().length() <= attack_range:

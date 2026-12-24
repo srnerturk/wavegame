@@ -1,4 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
 
 [ext_resource type="Script" path="res://game/hazards/spikes.gd" id="1"]
 
@@ -10,20 +12,6 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2.4, 1, 2.4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
-shading_mode = 0
-albedo_color = Color(1, 0.15, 0.05, 0.45)
-emission_enabled = true
-emission = Color(1, 0.15, 0.05, 1)
-emission_energy_multiplier = 1.5
-transparency = 1
-render_priority = 10
-no_depth_test = true
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_5"]
-material = SubResource("StandardMaterial3D_4")
-size = Vector2(2.4, 2.4)
 
 [node name="Spikes" type="Area3D"]
 collision_layer = 0
@@ -39,9 +27,10 @@ shape = SubResource("BoxShape3D_1")
 script = ExtResource("scenery")
 
 [node name="Warning" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-cast_shadow = 0
-mesh = SubResource("PlaneMesh_5")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+script = ExtResource("danger_mark")
+shape = 1
+size = Vector2(2.4, 2.4)
 
 [node name="Blades" parent="." instance=ExtResource("stakes")]
 script = ExtResource("scenery")

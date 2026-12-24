@@ -32,5 +32,13 @@ func _physics_process(delta: float) -> void:
 @abstract func _show_phase(phase: HazardCycle.Phase) -> void
 
 
+func _mark(warning: DangerMark, phase: HazardCycle.Phase) -> void:
+	warning.visible = phase != HazardCycle.Phase.CLOSED
+	if phase == HazardCycle.Phase.WARNING:
+		warning.fill(warning_seconds)
+	else:
+		warning.fill_up()
+
+
 func _show_harmless() -> void:
 	_show_phase(HazardCycle.Phase.CLOSED)

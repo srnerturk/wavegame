@@ -1,6 +1,6 @@
 # Faz 4A Uygulama Planı: Dark Gothic Görünüm
 
-Durum: tamamlandı ve onaylandı (koşu süresi ve akıcılık sorusu yanıtsız, Faz 4B'de yeniden sorulacak) · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: Görev 1-7 onaylandı, Görev 8 (cila) sürüyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Kutu ve kapsüllerin yerini kendi ortaçağ modellerimizin alması; karanlık bir gotik
 zindanda ışık kılıcının parlaması.
@@ -136,6 +136,20 @@ En riskli iş önce yapılır ve sonunda **durulur**.
   2. Tehlikeleri eskisi kadar çabuk görüyor musun?
   3. Hangi düşmanı diğeriyle karıştırdın?
   4. Kalabalıkta takılma oldu mu? Koşu kaç dakika sürdü?
+
+### Görev 8: Cila
+Oyun sahibinin isteği: arayüz oyunun ruhuna uysun, kırmızı çemberler çiğ durmasın, efektler daha
+profesyonel olsun. Boss bunların hepsini kullanacağı için Faz 4B'den önce yapılır.
+- [x] Uyarılar zemine yanmış rünlü bir mühürdür: alanın tamamı ilk anda görünür, içindeki kor kenara
+      ulaşınca darbe iner. Ölçüler ve süreler değişmez, düşmanlar mührün üstünde durur
+- [x] Arayüz: yakut kalpler, dolan güneş mührü, demir çerçeveler, altın başlıklar; tuşlar yalnızca
+      ilk odada; koşu sonunda eşyaların resimleri
+- [x] Yazı tipi: Grenze Gotisch (OFL); büyük başlıklar süslü, metinler ve eşya adları sade harflerle
+- [ ] Oyun sahibi uyarıları ve arayüzü oynayarak onaylar
+- [ ] Hüzme: içinde enerji akan, ucu alev gibi dağılan bir iz
+- [ ] Vuruş: düşman bir an parlar, ışık darbenin yönüne saçılır
+- [ ] Özel saldırılar: hafif ekran dalgalanması, zeminde sönen iz, daha katmanlı patlama
+- [ ] Ortam: mumlarda kor taneleri, pencerelerden ışık demetleri; düşman kapıları da mühür diline geçer
 
 ## Riskler
 
