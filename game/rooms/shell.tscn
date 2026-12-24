@@ -159,23 +159,23 @@ text = "HARD_DOOR"
 
 [node name="NorthWestCandles" type="OmniLight3D" parent="Decoration"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 2.3, -6.1)
-light_color = Color(1, 0.8, 0.52, 1)
-light_energy = 1.6
-omni_range = 5.0
+light_color = Color(1, 0.7, 0.38, 1)
+light_energy = 3.5
+omni_range = 6.5
 script = ExtResource("candle_light")
 
 [node name="NorthEastCandles" type="OmniLight3D" parent="Decoration"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 2.3, -6.1)
-light_color = Color(1, 0.8, 0.52, 1)
-light_energy = 1.6
-omni_range = 5.0
+light_color = Color(1, 0.7, 0.38, 1)
+light_energy = 3.5
+omni_range = 6.5
 script = ExtResource("candle_light")
 
 [node name="WestCandles" type="OmniLight3D" parent="Decoration"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 2.3, -2.4)
-light_color = Color(1, 0.8, 0.52, 1)
-light_energy = 1.6
-omni_range = 5.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 2.3, 2.4)
+light_color = Color(1, 0.7, 0.38, 1)
+light_energy = 3.5
+omni_range = 6.5
 script = ExtResource("candle_light")
 
 [node name="GreatWindow" type="OmniLight3D" parent="Decoration"]

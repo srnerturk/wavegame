@@ -26,7 +26,7 @@ func _ready() -> void:
 	gravity = Vector3(0.0, -12.0, 0.0)
 	angular_velocity_min = -360.0
 	angular_velocity_max = 360.0
-	scale_amount_curve = _shrinking_curve()
+	scale_amount_curve = shrinking_curve()
 	finished.connect(queue_free)
 	emitting = true
 
@@ -44,7 +44,7 @@ static func _shard_mesh(color: Color) -> Mesh:
 	return mesh
 
 
-static func _shrinking_curve() -> Curve:
+static func shrinking_curve() -> Curve:
 	var curve := Curve.new()
 	curve.add_point(Vector2(0.0, 1.0))
 	curve.add_point(Vector2(1.0, 0.0))
