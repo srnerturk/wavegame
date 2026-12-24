@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/rooms/shell.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/rooms/divider.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/hazards/spikes.tscn" id="4"]
+
+[node name="SplitHall" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Shell" parent="." instance=ExtResource("2")]
+
+[node name="Divider1" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 0)
+
+[node name="Divider2" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0)
+
+[node name="Spikes1" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.4)
+
+[node name="Spikes2" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.4)
+head_start_seconds = 1.8
+
+[node name="Spikes3" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0)
+head_start_seconds = 0.9
+
+[node name="Spikes4" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0)
+head_start_seconds = 0.9

@@ -1,0 +1,31 @@
+class_name Arrow
+extends Threat
+## Flies straight until it meets its prey or a wall.
+
+const SPEED := 12.0
+const HIT_DISTANCE := 0.55
+const WALL_LAYER := 1
+const HEIGHT := 0.6
+
+var direction := Vector2.RIGHT
+
+
+func _ready() -> void:
+	rotation.y = -direction.angle()
+
+
+func _physics_process(delta: float) -> void:
+	var step := Ground.to_world(direction * SPEED * delta)
+	if _distance_to_prey() <= HIT_DISTANCE:
+		struck_prey.emit()
+		queue_free()
+	elif _meets_wall(step):
+		queue_free()
+	else:
+		position += step
+
+
+func _meets_wall(step: Vector3) -> bool:
+	var from := global_position + Vector3.UP * HEIGHT
+	var query := PhysicsRayQueryParameters3D.create(from, from + step, WALL_LAYER)
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()

@@ -1,0 +1,75 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/run/run.gd" id="1"]
+[ext_resource type="Script" path="res://game/run/iso_camera.gd" id="2"]
+[ext_resource type="Script" path="res://game/feedback/camera_shake.gd" id="3"]
+[ext_resource type="Script" path="res://game/feedback/hit_stop.gd" id="4"]
+[ext_resource type="Script" path="res://game/enemies/enemy_spawner.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/hud/run_hud.tscn" id="7"]
+[ext_resource type="Resource" path="res://content/swords/safak.tres" id="8"]
+[ext_resource type="PackedScene" path="res://game/shop/shop_screen.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/hud/run_end_screen.tscn" id="10"]
+[ext_resource type="Script" path="res://game/run/fade.gd" id="11"]
+[ext_resource type="PackedScene" path="res://game/shop/reward_screen.tscn" id="12"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.11, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.52, 0.8, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.9
+glow_bloom = 0.05
+
+[node name="Run" type="Node3D"]
+script = ExtResource("1")
+sword = ExtResource("8")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -20, 0)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("6")]
+
+[node name="EnemySpawner" type="Node3D" parent="." node_paths=PackedStringArray("prey")]
+script = ExtResource("5")
+prey = NodePath("../Player")
+
+[node name="IsoCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+projection = 1
+size = 14.0
+far = 80.0
+script = ExtResource("2")
+target = NodePath("../Player")
+
+[node name="CameraShake" type="Node" parent="IsoCamera"]
+script = ExtResource("3")
+
+[node name="HitStop" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="RunHud" parent="." instance=ExtResource("7")]
+
+[node name="ShopScreen" parent="." instance=ExtResource("9")]
+
+[node name="RewardScreen" parent="." instance=ExtResource("12")]
+
+[node name="RunEndScreen" parent="." instance=ExtResource("10")]
+
+[node name="Fade" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("11")
+
+[node name="Cover" type="ColorRect" parent="Fade"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

@@ -1,0 +1,36 @@
+@abstract
+class_name TimedHazard
+extends Hazard
+## A hazard that warns, opens and closes in a steady rhythm.
+
+@export var warning_seconds := 0.7
+@export var open_seconds := 1.0
+@export var closed_seconds := 2.0
+## Lets neighbouring hazards take turns.
+@export var head_start_seconds := 0.0
+
+var _cycle: HazardCycle
+
+
+func _ready() -> void:
+	_cycle = HazardCycle.new(warning_seconds, open_seconds, closed_seconds)
+	_cycle.tick(head_start_seconds)
+	_show_phase(_cycle.phase)
+
+
+func _physics_process(delta: float) -> void:
+	if _is_shut_down:
+		return
+	var previous := _cycle.phase
+	_cycle.tick(delta)
+	if _cycle.phase != previous:
+		_show_phase(_cycle.phase)
+	if _cycle.phase == HazardCycle.Phase.OPEN:
+		_strike_overlapping(_cycle.try_strike)
+
+
+@abstract func _show_phase(phase: HazardCycle.Phase) -> void
+
+
+func _show_harmless() -> void:
+	_show_phase(HazardCycle.Phase.CLOSED)

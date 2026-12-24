@@ -1,0 +1,99 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/enemies/charger.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
+height = 0.6
+radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.75, 0.9, 0.3, 1)
+diffuse_mode = 3
+specular_mode = 1
+rim_enabled = true
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_3"]
+material = SubResource("StandardMaterial3D_2")
+radius = 0.28
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+shading_mode = 0
+albedo_color = Color(1, 1, 0.9, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_5"]
+material = SubResource("StandardMaterial3D_4")
+radius = 0.078
+height = 0.156
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+shading_mode = 0
+albedo_color = Color(1, 0.15, 0.05, 0.9)
+emission_enabled = true
+emission = Color(1, 0.15, 0.05, 1)
+emission_energy_multiplier = 1.5
+transparency = 1
+render_priority = 10
+no_depth_test = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_7"]
+material = SubResource("StandardMaterial3D_6")
+inner_radius = 0.88
+outer_radius = 1.0
+rings = 32
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.7, 0.35, 1, 0.8)
+
+[sub_resource type="TorusMesh" id="TorusMesh_9"]
+material = SubResource("StandardMaterial3D_8")
+inner_radius = 0.33
+outer_radius = 0.48
+rings = 24
+ring_segments = 4
+
+[node name="Swarmling" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1")
+body_radius = 0.28
+speed = 5.5
+attack_range = 1.0
+windup_seconds = 0.3
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("CylinderShape3D_1")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("CapsuleMesh_3")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0.45, -0.106)
+mesh = SubResource("SphereMesh_5")
+
+[node name="RightEye" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0.45, 0.106)
+mesh = SubResource("SphereMesh_5")
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_7")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_9")
+
+[node name="Navigation" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.7
+target_desired_distance = 0.7
+radius = 0.28

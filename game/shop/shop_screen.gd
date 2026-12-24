@@ -1,0 +1,61 @@
+class_name ShopScreen
+extends CanvasLayer
+## Shows a shop as cards and buys what the player picks.
+
+signal left
+
+const CARD_SCENE := preload("res://game/shop/item_card.tscn")
+
+var _shop: Shop
+var _wallet: Wallet
+var _offer_cards: Dictionary[Shop.Offer, ItemCard] = {}
+var _heart_card: ItemCard
+
+@onready var _cards: HBoxContainer = %Cards
+@onready var _balance: Label = %Balance
+@onready var _leave: Button = %Leave
+
+
+func _ready() -> void:
+	hide()
+	_leave.pressed.connect(_on_leave_pressed)
+
+
+func open(shop: Shop, wallet: Wallet) -> void:
+	_shop = shop
+	_wallet = wallet
+	_offer_cards.clear()
+	for card in _cards.get_children():
+		card.queue_free()
+	for offer in shop.offers:
+		_offer_cards[offer] = _add_card(shop.buy.bind(offer))
+	_heart_card = _add_card(shop.buy_heart)
+	_refresh()
+	show()
+	_leave.grab_focus()
+
+
+func _add_card(purchase: Callable) -> ItemCard:
+	var card: ItemCard = CARD_SCENE.instantiate()
+	card.pressed.connect(_on_card_pressed.bind(purchase))
+	_cards.add_child(card)
+	return card
+
+
+func _on_card_pressed(purchase: Callable) -> void:
+	purchase.call()
+	_refresh()
+	if get_viewport().gui_get_focus_owner() == null:
+		_leave.grab_focus()
+
+
+func _refresh() -> void:
+	_balance.text = tr("SHOP_BALANCE") % _wallet.balance
+	for offer in _offer_cards:
+		_offer_cards[offer].show_offer(offer, _shop.can_buy(offer))
+	_heart_card.show_heart(_shop.can_buy_heart())
+
+
+func _on_leave_pressed() -> void:
+	hide()
+	left.emit()

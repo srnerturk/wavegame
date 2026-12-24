@@ -1,0 +1,212 @@
+extends GutTest
+
+const State := RunSession.State
+const ROOMS := 8
+
+var run: RunSession
+var _next_id := 0
+
+
+func before_each() -> void:
+	run = RunSession.new(Sword.new(4.0, 120.0, 10, 2.5), FakeWalls.none(), ScriptedRandom.new())
+
+
+## Plays the current room: every enemy that comes out is slain at once.
+func _clear_room() -> void:
+	while run.state == State.FIGHTING:
+		for id in run.tick(0.15):
+			_slay(id)
+
+
+func _slay(kind: StringName = EnemyCatalog.RUNNER) -> void:
+	run.strike(
+		Swing.single(Beam.new(4.0, 120.0, 100, false), Vector2.ZERO, Vector2.RIGHT), [_enter(kind)]
+	)
+
+
+func _enter(kind: StringName) -> ArenaSession.Target:
+	_next_id += 1
+	run.add_enemy(_next_id, kind)
+	return ArenaSession.Target.new(_next_id, Vector2(1, 0), 0.4, Vector2.RIGHT)
+
+
+func _go_to_hard_choice() -> void:
+	_go_to_first_shop()
+	run.leave_shop()
+	_clear_room()
+
+
+func _go_to_first_shop() -> void:
+	for i in 3:
+		_clear_room()
+		run.enter_door()
+
+
+func test_starts_fighting_in_the_first_room() -> void:
+	assert_eq(run.state, State.FIGHTING)
+	assert_eq(run.room_number, 1)
+	assert_eq(run.hearts.current, 5)
+
+
+func test_clearing_the_room_opens_the_door() -> void:
+	_clear_room()
+	assert_eq(run.state, State.DOOR_OPEN)
+	run.enter_door()
+	assert_eq(run.state, State.FIGHTING)
+	assert_eq(run.room_number, 2)
+
+
+func test_a_closed_door_leads_nowhere() -> void:
+	run.enter_door()
+	assert_eq(run.room_number, 1)
+
+
+func test_a_shop_follows_the_third_room() -> void:
+	_go_to_first_shop()
+	assert_eq(run.state, State.SHOPPING)
+	assert_eq(run.shop.offers.size(), 4)
+	run.leave_shop()
+	assert_eq(run.state, State.FIGHTING)
+	assert_eq(run.room_number, 4)
+
+
+func test_the_second_shop_is_pricier() -> void:
+	_go_to_first_shop()
+	run.leave_shop()
+	for i in 4:
+		_clear_room()
+		run.enter_door()
+	assert_eq(run.state, State.SHOPPING)
+	var offer := run.shop.offers[0]
+	assert_eq(offer.price, roundi(offer.item.price * 1.5))
+
+
+func test_points_go_to_both_score_and_wallet() -> void:
+	_slay()
+	assert_eq(run.total_score, 30)
+	assert_eq(run.wallet.balance, 30)
+
+
+func test_shopping_does_not_lower_the_score() -> void:
+	_go_to_first_shop()
+	var score := run.total_score
+	assert_true(run.shop.buy(run.shop.offers[0]))
+	assert_eq(run.total_score, score)
+	assert_lt(run.wallet.balance, score)
+
+
+func test_losing_every_heart_ends_the_run_in_defeat() -> void:
+	for i in 5:
+		run.player_was_hit()
+	assert_eq(run.state, State.ENDED)
+	assert_false(run.did_win)
+	assert_eq(run.tick(1.0).size(), 0)
+
+
+func test_leaving_the_last_room_wins() -> void:
+	for i in ROOMS:
+		_clear_room()
+		run.enter_door()
+		if run.state == State.SHOPPING:
+			run.leave_shop()
+	assert_eq(run.state, State.ENDED)
+	assert_true(run.did_win)
+	assert_eq(run.room_number, ROOMS)
+
+
+func test_a_wound_breaks_the_combo() -> void:
+	for i in 5:
+		_slay()
+	assert_eq(run.fight.multiplier, 2)
+	assert_eq(run.player_was_hit(), Hearts.Outcome.HURT)
+	assert_eq(run.fight.multiplier, 1)
+
+
+func test_ward_seal_blocks_the_first_hit_of_every_room() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.WARD_SEAL))
+	_clear_room()
+	run.enter_door()
+	var multiplier := run.fight.multiplier
+	assert_eq(run.player_was_hit(), Hearts.Outcome.BLOCKED)
+	assert_eq(run.fight.multiplier, multiplier)
+	assert_eq(run.player_was_hit(), Hearts.Outcome.HURT)
+	_clear_room()
+	run.enter_door()
+	run.leave_shop()
+	assert_eq(run.player_was_hit(), Hearts.Outcome.BLOCKED)
+
+
+func test_the_combo_waits_while_no_one_is_fighting() -> void:
+	_clear_room()
+	var multiplier := run.fight.multiplier
+	run.tick(60.0)
+	assert_eq(run.fight.multiplier, multiplier)
+
+
+func test_only_the_door_after_the_fourth_room_offers_a_choice() -> void:
+	_clear_room()
+	assert_false(run.offers_hard_door)
+	run.enter_door()
+	_clear_room()
+	run.enter_door()
+	_clear_room()
+	run.enter_door()
+	run.leave_shop()
+	assert_false(run.offers_hard_door, "still fighting")
+	_clear_room()
+	assert_true(run.offers_hard_door)
+
+
+func test_the_hard_room_has_half_again_as_many_enemies_and_a_reward() -> void:
+	_go_to_hard_choice()
+	run.enter_door(true)
+	assert_eq(run.room_budget, 63)
+	_clear_room()
+	run.enter_door()
+	assert_eq(run.state, State.REWARD)
+	assert_eq(run.room_number, 5)
+	run.enter_door()
+	assert_eq(run.state, State.REWARD, "a choice is required")
+	run.choose_reward(0)
+	assert_eq(run.inventory.items.size(), 1)
+	assert_eq(run.state, State.FIGHTING)
+	assert_eq(run.room_number, 6)
+
+
+func test_the_normal_door_has_no_reward() -> void:
+	_go_to_hard_choice()
+	run.enter_door(false)
+	assert_eq(run.room_budget, 42)
+	_clear_room()
+	run.enter_door()
+	assert_eq(run.state, State.FIGHTING)
+
+
+func test_a_hard_door_that_is_not_there_changes_nothing() -> void:
+	_clear_room()
+	run.enter_door(true)
+	assert_eq(run.room_budget, 28)
+
+
+func test_hazards_wound_a_runner_but_a_bomber_slays_it() -> void:
+	var wounded := _enter(EnemyCatalog.RUNNER).id
+	assert_false(run.hazard_struck([wounded]).hits[0].died)
+	assert_true(run.hazard_struck([wounded]).hits[0].died)
+	assert_true(run.bomber_struck([_enter(EnemyCatalog.RUNNER).id]).hits[0].died)
+
+
+func test_kills_without_the_sword_pay_and_clear_the_room() -> void:
+	while run.state == State.FIGHTING:
+		for id in run.tick(0.15):
+			run.bomber_struck([_enter(id).id])
+	assert_eq(run.state, State.DOOR_OPEN)
+	assert_eq(run.wallet.balance, run.total_score)
+	assert_gt(run.total_score, 0)
+
+
+func test_an_enemy_that_destroys_itself_pays_nothing_but_counts_as_gone() -> void:
+	while run.state == State.FIGHTING:
+		for id in run.tick(0.15):
+			run.enemy_expired(_enter(id).id)
+	assert_eq(run.state, State.DOOR_OPEN)
+	assert_eq(run.total_score, 0)

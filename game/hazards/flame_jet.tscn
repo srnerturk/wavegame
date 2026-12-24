@@ -1,0 +1,90 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/hazards/flame_jet.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(5, 1, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.2, 0.18, 0.28, 1)
+diffuse_mode = 3
+specular_mode = 1
+rim_enabled = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = SubResource("StandardMaterial3D_2")
+size = Vector3(0.4, 0.7, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+shading_mode = 0
+albedo_color = Color(1, 0.15, 0.05, 0.4)
+emission_enabled = true
+emission = Color(1, 0.15, 0.05, 1)
+emission_energy_multiplier = 1.5
+transparency = 1
+render_priority = 10
+no_depth_test = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_5"]
+material = SubResource("StandardMaterial3D_4")
+size = Vector2(5, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.08, 0.8)
+emission_enabled = true
+emission = Color(1, 0.45, 0.08, 1)
+emission_energy_multiplier = 2.0
+transparency = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_7"]
+material = SubResource("StandardMaterial3D_6")
+radius = 0.22
+height = 0.44
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Curve" id="Curve_8"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="FlameJet" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1")
+open_seconds = 1.5
+
+[node name="Zone" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.5, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Nozzle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_5")
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.6, 0)
+mesh = SubResource("SphereMesh_7")
+scale_amount_curve = SubResource("Curve_8")
+cast_shadow = 0
+amount = 60
+lifetime = 0.45
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(1, 0, 0)
+spread = 6.0
+gravity = Vector3(0, 1, 0)
+initial_velocity_min = 9.0
+initial_velocity_max = 11.0
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1, 0)
+light_color = Color(1, 0.45, 0.08, 1)
+light_energy = 3.0
+omni_range = 5.0

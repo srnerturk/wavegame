@@ -1,0 +1,144 @@
+@abstract
+class_name Enemy
+extends CharacterBody3D
+## What every enemy shares: emerging, finding a way to its prey, being pushed and slowed.
+## Subclasses decide how to attack.
+
+signal struck_prey
+## Something dangerous that now lives on its own, like an arrow.
+signal threat_released(threat: Threat)
+
+const EMERGE_SECONDS := 0.4
+const REPATH_SECONDS := 0.2
+const KNOCKBACK_DISTANCE := 0.5
+## Below this share of its speed an enemy counts as stuck behind another one.
+const BLOCKED_SPEED_SHARE := 0.3
+const DETOUR_DEGREES := 70.0
+const CHILLED_TINT := Color(0.35, 0.75, 1.0, 0.55)
+const INSTANT_TURN := 0.0
+
+@export var speed := 4.0
+@export var body_radius := 0.4
+## Zero turns at once.
+@export var turn_degrees_per_second := INSTANT_TURN
+
+var prey: Node3D
+var facing := Vector2.RIGHT
+
+var _emerging_seconds := 0.0
+var _slow_seconds := 0.0
+## Starts at a random point so a crowd does not look for its path in the same frame.
+var _seconds_until_repath := randf() * REPATH_SECONDS
+var _is_blocked := false
+## Which way this enemy steps around others, so that a crowd surrounds its prey.
+var _detour_side := 1.0 if randf() < 0.5 else -1.0
+var _tint := StandardMaterial3D.new()
+
+@onready var _body: Node3D = $Body
+@onready var _portal: Node3D = $Portal
+@onready var _navigation: NavigationAgent3D = $Navigation
+
+
+func _ready() -> void:
+	_navigation.target_position = prey.global_position
+	_body.scale = Vector3.ONE * 0.01
+	facing = _offset_to_prey().normalized()
+	_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+func _physics_process(delta: float) -> void:
+	if _emerging_seconds < EMERGE_SECONDS:
+		_emerge(delta)
+		return
+	_update_slow(delta)
+	_act(delta)
+	_body.rotation.y = -facing.angle()
+
+
+## One step of this enemy's own behaviour.
+@abstract func _act(delta: float) -> void
+
+
+func knock_back(direction: Vector2) -> void:
+	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
+
+
+func slow(seconds: float) -> void:
+	_slow_seconds = seconds
+	_set_tint(CHILLED_TINT)
+
+
+## The shield is gone for good. Only bearers have one to lose.
+func lose_shield() -> void:
+	var shield := get_node_or_null("Body/Shield")
+	if shield:
+		shield.queue_free()
+
+
+func _emerge(delta: float) -> void:
+	_emerging_seconds += delta
+	_body.scale = Vector3.ONE * clampf(_emerging_seconds / EMERGE_SECONDS, 0.01, 1.0)
+	_body.rotation.y = -facing.angle()
+	_portal.visible = _emerging_seconds < EMERGE_SECONDS
+
+
+func _update_slow(delta: float) -> void:
+	if _slow_seconds <= 0.0:
+		return
+	_slow_seconds -= delta
+	if _slow_seconds <= 0.0:
+		_clear_tint()
+
+
+func _approach(delta: float) -> void:
+	var heading := _find_heading(delta)
+	_turn_towards(_offset_to_prey() if turn_degrees_per_second > 0.0 else heading, delta)
+	if _is_blocked:
+		heading = heading.rotated(deg_to_rad(DETOUR_DEGREES) * _detour_side)
+	_walk(heading)
+	_is_blocked = get_real_velocity().length() < velocity.length() * BLOCKED_SPEED_SHARE
+
+
+func _walk(heading: Vector2) -> void:
+	velocity = Ground.to_world(heading * speed * (Chill.SPEED_FACTOR if _slow_seconds > 0.0 else 1.0))
+	move_and_slide()
+
+
+func _turn_towards(direction: Vector2, delta: float) -> void:
+	if direction.is_zero_approx():
+		return
+	var turn := facing.angle_to(direction)
+	if turn_degrees_per_second > INSTANT_TURN:
+		var most := deg_to_rad(turn_degrees_per_second) * delta
+		turn = clampf(turn, -most, most)
+	facing = facing.rotated(turn)
+
+
+## Falls back to a straight line until the path is ready.
+func _find_heading(delta: float) -> Vector2:
+	_seconds_until_repath -= delta
+	if _seconds_until_repath <= 0.0:
+		_seconds_until_repath = REPATH_SECONDS
+		_navigation.target_position = prey.global_position
+	var waypoint := Ground.to_plane(_navigation.get_next_path_position() - global_position)
+	var direction := _offset_to_prey() if waypoint.length() < 0.05 else waypoint
+	return direction.normalized()
+
+
+func _offset_to_prey() -> Vector2:
+	return Ground.to_plane(prey.global_position - global_position)
+
+
+func _set_tint(color: Color) -> void:
+	_tint.albedo_color = color
+	_overlay(_tint)
+
+
+func _clear_tint() -> void:
+	_overlay(null)
+
+
+func _overlay(material: Material) -> void:
+	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = material

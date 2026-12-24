@@ -1,0 +1,35 @@
+keys,tr
+ITEM_MIRROR_SHARD,Ayna Kırığı
+ITEM_MIRROR_SHARD_EFFECT,Hüzmen duvardan bir kez seker
+ITEM_FORKED_LIGHT,Çatal Işık
+ITEM_FORKED_LIGHT_EFFECT,İki yanına yarım hasarlı hüzme eklenir
+ITEM_EMBER_SEED,Kor Tohumu
+ITEM_EMBER_SEED_EFFECT,Kestiğin düşman patlar ve çevresini yakar
+ITEM_LONG_HORIZON,Uzun Ufuk
+ITEM_LONG_HORIZON_EFFECT,Hüzmenin menzili %30 artar
+ITEM_WARD_SEAL,Kalkan Mührü
+ITEM_WARD_SEAL_EFFECT,Her odada ilk hasar engellenir
+HEART,Kalp
+HEART_EFFECT,Bir kalbini yeniler
+SHOP_TITLE,Dükkân
+SHOP_LEAVE,Yola devam
+SHOP_SOLD,Alındı
+SHOP_BALANCE,Cüzdan: %d
+ROOM_NUMBER,Oda %d / %d
+WALLET,Cüzdan %d
+CONTROLS,WASD hareket   Fare nişan   Sol tık kes   Boşluk atıl   R baştan
+DOOR_OPEN,Kapı açıldı!
+RUN_WON,Koşu tamamlandı!
+RUN_LOST,Yenildin
+RUN_SCORE,Skor: %d
+RUN_ROOM,Ulaşılan oda: %d
+RUN_ITEMS,Eşyalar: %s
+RUN_NO_ITEMS,Eşyalar: yok
+RETRY,Tekrar
+ITEM_ICE_CORE,Buz Özü
+ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar
+HARD_DOOR,ZOR: bedava eşya
+REWARD_TITLE,Ödülünü seç
+REWARD_FREE,Bedava
+REWARD_POINTS,Puan
+REWARD_POINTS_EFFECT,Cüzdanına puan eklenir
