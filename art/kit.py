@@ -44,6 +44,15 @@ PALETTE = {
     "ember": ("glow", (1.0, 0.28, 0.04)),
     "eye_yellow": ("glow", (0.9, 0.62, 0.08)),
     "eye_ghost": ("glow", (0.35, 0.8, 0.3)),
+    "stone": ("matte", (0.085, 0.095, 0.15)),
+    "stone_pale": ("matte", (0.15, 0.165, 0.24)),
+    "slab": ("matte", (0.052, 0.058, 0.092)),
+    "wine_dark": ("matte", (0.10, 0.008, 0.018)),
+    "wax": ("matte", (0.50, 0.44, 0.31)),
+    "candle": ("glow", (0.95, 0.72, 0.36)),
+    "glass_violet": ("glow", (0.07, 0.02, 0.18)),
+    "glass_blue": ("glow", (0.018, 0.05, 0.19)),
+    "glass_pale": ("glow", (0.10, 0.11, 0.21)),
     "light": ("glow", (0.25, 0.85, 1.0)),
     "sunlight": ("glow", (1.0, 0.72, 0.25)),
 }
@@ -57,6 +66,10 @@ def start():
     bpy.context.scene.render.fps = FPS
     _parts.clear()
     on(None)
+
+
+def parts():
+    return _parts
 
 
 def on(bone):

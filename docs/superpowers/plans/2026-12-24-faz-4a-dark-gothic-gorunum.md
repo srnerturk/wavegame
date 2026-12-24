@@ -1,6 +1,6 @@
 # Faz 4A Uygulama Planı: Dark Gothic Görünüm
 
-Durum: onaylandı, Görev 1 beğenildi; Görev 2 ve 3 kodlandı · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: onaylandı, Görev 1 beğenildi; Görev 2, 3 ve 4 kodlandı · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Kutu ve kapsüllerin yerini kendi ortaçağ modellerimizin alması; karanlık bir gotik
 zindanda ışık kılıcının parlaması.
@@ -111,10 +111,10 @@ En riskli iş önce yapılır ve sonunda **durulur**.
 - [x] Altısı yan yana, oyun kamerası açısından çekilen resimde ayırt edilir
 
 ### Görev 4: Gotik zindan
-- [ ] Duvar, zemin, kapı, zor oda kapısı, sütun ve bölme modelleri; 10 oda düzeni aynı kalır
-- [ ] Vitray, mum, meşale, zincir, gargoyl ve sis; dükkân ve ödül ekranları aynı havada
-- [ ] Tuzaklar: demir kazıklar, alev püskürten gargoyl başı, zincirli ateş çubuğu
-- [ ] Uyarı renkleri tabloya uyar; süsler hiçbir uyarıyı örtmez
+- [x] Duvar, zemin, kapı, zor oda kapısı, sütun ve bölme modelleri; 10 oda düzeni aynı kalır
+- [x] Vitray, mum, meşale, zincir, gargoyl ve sis; dükkân ve ödül ekranları aynı havada
+- [x] Tuzaklar: demir kazıklar, alev püskürten gargoyl başı, zincirli ateş çubuğu
+- [x] Uyarı renkleri tabloya uyar; süsler hiçbir uyarıyı örtmez
 
 ### Görev 5: Kılıçlar ve eşyalar
 - [x] Üç kılıç modeli şövalyenin elinde (Görev 1'e alındı)

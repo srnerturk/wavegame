@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
-[ $# -gt 0 ] || set -- characters/*.py items/*.py
+[ $# -gt 0 ] || set -- characters/*.py dungeon/*.py items/*.py
 for script in "$@"; do
 	"$BLENDER" --background --factory-startup --python-exit-code 1 --python "$script" 2>&1 |
 		grep -E "^MODEL|Error|^  File \"|^    [a-z]" || { echo "failed: $script"; exit 1; }

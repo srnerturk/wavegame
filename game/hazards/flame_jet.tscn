@@ -2,18 +2,12 @@
 
 [ext_resource type="Script" path="res://game/hazards/flame_jet.gd" id="1"]
 
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+
+[ext_resource type="PackedScene" path="res://content/models/dungeon/fire_gargoyle.glb" id="fire_gargoyle"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(5, 1, 1.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
-albedo_color = Color(0.2, 0.18, 0.28, 1)
-diffuse_mode = 3
-specular_mode = 1
-rim_enabled = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-material = SubResource("StandardMaterial3D_2")
-size = Vector3(0.4, 0.7, 0.9)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
 shading_mode = 0
@@ -59,9 +53,8 @@ open_seconds = 1.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.5, 0)
 shape = SubResource("BoxShape3D_1")
 
-[node name="Nozzle" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-mesh = SubResource("BoxMesh_3")
+[node name="Gargoyle" parent="." instance=ExtResource("fire_gargoyle")]
+script = ExtResource("scenery")
 
 [node name="Warning" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.05, 0)
