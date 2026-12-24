@@ -1,0 +1,62 @@
+# Yol haritası
+
+Durum: sıra ve kapsam oyun sahibiyle kararlaştırıldı · Güncelleme: 2026-12-24
+
+Her aşama oynanabilir bir sürümle biter ve başlamadan önce kendi planı yazılıp onaylanır.
+"Bölüm" bir haritadır: 8 oda ve 1 boss. Eski planlardaki "Faz" sözcüğüyle karışmasın diye bu ad seçildi.
+
+## Bitenler
+Bölüm 1 baştan sona oynanır: 3 kılıç ve özel saldırıları, 15 eşya, 2 büyü, 6 düşman, 10 oda düzeni,
+Kor Golemi, sesler ve müzik, gotik görünüm, altın ekonomisi, beklemeli atılma.
+
+## Aşama 1: Kalıcı ilerleme
+- [ ] Hedefler yeni kılıç ve eşya açar
+- [ ] Kayıt: açılanlar, hedef ilerlemesi, en yüksek skor. Bölümleri de taşıyacak biçimde kurulur
+- [ ] Koşu sonunda açılanlar ve en yakın hedefler görünür
+- [ ] 8. odaya ikinci zor kapı
+
+Ayrıntı: `2026-12-24-faz-4b-boss-ve-kalici-cesitlilik.md`, Görev 2-5
+
+## Aşama 2: Dövüşe çeşitlilik
+- [ ] Kusursuz kaçış
+- [ ] Seçkin düşmanlar
+- [ ] Buza ve ateşe dayanıklı düşmanlar; dayanıklılık modelden okunur
+- [ ] Element tepkimeleri: büyüler eşyalarla birleşir
+- [ ] Lanetli sandık: ödül verir, odayı zorlaştırır
+
+Ayrıntı: `2026-12-24-faz-4c-denge-ve-buyuler.md`, Görev 3-4. Son iki madde orada yok, plan ister.
+
+## Aşama 3: Menüler
+- [ ] Ana menü: Başla, Ayarlar, Nasıl Oynanır, Çıkış
+- [ ] Türkçe ve İngilizce; seçim kaydedilir
+- [ ] Duraklatma, ses seviyeleri, sarsıntı ve parlamayı azaltma
+
+## Aşama 4: Bölüm 2
+- [ ] Deneme odası: büyük, merdivenli, iki katlı tek oda. Beğenilirse kalanı yapılır
+- [ ] Menüde bölüm seçimi; Bölüm 2 kilitliyken nasıl açılacağı görünür
+- [ ] Bölüm kavramı: her bölümün kendi odaları, düşmanları, bütçeleri, boss'u, görünümü ve müziği
+- [ ] Yeni harita görünümü ve 8 oda
+- [ ] Yeni düşmanlar; en az biri yükseklik farkını kullanır
+- [ ] Yeni boss
+- [ ] Bölüm 2'nin sesleri ve müziği (ücretli, önce fiyat)
+
+Merdivenin bedeli: kurallar bugün düz bir zeminde çalışır, düşmanların yüksekliği kilitlidir ve
+hüzme, büyü, uyarı işareti ile nişan sıfır yükseklikte çizilir. Bu yüzden önce deneme odası yapılır.
+
+Öneri: yükseklik görünüşü ve yolu değiştirsin, isabeti değiştirmesin; merdiven ve basamaklar
+düşmanları dar geçitlere toplasın. Yüksekliğin isabeti de değiştirmesi bütün kılıçları,
+büyüleri ve dengeyi yeniden ele almayı gerektirir.
+
+## Aşama 5: Son cila ve yayın
+- [ ] Boss ve büyülere özel sesler (ücretli, önce fiyat)
+- [ ] 10-15 saniyelik sinematikler: açılış, boss girişleri, Bölüm 2 açılışı, son. Oyunun kendi modelleriyle, geçilebilir
+- [ ] Zorluk seviyeleri ve iki bölümün son dengesi
+- [ ] Ses ve müzik servislerinin ticari koşulları
+- [ ] Oyunun adı ve yayın yeri
+- [ ] Windows ve macOS paketleri
+
+## Kararlar
+- Bölüm 2 ayrı başlanır: Kor Golemi yenilince açılır ve menüden seçilir. Bir koşu yaklaşık 10 dakika kalır.
+
+## Açık kararlar
+- Merdivenler isabeti de değiştirsin mi? Öneri: hayır. Deneme odasından önce kararlaştırılır.
