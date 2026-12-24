@@ -5,6 +5,7 @@ const SHADERS := [
 	"res://game/characters/toon.gdshader",
 	"res://game/feedback/dissolve.gdshader",
 	"res://game/feedback/beam.gdshader",
+	"res://game/feedback/danger_mark.gdshader",
 	"res://game/feedback/star.gdshader",
 	"res://game/feedback/specials/pillar.gdshader",
 	"res://game/feedback/specials/sigil.gdshader",

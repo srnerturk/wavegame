@@ -8,12 +8,13 @@ const BURNING_SECONDS := 2.0
 
 var _seconds := 0.0
 
-@onready var _warning: Node3D = $Warning
+@onready var _warning: DangerMark = $Warning
 @onready var _flames: CPUParticles3D = $Flames
 @onready var _light: OmniLight3D = $Light
 
 
 func _ready() -> void:
+	_warning.cover_circle(RADIUS)
 	_flames.emitting = false
 	_light.hide()
 
@@ -21,9 +22,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_seconds += delta
 	if _seconds < WARNING_SECONDS:
-		_warning.scale = Vector3.ONE * RADIUS * lerpf(0.3, 1.0, _seconds / WARNING_SECONDS)
+		_warning.progress = _seconds / WARNING_SECONDS
 		return
-	_warning.scale = Vector3.ONE * RADIUS
+	_warning.progress = 1.0
 	_flames.emitting = true
 	_light.show()
 	if _distance_to_prey() <= RADIUS:

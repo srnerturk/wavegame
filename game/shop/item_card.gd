@@ -15,9 +15,13 @@ static func name_key(item: Item) -> String:
 	return "ITEM_" + String(item.id).to_upper()
 
 
+static func picture_of(id: StringName) -> Texture2D:
+	return load(PICTURE_PATH % id)
+
+
 func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
 	var key := name_key(offer.item)
-	_picture_of(offer.item.id)
+	_picture.texture = picture_of(offer.item.id)
 	_show(key, key + "_EFFECT", "SHOP_SOLD" if offer.is_sold else str(offer.price), can_buy)
 
 
@@ -25,10 +29,10 @@ func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
 func show_reward(item: Item) -> void:
 	if item:
 		var key := name_key(item)
-		_picture_of(item.id)
+		_picture.texture = picture_of(item.id)
 		_show(key, key + "_EFFECT", "REWARD_FREE", true)
 	else:
-		_picture_of(&"points")
+		_picture.texture = picture_of(&"points")
 		_show("REWARD_POINTS", "REWARD_POINTS_EFFECT", str(Reward.CONSOLATION_POINTS), true)
 
 
@@ -42,12 +46,8 @@ func show_sword(sword: SwordResource) -> void:
 
 
 func show_heart(can_buy: bool) -> void:
-	_picture_of(&"heart")
+	_picture.texture = picture_of(&"heart")
 	_show("HEART", "HEART_EFFECT", str(Shop.HEART_PRICE), can_buy)
-
-
-func _picture_of(id: StringName) -> void:
-	_picture.texture = load(PICTURE_PATH % id)
 
 
 func _show(title: String, effect: String, price: String, can_buy: bool) -> void:

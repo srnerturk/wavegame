@@ -16,15 +16,12 @@ SHOP_LEAVE,Yola devam
 SHOP_SOLD,Alındı
 SHOP_BALANCE,Cüzdan: %d
 ROOM_NUMBER,Oda %d / %d
-WALLET,Cüzdan %d
 CONTROLS,WASD hareket   Fare nişan   Sol tık kes   Sağ tık özel   Boşluk atıl   R baştan
 DOOR_OPEN,Kapı açıldı!
 RUN_WON,Koşu tamamlandı!
 RUN_LOST,Yenildin
 RUN_SCORE,Skor: %d
 RUN_ROOM,Ulaşılan oda: %d
-RUN_ITEMS,Eşyalar: %s
-RUN_NO_ITEMS,Eşyalar: yok
 RETRY,Tekrar
 ITEM_ICE_CORE,Buz Özü
 ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar
@@ -62,5 +59,4 @@ SWORD_HAMMER,Güneş Çekici
 SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur
 SWORD_HAMMER_SPECIAL,Güneş Düşüşü
 CHANGE_SWORD,Kılıç değiştir
-SPECIAL_CHARGING,Özel saldırı
-SPECIAL_READY,ÖZEL SALDIRI HAZIR: sağ tık
+SPECIAL_READY,Özel saldırı hazır: sağ tık

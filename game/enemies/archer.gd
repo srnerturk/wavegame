@@ -10,7 +10,7 @@ const ARROW_SCENE := preload("res://game/enemies/arrow.tscn")
 var _aim_seconds := 0.0
 var _reload_seconds := 0.0
 
-@onready var _line: Node3D = $Body/AimLine
+@onready var _line: DangerMark = $Body/AimLine
 
 
 func _ready() -> void:
@@ -24,12 +24,14 @@ func _act(delta: float) -> void:
 		_aim(delta)
 	elif _take_position(delta) and _reload_seconds == 0.0:
 		_aim_seconds = AIM_SECONDS
+		_line.progress = 0.0
 		_line.show()
 		_body.play(ATTACK)
 
 
 func _aim(delta: float) -> void:
 	_aim_seconds -= delta
+	_line.progress = 1.0 - _aim_seconds / AIM_SECONDS
 	if _aim_seconds > LOCKED_SECONDS:
 		_turn_towards(_offset_to_prey(), delta)
 	if _aim_seconds <= 0.0:

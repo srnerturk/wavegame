@@ -1,47 +1,44 @@
 class_name HeartsHud
-extends Control
-## Draws the player's hearts. A lost heart pops before it goes dark.
+extends HBoxContainer
+## The player's hearts: rubies in gold. A lost one leaves its setting cracked and empty.
 
-const SIZE := 26.0
-const SPACING := 66.0
-const FULL := Color(1.0, 0.35, 0.5)
-const EMPTY := Color(0.2, 0.2, 0.3)
+const RUBY := preload("res://content/interface/ruby.png")
+const LOST := preload("res://content/interface/ruby_lost.png")
+const SIZE := 68.0
+const POP_SCALE := 1.6
 const POP_SECONDS := 0.35
 
 var _current := 0
-var _maximum := 0
-var _pop := 0.0
 
 
 func show_hearts(current: int, maximum: int) -> void:
-	if current == _current and maximum == _maximum:
+	if current == _current and maximum == get_child_count():
 		return
-	if current < _current:
-		_pop = 1.0
-		create_tween().tween_method(_set_pop, 1.0, 0.0, POP_SECONDS)
+	while get_child_count() < maximum:
+		add_child(_make_heart())
+	while get_child_count() > maximum:
+		var extra := get_child(-1)
+		remove_child(extra)
+		extra.queue_free()
+	for i in maximum:
+		(get_child(i) as TextureRect).texture = RUBY if i < current else LOST
+	if current < _current and current < maximum:
+		_pop(get_child(current) as TextureRect)
 	_current = current
-	_maximum = maximum
-	queue_redraw()
 
 
-func _draw() -> void:
-	for i in _maximum:
-		var center := Vector2(SIZE + i * SPACING, SIZE)
-		_draw_heart(center, SIZE, FULL if i < _current else EMPTY)
-		if i == _current and _pop > 0.0:
-			_draw_heart(center, SIZE * (2.0 - _pop), Color(1, 1, 1, _pop))
+func _make_heart() -> TextureRect:
+	var heart := TextureRect.new()
+	heart.custom_minimum_size = Vector2.ONE * SIZE
+	heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	heart.pivot_offset = heart.custom_minimum_size / 2.0
+	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return heart
 
 
-func _set_pop(value: float) -> void:
-	_pop = value
-	queue_redraw()
-
-
-func _draw_heart(center: Vector2, heart_size: float, color: Color) -> void:
-	var points := PackedVector2Array()
-	for i in 32:
-		var t := TAU * i / 32.0
-		var x := 16.0 * pow(sin(t), 3.0)
-		var y := 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
-		points.append(center + Vector2(x, -y) * heart_size / 16.0)
-	draw_colored_polygon(points, color)
+func _pop(heart: TextureRect) -> void:
+	heart.scale = Vector2.ONE * POP_SCALE
+	heart.modulate = Color(2.0, 1.4, 1.4)
+	var tween := heart.create_tween().set_parallel()
+	tween.tween_property(heart, "scale", Vector2.ONE, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(heart, "modulate", Color.WHITE, POP_SECONDS)
