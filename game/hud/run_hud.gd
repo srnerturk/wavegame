@@ -22,6 +22,7 @@ var _shown_multiplier := 1
 @onready var _help: Label = $Help
 @onready var _special: SpecialSeal = $Special
 @onready var _special_hint: Label = $SpecialHint
+@onready var _spell: SpellSeal = $Spell
 @onready var _title: Label = $Title
 
 
@@ -37,6 +38,7 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_boss.show_boss(run.fight.boss)
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
+	_spell.show_spell(run.spells)
 	_special_hint.visible = run.is_special_ready
 	_help.visible = run.room_number == 1
 	_show_combo(run.fight.multiplier, run.fight.combo_time_left_ratio, combo_color)

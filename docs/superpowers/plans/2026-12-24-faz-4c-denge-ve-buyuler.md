@@ -9,17 +9,17 @@ Faz 4B'nin hedefleri ve kaydı bundan sonra gelir, çünkü açılacak içeriği
 daha basitti, ama oyuncu ne zaman kullanacağına karar veremezdi.
 
 ## Görev 1: Ekonomi, çekiç, işaretler
-- [ ] Skor ve altın ayrılır. Altın = taban puan x kombo payı; pay x1 komboda 1, x10 komboda 2
-- [ ] Dükkânda satılmamış eşyalar altınla yenilenir: 500, her yenilemede iki katı
-- [ ] Genişlik artışı patlamada alanı büyütür, yarıçapı değil. Çekiç: menzil 3,2, hasar 20, saniyede 0,9
-- [ ] Şerit işaretleri çerçevesizdir: gidiş yönüne akan kor çizgileri ve ok uçları
+- [x] Skor ve altın ayrılır. Altın = taban puan x kombo payı; pay x1 komboda 1, x10 komboda 2
+- [x] Dükkânda satılmamış eşyalar altınla yenilenir: 500, her yenilemede iki katı
+- [x] Genişlik artışı patlamada alanı büyütür, yarıçapı değil. Çekiç: menzil 3,2, hasar 20, saniyede 0,9
+- [x] Şerit işaretleri çerçevesizdir: gidiş yönüne akan kor çizgileri ve ok uçları
 
 ## Görev 2: Büyüler
-- [ ] 2. odadan sonra iki büyüden biri bedava seçilir. Q ile kullanılır, 12 saniyede dolar
-- [ ] **Buz Dalgası:** 5 m çevre 3 sn donar. Donmuş düşman ilk vuruşta kırılır ve ölür. Boss donmaz
-- [ ] **Alev Dalgası:** Öndeki 90° ve 6,5 m tutuşur; 4 sn boyunca yarım saniyede 2 hasar alır. Ateş
+- [x] 2. odadan sonra iki büyüden biri bedava seçilir. Q ile kullanılır, 12 saniyede dolar
+- [x] **Buz Dalgası:** 5 m çevre 3 sn donar. Donmuş düşman ilk vuruşta kırılır ve ölür. Boss donmaz
+- [x] **Alev Dalgası:** Öndeki 90° ve 6,5 m tutuşur; 4 sn boyunca yarım saniyede 2 hasar alır. Ateş
   1,2 m yakındakine bir kez bulaşır. Boss dört kat yanar
-- [ ] Oyuncunun ateşi soluk altın rengidir; turuncu yalnızca oyuncuya zarar veren ateştir
+- [x] Oyuncunun ateşi soluk altın rengidir; turuncu yalnızca oyuncuya zarar veren ateştir
 - [ ] **Durulur.** Oyun sahibi üç kılıçla ve iki büyüyle oynar
 
 ## Görev 3: Kusursuz kaçış ve seçkin düşmanlar
@@ -29,3 +29,9 @@ daha basitti, ama oyuncu ne zaman kullanacağına karar veremezdi.
 ## Görev 4: Dayanıklı düşmanlar (oyun sahibinin fikri)
 - [ ] Buza dayanıklı düşman donmaz, ateşten iki kat etkilenir; ateşe dayanıklının tersi geçerlidir
 - [ ] Dayanıklılık modelin kendisinden okunur: buz kristalli ya da kor zırhlı gövde, yalnızca renk değil
+
+## Sonraki iş listesi (oyun sahibinin istekleri, ayrı plan yazılacak)
+- [ ] **Ana menü:** oyun açılınca Başla, Ayarlar, Nasıl Oynanır ve Çıkış
+- [ ] **Ayarlar:** Türkçe ve İngilizce dil seçeneği; seçim kaydedilir. Bütün metinler iki dilde olur
+- [ ] **Nasıl Oynanır:** tuşlar, uyarı işaretleri, kombo, özel saldırı ve büyüler
+- Oyunun geri kalanından bağımsız olduğu için bir alt ajana verilebilir

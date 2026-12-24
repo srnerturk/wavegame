@@ -80,14 +80,14 @@ func test_a_line_grows_wider_not_longer() -> void:
 	assert_eq(beams[2].damage, 21)
 
 
-func test_a_burst_grows_in_radius() -> void:
+func test_a_burst_grows_in_area() -> void:
 	series = SwingSeries.new(TestSwords.hammer())
 	var beams: Array[Beam] = []
 	for i in 3:
 		beams.append(series.try_swing(LOWEST_TIER))
 		series.tick(1.0)
 	assert_almost_eq(beams[0].reach, 3.5, 0.001)
-	assert_almost_eq(beams[2].reach, 5.25, 0.001)
+	assert_almost_eq(beams[2].reach, 3.5 * sqrt(1.5), 0.001)
 	assert_eq(beams[2].damage, 36)
 	assert_true(beams[2].is_finisher, "a slow sword still reaches its finisher")
 

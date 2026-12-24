@@ -36,6 +36,12 @@ func show_reward(item: Item) -> void:
 		_show("REWARD_POINTS", "REWARD_POINTS_EFFECT", str(Reward.CONSOLATION_POINTS), true)
 
 
+func show_spell(spell: Spell) -> void:
+	var key := "SPELL_" + String(spell.id).to_upper()
+	_picture.texture = picture_of(spell.id)
+	_show(key, key + "_EFFECT", "SPELL_KEY", true)
+
+
 func show_sword(sword: SwordResource) -> void:
 	var key := "SWORD_" + String(sword.id).to_upper()
 	_show(key, key + "_STYLE", key + "_SPECIAL", true)

@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 signal slash_requested
 signal special_requested
+signal spell_requested
 ## One step of a dash, on the ground plane.
 signal dashed(from: Vector2, to: Vector2)
 signal dash_started
@@ -53,6 +54,8 @@ func _physics_process(delta: float) -> void:
 	_update_slash(delta)
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
+	if Input.is_action_just_pressed("spell"):
+		spell_requested.emit()
 	_body.rotation.y = -aim.angle()
 	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
 

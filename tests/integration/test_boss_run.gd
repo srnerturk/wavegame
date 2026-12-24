@@ -51,6 +51,9 @@ func test_its_roar_brings_guards_into_the_room() -> void:
 
 
 func test_a_crushing_blow_takes_two_hearts() -> void:
+	# The random items may bring a ward that takes the first blow.
+	if run._session.inventory.grants_shield:
+		run._session.hearts.take_hit()
 	var hearts := run._session.hearts.current
 	golem.prey_crushed.emit()
 	assert_eq(run._session.hearts.current, hearts - RunSession.HEAVY_HIT_HEARTS)

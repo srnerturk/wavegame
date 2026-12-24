@@ -14,7 +14,8 @@ HEART_EFFECT,Bir kalbini yeniler
 SHOP_TITLE,Dükkân
 SHOP_LEAVE,Yola devam
 SHOP_SOLD,Alındı
-SHOP_BALANCE,Cüzdan: %d
+SHOP_BALANCE,Altın: %d
+SHOP_REROLL,Yenile (%d altın)
 ROOM_NUMBER,Oda %d / %d
 CONTROLS,WASD hareket   Fare nişan   Sol tık kes   Sağ tık özel   Boşluk atıl   R baştan
 DOOR_OPEN,Kapı açıldı!
@@ -28,8 +29,8 @@ ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar
 HARD_DOOR,ZOR: bedava eşya
 REWARD_TITLE,Ödülünü seç
 REWARD_FREE,Bedava
-REWARD_POINTS,Puan
-REWARD_POINTS_EFFECT,Cüzdanına puan eklenir
+REWARD_POINTS,Altın
+REWARD_POINTS_EFFECT,Kesene altın eklenir
 ITEM_WIND_BOOTS,Rüzgâr Çizmesi
 ITEM_WIND_BOOTS_EFFECT,Daha sık atılırsın
 ITEM_LIGHT_TRAIL,Işık İzi
@@ -43,7 +44,7 @@ ITEM_BLACK_HOLE_EFFECT,Özel saldırı önce düşmanları sana çeker
 ITEM_BRITTLE_ICE,Kırılgan Buz
 ITEM_BRITTLE_ICE_EFFECT,Yavaşlamış düşman %50 fazla hasar alır
 ITEM_GREEDY_LIGHT,Açgözlü Işık
-ITEM_GREEDY_LIGHT_EFFECT,%25 fazla skor ama bir kalp eksik
+ITEM_GREEDY_LIGHT_EFFECT,%25 fazla skor ve altın ama bir kalp eksik
 ITEM_LAST_BREATH,Son Nefes
 ITEM_LAST_BREATH_EFFECT,Tek kalbin kalınca hasarın ikiye katlanır
 ITEM_TRAP_MASTER,Tuzak Ustası
@@ -63,3 +64,9 @@ SPECIAL_READY,Özel saldırı hazır: sağ tık
 ENEMY_EMBER_GOLEM,Kor Golemi
 RUN_BOSS_REACHED,Kor Golemi'ne ulaştın
 RUN_BOSS_SLAIN,Kor Golemi yıkıldı
+SPELL_TITLE,Bir büyü öğren
+SPELL_KEY,Q ile kullan
+SPELL_ICE_WAVE,Buz Dalgası
+SPELL_ICE_WAVE_EFFECT,Çevrendekiler donar. Donmuş düşman tek vuruşta kırılır
+SPELL_FLAME_WAVE,Alev Dalgası
+SPELL_FLAME_WAVE_EFFECT,Önündekiler tutuşur. Ateş yanındakine de sıçrar

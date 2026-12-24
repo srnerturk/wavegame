@@ -13,6 +13,9 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall"
 }
+const SPELLS: Dictionary[StringName, StringName] = {
+	Spell.ICE_WAVE: &"ice_chill", Spell.FLAME_WAVE: &"ember_seed_blast"
+}
 const DASH := &"dash"
 const WARD := &"player_ward_block"
 const HURT := &"player_hurt"
@@ -94,6 +97,10 @@ func special_released(sword_id: StringName) -> void:
 	_board.play(SPECIALS[sword_id])
 
 
+func spell_cast(spell_id: StringName) -> void:
+	_board.play(SPELLS[spell_id])
+
+
 func special_ended() -> void:
 	_ducker.restore()
 
@@ -139,10 +146,14 @@ func follow_hazards(hazards: Array[Hazard]) -> void:
 			_warn(FIRE_BAR, hazard)
 
 
-func follow_screens(swords: SwordSelectScreen, shop: ShopScreen, reward: RewardScreen) -> void:
+func follow_screens(
+	swords: SwordSelectScreen, shop: ShopScreen, reward: RewardScreen, spells: SpellScreen
+) -> void:
 	swords.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	reward.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
+	spells.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.left.connect(_board.play.bind(CONFIRM))
+	shop.rerolled.connect(_board.play.bind(CONFIRM))
 	shop.item_bought.connect(_board.play.bind(ITEM_BOUGHT))
 	shop.heart_bought.connect(_board.play.bind(HEART_BOUGHT))
 

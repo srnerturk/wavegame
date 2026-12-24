@@ -17,6 +17,7 @@ const KNOCKBACK_DISTANCE := 0.5
 const BLOCKED_SPEED_SHARE := 0.3
 const DETOUR_DEGREES := 70.0
 const CHILLED_TINT := Color(0.35, 0.75, 1.0, 0.55)
+const FROZEN_TINT := Color(0.45, 0.82, 1.0, 0.72)
 const INSTANT_TURN := 0.0
 const ATTACK := &"attack"
 const HURT := &"hurt"
@@ -31,6 +32,9 @@ var facing := Vector2.RIGHT
 
 var _emerging_seconds := 0.0
 var _slow_seconds := 0.0
+var _frozen_seconds := 0.0
+## Null unless it is frozen.
+var _ice: FrostShell
 ## Starts at a random point so a crowd does not look for its path in the same frame.
 var _seconds_until_repath := randf() * REPATH_SECONDS
 var _is_blocked := false
@@ -52,8 +56,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_frost(delta)
 	if _emerging_seconds < EMERGE_SECONDS:
 		_emerge(delta)
+		return
+	if _ice:
 		return
 	_update_slow(delta)
 	velocity = Vector3.ZERO
@@ -87,6 +94,21 @@ func slow(seconds: float) -> void:
 	_set_tint(CHILLED_TINT)
 
 
+## Neither moves nor attacks until the ice melts. An attack it had begun goes on afterwards.
+func freeze(seconds: float) -> void:
+	_frozen_seconds = seconds
+	_slow_seconds = 0.0
+	_set_tint(FROZEN_TINT)
+	_body.hold_still(true)
+	if _ice == null:
+		_ice = FrostShell.create(body_radius)
+		add_child(_ice)
+
+
+func burn(seconds: float) -> void:
+	add_child(BurningFlames.create(seconds, body_radius))
+
+
 ## The shield is gone for good. Only bearers have one to lose.
 func lose_shield() -> void:
 	_body.drop(CharacterModel.LEFT_HAND)
@@ -110,6 +132,17 @@ func _emerge(delta: float) -> void:
 	_body.scale = Vector3.ONE * clampf(_emerging_seconds / EMERGE_SECONDS, 0.01, 1.0)
 	_body.rotation.y = -facing.angle()
 	_portal.visible = _emerging_seconds < EMERGE_SECONDS
+
+
+func _update_frost(delta: float) -> void:
+	if _ice == null:
+		return
+	_frozen_seconds -= delta
+	if _frozen_seconds <= 0.0:
+		_ice.melt()
+		_ice = null
+		_clear_tint()
+		_body.hold_still(false)
 
 
 func _update_slow(delta: float) -> void:

@@ -77,3 +77,45 @@ func test_sells_no_heart_to_the_healthy() -> void:
 	wallet.earn(5000)
 	assert_false(_open().buy_heart())
 	assert_eq(wallet.balance, 5000)
+
+
+func _ids(shop: Shop) -> Array:
+	return shop.offers.map(func(offer: Shop.Offer) -> StringName: return offer.item.id)
+
+
+func test_a_reroll_replaces_whatever_is_not_sold() -> void:
+	wallet.earn(20000)
+	var shop := _open(1.5)
+	shop.buy(shop.offers[1])
+	var before := _ids(shop)
+	assert_true(shop.reroll())
+	var after := _ids(shop)
+	assert_eq(after.size(), 4)
+	assert_eq(after[1], before[1], "the sold one stays")
+	for index: int in [0, 2, 3]:
+		assert_does_not_have(before, after[index])
+		assert_eq(shop.offers[index].price, roundi(shop.offers[index].item.price * 1.5))
+
+
+func test_every_reroll_costs_twice_as_much() -> void:
+	wallet.earn(1600)
+	var shop := _open()
+	assert_eq(shop.reroll_price, 500)
+	assert_true(shop.reroll())
+	assert_eq(wallet.balance, 1100)
+	assert_eq(shop.reroll_price, 1000)
+	assert_true(shop.reroll())
+	assert_eq(wallet.balance, 100)
+	assert_false(shop.reroll())
+	assert_eq(wallet.balance, 100)
+
+
+func test_there_is_no_reroll_without_anything_new() -> void:
+	wallet.earn(5000)
+	var catalog := ItemCatalog.all()
+	for item in catalog.slice(0, catalog.size() - 4):
+		inventory.add(item)
+	var shop := _open()
+	assert_false(shop.can_reroll())
+	assert_false(shop.reroll())
+	assert_eq(wallet.balance, 5000)

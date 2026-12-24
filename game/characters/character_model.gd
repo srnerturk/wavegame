@@ -73,6 +73,11 @@ func is_playing(action: StringName) -> bool:
 	return _tree.get("parameters/%s/active" % action)
 
 
+## Stops in the middle of whatever it is doing, and goes on from there.
+func hold_still(is_held: bool) -> void:
+	_tree.process_mode = Node.PROCESS_MODE_DISABLED if is_held else Node.PROCESS_MODE_INHERIT
+
+
 ## Lights up as if struck, everything it carries included.
 func flash() -> void:
 	create_tween().tween_method(_set_flash, 1.0, 0.0, FLASH_SECONDS)

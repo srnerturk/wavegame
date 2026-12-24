@@ -111,3 +111,11 @@ func test_items_are_heard_when_they_strike() -> void:
 	report.blast_centers = [Vector2.ZERO, Vector2.ONE]
 	report.chain_links = [Chain.Link.new()]
 	assert_eq(StrikeSounds.aftermath(report), [&"light_trail", &"chain_spark", &"ember_seed_blast"])
+
+
+func test_shattered_ice_rings() -> void:
+	var report := StrikeReport.new()
+	report.hits.append(StrikeReport.Hit.new())
+	assert_does_not_have(StrikeSounds.aftermath(report), StrikeSounds.SHATTER)
+	report.hits[0].shattered = true
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.SHATTER)

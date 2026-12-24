@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("1")
 id = &"hammer"
-swings_per_second = 1.0
+swings_per_second = 0.9
 shape = 2
-reach = 3.5
-damage = 24
+reach = 3.2
+damage = 20
 special_shape = 2
 special_reach = 5.0
 special_damage = 80

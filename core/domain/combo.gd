@@ -3,6 +3,9 @@ extends RefCounted
 ## Rewards uninterrupted killing with a rising score multiplier.
 
 const MAX_MULTIPLIER := 10
+## What an enemy pays at the highest multiplier. Gold rises far less than points, so that a long
+## combo does not buy the whole shop.
+const MAX_GOLD_FACTOR := 2.0
 const KILLS_PER_LEVEL := 5
 const IDLE_SECONDS_PER_LEVEL := 4.0
 ## Lowest multiplier of tiers 1, 2 and 3.
@@ -11,6 +14,10 @@ const TIER_THRESHOLDS: Array[int] = [3, 6, 10]
 var multiplier: int:
 	get:
 		return _multiplier
+
+var gold_factor: float:
+	get:
+		return remap(_multiplier, 1.0, MAX_MULTIPLIER, 1.0, MAX_GOLD_FACTOR)
 
 var tier: int:
 	get:

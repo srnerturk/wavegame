@@ -304,3 +304,8 @@ func test_left_and_right_are_heard_as_they_are_seen() -> void:
 	var camera: Camera3D = run.get_node("IsoCamera")
 	assert_true(listener.is_current())
 	assert_almost_eq(listener.global_basis.x, camera.global_basis.x, Vector3.ONE * 0.001)
+
+
+func test_every_spell_is_heard(id: StringName = use_parameters([Spell.ICE_WAVE, Spell.FLAME_WAVE])) -> void:
+	sounds.spell_cast(id)
+	assert_eq(_played(), [RunSounds.SPELLS[id]])

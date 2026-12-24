@@ -41,6 +41,7 @@ const SPECIAL_TIME_SCALE := 0.3
 const SPECIAL_WINDUP_SECONDS := SpecialEffect.WINDUP_SECONDS
 const SPECIAL_SHAKE := 0.45
 const SPECIAL_FREEZE := 0.12
+const ICE_SHARDS := 20
 const PULL_REACH := 8.0
 const PULL_NEAREST := 2.0
 ## In game time, which runs slow during a special attack.
@@ -73,6 +74,7 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 @onready var _hud: RunHud = $RunHud
 @onready var _shop_screen: ShopScreen = $ShopScreen
 @onready var _reward_screen: RewardScreen = $RewardScreen
+@onready var _spell_screen: SpellScreen = $SpellScreen
 @onready var _end_screen: RunEndScreen = $RunEndScreen
 @onready var _fade: Fade = $Fade
 @onready var _sounds: RunSounds = $Sounds
@@ -81,17 +83,19 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 func _ready() -> void:
 	_player.slash_requested.connect(_on_slash_requested)
 	_player.special_requested.connect(_on_special_requested)
+	_player.spell_requested.connect(_on_spell_requested)
 	_player.dash_started.connect(func() -> void: _struck_by_dash.clear())
 	_player.dashed.connect(_on_player_dashed)
 	_spawner.spawned.connect(_on_enemy_spawned)
 	_sword_screen.chosen.connect(_on_sword_chosen)
 	_shop_screen.left.connect(_on_shop_left)
 	_reward_screen.chosen.connect(_on_reward_chosen)
+	_spell_screen.chosen.connect(_on_spell_chosen)
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
 	_boss_stage.over.connect(func() -> void: _end_screen.show_result(_session))
 	_player.dash_started.connect(_sounds.dash)
-	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen)
+	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	if _sword:
 		_start_run()
 	else:
@@ -127,11 +131,13 @@ func _prepare_boss_trial() -> void:
 	items.shuffle()
 	for item: Item in items.slice(0, TRIAL_ITEMS):
 		_session.inventory.add(item)
+	_session.spells.learn(Spell.all().pick_random())
 	_session.skip_to_boss()
 
 
 func _physics_process(delta: float) -> void:
 	_spawner.spawn(_session.tick(delta))
+	_burn_enemies(delta)
 	if _is_pulling:
 		_pull_enemies(delta)
 
@@ -193,6 +199,12 @@ func _on_reward_chosen(index: int) -> void:
 		_show_next_step())
 
 
+func _on_spell_chosen(index: int) -> void:
+	_fade.through(func() -> void:
+		_session.choose_spell(index)
+		_show_next_step())
+
+
 func _show_next_step() -> void:
 	match _session.state:
 		RunSession.State.FIGHTING:
@@ -201,6 +213,8 @@ func _show_next_step() -> void:
 			_shop_screen.open(_session.shop, _session.wallet)
 		RunSession.State.REWARD:
 			_reward_screen.open(_session.reward)
+		RunSession.State.LEARNING:
+			_spell_screen.open(_session.spell_options)
 		RunSession.State.ENDED:
 			_end_screen.show_result(_session)
 
@@ -342,6 +356,33 @@ func _end_special() -> void:
 	_sounds.special_ended()
 
 
+func _on_spell_requested() -> void:
+	if _player.is_protected:
+		return
+	var origin := Ground.to_plane(_player.global_position)
+	var cast := _session.try_cast(origin, _player.aim, _targets())
+	if cast == null:
+		return
+	_player.play_swing(true)
+	_sounds.spell_cast(cast.spell.id)
+	_camera_shake.shake(FINISHER_SHAKE)
+	_add_effect(SpellEffect.create(cast), Ground.to_world(origin))
+	for id in cast.enemy_ids:
+		match cast.spell.id:
+			Spell.ICE_WAVE:
+				_enemies[id].freeze(Frost.SECONDS)
+			Spell.FLAME_WAVE:
+				_enemies[id].burn(Burn.SECONDS)
+
+
+func _burn_enemies(delta: float) -> void:
+	var report := _session.burn(delta, _targets())
+	for id in report.caught_fire:
+		_enemies[id].burn(Burn.SECONDS)
+	if not report.hits.is_empty():
+		_show_hits(report, _session.fight.tier)
+
+
 func _pull_enemies(delta: float) -> void:
 	var center := Ground.to_plane(_player.global_position)
 	for id in _find_enemies_within(center, PULL_REACH):
@@ -452,6 +493,9 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	if hit.blocked:
 		_shatter(place, -away, STEEL_COLOR, SPARKS)
 		return
+	# The flames on its body already show what fire does to it.
+	if hit.source == StrikeReport.Source.BURN and not hit.died:
+		return
 	var sparks := SparkEffect.try_create(get_tree(), away, BeamEffect.rim_color(tier), is_finisher)
 	if sparks:
 		_add_effect(sparks, place + Vector3.UP * SHATTER_HEIGHT)
@@ -460,12 +504,22 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 		_shatter(place, away, STEEL_COLOR)
 	if hit.died and enemy != _golem:
 		_show_points(hit, place, tier)
-		_show_remains(enemy, away, BeamEffect.core_color(tier))
+		_show_remains(enemy, away, _color_of_death(hit, tier))
+		if hit.shattered:
+			_shatter(place, away, SpellEffect.ICE, ICE_SHARDS)
 		_enemies.erase(hit.enemy_id)
 		return
 	enemy.knock_back(away)
 	if hit.slow_seconds > 0.0:
 		enemy.slow(hit.slow_seconds)
+
+
+func _color_of_death(hit: StrikeReport.Hit, tier: int) -> Color:
+	if hit.shattered:
+		return SpellEffect.ICE
+	if hit.source == StrikeReport.Source.BURN:
+		return SpecialEffect.GOLD
+	return BeamEffect.core_color(tier)
 
 
 func _away_from_player(enemy: Enemy) -> Vector2:

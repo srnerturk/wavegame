@@ -23,5 +23,5 @@ func test_spear() -> void:
 func test_hammer() -> void:
 	var sword := _load("gunes_cekici")
 	assert_true(sword.beam is BurstBeam)
-	assert_eq([sword.beam.reach, sword.beam.damage, sword.seconds_per_swing], [3.5, 24, 1.0])
+	assert_eq([sword.beam.reach, sword.beam.damage, sword.seconds_per_swing], [3.2, 20, 1.0 / 0.9])
 	assert_eq([sword.special.reach, sword.special.damage], [5.0, 80])
