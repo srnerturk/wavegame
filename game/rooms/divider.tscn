@@ -1,13 +1,8 @@
 [gd_scene load_steps=4 format=3]
 
-[sub_resource type="StandardMaterial3D" id="stone"]
-albedo_color = Color(0.42, 0.38, 0.55, 1)
-diffuse_mode = 3
-specular_mode = 2
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
 
-[sub_resource type="BoxMesh" id="mesh"]
-material = SubResource("stone")
-size = Vector3(0.8, 1, 5)
+[ext_resource type="PackedScene" path="res://content/models/dungeon/divider.glb" id="divider"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(0.8, 1, 5)
@@ -15,9 +10,8 @@ size = Vector3(0.8, 1, 5)
 [node name="Divider" type="StaticBody3D"]
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("mesh")
+[node name="Mesh" parent="." instance=ExtResource("divider")]
+script = ExtResource("scenery")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

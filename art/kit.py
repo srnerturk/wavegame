@@ -44,6 +44,20 @@ PALETTE = {
     "ember": ("glow", (1.0, 0.28, 0.04)),
     "eye_yellow": ("glow", (0.9, 0.62, 0.08)),
     "eye_ghost": ("glow", (0.35, 0.8, 0.3)),
+    "stone": ("matte", (0.085, 0.095, 0.15)),
+    "stone_pale": ("matte", (0.15, 0.165, 0.24)),
+    "slab": ("matte", (0.052, 0.058, 0.092)),
+    "wine_dark": ("matte", (0.10, 0.008, 0.018)),
+    "wax": ("matte", (0.50, 0.44, 0.31)),
+    "candle": ("glow", (0.95, 0.72, 0.36)),
+    "glass_violet": ("glow", (0.07, 0.02, 0.18)),
+    "glass_blue": ("glow", (0.018, 0.05, 0.19)),
+    "glass_pale": ("glow", (0.10, 0.11, 0.21)),
+    "silver": ("metal", (0.62, 0.68, 0.80)),
+    "ruby": ("metal", (0.55, 0.025, 0.09)),
+    "ice": ("metal", (0.30, 0.62, 0.90)),
+    "ice_pale": ("matte", (0.62, 0.84, 0.96)),
+    "void": ("glow", (0.22, 0.05, 0.55)),
     "light": ("glow", (0.25, 0.85, 1.0)),
     "sunlight": ("glow", (1.0, 0.72, 0.25)),
 }
@@ -57,6 +71,10 @@ def start():
     bpy.context.scene.render.fps = FPS
     _parts.clear()
     on(None)
+
+
+def parts():
+    return _parts
 
 
 def on(bone):
@@ -347,10 +365,33 @@ def _join():
     return model
 
 
-def finish(path, rig=None):
-    """Joins the parts and writes content/models/<path>.glb."""
+def dress():
+    """Gives the three surfaces a look for pictures that Blender draws itself."""
+    for name, metal, rough, glow in (("matte", 0, 0.85, 0), ("metal", 0.6, 0.42, 0), ("glow", 0, 0.5, 4)):
+        for material in [m for m in bpy.data.materials if m.name.split(".")[0] == name]:
+            material.use_nodes = True
+            nodes, links = material.node_tree.nodes, material.node_tree.links
+            nodes.clear()
+            surface, out, paint = (nodes.new(n) for n in ("ShaderNodeBsdfPrincipled", "ShaderNodeOutputMaterial", "ShaderNodeVertexColor"))
+            links.new(paint.outputs[0], surface.inputs["Base Color"])
+            links.new(surface.outputs[0], out.inputs[0])
+            surface.inputs["Metallic"].default_value = metal
+            surface.inputs["Roughness"].default_value = rough
+            if glow:
+                links.new(paint.outputs[0], surface.inputs["Emission Color"])
+                surface.inputs["Emission Strength"].default_value = glow
+
+
+def whole():
+    """Joins the parts into one shaded model."""
     model = _join()
     _shade_corners(model)
+    return model
+
+
+def finish(path, rig=None):
+    """Joins the parts and writes content/models/<path>.glb."""
+    model = whole()
     if rig:
         model.parent = rig.object
         model.modifiers.new("rig", "ARMATURE").object = rig.object

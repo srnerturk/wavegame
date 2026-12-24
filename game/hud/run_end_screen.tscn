@@ -11,7 +11,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 0
-color = Color(0.04, 0.04, 0.1, 0.85)
+color = Color(0.018, 0.014, 0.045, 0.88)
 
 [node name="Center" type="CenterContainer" parent="."]
 anchors_preset = 15

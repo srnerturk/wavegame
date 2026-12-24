@@ -25,7 +25,6 @@ enum Shape { ARC, LINE, BURST }
 
 @export_group("Looks")
 @export var model: PackedScene
-@export var blade_size := Vector3(1.3, 0.08, 0.18)
 
 
 func to_sword() -> Sword:

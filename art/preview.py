@@ -13,22 +13,6 @@ VIEWS = {"front": (8, -2.6, 2.2), "side": (0.5, -8, 1.5), "back": (-7, 4, 4), "g
 COLUMNS = 5
 
 
-def dress():
-    for name, metal, rough, glow in (("matte", 0, 0.85, 0), ("metal", 0.6, 0.42, 0), ("glow", 0, 0.5, 4)):
-        for material in [m for m in bpy.data.materials if m.name.split(".")[0] == name]:
-            material.use_nodes = True
-            nodes, links = material.node_tree.nodes, material.node_tree.links
-            nodes.clear()
-            surface, out, paint = (nodes.new(n) for n in ("ShaderNodeBsdfPrincipled", "ShaderNodeOutputMaterial", "ShaderNodeVertexColor"))
-            links.new(paint.outputs[0], surface.inputs["Base Color"])
-            links.new(surface.outputs[0], out.inputs[0])
-            surface.inputs["Metallic"].default_value = metal
-            surface.inputs["Roughness"].default_value = rough
-            if glow:
-                links.new(paint.outputs[0], surface.inputs["Emission Color"])
-                surface.inputs["Emission Strength"].default_value = glow
-
-
 def load(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, path + ".glb"))

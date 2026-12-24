@@ -1,0 +1,64 @@
+extends GutTest
+## Every card shows what it offers, and all of it fits on the card.
+
+const CARD_SCENE := preload("res://game/shop/item_card.tscn")
+const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici"]
+
+
+func _add_card() -> ItemCard:
+	var card: ItemCard = CARD_SCENE.instantiate()
+	add_child_autofree(card)
+	return card
+
+
+func _picture(card: ItemCard) -> Texture2D:
+	return (card.get_node("%Picture") as TextureRect).texture
+
+
+func _assert_fits(card: ItemCard, what: String) -> void:
+	await wait_process_frames(2)
+	var column: Control = card.get_node("Column")
+	var bottom := 0.0
+	for child: Control in column.get_children():
+		if child.visible:
+			bottom = maxf(bottom, column.position.y + child.position.y + child.size.y)
+	assert_lte(bottom, card.size.y - 10.0, what)
+
+
+func test_every_item_has_its_own_picture() -> void:
+	var seen: Array[Texture2D] = []
+	for item in ItemCatalog.all():
+		var card := _add_card()
+		card.show_reward(item)
+		assert_not_null(_picture(card), item.id)
+		assert_does_not_have(seen, _picture(card), item.id)
+		seen.append(_picture(card))
+
+
+func test_a_heart_and_points_have_pictures_too() -> void:
+	var heart := _add_card()
+	heart.show_heart(true)
+	assert_not_null(_picture(heart))
+	var points := _add_card()
+	points.show_reward(null)
+	assert_not_null(_picture(points))
+	assert_ne(_picture(heart), _picture(points))
+
+
+func test_every_item_fits_on_its_card(item: Item = use_parameters(ItemCatalog.all())) -> void:
+	var card := _add_card()
+	card.show_reward(item)
+	await _assert_fits(card, item.id)
+
+
+func test_a_sword_card_shows_the_real_sword(file: String = use_parameters(SWORDS)) -> void:
+	var sword: SwordResource = load("res://content/swords/%s.tres" % file)
+	var model: Node = autofree(sword.model.instantiate())
+	var wanted: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+	var card := _add_card()
+	card.show_sword(sword)
+	var shown := card.find_children("*", "MeshInstance3D", true, false).map(
+		func(mesh: MeshInstance3D) -> Mesh: return mesh.mesh
+	)
+	assert_has(shown, wanted.mesh)
+	await _assert_fits(card, file)

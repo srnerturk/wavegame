@@ -1,6 +1,6 @@
 # Faz 4A Uygulama Planı: Dark Gothic Görünüm
 
-Durum: onaylandı, Görev 1 beğenildi; Görev 2 ve 3 kodlandı · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: onaylandı, Görev 1 beğenildi; Görev 2, 3, 4 ve 5 kodlandı · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Kutu ve kapsüllerin yerini kendi ortaçağ modellerimizin alması; karanlık bir gotik
 zindanda ışık kılıcının parlaması.
@@ -102,7 +102,7 @@ En riskli iş önce yapılır ve sonunda **durulur**.
 - [x] Her karakter modelinde istenen bütün hareketler vardır, koşma ve bekleme döngüye girer
 - [x] Her model ileriye bakar, ayakları yerdedir, boyu sahnesindeki ölçüye uyar
 - [x] Hiçbir model üçgen bütçesini aşmaz
-- [ ] Her kılıcın ve eşyanın resmi vardır (Görev 5 ile)
+- [x] Her kılıcın ve eşyanın resmi vardır (Görev 5 ile)
 
 ### Görev 3: Altı düşman
 - [x] Altı model, tablodaki siluetlerle; bekleme, koşma, saldırı hazırlığı, saldırı
@@ -111,15 +111,15 @@ En riskli iş önce yapılır ve sonunda **durulur**.
 - [x] Altısı yan yana, oyun kamerası açısından çekilen resimde ayırt edilir
 
 ### Görev 4: Gotik zindan
-- [ ] Duvar, zemin, kapı, zor oda kapısı, sütun ve bölme modelleri; 10 oda düzeni aynı kalır
-- [ ] Vitray, mum, meşale, zincir, gargoyl ve sis; dükkân ve ödül ekranları aynı havada
-- [ ] Tuzaklar: demir kazıklar, alev püskürten gargoyl başı, zincirli ateş çubuğu
-- [ ] Uyarı renkleri tabloya uyar; süsler hiçbir uyarıyı örtmez
+- [x] Duvar, zemin, kapı, zor oda kapısı, sütun ve bölme modelleri; 10 oda düzeni aynı kalır
+- [x] Vitray, mum, meşale, zincir, gargoyl ve sis; dükkân ve ödül ekranları aynı havada
+- [x] Tuzaklar: demir kazıklar, alev püskürten gargoyl başı, zincirli ateş çubuğu
+- [x] Uyarı renkleri tabloya uyar; süsler hiçbir uyarıyı örtmez
 
 ### Görev 5: Kılıçlar ve eşyalar
 - [x] Üç kılıç modeli şövalyenin elinde (Görev 1'e alındı)
-- [ ] Üç kılıç seçim ekranında
-- [ ] 15 eşyanın ve kalbin resmi dükkân ve ödül kartlarında
+- [x] Üç kılıç seçim ekranında, dönen gerçek modeliyle
+- [x] 15 eşyanın ve kalbin resmi dükkân ve ödül kartlarında
 
 ### Görev 6: Şölen
 - [ ] Hüzmenin arkasında ışık tozu, vuruş anında kıvılcım; üçüncü vuruş belirgin biçimde daha görkemli
