@@ -130,8 +130,13 @@ func _approach(delta: float) -> void:
 
 
 func _walk(heading: Vector2) -> void:
-	velocity = Ground.to_world(heading * speed * (Chill.SPEED_FACTOR if _slow_seconds > 0.0 else 1.0))
+	velocity = Ground.to_world(heading * speed * _pace())
 	move_and_slide()
+
+
+## Share of its speed it can use now.
+func _pace() -> float:
+	return Chill.SPEED_FACTOR if _slow_seconds > 0.0 else 1.0
 
 
 func _turn_towards(direction: Vector2, delta: float) -> void:

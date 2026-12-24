@@ -1,6 +1,6 @@
 class_name RunSession
 extends RefCounted
-## One run, from the first room to death or the last door.
+## One run, from the first room to death or the fall of the boss.
 
 enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, ENDED }
 
@@ -13,6 +13,10 @@ const BOMBER_DAMAGE := 10
 const TRAP_MASTER_FACTOR := 3
 const TRAIL_DAMAGE := 8
 const LAST_BREATH_POWER := 2.0
+const HEAVY_HIT_HEARTS := 2
+## The boss calls this many at once, as long as no more than the limit are alive.
+const GUARDS := 6
+const MOST_GUARDS := 10
 const WIND_BOOTS_COOLDOWN_SECONDS := 0.6
 
 var state: State:
@@ -32,6 +36,10 @@ var layout: StringName:
 	get:
 		return _room.layout
 
+var is_boss_fight: bool:
+	get:
+		return _room.kind == RunRoute.Kind.BOSS
+
 var room_budget: int:
 	get:
 		return _room_budget
@@ -41,7 +49,6 @@ var offers_hard_door: bool:
 	get:
 		return (
 			_state == State.DOOR_OPEN
-			and _step_index + 1 < _route.steps.size()
 			and _route.steps[_step_index + 1].has_hard_version
 		)
 
@@ -155,8 +162,17 @@ func enemy_expired(id: int) -> void:
 		_count_deaths(1)
 
 
-func player_was_hit() -> Hearts.Outcome:
-	var outcome := hearts.take_hit()
+## The runners a boss brings to its side now.
+func call_guards() -> Array[StringName]:
+	var alive: int = fight.count_alive().get(EnemyCatalog.RUNNER, 0)
+	var guards: Array[StringName] = []
+	guards.resize(clampi(MOST_GUARDS - alive, 0, GUARDS))
+	guards.fill(EnemyCatalog.RUNNER)
+	return guards
+
+
+func player_was_hit(is_heavy: bool = false) -> Hearts.Outcome:
+	var outcome := hearts.take_hit(HEAVY_HIT_HEARTS if is_heavy else 1)
 	if outcome != Hearts.Outcome.BLOCKED:
 		fight.break_combo()
 	if outcome == Hearts.Outcome.DIED:
@@ -187,6 +203,12 @@ func leave_shop() -> void:
 		_advance()
 
 
+## For trying out the boss without playing the rooms before it.
+func skip_to_boss() -> void:
+	_step_index = _route.steps.size() - 2
+	_advance()
+
+
 func _strike_without_sword(
 	enemy_ids: Array[int], damage: int, source := StrikeReport.Source.HAZARD
 ) -> StrikeReport:
@@ -214,21 +236,26 @@ func _settle(report: StrikeReport) -> StrikeReport:
 func _count_deaths(count: int) -> void:
 	for i in count:
 		_waves.enemy_died()
-	if _state == State.FIGHTING and _waves.is_cleared:
+	if _state != State.FIGHTING:
+		return
+	if is_boss_fight:
+		if fight.boss and fight.boss.health_ratio == 0.0:
+			_did_win = true
+			_state = State.ENDED
+	elif _waves.is_cleared:
 		_state = State.DOOR_OPEN
 
 
 func _advance() -> void:
 	_step_index += 1
-	if _step_index == _route.steps.size():
-		_did_win = true
-		_state = State.ENDED
-		return
 	var step := _route.steps[_step_index]
-	if step.kind == RunRoute.Kind.SHOP:
-		_open_shop(step)
-	else:
-		_enter_room(step)
+	match step.kind:
+		RunRoute.Kind.SHOP:
+			_open_shop(step)
+		RunRoute.Kind.BOSS:
+			_enter(step, [[EnemyCatalog.EMBER_GOLEM]])
+		RunRoute.Kind.ROOM:
+			_enter_room(step)
 
 
 func _open_shop(step: RunRoute.Step) -> void:
@@ -237,11 +264,13 @@ func _open_shop(step: RunRoute.Step) -> void:
 
 
 func _enter_room(step: RunRoute.Step) -> void:
-	_room = step
 	_room_budget = roundi(step.budget * (HARD_BUDGET_FACTOR if _is_room_hard else 1.0))
-	_waves = WaveDirector.new(
-		WavePlanner.plan(_room_budget, step.wave_count, step.number, _random)
-	)
+	_enter(step, WavePlanner.plan(_room_budget, step.wave_count, step.number, _random))
+
+
+func _enter(step: RunRoute.Step, waves: Array[Array]) -> void:
+	_room = step
+	_waves = WaveDirector.new(waves)
 	_state = State.FIGHTING
 	if inventory.grants_shield:
 		hearts.raise_shield()

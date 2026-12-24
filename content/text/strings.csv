@@ -60,3 +60,6 @@ SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur
 SWORD_HAMMER_SPECIAL,Güneş Düşüşü
 CHANGE_SWORD,Kılıç değiştir
 SPECIAL_READY,Özel saldırı hazır: sağ tık
+ENEMY_EMBER_GOLEM,Kor Golemi
+RUN_BOSS_REACHED,Kor Golemi'ne ulaştın
+RUN_BOSS_SLAIN,Kor Golemi yıkıldı

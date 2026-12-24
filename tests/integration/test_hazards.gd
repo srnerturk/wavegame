@@ -46,5 +46,5 @@ func test_a_circle_of_embers_catches_fire_once() -> void:
 	add_child_autofree(patch)
 	await wait_physics_frames(5)
 	assert_signal_not_emitted(patch, "ignited")
-	await wait_seconds(FirePatch.WARNING_SECONDS + 0.2)
+	await wait_seconds(patch.warning_seconds + 0.2)
 	assert_signal_emit_count(patch, "ignited", 1)

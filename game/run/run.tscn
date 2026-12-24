@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://game/sound/soundboard.gd" id="15"]
 [ext_resource type="Resource" path="res://content/sounds/library.tres" id="16"]
 [ext_resource type="Script" path="res://game/sound/ducker.gd" id="17"]
+[ext_resource type="Script" path="res://game/run/boss_stage.gd" id="18"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -67,6 +68,12 @@ script = ExtResource("13")
 sun = NodePath("../Sun")
 world = NodePath("../WorldEnvironment")
 camera = NodePath("../IsoCamera")
+
+[node name="BossStage" type="Node3D" parent="." node_paths=PackedStringArray("camera_shake", "time", "hud")]
+script = ExtResource("18")
+camera_shake = NodePath("../IsoCamera/CameraShake")
+time = NodePath("../TimeControl")
+hud = NodePath("../RunHud")
 
 [node name="SwordSelectScreen" parent="." instance=ExtResource("8")]
 

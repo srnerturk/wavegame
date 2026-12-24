@@ -26,11 +26,12 @@ func _init(p_maximum: int) -> void:
 	_current = p_maximum
 
 
-func take_hit() -> Outcome:
+## A shield stops the whole hit, however heavy.
+func take_hit(hearts: int = 1) -> Outcome:
 	if _has_shield:
 		_has_shield = false
 		return Outcome.BLOCKED
-	_current = maxi(0, _current - 1)
+	_current = maxi(0, _current - hearts)
 	return Outcome.DIED if _current == 0 else Outcome.HURT
 
 

@@ -123,9 +123,9 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 func follow_threat(threat: Threat) -> void:
 	if threat is Arrow:
 		_board.play_at(ARROW, threat.global_position)
-	elif threat is FirePatch:
+	elif threat is BurningGround:
 		_warn(EMBERS, threat)
-		(threat as FirePatch).ignited.connect(_warn.bind(FIRE, threat))
+		(threat as BurningGround).ignited.connect(_warn.bind(FIRE, threat))
 
 
 func follow_hazards(hazards: Array[Hazard]) -> void:

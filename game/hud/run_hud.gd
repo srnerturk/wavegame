@@ -6,6 +6,7 @@ const POP_SCALE := 1.4
 const POP_SECONDS := 0.2
 const NOTICE_SECONDS := 1.5
 const SPECIAL_TITLE_SECONDS := 1.2
+const BOSS_TITLE_SECONDS := 2.2
 
 var _shown_multiplier := 1
 
@@ -15,23 +16,25 @@ var _shown_multiplier := 1
 @onready var _hearts: HeartsHud = $Hearts
 @onready var _wallet: Label = $Wallet/Balance
 @onready var _room: Label = $Room
+@onready var _boss: BossBar = $Boss
 @onready var _notice: Label = $Notice
 @onready var _edge: EdgeFlash = $EdgeFlash
 @onready var _help: Label = $Help
 @onready var _special: SpecialSeal = $Special
 @onready var _special_hint: Label = $SpecialHint
-@onready var _special_title: Label = $SpecialTitle
+@onready var _title: Label = $Title
 
 
 func _ready() -> void:
 	_notice.modulate.a = 0.0
-	_special_title.modulate.a = 0.0
+	_title.modulate.a = 0.0
 
 
 func show_run(run: RunSession, combo_color: Color) -> void:
 	_score.text = str(run.total_score)
 	_wallet.text = str(run.wallet.balance)
-	_room.text = tr("ROOM_NUMBER") % [run.room_number, RunRoute.BUDGETS.size()]
+	_room.text = "" if run.is_boss_fight else tr("ROOM_NUMBER") % [run.room_number, RunRoute.BUDGETS.size()]
+	_boss.show_boss(run.fight.boss)
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
 	_special_hint.visible = run.is_special_ready
@@ -50,10 +53,18 @@ func announce(key: String) -> void:
 
 
 func announce_special(key: String) -> void:
-	_special_title.text = key
-	_special_title.modulate.a = 1.0
+	_show_title(key, SPECIAL_TITLE_SECONDS)
+
+
+func announce_boss(key: String) -> void:
+	_show_title(key, BOSS_TITLE_SECONDS)
+
+
+func _show_title(key: String, seconds: float) -> void:
+	_title.text = key
+	_title.modulate.a = 1.0
 	var tween := create_tween().set_ignore_time_scale(true)
-	tween.tween_property(_special_title, "modulate:a", 0.0, SPECIAL_TITLE_SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
+	tween.tween_property(_title, "modulate:a", 0.0, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
 
 
 func _show_combo(multiplier: int, time_left_ratio: float, color: Color) -> void:
