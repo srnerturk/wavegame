@@ -16,6 +16,8 @@ const BLOCKED_SPEED_SHARE := 0.3
 const DETOUR_DEGREES := 70.0
 const CHILLED_TINT := Color(0.35, 0.75, 1.0, 0.55)
 const INSTANT_TURN := 0.0
+const ATTACK := &"attack"
+const HURT := &"hurt"
 
 @export var speed := 4.0
 @export var body_radius := 0.4
@@ -34,7 +36,7 @@ var _is_blocked := false
 var _detour_side := 1.0 if randf() < 0.5 else -1.0
 var _tint := StandardMaterial3D.new()
 
-@onready var _body: Node3D = $Body
+@onready var _body: CharacterModel = $Body
 @onready var _portal: Node3D = $Portal
 @onready var _navigation: NavigationAgent3D = $Navigation
 
@@ -52,8 +54,10 @@ func _physics_process(delta: float) -> void:
 		_emerge(delta)
 		return
 	_update_slow(delta)
+	velocity = Vector3.ZERO
 	_act(delta)
 	_body.rotation.y = -facing.angle()
+	_body.move(Ground.to_plane(velocity).rotated(-facing.angle()) / speed)
 
 
 ## One step of this enemy's own behaviour.
@@ -62,6 +66,9 @@ func _physics_process(delta: float) -> void:
 
 func knock_back(direction: Vector2) -> void:
 	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
+	# An attack goes on whatever hits it, so its body must not pretend otherwise.
+	if not _body.is_playing(ATTACK):
+		_body.play(HURT)
 
 
 ## Slides towards a point without passing the given distance from it.
@@ -79,9 +86,15 @@ func slow(seconds: float) -> void:
 
 ## The shield is gone for good. Only bearers have one to lose.
 func lose_shield() -> void:
-	var shield := get_node_or_null("Body/Shield")
-	if shield:
-		shield.queue_free()
+	_body.drop(CharacterModel.LEFT_HAND)
+
+
+## Hands the body over to whoever shows the end of this enemy.
+func give_up_body() -> Node3D:
+	set_physics_process(false)
+	_body.position = Vector3.ZERO
+	remove_child(_body)
+	return _body
 
 
 func _emerge(delta: float) -> void:

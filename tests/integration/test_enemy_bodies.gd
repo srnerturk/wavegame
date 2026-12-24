@@ -1,0 +1,62 @@
+extends GutTest
+## Every enemy scene shows what its behaviour is doing.
+
+const KINDS := ["runner", "swarmling", "archer", "bomber", "shieldbearer", "ember_mage"]
+
+var prey: Node3D
+
+
+func before_each() -> void:
+	prey = Node3D.new()
+	add_child_autofree(prey)
+
+
+func _enter(kind: String, distance: float) -> Enemy:
+	var enemy: Enemy = load("res://game/enemies/%s.tscn" % kind).instantiate()
+	enemy.prey = prey
+	enemy.position = Vector3(distance, 0.0, 0.0)
+	add_child_autofree(enemy)
+	return enemy
+
+
+func _body(enemy: Enemy) -> CharacterModel:
+	return enemy.get_node("Body")
+
+
+func test_attacks_with_its_body(kind: String = use_parameters(KINDS)) -> void:
+	var enemy := _enter(kind, 0.9 if kind in ["runner", "swarmling", "bomber", "shieldbearer"] else 6.5)
+	var body := _body(enemy)
+	assert_true(await wait_until(func() -> bool: return body.is_playing(&"attack"), 2.5), kind)
+
+
+func test_a_push_does_not_cut_an_attack_short() -> void:
+	var enemy := _enter("runner", 0.9)
+	var body := _body(enemy)
+	await wait_until(func() -> bool: return body.is_playing(&"attack"), 2.0)
+	enemy.knock_back(Vector2.RIGHT)
+	await wait_process_frames(2)
+	assert_true(body.is_playing(&"attack"))
+
+
+func test_a_broken_shield_leaves_the_hand() -> void:
+	var enemy := _enter("shieldbearer", 8.0)
+	await wait_process_frames(2)
+	var held := func() -> int: return _body(enemy).find_children("*", "BoneAttachment3D", true, false).filter(
+		func(hand: BoneAttachment3D) -> bool: return hand.bone_name == "hand.L" and hand.get_child_count() > 0).size()
+	assert_eq(held.call(), 1)
+	enemy.lose_shield()
+	await wait_process_frames(2)
+	assert_eq(held.call(), 0)
+
+
+func test_the_remains_outlive_the_enemy_and_then_vanish() -> void:
+	var enemy := _enter("runner", 6.0)
+	await wait_process_frames(2)
+	var remains := RemainsEffect.create(enemy.give_up_body(), Vector2.RIGHT, Color.CYAN)
+	add_child(remains)
+	enemy.queue_free()
+	await wait_process_frames(3)
+	assert_true(is_instance_valid(remains))
+	assert_eq(remains.find_children("*", "CollisionObject3D", true, false).size(), 0)
+	await wait_seconds(RemainsEffect.SECONDS + 0.2)
+	assert_false(is_instance_valid(remains))

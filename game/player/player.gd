@@ -14,8 +14,6 @@ const INVULNERABLE_SECONDS := 1.0
 ## A click this long before the sword recovers still counts.
 const SLASH_BUFFER_SECONDS := 0.15
 const BLINK_SECONDS := 0.1
-const SWORD_REST_DEGREES := 60.0
-const SWORD_SWING_SECONDS := 0.1
 
 var aim := Vector2.RIGHT
 ## True while a special attack plays out.
@@ -26,16 +24,9 @@ var _dash_direction := Vector2.ZERO
 var _invulnerable_seconds := 0.0
 var _slash_buffer_seconds := 0.0
 var _aims_with_mouse := true
-var _sword_side := 1.0
-var _sword_tween: Tween
+var _is_backhand_next := false
 
-@onready var _body: Node3D = $Body
-@onready var _sword_pivot: Node3D = $Body/SwordPivot
-@onready var _blade: MeshInstance3D = $Body/SwordPivot/Blade
-
-
-func _ready() -> void:
-	_sword_pivot.rotation_degrees.y = SWORD_REST_DEGREES
+@onready var _body: CharacterModel = $Body
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -62,15 +53,13 @@ func _physics_process(delta: float) -> void:
 ## Holds the player still while a screen or a fade is in the way.
 func set_active(is_active: bool) -> void:
 	set_physics_process(is_active)
+	_body.move(Vector2.ZERO)
 	_slash_buffer_seconds = 0.0
 	_body.show()
 
 
 func equip(sword: SwordResource) -> void:
-	var blade := _blade.mesh.duplicate() as BoxMesh
-	blade.size = sword.blade_size
-	_blade.mesh = blade
-	_blade.position.x = 0.45 + sword.blade_size.x / 2.0
+	_body.hold(sword.model)
 
 
 func set_dash_cooldown(seconds: float) -> void:
@@ -87,19 +76,20 @@ func try_hurt() -> bool:
 	if is_protected or _dash.is_active or _invulnerable_seconds > 0.0:
 		return false
 	_invulnerable_seconds = INVULNERABLE_SECONDS
+	_body.play(&"hurt")
 	return true
 
 
-## Sweeps the sword to its other side. Returns the sweep's sign so the beam can follow it.
-func play_swing() -> float:
-	_sword_side = -_sword_side
-	if _sword_tween:
-		_sword_tween.kill()
-	_sword_tween = create_tween()
-	_sword_tween.tween_property(
-		_sword_pivot, "rotation_degrees:y", SWORD_REST_DEGREES * _sword_side, SWORD_SWING_SECONDS
-	).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	return -_sword_side
+## Swings from side to side, and all the way around for a finisher.
+## Returns the sweep's sign so the beam can follow the blade: positive goes to the right.
+func play_swing(is_finisher: bool) -> float:
+	var is_backhand := _is_backhand_next and not is_finisher
+	_is_backhand_next = not is_backhand and not is_finisher
+	if is_finisher:
+		_body.play(&"finisher")
+	else:
+		_body.play(&"slash_right" if is_backhand else &"slash_left")
+	return 1.0 if is_backhand else -1.0
 
 
 func _read_movement() -> Vector2:
@@ -133,12 +123,14 @@ func _mouse_offset() -> Vector2:
 func _update_dash(movement: Vector2) -> void:
 	if Input.is_action_just_pressed("dash") and _dash.try_start():
 		_dash_direction = aim if movement.is_zero_approx() else movement.normalized()
+		_body.play(&"dash")
 		dash_started.emit()
 
 
 func _move(movement: Vector2) -> void:
 	var planar := _dash_direction * DASH_SPEED if _dash.is_active else movement * SPEED
 	velocity = Ground.to_world(planar)
+	_body.move(movement.rotated(-aim.angle()))
 	var from := Ground.to_plane(global_position)
 	move_and_slide()
 	if _dash.is_active:

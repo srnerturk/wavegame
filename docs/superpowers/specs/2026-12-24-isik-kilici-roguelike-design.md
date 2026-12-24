@@ -32,14 +32,14 @@ kayıt, çevrimiçi skor tablosu, tamamen rastgele üretilen odalar.
 
 | Yaklaşım | Artı | Eksi |
 |---|---|---|
-| **A) 3D + hazır cartoon modeller + özel efektler (seçilen) [K]** | Şölene en hızlı yol, ışık sahneyi gerçekten aydınlatır | Modeller başka oyunlarda görülebilir |
-| B) 3D + özgün modeller | Kendine ait görünüm | Eğlence kanıtlanmadan büyük emek |
+| **A) 3D + hazır cartoon modeller + özel efektler (Faz 1-3 için seçildi) [K]** | Şölene en hızlı yol, ışık sahneyi gerçekten aydınlatır | Modeller başka oyunlarda görülebilir |
+| **B) 3D + özgün modeller (Faz 4'ten itibaren seçilen) [K]** | Kendine ait görünüm | Eğlence kanıtlanmadan büyük emek |
 | C) 2D elle çizilmiş izometrik | En saf çizgi film görünümü | Her animasyon birçok yöne çizilir, ışık taklit edilir |
 
-A seçildi, çünkü emek oyunun iddiası olan vuruş hissine gider. Ana karakter ve boss daha
-sonra özgün modellerle değiştirilebilir. Modeller ortak palet ve ortak cartoon gölgelendirici
-ile birleştirilir. Aday paketler KayKit ve Quaternius'tur; kullanım lisansı indirme
-sırasında doğrulanır ve `CREDITS.md` dosyasına yazılır.
+Başta A seçildi, çünkü emek önce oyunun iddiası olan vuruş hissine gitmeliydi. Faz 3 sonunda
+eğlence kanıtlandı ve B'ye geçildi: modeller Blender'da oyuna özel üretilir. Tarz, cartoon oranlı
+ortaçağdır; zindanlar dark gothic havadadır [K]. Animasyon kanıtı başarısız olursa yedek yol
+KayKit ve Quaternius paketleridir.
 
 ## 3. Koşunun akışı
 
@@ -191,8 +191,8 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 - **Kombo hüzmeyi büyütür:** x1-2 camgöbeği, x3-5 mavi, x6-9 mor, x10 beyaz ve altın kenarlı.
   Genişlik her renk
   basamağında %10, en fazla %30 artar ve vuruş alanını da büyütür.
-- **Tehlike rengi ayrıdır:** Kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
-  kullanılır. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir.
+- **Tehlike rengi ayrıdır:** Parlak kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
+  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
   ölürse donma bir kez uygulanır.
 - **Rahatlık ayarları:** Sarsıntı ve parlama kapatılabilir ya da azaltılabilir.
@@ -235,7 +235,8 @@ sahneler, efektler, ses, kayıt dosyası  →  bağdaştırıcılar  →  kullan
 | 1. Vuruş hissi | Tek oda, Şafak, Koşucu, atılma, kombo, hüzme, donma, parçalanma, uçan skor; geçici görseller | Oyun sahibi 5 dakika oynayıp tek düşmanı kesmenin keyifli olduğunu onaylar |
 | 2. Koşu döngüsü | Dalgalar, can, ölüm, 3 oda düzeni, dükkân, 5 eşya (1, 2, 4, 5, 8), koşu sonu ekranı | Koşu baştan ölüme ya da son odaya oynanır ve yeniden başlar |
 | 3. Çeşitlilik | 3A: kalan 5 düşman, 3 engel, 10 oda, zor oda (O5), Buz Özü. 3B: 3 kılıç, özel saldırılar, kalan 9 eşya; içerik henüz kilitsiz, görseller geçici | Art arda iki koşu belirgin biçimde farklı hissettirir |
-| 4. Boss ve şölen | Boss, ikinci zor oda (O8), hedefler, kilit açma ve kayıt, hazır cartoon modeller, ortak gölgelendirici, nihai efektler | Koşu boss'la biter, tek ekran görüntüsü oyunu anlatır ve tehlikeler yine okunur |
+| 4A. Dark gothic görünüm | Kendi ortaçağ modellerimiz, animasyonlar, gotik zindan, ortak gölgelendirici, nihai efektler | Tek ekran görüntüsü oyunu anlatır ve tehlikeler yine okunur |
+| 4B. Boss ve kalıcı çeşitlilik | Boss, ikinci zor oda (O8), hedefler, kilit açma ve kayıt | Koşu boss'la biter, açılan içerik sonraki koşuda görünür |
 | 5. Cila | Ses, müzik, menüler, ayarlar, zorluk seviyeleri, denge, Windows ve macOS paketleri | Oyunu bilmeyen biri yardımsız bir koşu bitirir |
 
 Her faz oynanabilir bir sürümle biter. Faz 1 onaylanmadan Faz 2'ye geçilmez. Her fazın uygulama

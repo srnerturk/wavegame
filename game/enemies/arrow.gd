@@ -12,6 +12,7 @@ var direction := Vector2.RIGHT
 
 func _ready() -> void:
 	rotation.y = -direction.angle()
+	ToonLook.dress(self)
 
 
 func _physics_process(delta: float) -> void:

@@ -289,7 +289,7 @@ func _release_special() -> void:
 	var origin := Ground.to_plane(_player.global_position)
 	var swing := _session.try_special(origin, _player.aim)
 	var tier := BeamEffect.CORE_COLORS.size() - 1
-	_player.play_swing()
+	_player.play_swing(true)
 	_add_effect(
 		BeamEffect.create(swing.main, tier, 1.0).as_special(), Ground.to_world(origin)
 	)
@@ -337,7 +337,7 @@ func _targets() -> Array[ArenaSession.Target]:
 
 
 func _show_swing(swing: Swing, tier: int) -> void:
-	var sweep_sign := _player.play_swing()
+	var sweep_sign := _player.play_swing(swing.is_finisher)
 	for placed in swing.beams:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
@@ -397,7 +397,7 @@ func _show_hit(hit: StrikeReport.Hit, tier: int) -> void:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)
 	if hit.died:
-		_show_death(hit, place, away, tier)
+		_show_death(hit, enemy, away, tier)
 		_enemies.erase(hit.enemy_id)
 		enemy.queue_free()
 		return
@@ -406,8 +406,11 @@ func _show_hit(hit: StrikeReport.Hit, tier: int) -> void:
 		enemy.slow(hit.slow_seconds)
 
 
-func _show_death(hit: StrikeReport.Hit, place: Vector3, away: Vector2, tier: int) -> void:
-	_shatter(place, away, BeamEffect.core_color(tier))
+func _show_death(hit: StrikeReport.Hit, enemy: Enemy, away: Vector2, tier: int) -> void:
+	var place := enemy.global_position
+	var color := BeamEffect.core_color(tier)
+	_shatter(place, away, color)
+	_add_effect(RemainsEffect.create(enemy.give_up_body(), away, color), place)
 	_add_effect(
 		FloatingScore.create(hit.points_awarded, hit.multiplier, BeamEffect.rim_color(tier)),
 		place + Vector3.UP * SCORE_HEIGHT

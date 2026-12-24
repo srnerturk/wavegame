@@ -1,0 +1,147 @@
+class_name CharacterModel
+extends Node3D
+## The body of a character. Scenes say what it does; how that looks stays in here.
+## Loops come from the movement, every other clip of the model is an action that plays once.
+
+const IDLE := &"idle"
+const RUN := &"run"
+const ACTION_FADE_IN_SECONDS := 0.02
+const ACTION_FADE_OUT_SECONDS := 0.1
+## How quickly the body falls in and out of a run.
+const GAIT_CHANGES_PER_SECOND := 9.0
+const RIGHT_HAND := "hand.R"
+const LEFT_HAND := "hand.L"
+## From the wrist to the middle of the fist.
+const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
+
+@export var model: PackedScene
+## These actions take over the whole body. The others leave the legs and the cape running.
+@export var whole_body_actions: Array[StringName] = [&"dash"]
+## Carried from the start, like a shield.
+@export var in_left_hand: PackedScene
+
+var _skeleton: Skeleton3D
+var _tree := AnimationTree.new()
+var _hips := HipsTurn.new()
+var _hands: Dictionary[String, BoneAttachment3D] = {}
+var _actions: Array[StringName] = []
+var _wanted_gait := 0.0
+var _gait := 0.0
+
+
+func _ready() -> void:
+	var body := model.instantiate()
+	add_child(body)
+	_skeleton = body.find_child("Skeleton3D", true, false)
+	ToonLook.dress(body)
+	_skeleton.add_child(_hips)
+	for hand: String in [LEFT_HAND, RIGHT_HAND]:
+		_hands[hand] = BoneAttachment3D.new()
+		_hands[hand].bone_name = hand
+		_skeleton.add_child(_hands[hand])
+	if in_left_hand:
+		hold(in_left_hand, LEFT_HAND)
+	_build_tree(body, body.find_child("AnimationPlayer", true, false))
+
+
+func _process(delta: float) -> void:
+	_gait = move_toward(_gait, _wanted_gait, GAIT_CHANGES_PER_SECOND * delta)
+	_tree.set("parameters/gait/blend_amount", _gait)
+
+
+## The movement as the body sees it: x is ahead, y is to its right, full speed is 1 long.
+func move(movement: Vector2) -> void:
+	var stride := Stride.towards(movement)
+	_hips.wanted = stride.turn
+	_wanted_gait = minf(1.0, absf(stride.pace))
+	if stride.pace != 0.0:
+		_tree.set("parameters/pace/scale", stride.pace)
+
+
+## Plays an action from its first frame, cutting off the one before.
+func play(action: StringName) -> void:
+	for other in _actions:
+		var request := AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
+		if other == action:
+			request = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+		_tree.set("parameters/%s/request" % other, request)
+
+
+func is_playing(action: StringName) -> bool:
+	return _tree.get("parameters/%s/active" % action)
+
+
+## Puts something in a hand, instead of what was there.
+func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> void:
+	drop(hand)
+	var held: Node3D = thing.instantiate()
+	ToonLook.dress(held)
+	held.transform = GRIP
+	_hands[hand].add_child(held)
+
+
+func drop(hand: String) -> void:
+	for held in _hands[hand].get_children():
+		held.queue_free()
+
+
+## idle and run are blended by speed; each action is then laid over the result.
+func _build_tree(body: Node, player: AnimationPlayer) -> void:
+	var blend := AnimationNodeBlendTree.new()
+	blend.add_node(IDLE, _clip(IDLE))
+	blend.add_node(RUN, _clip(RUN))
+	blend.add_node(&"pace", AnimationNodeTimeScale.new())
+	blend.add_node(&"gait", AnimationNodeBlend2.new())
+	blend.connect_node(&"pace", 0, RUN)
+	blend.connect_node(&"gait", 0, IDLE)
+	blend.connect_node(&"gait", 1, &"pace")
+	var last := &"gait"
+	for clip in player.get_animation_list():
+		if player.get_animation(clip).loop_mode != Animation.LOOP_NONE:
+			continue
+		_actions.append(clip)
+		blend.add_node(clip + "_clip", _clip(clip))
+		blend.add_node(clip, _overlay(clip, player))
+		blend.connect_node(clip, 0, last)
+		blend.connect_node(clip, 1, clip + "_clip")
+		last = clip
+	blend.connect_node(&"output", 0, last)
+	_tree.tree_root = blend
+	body.add_child(_tree)
+	_tree.anim_player = _tree.get_path_to(player)
+	_tree.active = true
+
+
+func _clip(clip: StringName) -> AnimationNodeAnimation:
+	var node := AnimationNodeAnimation.new()
+	node.animation = clip
+	return node
+
+
+func _overlay(action: StringName, player: AnimationPlayer) -> AnimationNodeOneShot:
+	var node := AnimationNodeOneShot.new()
+	node.fadein_time = ACTION_FADE_IN_SECONDS
+	node.fadeout_time = ACTION_FADE_OUT_SECONDS
+	if whole_body_actions.has(action):
+		return node
+	node.filter_enabled = true
+	var animation := player.get_animation(action)
+	for track in animation.get_track_count():
+		var path := animation.track_get_path(track)
+		if _belongs_to_upper_body(path.get_concatenated_subnames()):
+			node.set_filter_path(path, true)
+	return node
+
+
+## The root is part of it, so that an action can spin the whole body.
+func _belongs_to_upper_body(bone: String) -> bool:
+	if bone == "root":
+		return true
+	if bone.begins_with("cape"):
+		return false
+	var index := _skeleton.find_bone(bone)
+	while index >= 0:
+		if _skeleton.get_bone_name(index) == "spine":
+			return true
+		index = _skeleton.get_bone_parent(index)
+	return false

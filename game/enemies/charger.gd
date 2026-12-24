@@ -43,3 +43,5 @@ func _enter(state: State) -> void:
 	_state = state
 	_state_seconds = 0.0
 	_warning.visible = state == State.WINDING_UP
+	if state == State.WINDING_UP:
+		_body.play(ATTACK)
