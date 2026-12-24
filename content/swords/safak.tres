@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="SwordResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SwordResource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://adapters/sword_resource.gd" id="1"]
+[ext_resource type="PackedScene" path="res://content/models/swords/dawn.glb" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -13,3 +14,4 @@ damage = 10
 special_shape = 2
 special_reach = 7.0
 special_damage = 40
+model = ExtResource("2")

@@ -1,3 +1,6 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Written by Python while Blender builds the models
+__pycache__/

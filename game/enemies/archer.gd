@@ -25,6 +25,7 @@ func _act(delta: float) -> void:
 	elif _take_position(delta) and _reload_seconds == 0.0:
 		_aim_seconds = AIM_SECONDS
 		_line.show()
+		_body.play(ATTACK)
 
 
 func _aim(delta: float) -> void:

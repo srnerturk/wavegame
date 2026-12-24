@@ -1,0 +1,31 @@
+shader_type spatial;
+// Painted light: two soft steps instead of a smooth falloff, and a cold rim so that every
+// character stands out from the dark floor. Colours come from the model's vertices.
+
+uniform float metal : hint_range(0.0, 1.0) = 0.0;
+uniform float glow : hint_range(0.0, 1.0) = 0.0;
+uniform float glow_strength = 3.0;
+uniform vec3 rim_color : source_color = vec3(0.55, 0.7, 1.0);
+uniform float rim_strength = 0.35;
+
+void fragment() {
+	vec3 color = COLOR.rgb;
+	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	// Metal mirrors a bright ceiling and a dark floor.
+	float sky = smoothstep(-0.2, 0.9, world_normal.y);
+	color *= mix(1.0, mix(0.6, 1.5, sky), metal);
+	ALBEDO = color * (1.0 - glow);
+	ROUGHNESS = mix(0.9, 0.35, metal);
+	SPECULAR = 0.0;
+	float rim = smoothstep(0.55, 1.0, 1.0 - facing) * rim_strength * (0.4 + 0.6 * sky);
+	EMISSION = COLOR.rgb * glow * glow_strength + rim_color * rim * (1.0 - glow) * (0.25 + color);
+}
+
+void light() {
+	float slope = dot(NORMAL, LIGHT);
+	float lit = 0.6 * smoothstep(-0.05, 0.2, slope) + 0.4 * smoothstep(0.4, 0.7, slope);
+	DIFFUSE_LIGHT += lit * ATTENUATION * LIGHT_COLOR / PI;
+	float shine = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), 40.0);
+	SPECULAR_LIGHT += metal * smoothstep(0.3, 0.6, shine) * 0.35 * ATTENUATION * LIGHT_COLOR / PI;
+}
