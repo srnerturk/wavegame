@@ -11,13 +11,21 @@ var tallies: Dictionary[StringName, int]:
 	get:
 		return _tallies
 
+var seen_scenes: Array[StringName]:
+	get:
+		return _seen_scenes
+
 var _best_score: int
 var _tallies: Dictionary[StringName, int]
+var _seen_scenes: Array[StringName]
 
 
-func _init(p_best_score := 0, p_tallies: Dictionary[StringName, int] = {}) -> void:
+func _init(
+	p_best_score := 0, p_tallies: Dictionary[StringName, int] = {}, p_seen_scenes: Array[StringName] = []
+) -> void:
 	_best_score = p_best_score
 	_tallies = p_tallies
+	_seen_scenes = p_seen_scenes
 
 
 ## Everything open, for trying things out.
@@ -25,6 +33,8 @@ static func complete() -> Progress:
 	var progress := Progress.new()
 	for goal in GoalCatalog.all():
 		progress.advance(goal, goal.target)
+	for scene in Story.SCENES:
+		progress.remember_seen(scene)
 	return progress
 
 
@@ -43,6 +53,15 @@ func is_unlocked(content_id: StringName) -> bool:
 
 func unlocked_items() -> Array[Item]:
 	return ItemCatalog.all().filter(func(item: Item) -> bool: return is_unlocked(item.id))
+
+
+func has_seen(scene: StringName) -> bool:
+	return scene in _seen_scenes
+
+
+func remember_seen(scene: StringName) -> void:
+	if not has_seen(scene):
+		_seen_scenes.append(scene)
 
 
 ## Lifetime goals add the amount, the others keep the best. Returns whether this reached the goal.

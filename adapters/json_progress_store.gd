@@ -24,6 +24,7 @@ func load_progress() -> Progress:
 func save_progress(progress: Progress) -> void:
 	_file.write({
 		"version": VERSION, "best_score": progress.best_score, "tallies": progress.tallies,
+		"seen_scenes": progress.seen_scenes,
 	})
 
 
@@ -36,4 +37,11 @@ func _parse(data: Dictionary) -> Progress:
 		if not data["tallies"][id] is float:
 			return null
 		tallies[StringName(id)] = int(data["tallies"][id])
-	return Progress.new(int(data["best_score"]), tallies)
+	# Files from before the story know nothing of its scenes.
+	var seen: Variant = data.get("seen_scenes", [])
+	if not (seen is Array and seen.all(func(scene: Variant) -> bool: return scene is String)):
+		return null
+	var seen_scenes: Array[StringName] = []
+	for scene: String in seen:
+		seen_scenes.append(StringName(scene))
+	return Progress.new(int(data["best_score"]), tallies, seen_scenes)

@@ -4,3 +4,6 @@
 
 # Written by Python while Blender builds the models
 __pycache__/
+
+# Large, and content/story holds what the game shows of them
+art/story/raw/

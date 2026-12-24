@@ -5,6 +5,7 @@
 
 Each sound starts at once, is cut to its length, fades out and peaks at -3 dBFS.
 A loop (.ogg) has its end blended into its beginning and is set to an average level instead.
+A score (.ogg) accompanies one scene: it keeps its shape, is set to an average level and fades out.
 A recording that has not been downloaded is skipped, and the game keeps the file it has.
 Runs in Blender because it can read MP3 and M4A.
 """
@@ -34,10 +35,15 @@ BLOWS = {"hit_beam", "hit_finisher", "enemy_death", "enemy_death_crowd", "player
 FADING = 10 ** (-50 / 20)
 SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_ready",
                "special_sunrise", "special_horizon", "special_sunfall", "combo_tier_up",
-               "door_open", "heart_buy", "low_heart", "run_won"}
+               "door_open", "heart_buy", "low_heart", "run_won",
+               "candles_out", "floor_cracks", "golem_roar", "golem_burst", "sun_shard",
+               "sword_awakening", "sun_breaks",
+               "gate_slam", "narrator"}
 # One sharp peak would keep all the rest too quiet, so it is pressed down by this much.
 PRESSED_DB = {"shieldbearer_windup": 5, "ember_warning": 3, "spikes_warning": 6,
-              "bomber_blast": 5, "special_sunfall": 9, "special_horizon": 4}
+              "bomber_blast": 5, "special_sunfall": 9, "special_horizon": 4,
+              "narrator": 5, "candles_out": 4, "floor_cracks": 8, "gate_slam": 8, "sun_shard": 5,
+              "sword_awakening": 5}
 LEAD_IN = int(RATE * 0.002)
 LONGEST = {
     "swing_dawn": 0.35, "swing_spear": 0.4, "swing_hammer": 0.7, "swing_finisher": 0.6,
@@ -53,6 +59,9 @@ LONGEST = {
     "special_sunfall": 1.8, "black_hole_pull": 0.4,
     "combo_tier_up": 0.6, "ui_confirm": 0.25, "ui_move": 0.1, "door_open": 1.2, "shop_buy": 0.6,
     "heart_buy": 0.7, "low_heart": 1.2, "run_won": 3.0,
+    "candles_out": 2.0, "floor_cracks": 3.0, "golem_roar": 2.5, "golem_burst": 3.5, "sun_shard": 3.0,
+    "sword_awakening": 3.0,
+    "sun_breaks": 3.5, "gate_slam": 2.5, "narrator": 5.0,
 }
 # The encoder garbles an incomplete last block, which would click at every turn of a loop.
 BLOCK = 1024
@@ -73,6 +82,9 @@ LOOPS = {
     "music_fight": Loop(2, -20.0, 2.0),
     "music_shop": Loop(2, -20.0, 2.0),
 }
+# By average level.
+SCORES = {"music_opening": -20.0, "music_first_light": -20.0}
+SCORE_FADE_SECONDS = 1.5
 
 
 def read(raw):
@@ -159,8 +171,16 @@ def write_loop(samples, path):
         str(path), RATE, channels, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 160000)
 
 
+def fade_out(samples, seconds):
+    length = int(seconds * RATE)
+    samples[-length:] *= numpy.linspace(1.0, 0.0, length, dtype=numpy.float32)[:, None]
+    return samples
+
+
 def prepare(raw, sound_id, path):
-    if sound_id in LOOPS:
+    if sound_id in SCORES:
+        write_loop(level(fade_out(read_loop(raw, 2), SCORE_FADE_SECONDS), SCORES[sound_id]), path)
+    elif sound_id in LOOPS:
         loop = LOOPS[sound_id]
         samples = blend_ends(cut_outro(read_loop(raw, loop.channels)), loop.blend_seconds)
         write_loop(level(samples, loop.average_db), path)
@@ -171,7 +191,7 @@ def prepare(raw, sound_id, path):
 def measure(rows):
     print("raw                     silence  peak at  length   body  brightness   raw peak")
     for row in rows:
-        if row["sound_id"] in LOOPS:
+        if row["sound_id"] in LOOPS or row["sound_id"] in SCORES:
             continue
         samples = read(HERE / "raw" / row["raw"])
         loudest = max(map(abs, samples))
