@@ -1,0 +1,113 @@
+extends GutTest
+## Which sounds a strike makes.
+
+
+func _report(kills: int, survivors: int = 0) -> StrikeReport:
+	var report := StrikeReport.new()
+	for index in kills + survivors:
+		var hit := StrikeReport.Hit.new()
+		hit.source = StrikeReport.Source.BEAM
+		hit.died = index < kills
+		report.hits.append(hit)
+	return report
+
+
+func test_a_beam_that_wounds_is_heard() -> void:
+	assert_true(StrikeSounds.is_hit_heard(_report(0, 2)))
+
+
+func test_a_miss_is_silent() -> void:
+	assert_false(StrikeSounds.is_hit_heard(_report(0)))
+
+
+func test_a_blocked_beam_does_not_sound_like_a_wound() -> void:
+	var report := _report(0, 1)
+	report.hits[0].blocked = true
+	assert_false(StrikeSounds.is_hit_heard(report))
+
+
+func test_no_death_no_sound() -> void:
+	assert_eq(StrikeSounds.deaths(_report(0, 5)), [])
+
+
+func test_a_few_deaths_are_heard_one_by_one() -> void:
+	assert_eq(StrikeSounds.deaths(_report(1, 1)), [&"enemy_death"])
+	assert_eq(StrikeSounds.deaths(_report(3)), [&"enemy_death", &"enemy_death", &"enemy_death"])
+
+
+func test_many_deaths_become_one_great_shatter() -> void:
+	assert_eq(StrikeSounds.deaths(_report(4)), [&"enemy_death_crowd"])
+	assert_eq(StrikeSounds.deaths(_report(12)), [&"enemy_death_crowd"])
+
+
+func test_a_bigger_crowd_is_louder_up_to_a_limit() -> void:
+	assert_eq(StrikeSounds.crowd_boost_db(4), 0.0)
+	assert_between(StrikeSounds.crowd_boost_db(8), 0.5, 3.5)
+	assert_eq(StrikeSounds.crowd_boost_db(40), StrikeSounds.MOST_CROWD_BOOST_DB)
+
+
+func test_hits_rise_by_a_semitone_with_every_combo_tier() -> void:
+	assert_eq(StrikeSounds.hit_pitch(0), 1.0)
+	assert_almost_eq(StrikeSounds.hit_pitch(1), 1.0595, 0.001)
+	assert_eq(StrikeSounds.hit_pitch(9), StrikeSounds.hit_pitch(StrikeSounds.MOST_SEMITONES))
+
+
+func _swing(kind: Swing.Kind, is_finisher: bool = false, reflections: int = 0) -> Swing:
+	var beam := ArcBeam.new(4.0, 120.0, 10, is_finisher)
+	var beams: Array[PlacedBeam] = [PlacedBeam.new(beam, Vector2.ZERO, Vector2.RIGHT)]
+	for index in reflections:
+		beams.append(PlacedBeam.new(beam, Vector2(3.0, index), Vector2.LEFT))
+	return Swing.new(beams, kind)
+
+
+func test_every_sword_has_its_own_voice() -> void:
+	assert_eq(StrikeSounds.swing(&"spear", _swing(Swing.Kind.SLASH)), [&"swing_spear"])
+
+
+func test_a_finisher_adds_a_surge_to_the_sword() -> void:
+	assert_eq(
+		StrikeSounds.swing(&"dawn", _swing(Swing.Kind.SLASH, true)), [&"swing_dawn", &"swing_finisher"])
+
+
+func test_beams_off_the_walls_ring_once() -> void:
+	assert_eq(
+		StrikeSounds.swing(&"dawn", _swing(Swing.Kind.SLASH, false, 2)), [&"swing_dawn", &"mirror_flash"])
+
+
+func test_an_echo_is_quieter_than_the_blow_it_repeats() -> void:
+	assert_eq(StrikeSounds.swing_boost_db(_swing(Swing.Kind.SLASH)), 0.0)
+	assert_lt(StrikeSounds.swing_boost_db(_swing(Swing.Kind.ECHO)), 0.0)
+
+
+func test_a_finisher_lands_harder() -> void:
+	var report := _report(0, 1)
+	assert_eq(StrikeSounds.hit(report), &"hit_beam")
+	report.is_finisher = true
+	assert_eq(StrikeSounds.hit(report), &"hit_finisher")
+
+
+func test_a_plain_wound_leaves_nothing_else_to_hear() -> void:
+	assert_eq(StrikeSounds.aftermath(_report(2, 2)), [])
+
+
+func test_what_happens_to_several_enemies_is_heard_once() -> void:
+	var report := _report(0, 6)
+	for index in 2:
+		report.hits[index].blocked = true
+		report.hits[2 + index].broke_shield = true
+		report.hits[4 + index].slow_seconds = 1.0
+	assert_eq(StrikeSounds.aftermath(report), [&"shield_block", &"shield_break", &"ice_chill"])
+
+
+func test_the_dead_do_not_freeze() -> void:
+	var report := _report(1)
+	report.hits[0].slow_seconds = 1.0
+	assert_eq(StrikeSounds.aftermath(report), [])
+
+
+func test_items_are_heard_when_they_strike() -> void:
+	var report := _report(0, 1)
+	report.hits[0].source = StrikeReport.Source.TRAIL
+	report.blast_centers = [Vector2.ZERO, Vector2.ONE]
+	report.chain_links = [Chain.Link.new()]
+	assert_eq(StrikeSounds.aftermath(report), [&"light_trail", &"chain_spark", &"ember_seed_blast"])

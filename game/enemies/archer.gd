@@ -26,7 +26,7 @@ func _act(delta: float) -> void:
 		_aim_seconds = AIM_SECONDS
 		_line.progress = 0.0
 		_line.show()
-		_body.play(ATTACK)
+		_start_attack()
 
 
 func _aim(delta: float) -> void:

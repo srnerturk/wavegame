@@ -7,12 +7,17 @@ const SHADERS := [
 	"res://game/feedback/beam.gdshader",
 	"res://game/feedback/danger_mark.gdshader",
 	"res://game/feedback/star.gdshader",
+	"res://game/feedback/shockwave.gdshader",
+	"res://game/feedback/strike_light.gdshader",
+	"res://game/feedback/specials/ripple.gdshader",
+	"res://game/feedback/specials/ground_scar.gdshader",
 	"res://game/feedback/specials/pillar.gdshader",
 	"res://game/feedback/specials/sigil.gdshader",
 	"res://game/feedback/specials/sun.gdshader",
 	"res://game/hud/edge_flash.gdshader",
 	"res://game/rooms/mist.gdshader",
 	"res://game/rooms/window_light.gdshader",
+	"res://game/rooms/window_shaft.gdshader",
 ]
 
 

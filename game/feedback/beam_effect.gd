@@ -115,6 +115,8 @@ func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	material.set_shader_parameter("rim_color", rim_color(_tier))
 	material.set_shader_parameter("strength", strength)
 	material.set_shader_parameter("sweep", 0.0)
+	material.set_shader_parameter("size", BeamMesh.size_of(_beam))
+	material.set_shader_parameter("has_tip", 1.0 if _beam is LineBeam or _beam is ArcBeam else 0.0)
 	var layer := MeshInstance3D.new()
 	layer.mesh = mesh
 	layer.material_override = material

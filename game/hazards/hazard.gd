@@ -5,6 +5,8 @@ extends Area3D
 
 signal player_struck
 signal enemies_struck(ids: Array[int])
+## From now on it hurts nobody.
+signal calmed
 
 var _is_shut_down := false
 
@@ -13,6 +15,7 @@ var _is_shut_down := false
 func shut_down() -> void:
 	_is_shut_down = true
 	_show_harmless()
+	calmed.emit()
 
 
 @abstract func _show_harmless() -> void

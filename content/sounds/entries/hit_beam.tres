@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SoundEntry" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_beam_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_beam_02.wav" id="3"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_beam_03.wav" id="4"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_beam_04.wav" id="5"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_beam_05.wav" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = &"hit_beam"
+recordings = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+bus = &"Action"
+volume_db = -4.0
+pitch_share = 0.08
+max_voices = 3
+gap_msec = 50
+priority = 2

@@ -104,3 +104,15 @@ func _most_change(from: Quaternion, poses: Array[Quaternion]) -> float:
 	for pose in poses:
 		most = maxf(most, pose.angle_to(from))
 	return most
+
+
+func test_a_struck_body_lights_up_for_an_instant() -> void:
+	body.flash()
+	assert_eq(_brightness(), 1.0)
+	await wait_seconds(CharacterModel.FLASH_SECONDS + 0.1)
+	assert_eq(_brightness(), 0.0)
+
+
+func _brightness() -> float:
+	var mesh: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
+	return mesh.get_instance_shader_parameter("flash")

@@ -49,6 +49,9 @@ func _show_release() -> void:
 	tween_parameter(tween, _sun.material_override, &"fade", 0.0, 1.0, BURST_SECONDS)
 	tween_parameter(tween, _sigil, &"fade", 0.0, 1.0, BURST_SECONDS)
 	tween.tween_property(light, "light_energy", 0.0, SECONDS * 0.8)
-	add_child(BlastEffect.create(_beam.reach, GOLD))
+	_burst(Color.WHITE)
 	add_child(ShatterEffect.create(Vector2.ZERO, CHIP_COLOR, CHIPS))
 	add_child(LightDust.create_around(_beam.reach, GOLD))
+
+func _light_color() -> Color:
+	return GOLD

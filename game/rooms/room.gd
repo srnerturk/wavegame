@@ -10,6 +10,10 @@ const WALL_LAYER := 1
 const FLOOR_LAYER := 8
 const AGENT_RADIUS := 0.5
 
+var hazards: Array[Hazard]:
+	get:
+		return _hazards
+
 var _hazards: Array[Hazard] = []
 
 @onready var _door: Door = $Shell/Door

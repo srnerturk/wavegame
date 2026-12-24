@@ -1,6 +1,6 @@
 class_name SparkEffect
 extends CPUParticles3D
-## A glint and a few streaks where a beam bites.
+## A glint where a beam bites, and light that flies on the way the blow was going.
 
 const GROUP := "sparks"
 ## A blow that hits a whole crowd shows this many at most.
@@ -12,8 +12,14 @@ const STAR_SHADER := preload("res://game/feedback/star.gdshader")
 const STAR_SIZE := 1.3
 const FINISHER_STAR_SIZE := 2.1
 const STAR_SECONDS := 0.16
+const LIGHT_SHADER := preload("res://game/feedback/strike_light.gdshader")
+const LIGHT_SIZE := Vector2(2.4, 1.7)
+const FINISHER_LIGHT_SIZE := Vector2(3.6, 2.6)
+const LIGHT_SECONDS := 0.2
 
 var _star_size: float
+var _light_size: Vector2
+var _away: Vector2
 
 
 ## Null when there are enough sparks already.
@@ -25,6 +31,8 @@ static func try_create(tree: SceneTree, away: Vector2, spark_color: Color, is_fi
 	effect.direction = Ground.to_world(away, 0.35)
 	effect.color = spark_color
 	effect._star_size = FINISHER_STAR_SIZE if is_finisher else STAR_SIZE
+	effect._light_size = FINISHER_LIGHT_SIZE if is_finisher else LIGHT_SIZE
+	effect._away = away
 	return effect
 
 
@@ -41,7 +49,7 @@ func _ready() -> void:
 	lifetime = 0.28
 	one_shot = true
 	explosiveness = 1.0
-	spread = 55.0
+	spread = 28.0
 	gravity = Vector3(0.0, -9.0, 0.0)
 	initial_velocity_min = 5.0
 	initial_velocity_max = 12.0
@@ -51,6 +59,7 @@ func _ready() -> void:
 	finished.connect(queue_free)
 	emitting = true
 	_add_star()
+	_throw_light()
 
 
 func _add_star() -> void:
@@ -64,3 +73,20 @@ func _add_star() -> void:
 	var tween := create_tween()
 	SpecialEffect.tween_parameter(tween, material, &"fade", 0.0, 1.0, STAR_SECONDS)
 	tween.tween_callback(star.queue_free)
+
+
+func _throw_light() -> void:
+	var fan := PlaneMesh.new()
+	fan.size = _light_size
+	var material := SpecialEffect.shader_material(LIGHT_SHADER, color)
+	material.set_shader_parameter("seed", randf() * 50.0)
+	var light := MeshInstance3D.new()
+	light.mesh = fan
+	light.material_override = material
+	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	light.position = Ground.to_world(_away * _light_size.x / 2.0)
+	light.rotation.y = -_away.angle()
+	add_child(light)
+	var tween := create_tween()
+	SpecialEffect.tween_parameter(tween, material, &"fade", 0.0, 1.0, LIGHT_SECONDS)
+	tween.tween_callback(light.queue_free)

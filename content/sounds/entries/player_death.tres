@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/player/player_death_01.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"player_death"
+recordings = Array[AudioStream]([ExtResource("2")])
+bus = &"Effects"
+volume_db = 0.0
+pitch_share = 0.0
+max_voices = 1
+gap_msec = 0
+priority = 4

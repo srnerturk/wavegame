@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Shows a shop as cards and buys what the player picks.
 
 signal left
+signal item_bought
+signal heart_bought
 
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 
@@ -28,22 +30,23 @@ func open(shop: Shop, wallet: Wallet) -> void:
 	for card in _cards.get_children():
 		card.queue_free()
 	for offer in shop.offers:
-		_offer_cards[offer] = _add_card(shop.buy.bind(offer))
-	_heart_card = _add_card(shop.buy_heart)
+		_offer_cards[offer] = _add_card(shop.buy.bind(offer), item_bought)
+	_heart_card = _add_card(shop.buy_heart, heart_bought)
 	_refresh()
 	show()
 	_leave.grab_focus()
 
 
-func _add_card(purchase: Callable) -> ItemCard:
+func _add_card(purchase: Callable, bought: Signal) -> ItemCard:
 	var card: ItemCard = CARD_SCENE.instantiate()
-	card.pressed.connect(_on_card_pressed.bind(purchase))
+	card.pressed.connect(_on_card_pressed.bind(purchase, bought))
 	_cards.add_child(card)
 	return card
 
 
-func _on_card_pressed(purchase: Callable) -> void:
-	purchase.call()
+func _on_card_pressed(purchase: Callable, bought: Signal) -> void:
+	if purchase.call():
+		bought.emit()
 	_refresh()
 	if get_viewport().gui_get_focus_owner() == null:
 		_leave.grab_focus()

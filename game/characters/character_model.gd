@@ -9,6 +9,8 @@ const ACTION_FADE_IN_SECONDS := 0.02
 const ACTION_FADE_OUT_SECONDS := 0.1
 ## How quickly the body falls in and out of a run.
 const GAIT_CHANGES_PER_SECOND := 9.0
+## Short enough to read as a blow and not as a change of colour.
+const FLASH_SECONDS := 0.12
 const RIGHT_HAND := "hand.R"
 const LEFT_HAND := "hand.L"
 ## From the wrist to the middle of the fist.
@@ -71,6 +73,12 @@ func is_playing(action: StringName) -> bool:
 	return _tree.get("parameters/%s/active" % action)
 
 
+## Lights up as if struck, everything it carries included.
+func flash() -> void:
+	create_tween().tween_method(_set_flash, 1.0, 0.0, FLASH_SECONDS)
+	_set_flash(1.0)
+
+
 ## Puts something in a hand, instead of what was there.
 func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> void:
 	drop(hand)
@@ -83,6 +91,11 @@ func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> void:
 func drop(hand: String) -> void:
 	for held in _hands[hand].get_children():
 		held.queue_free()
+
+
+func _set_flash(brightness: float) -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.set_instance_shader_parameter("flash", brightness)
 
 
 ## idle and run are blended by speed; each action is then laid over the result.

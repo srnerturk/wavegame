@@ -7,6 +7,8 @@ uniform float glow : hint_range(0.0, 1.0) = 0.0;
 uniform float glow_strength = 3.0;
 uniform vec3 rim_color : source_color = vec3(0.55, 0.7, 1.0);
 uniform float rim_strength = 0.35;
+// A body that is struck lights up for an instant.
+instance uniform float flash = 0.0;
 
 void fragment() {
 	vec3 color = COLOR.rgb;
@@ -19,7 +21,8 @@ void fragment() {
 	ROUGHNESS = mix(0.9, 0.35, metal);
 	SPECULAR = 0.0;
 	float rim = smoothstep(0.55, 1.0, 1.0 - facing) * rim_strength * (0.4 + 0.6 * sky);
-	EMISSION = COLOR.rgb * glow * glow_strength + rim_color * rim * (1.0 - glow) * (0.25 + color);
+	EMISSION = COLOR.rgb * glow * glow_strength + rim_color * rim * (1.0 - glow) * (0.25 + color)
+			+ vec3(0.85, 0.95, 1.0) * flash * (0.7 + 0.8 * (1.0 - facing));
 }
 
 void light() {
