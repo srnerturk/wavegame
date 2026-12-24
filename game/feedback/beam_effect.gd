@@ -16,8 +16,14 @@ const FADE_SECONDS := 0.14
 const TRAIL_SECONDS := 0.5
 const FINISHER_STRENGTH := 1.7
 const TRAIL_STRENGTH := 0.5
-const SPECIAL_STRENGTH := 2.4
+## The special's own show stands on top of this, so the beam itself stays modest.
+const SPECIAL_STRENGTH := 1.2
+const FINISHER_FADE_SECONDS := 0.24
+const CREST_STRENGTH := 0.8
+const CREST_RISE := 1.3
 const SPECIAL_FADE_SECONDS := 0.45
+const LIGHT_ENERGY := 3.0
+const LIGHT_HEIGHT := 2.2
 const LONGEST_LIGHT_RANGE := 14.0
 const MAX_LIGHTS := 8
 const LIGHT_GROUP := "beam_lights"
@@ -56,15 +62,37 @@ func _ready() -> void:
 		strength = SPECIAL_STRENGTH
 	elif _beam.is_finisher:
 		strength = FINISHER_STRENGTH
-	var fade := SPECIAL_FADE_SECONDS if _is_special else FADE_SECONDS
-	_play(_add_layer(mesh, HEIGHT, strength), fade)
+	var fade := FADE_SECONDS
+	if _is_special:
+		fade = SPECIAL_FADE_SECONDS
+	elif _beam.is_finisher:
+		fade = FINISHER_FADE_SECONDS
+	_play(_add_layer(mesh, HEIGHT, strength).material_override, fade)
 	if leaves_trail:
-		_play(_add_layer(mesh, TRAIL_HEIGHT, TRAIL_STRENGTH), TRAIL_SECONDS)
+		_play(_add_layer(mesh, TRAIL_HEIGHT, TRAIL_STRENGTH).material_override, TRAIL_SECONDS)
+		_raise_crest(mesh, fade)
 	_flash_light(strength)
+	_scatter_dust()
 	if _beam is BurstBeam:
 		_open_outwards()
-	var afterglow := TRAIL_SECONDS if leaves_trail else fade
-	create_tween().tween_callback(queue_free).set_delay(_delay + SWEEP_SECONDS + afterglow)
+	create_tween().tween_callback(queue_free).set_delay(
+		_delay + SWEEP_SECONDS + maxf(TRAIL_SECONDS, LightDust.LIFE_SECONDS)
+	)
+
+
+## The motes stay behind when the blade has passed.
+func _scatter_dust() -> void:
+	var scatter := func() -> void:
+		add_child(LightDust.create(_beam, _direction, rim_color(_tier), _is_special))
+	create_tween().tween_callback(scatter).set_delay(_delay + SWEEP_SECONDS)
+
+
+## A second blade of light that lifts off the first one: the mark of a mighty blow.
+func _raise_crest(mesh: Mesh, fade: float) -> void:
+	var crest := _add_layer(mesh, HEIGHT, CREST_STRENGTH)
+	_play(crest.material_override, fade * 1.5)
+	var tween := create_tween()
+	tween.tween_property(crest, "position:y", HEIGHT + CREST_RISE, fade * 1.5).set_delay(_delay + SWEEP_SECONDS)
 
 
 func _open_outwards() -> void:
@@ -80,7 +108,7 @@ static func rim_color(tier: int) -> Color:
 	return RIM_COLORS[tier]
 
 
-func _add_layer(mesh: Mesh, height: float, strength: float) -> ShaderMaterial:
+func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("core_color", core_color(_tier))
@@ -92,7 +120,7 @@ func _add_layer(mesh: Mesh, height: float, strength: float) -> ShaderMaterial:
 	layer.material_override = material
 	layer.position.y = height
 	add_child(layer)
-	return material
+	return layer
 
 
 func _play(material: ShaderMaterial, fade_seconds: float) -> void:
@@ -110,9 +138,9 @@ func _flash_light(strength: float) -> void:
 		return
 	var light := OmniLight3D.new()
 	light.light_color = core_color(_tier)
-	light.light_energy = 4.0 * strength
+	light.light_energy = LIGHT_ENERGY * strength
 	light.omni_range = minf(_beam.reach * 1.5, LONGEST_LIGHT_RANGE)
-	light.position = Ground.to_world(_light_place(), 1.2)
+	light.position = Ground.to_world(_light_place(), LIGHT_HEIGHT)
 	light.add_to_group(LIGHT_GROUP)
 	add_child(light)
 	create_tween().tween_property(light, "light_energy", 0.0, SWEEP_SECONDS + FADE_SECONDS)

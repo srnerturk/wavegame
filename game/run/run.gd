@@ -38,10 +38,9 @@ const ECHO_DELAY := 0.3
 const TRAIL_REACH := 0.5
 const SPECIAL_SECONDS := 0.8
 const SPECIAL_TIME_SCALE := 0.3
-const SPECIAL_WINDUP_SECONDS := 0.4
+const SPECIAL_WINDUP_SECONDS := SpecialEffect.WINDUP_SECONDS
 const SPECIAL_SHAKE := 0.45
 const SPECIAL_FREEZE := 0.12
-const SPECIAL_WAVE_RADIUS := 7.0
 const PULL_REACH := 8.0
 const PULL_NEAREST := 2.0
 ## In game time, which runs slow during a special attack.
@@ -55,6 +54,7 @@ var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
 var _are_doors_open := false
 var _is_pulling := false
+var _special_effect: SpecialEffect
 var _struck_by_dash: Dictionary[int, bool] = {}
 
 @onready var _player: Player = $Player
@@ -278,6 +278,8 @@ func _on_special_requested() -> void:
 	_is_pulling = _session.pulls_before_special
 	_time.slow(SPECIAL_SECONDS, SPECIAL_TIME_SCALE)
 	_special_stage.dim()
+	_special_effect = SpecialEffect.create(_sword.id, _sword.to_sword().special, _player)
+	add_child(_special_effect)
 	_hud.announce_special("SWORD_%s_SPECIAL" % String(_sword.id).to_upper())
 	var tween := create_tween().set_ignore_time_scale(true)
 	tween.tween_callback(_release_special).set_delay(SPECIAL_WINDUP_SECONDS)
@@ -293,12 +295,7 @@ func _release_special() -> void:
 	_add_effect(
 		BeamEffect.create(swing.main, tier, 1.0).as_special(), Ground.to_world(origin)
 	)
-	var wave_radius := minf(swing.main.beam.reach, SPECIAL_WAVE_RADIUS)
-	for radius: float in [wave_radius * 0.5, wave_radius]:
-		_add_effect(
-			BlastEffect.create(radius, BeamEffect.rim_color(tier)),
-			Ground.to_world(origin, BEAM_HEIGHT)
-		)
+	_special_effect.release(swing.main)
 	_time.freeze(SPECIAL_FREEZE)
 	_camera_shake.shake(SPECIAL_SHAKE)
 	_show_strike(_session.strike(swing, _targets()), tier)
@@ -373,7 +370,7 @@ func _show_strike(report: StrikeReport, tier: int) -> void:
 
 func _show_hits(report: StrikeReport, tier: int) -> void:
 	for hit in report.hits:
-		_show_hit(hit, tier)
+		_show_hit(hit, tier, report.is_finisher)
 	_open_doors_if_cleared()
 
 
@@ -386,13 +383,16 @@ func _open_doors_if_cleared() -> void:
 	_hud.announce("DOOR_OPEN")
 
 
-func _show_hit(hit: StrikeReport.Hit, tier: int) -> void:
+func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	var enemy := _enemies[hit.enemy_id]
 	var place := enemy.global_position
 	var away := Ground.to_plane(place - _player.global_position).normalized()
 	if hit.blocked:
 		_shatter(place, -away, STEEL_COLOR, SPARKS)
 		return
+	var sparks := SparkEffect.try_create(get_tree(), away, BeamEffect.rim_color(tier), is_finisher)
+	if sparks:
+		_add_effect(sparks, place + Vector3.UP * SHATTER_HEIGHT)
 	if hit.broke_shield:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)

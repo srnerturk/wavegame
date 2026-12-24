@@ -4,6 +4,11 @@ extends GutTest
 const SHADERS := [
 	"res://game/characters/toon.gdshader",
 	"res://game/feedback/dissolve.gdshader",
+	"res://game/feedback/beam.gdshader",
+	"res://game/feedback/star.gdshader",
+	"res://game/feedback/specials/pillar.gdshader",
+	"res://game/feedback/specials/sigil.gdshader",
+	"res://game/feedback/specials/sun.gdshader",
 	"res://game/hud/edge_flash.gdshader",
 	"res://game/rooms/mist.gdshader",
 	"res://game/rooms/window_light.gdshader",

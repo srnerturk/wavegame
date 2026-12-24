@@ -14,6 +14,8 @@ const INVULNERABLE_SECONDS := 1.0
 ## A click this long before the sword recovers still counts.
 const SLASH_BUFFER_SECONDS := 0.15
 const BLINK_SECONDS := 0.1
+## The second render layer. The sword's own light leaves it out, or the armour would burn white.
+const KNIGHT_LAYER := 2
 
 var aim := Vector2.RIGHT
 ## True while a special attack plays out.
@@ -27,6 +29,11 @@ var _aims_with_mouse := true
 var _is_backhand_next := false
 
 @onready var _body: CharacterModel = $Body
+
+
+func _ready() -> void:
+	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = KNIGHT_LAYER
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,6 +1,6 @@
 # Faz 4A Uygulama Planı: Dark Gothic Görünüm
 
-Durum: onaylandı, Görev 1 beğenildi; Görev 2, 3, 4 ve 5 kodlandı · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: onaylandı, Görev 1 beğenildi; Görev 2-6 kodlandı, oyun sahibinin denemesini bekliyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Kutu ve kapsüllerin yerini kendi ortaçağ modellerimizin alması; karanlık bir gotik
 zindanda ışık kılıcının parlaması.
@@ -122,14 +122,14 @@ En riskli iş önce yapılır ve sonunda **durulur**.
 - [x] 15 eşyanın ve kalbin resmi dükkân ve ödül kartlarında
 
 ### Görev 6: Şölen
-- [ ] Hüzmenin arkasında ışık tozu, vuruş anında kıvılcım; üçüncü vuruş belirgin biçimde daha görkemli
-- [ ] Gün Doğumu: yerden yükselen ışık sütunları
-- [ ] Ufuk Çizgisi: önce ince bir çizgi, ardından odayı yaran dev mızrak
-- [ ] Güneş Düşüşü: tepeden inen küçük bir güneş, zeminde parlayan çatlaklar
-- [ ] Özel saldırılar yine 1,5 saniyeyi geçmez, tam ekran beyaz parlama yoktur
+- [x] Hüzmenin arkasında ışık tozu, vuruş anında kıvılcım; üçüncü vuruş belirgin biçimde daha görkemli
+- [x] Gün Doğumu: yerden yükselen ışık sütunları
+- [x] Ufuk Çizgisi: önce ince bir çizgi, ardından odayı yaran dev mızrak
+- [x] Güneş Düşüşü: tepeden inen küçük bir güneş, zeminde parlayan çatlaklar
+- [x] Özel saldırılar yine 1,5 saniyeyi geçmez, tam ekran beyaz parlama yoktur
 
 ### Görev 7: Doğrulama ve onay
-- [ ] Tam test takımı yeşil, `core` değişmemiş
+- [x] Tam test takımı yeşil, `core` değişmemiş
 - [ ] Bot üç kılıçla birer koşuyu hatasız bitirir; oda süreleri Faz 3B'den farklı değildir
 - [ ] Oyun sahibi oynar ve şunları yanıtlar:
   1. Hava istediğin kadar gotik mi, fazla karanlık mı?
