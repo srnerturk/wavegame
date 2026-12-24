@@ -1,6 +1,6 @@
 # Faz 4A Uygulama Planı: Dark Gothic Görünüm
 
-Durum: Görev 1-7 onaylandı, Görev 8 (cila) sürüyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: oyun sahibi oynadı ve onayladı · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Kutu ve kapsüllerin yerini kendi ortaçağ modellerimizin alması; karanlık bir gotik
 zindanda ışık kılıcının parlaması.
@@ -145,7 +145,7 @@ profesyonel olsun. Boss bunların hepsini kullanacağı için Faz 4B'den önce y
 - [x] Arayüz: yakut kalpler, dolan güneş mührü, demir çerçeveler, altın başlıklar; tuşlar yalnızca
       ilk odada; koşu sonunda eşyaların resimleri
 - [x] Yazı tipi: Grenze Gotisch (OFL); büyük başlıklar süslü, metinler ve eşya adları sade harflerle
-- [ ] Oyun sahibi uyarıları, arayüzü ve yeni efektleri oynayarak onaylar
+- [x] Oyun sahibi uyarıları, arayüzü ve yeni efektleri oynayarak onaylar
 - [x] Hüzme: içinde enerji akan, ucu alev gibi dağılan bir iz
 - [x] Vuruş: düşman bir an parlar, ışık darbenin yönüne saçılır
 - [x] Özel saldırılar: hafif ekran dalgalanması, zeminde sönen iz, daha katmanlı patlama
