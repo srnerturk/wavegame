@@ -1,0 +1,80 @@
+extends GutTest
+## Whatever is in the file, the game opens.
+
+var folder := OS.get_temp_dir().path_join("isik_kilici_test_%d" % OS.get_process_id())
+var path := folder.path_join("progress.json")
+
+var store: JsonProgressStore
+
+
+func before_each() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	_clean()
+	store = JsonProgressStore.new(path)
+
+
+func after_all() -> void:
+	_clean()
+	DirAccess.remove_absolute(folder)
+
+
+func _clean() -> void:
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+
+
+func _write(text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func _assert_starts_anew_and_keeps(text: String) -> void:
+	var progress := store.load_progress()
+	assert_eq(progress.best_score, 0)
+	assert_eq(progress.unlocked_items().size(), 8)
+	assert_eq(FileAccess.get_file_as_string(path + JsonProgressStore.BACKUP_SUFFIX), text)
+
+
+func test_what_was_saved_comes_back() -> void:
+	var progress := Progress.new()
+	progress.offer_score(41_250)
+	progress.advance(GoalCatalog.find(GoalCatalog.SLAYER), 640)
+	progress.advance(GoalCatalog.find(GoalCatalog.BOSS_MET), 1)
+	store.save_progress(progress)
+	var loaded := JsonProgressStore.new(path).load_progress()
+	assert_eq(loaded.best_score, 41_250)
+	assert_eq(loaded.tallies, progress.tallies)
+	assert_true(loaded.is_unlocked(&"spear"))
+
+
+func test_saving_again_replaces_the_file() -> void:
+	var progress := Progress.new()
+	for score in [100, 200]:
+		progress.offer_score(score)
+		store.save_progress(progress)
+	assert_eq(store.load_progress().best_score, 200)
+	assert_eq(DirAccess.get_files_at(folder).size(), 1)
+
+
+func test_without_a_file_it_starts_anew() -> void:
+	assert_eq(store.load_progress().best_score, 0)
+	assert_eq(DirAccess.get_files_at(folder).size(), 0)
+
+
+func test_a_damaged_file_is_kept_aside(
+	text: String = use_parameters([
+		"", "{\"version\": 1, \"best", "[1, 2]", "{\"best_score\": 5}",
+		"{\"version\": 1, \"best_score\": \"many\", \"tallies\": {}}",
+		"{\"version\": 1, \"best_score\": 5, \"tallies\": [3]}",
+		"{\"version\": 1, \"best_score\": 5, \"tallies\": {\"slayer\": null}}",
+	])
+) -> void:
+	_write(text)
+	_assert_starts_anew_and_keeps(text)
+
+
+func test_a_file_from_a_newer_game_is_kept_aside() -> void:
+	var text := "{\"version\": 99, \"best_score\": 5, \"tallies\": {}}"
+	_write(text)
+	_assert_starts_anew_and_keeps(text)

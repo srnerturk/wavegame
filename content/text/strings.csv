@@ -71,3 +71,18 @@ SPELL_ICE_WAVE_EFFECT,Çevrendekiler donar. Donmuş düşman tek vuruşta kırı
 SPELL_FLAME_WAVE,Alev Dalgası
 SPELL_FLAME_WAVE_EFFECT,Önündekiler tutuşur. Ateş yanındakine de sıçrar
 KEY_SPACE,Boşluk
+UNLOCKED,Yeni açıldı
+LOCKED,Kilitli
+GOAL_BOSS_MET,Kor Golemi'ne ulaş
+GOAL_SLAYER,Toplam 1000 düşman öldür
+GOAL_COMBO,x10 komboya ulaş
+GOAL_BOSS_SLAIN,Kor Golemi'ni yen
+GOAL_SPECIAL_KILLS,Tek özel saldırıyla 10 düşman öldür
+GOAL_ICE_KILLS,Bir koşuda Buz Özü ile 50 düşman öldür
+GOAL_HIGH_SCORE,Tek koşuda 50000 skor yap
+GOAL_LAST_HEART,Bir odayı tek kalple bitir
+GOAL_TRAPPER,Tuzaklarla toplam 30 düşman öldür
+RUN_BEST,En yüksek: %d
+RUN_NEW_BEST,Yeni rekor!
+RUN_GOALS,Sıradaki hedefler
+SHOP_LEAVE_HARD,Zor oda: bedava eşya

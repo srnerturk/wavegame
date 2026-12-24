@@ -233,6 +233,17 @@ horizontal_alignment = 1
 theme_override_font_sizes/font_size = 30
 text = "KEY_SPACE"
 
+[node name="Unlocks" type="VBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -520.0
+offset_top = 250.0
+offset_right = -40.0
+offset_bottom = 700.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
 [node name="Title" type="Label" parent="."]
 theme_type_variation = &"Title"
 anchors_preset = 10

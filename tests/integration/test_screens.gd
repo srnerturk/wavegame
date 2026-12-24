@@ -4,10 +4,12 @@ extends GutTest
 const SCREEN := Vector2(1920, 1080)
 
 var run: RunSession
+var tracker: ProgressTracker
 
 
 func before_each() -> void:
 	run = RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new([3, 5, 8, 1]))
+	tracker = ProgressTracker.new(run, Progress.new(), FakeProgressStore.new())
 
 
 func _add(path: String) -> CanvasLayer:
@@ -79,15 +81,35 @@ func test_the_reward_fits() -> void:
 
 func test_the_swords_fit() -> void:
 	var screen: SwordSelectScreen = _add("res://game/swords/sword_select_screen.tscn")
-	screen.open(Run.SWORDS)
+	screen.open(Run.SWORDS, Progress.new())
 	await _assert_fits(screen)
+
+
+func test_a_locked_sword_tells_how_to_open_it_and_cannot_be_taken() -> void:
+	var progress := Progress.new()
+	progress.advance(GoalCatalog.find(GoalCatalog.SLAYER), 640)
+	var screen: SwordSelectScreen = _add("res://game/swords/sword_select_screen.tscn")
+	screen.open(Run.SWORDS, progress)
+	var cards := (screen.get_node("%Cards") as Control).get_children()
+	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true])
+	var hammer: ItemCard = cards[2]
+	assert_eq((hammer.get_node("%Effect") as Label).text, "GOAL_SLAYER")
+	assert_eq((hammer.get_node("%Price") as Label).text, "640 / 1000")
+	assert_eq(((cards[1] as ItemCard).get_node("%Price") as Label).text, "LOCKED")
+
+
+func test_every_sword_is_there_once_its_goal_is_reached() -> void:
+	var screen: SwordSelectScreen = _add("res://game/swords/sword_select_screen.tscn")
+	screen.open(Run.SWORDS, Progress.complete())
+	for card: ItemCard in (screen.get_node("%Cards") as Control).get_children():
+		assert_false(card.disabled)
 
 
 func test_the_end_shows_a_picture_of_every_item() -> void:
 	for item in ItemCatalog.all():
 		run.inventory.add(item)
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
-	screen.show_result(run)
+	screen.show_result(run, tracker)
 	await _assert_fits(screen)
 	var pictures := (screen.get_node("%Items") as Control).get_children().map(
 		func(picture: TextureRect) -> Texture2D: return picture.texture)
@@ -97,5 +119,31 @@ func test_the_end_shows_a_picture_of_every_item() -> void:
 
 func test_a_run_without_items_leaves_no_gap() -> void:
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
-	screen.show_result(run)
+	screen.show_result(run, tracker)
 	assert_false((screen.get_node("%Items") as Control).visible)
+	assert_false((screen.get_node("%Unlocked") as Control).visible)
+
+
+func test_the_end_shows_everything_opened_and_the_goals_to_come() -> void:
+	for item in ItemCatalog.all():
+		run.inventory.add(item)
+	for goal in GoalCatalog.all().slice(0, 6):
+		tracker._advance(goal.id, goal.target)
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	await _assert_fits(screen)
+	assert_eq((screen.get_node("%Unlocked") as Control).get_child_count(), 6)
+	assert_eq((screen.get_node("%Goals") as Control).get_child_count(), 3)
+
+
+func test_the_shop_fits_with_two_ways_out() -> void:
+	var screen: ShopScreen = _add("res://game/shop/shop_screen.tscn")
+	var hard_way: Button = screen.get_node("%LeaveHard")
+	watch_signals(screen)
+	screen.open(Shop.new(run.wallet, run.hearts, run.inventory, ScriptedRandom.new([2, 7]), 1.5), run.wallet, true)
+	await _assert_fits(screen)
+	assert_true(hard_way.visible)
+	hard_way.pressed.emit()
+	assert_signal_emitted_with_parameters(screen, "left", [true])
+	screen.open(Shop.new(run.wallet, run.hearts, run.inventory, ScriptedRandom.new([2, 7]), 1.5), run.wallet)
+	assert_false(hard_way.visible)

@@ -32,18 +32,22 @@ var _offers: Array[Offer] = []
 var _hearts_sold := 0
 var _random: RandomSource
 var _price_factor: float
+## Everything it may offer.
+var _items: Array[Item]
 var _reroll_price := REROLL_PRICE
 
 
 func _init(
-	wallet: Wallet, hearts: Hearts, inventory: Inventory, random: RandomSource, price_factor: float
+	wallet: Wallet, hearts: Hearts, inventory: Inventory, random: RandomSource, price_factor: float,
+	items: Array[Item] = ItemCatalog.all()
 ) -> void:
 	_wallet = wallet
 	_hearts = hearts
 	_inventory = inventory
 	_random = random
 	_price_factor = price_factor
-	for item in ItemCatalog.pick_unowned(inventory, MAX_OFFERS, random):
+	_items = items
+	for item in ItemCatalog.pick_unowned(items, inventory, MAX_OFFERS, random):
 		_offers.append(_offer(item))
 
 
@@ -92,7 +96,7 @@ func buy_heart() -> bool:
 func _find_new_items() -> Array[Item]:
 	if _offers.all(func(offer: Offer) -> bool: return offer.is_sold):
 		return []
-	return ItemCatalog.unowned(_inventory).filter(func(item: Item) -> bool:
+	return ItemCatalog.unowned(_items, _inventory).filter(func(item: Item) -> bool:
 		return _offers.all(func(offer: Offer) -> bool: return offer.item.id != item.id))
 
 

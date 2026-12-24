@@ -46,6 +46,8 @@ const PULL_REACH := 8.0
 const PULL_NEAREST := 2.0
 ## In game time, which runs slow during a special attack.
 const PULL_SPEED := 60.0
+## Where the player's own progress is kept.
+const SAVE_PATH := "user://progress.json"
 ## About what a run has collected by the time it meets the boss.
 const TRIAL_ITEMS := 6
 
@@ -53,8 +55,15 @@ const TRIAL_ITEMS := 6
 static var _sword: SwordResource
 ## For trying out the boss without the rooms before it. Only in debug builds.
 static var _is_boss_trial := false
+## For trying out every sword and item without touching the player's progress. Only in debug builds.
+static var _is_everything_open := false
+
+## Set it before the run enters the tree to keep progress somewhere else.
+var progress_store: ProgressStore
 
 var _session: RunSession
+var _progress: Progress
+var _tracker: ProgressTracker
 var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
 var _golem: EmberGolem
@@ -81,6 +90,8 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
+	progress_store = _choose_store()
+	_progress = progress_store.load_progress()
 	_player.slash_requested.connect(_on_slash_requested)
 	_player.special_requested.connect(_on_special_requested)
 	_player.spell_requested.connect(_on_spell_requested)
@@ -93,7 +104,7 @@ func _ready() -> void:
 	_spell_screen.chosen.connect(_on_spell_chosen)
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
-	_boss_stage.over.connect(func() -> void: _end_screen.show_result(_session))
+	_boss_stage.over.connect(_show_result)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	if _sword:
 		_start_run()
@@ -101,11 +112,22 @@ func _ready() -> void:
 		_wait_for_sword()
 
 
+## Only the game itself, started as such, touches the player's own progress.
+func _choose_store() -> ProgressStore:
+	if _is_boss_trial or _is_everything_open:
+		return MemoryProgressStore.new()
+	if progress_store:
+		return progress_store
+	if get_tree().current_scene == self:
+		return JsonProgressStore.new(SAVE_PATH)
+	return MemoryProgressStore.new()
+
+
 func _wait_for_sword() -> void:
 	set_process(false)
 	set_physics_process(false)
 	_player.set_active(false)
-	_sword_screen.open(SWORDS)
+	_sword_screen.open(SWORDS, _progress)
 
 
 func _on_sword_chosen(sword: SwordResource) -> void:
@@ -117,8 +139,11 @@ func _on_sword_chosen(sword: SwordResource) -> void:
 
 func _start_run() -> void:
 	_session = RunSession.new(
-		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi())
+		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi()),
+		_progress.unlocked_items()
 	)
+	_tracker = ProgressTracker.new(_session, _progress, progress_store)
+	_tracker.goal_reached.connect(_on_goal_reached)
 	_player.equip(_sword)
 	if _is_boss_trial:
 		_prepare_boss_trial()
@@ -153,6 +178,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("boss_trial") and OS.is_debug_build():
 		_is_boss_trial = not _is_boss_trial
 		_restart()
+	elif event.is_action_pressed("open_everything") and OS.is_debug_build():
+		_is_everything_open = not _is_everything_open
+		_change_sword()
 
 
 func _restart() -> void:
@@ -187,9 +215,9 @@ func _on_room_left(through_hard_door: bool) -> void:
 		_show_next_step())
 
 
-func _on_shop_left() -> void:
+func _on_shop_left(is_hard: bool) -> void:
 	_fade.through(func() -> void:
-		_session.leave_shop()
+		_session.leave_shop(is_hard)
 		_show_next_step())
 
 
@@ -210,13 +238,22 @@ func _show_next_step() -> void:
 		RunSession.State.FIGHTING:
 			_enter_room()
 		RunSession.State.SHOPPING:
-			_shop_screen.open(_session.shop, _session.wallet)
+			_shop_screen.open(_session.shop, _session.wallet, _session.offers_hard_door)
 		RunSession.State.REWARD:
 			_reward_screen.open(_session.reward)
 		RunSession.State.LEARNING:
 			_spell_screen.open(_session.spell_options)
 		RunSession.State.ENDED:
-			_end_screen.show_result(_session)
+			_show_result()
+
+
+func _show_result() -> void:
+	_end_screen.show_result(_session, _tracker)
+
+
+func _on_goal_reached(goal: Goal) -> void:
+	_hud.show_unlocked(goal)
+	_sounds.goal_reached()
 
 
 func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
@@ -290,7 +327,7 @@ func _lose() -> void:
 	_spawner.freeze_all()
 	_shatter(_player.global_position, Vector2.ZERO, BeamEffect.core_color(0))
 	_player.hide()
-	create_tween().tween_callback(_end_screen.show_result.bind(_session)).set_delay(DEFEAT_PAUSE_SECONDS)
+	create_tween().tween_callback(_show_result).set_delay(DEFEAT_PAUSE_SECONDS)
 
 
 func _on_slash_requested() -> void:

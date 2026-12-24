@@ -22,18 +22,18 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Column" type="VBoxContainer" parent="Center"]
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Title" type="Label" parent="Center/Column"]
 unique_name_in_owner = true
 theme_type_variation = &"Title"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 110
+theme_override_font_sizes/font_size = 90
 text = ""
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(640, 72)
+custom_minimum_size = Vector2(560, 60)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
@@ -42,30 +42,57 @@ expand_mode = 1
 [node name="Score" type="Label" parent="Center/Column"]
 unique_name_in_owner = true
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 52
 text = ""
 
 [node name="Room" type="Label" parent="Center/Column"]
 unique_name_in_owner = true
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 38
 text = ""
 
 [node name="Items" type="HFlowContainer" parent="Center/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(900, 0)
+custom_minimum_size = Vector2(1400, 0)
 alignment = 1
 
-[node name="Retry" type="Button" parent="Center/Column"]
+[node name="UnlockedTitle" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"CardName"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 38
+text = "UNLOCKED"
+
+[node name="Unlocked" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="GoalsTitle" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"CardName"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 38
+text = "RUN_GOALS"
+
+[node name="Goals" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Choices" type="HBoxContainer" parent="Center/Column"]
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Retry" type="Button" parent="Center/Column/Choices"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 90)
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 42
 text = "RETRY"
 
-[node name="ChangeSword" type="Button" parent="Center/Column"]
+[node name="ChangeSword" type="Button" parent="Center/Column/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(360, 70)
+custom_minimum_size = Vector2(360, 90)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 42
 text = "CHANGE_SWORD"

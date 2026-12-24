@@ -52,7 +52,7 @@ açılır; hiçbir hedef oyuncuyu kalıcı olarak güçlendirmez.
 | Hedef | Açılan |
 |---|---|
 | Boss'a ulaş | Mızrak Işığı |
-| Tek koşuda 150 düşman öldür | Güneş Çekici |
+| Toplam 1.000 düşman öldür | Güneş Çekici |
 | x10 komboya ulaş | Zincir Kıvılcım |
 | Boss'u yen | Yankı |
 | Tek özel saldırıyla 10 düşman kes | Kara Delik |
@@ -68,6 +68,13 @@ açılır; hiçbir hedef oyuncuyu kalıcı olarak güçlendirmez.
   ilerlemesi (`112 / 150` gibi).
 - **Kayıt:** `user://` altında sürüm numaralı tek JSON dosyası. Bozuksa yedeklenir ve oyun temiz
   kayıtla açılır; oyun hiçbir durumda kayıt yüzünden çökmez.
+
+### Onaylanan değişiklikler (2026-12-24)
+- Güneş Çekici: "tek koşuda 150 düşman" yerine **toplam 1.000 düşman**. Altı bot koşusunda 331-356 düşman
+  çıktı ve 150, 6. oda dolayında geçildi; eski hedef ilk koşuda tutar. Yenisi yaklaşık üç koşu ister.
+- Kor Golemi'ni yenmek Yankı'nın yanında Bölüm 2'yi de açacak. Kayıt bunu baştan taşır, menüde Aşama 4'te görünür.
+- Buz ve alev büyüleri baştan açıktır.
+- Hata ayıklama sürümünde U tuşu her şeyi açar ve kılıç seçimine döner; oyunun kaydını değiştirmez.
 
 ## Yapı
 
@@ -106,20 +113,20 @@ En riskli iş önce yapılır ve sonunda **durulur**.
 - [ ] Oyun sahibi boss'u oynar: adil mi, kaç denemede yendi, ne kadar sürdü?
 
 ### Görev 2: Hedefler ve ilerleme (önce test)
-- [ ] 9 hedefin her biri tam sınırında tutar, bir eksiğinde tutmaz
-- [ ] Dükkân ve ödül yalnızca açık eşyaları sunar; eşya azalınca bozulmaz
-- [ ] Hedef tuttuğu an kaydedilir; yarıda bırakılan koşu açılanı silmez
+- [x] 9 hedefin her biri tam sınırında tutar, bir eksiğinde tutmaz
+- [x] Dükkân ve ödül yalnızca açık eşyaları sunar; eşya azalınca bozulmaz
+- [x] Hedef tuttuğu an kaydedilir; yarıda bırakılan koşu açılanı silmez
 
 ### Görev 3: Kayıt
-- [ ] Yazılan ilerleme aynen geri okunur
-- [ ] Dosya yoksa, bozuksa ya da sürümü yeniyse oyun açılır; bozuk dosyanın yedeği kalır
+- [x] Yazılan ilerleme aynen geri okunur
+- [x] Dosya yoksa, bozuksa ya da sürümü yeniyse oyun açılır; bozuk dosyanın yedeği kalır
 
 ### Görev 4: Ekranlar
-- [ ] Kilitli kılıç kartları, açılma bildirimi
-- [ ] Koşu sonunda açılanlar, en yüksek skor ve en yakın üç hedef
+- [x] Kilitli kılıç kartları, açılma bildirimi
+- [x] Koşu sonunda açılanlar, en yüksek skor ve en yakın üç hedef
 
 ### Görev 5: İkinci zor oda
-- [ ] O8 iki kapıyla sunulur, ödülü boss'tan önce seçilir
+- [x] O8 iki yolla sunulur (öncesinde dükkân olduğu için seçim dükkânın çıkışındadır), ödülü boss'tan önce seçilir
 
 ### Görev 6: Doğrulama ve onay
 - [ ] Tam test takımı yeşil, bağımlılıklar yalnızca içeri doğru

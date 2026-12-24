@@ -101,6 +101,10 @@ func spell_cast(spell_id: StringName) -> void:
 	_board.play(SPELLS[spell_id])
 
 
+func goal_reached() -> void:
+	_board.play(ITEM_BOUGHT)
+
+
 func special_ended() -> void:
 	_ducker.restore()
 
@@ -152,7 +156,7 @@ func follow_screens(
 	swords.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	reward.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	spells.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
-	shop.left.connect(_board.play.bind(CONFIRM))
+	shop.left.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.rerolled.connect(_board.play.bind(CONFIRM))
 	shop.item_bought.connect(_board.play.bind(ITEM_BOUGHT))
 	shop.heart_bought.connect(_board.play.bind(HEART_BOUGHT))
