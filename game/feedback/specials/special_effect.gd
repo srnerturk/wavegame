@@ -120,7 +120,7 @@ func _add_sigil(color: Color) -> ShaderMaterial:
 func _add_light(color: Color, height: float, energy: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.light_color = color
-	light.light_energy = energy
+	light.light_energy = energy * Preferences.flash_share
 	light.omni_range = 9.0
 	light.position.y = height
 	add_child(light)

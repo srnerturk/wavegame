@@ -4,6 +4,10 @@ extends Button
 
 ## Readable, but plainly not to be had yet.
 const LOCKED_ALPHA := 0.8
+const REACTION_COLORS: Dictionary[StringName, Color] = {
+	Spell.ICE_WAVE: Color(0.6, 0.85, 1.0),
+	Spell.FLAME_WAVE: Color(1.0, 0.86, 0.5),
+}
 const PICTURE_PATH := "res://content/icons/%s.png"
 
 @onready var _column: VBoxContainer = $Column
@@ -36,18 +40,18 @@ static func create_picture(content_id: StringName, side: float) -> TextureRect:
 	return picture
 
 
-func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
+func show_offer(offer: Shop.Offer, can_buy: bool, spell: Spell = null) -> void:
 	var key := name_key(offer.item)
 	_picture.texture = picture_of(offer.item.id)
-	_show(key, key + "_EFFECT", "SHOP_SOLD" if offer.is_sold else str(offer.price), can_buy)
+	_show(key, _effect_key(offer.item, spell), "SHOP_SOLD" if offer.is_sold else str(offer.price), can_buy)
 
 
 ## A free pick. No item means points instead.
-func show_reward(item: Item) -> void:
+func show_reward(item: Item, spell: Spell = null) -> void:
 	if item:
 		var key := name_key(item)
 		_picture.texture = picture_of(item.id)
-		_show(key, key + "_EFFECT", "REWARD_FREE", true)
+		_show(key, _effect_key(item, spell), "REWARD_FREE", true)
 	else:
 		_picture.texture = picture_of(&"points")
 		_show("REWARD_POINTS", "REWARD_POINTS_EFFECT", str(Reward.CONSOLATION_POINTS), true)
@@ -76,6 +80,15 @@ func show_locked_sword(sword: SwordResource, goal: Goal, tally: int) -> void:
 func show_heart(can_buy: bool) -> void:
 	_picture.texture = picture_of(&"heart")
 	_show("HEART", "HEART_EFFECT", str(Shop.HEART_PRICE), can_buy)
+
+
+## An item that reacts with the learned spell tells about that instead.
+func _effect_key(item: Item, spell: Spell) -> String:
+	var key := name_key(item)
+	if spell and Reactions.exists(spell.id, item.id):
+		_effect.add_theme_color_override("font_color", REACTION_COLORS[spell.id])
+		return key + "_WITH_" + String(spell.id).to_upper()
+	return key + "_EFFECT"
 
 
 func _show_model(preview: SwordPreview) -> void:

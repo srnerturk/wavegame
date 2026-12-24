@@ -5,6 +5,8 @@ extends Node
 ## The ember mage is missing: the embers it lights give the warning.
 const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.RUNNER: &"runner_windup",
+	EnemyCatalog.FROSTLING: &"runner_windup",
+	EnemyCatalog.EMBERLING: &"runner_windup",
 	EnemyCatalog.SWARMLING: &"swarm_windup",
 	EnemyCatalog.SHIELDBEARER: &"shieldbearer_windup",
 	EnemyCatalog.ARCHER: &"archer_aim",
@@ -101,8 +103,17 @@ func spell_cast(spell_id: StringName) -> void:
 	_board.play(SPELLS[spell_id])
 
 
+func perfect_dodge() -> void:
+	_board.play(WARD)
+
+
 func goal_reached() -> void:
 	_board.play(ITEM_BOUGHT)
+
+
+func chest_opened() -> void:
+	_board.play(ITEM_BOUGHT)
+	_board.play(EMERGE)
 
 
 func special_ended() -> void:
@@ -124,8 +135,9 @@ func player_struck(outcome: Hearts.Outcome) -> void:
 ## Listens to an enemy from now on.
 func follow(enemy: Enemy, kind: StringName) -> void:
 	_board.play_from(EMERGE, enemy)
-	if WINDUPS.has(kind):
-		enemy.attack_started.connect(_warn.bind(WINDUPS[kind], enemy))
+	var body := EnemyCatalog.find(kind).body
+	if WINDUPS.has(body):
+		enemy.attack_started.connect(_warn.bind(WINDUPS[body], enemy))
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(
 			func() -> void: _board.play_at(BLAST, enemy.global_position))
@@ -179,6 +191,6 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 
 ## A screen that opens puts the focus somewhere itself. That is not the player's move.
 func _on_focus_changed(control: Control) -> void:
-	if is_instance_valid(_focused) and _focused.is_visible_in_tree():
+	if can_process() and is_instance_valid(_focused) and _focused.is_visible_in_tree():
 		_board.play(MOVE)
 	_focused = control

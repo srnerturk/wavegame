@@ -23,11 +23,25 @@ class Hit:
 	var slow_seconds := 0.0
 
 
+## An explosion, and what it does to those who survive it.
+class Blast:
+	extends RefCounted
+
+	var center: Vector2
+	var element: EnemyKind.Element
+
+	func _init(p_center: Vector2, p_element := EnemyKind.Element.NONE) -> void:
+		center = p_center
+		element = p_element
+
+
 var hits: Array[Hit] = []
-var blast_centers: Array[Vector2] = []
+var blasts: Array[Blast] = []
 var chain_links: Array[Chain.Link] = []
-## Enemies that fire has just leapt to.
+## Enemies that have just caught fire, and are still alive.
 var caught_fire: Array[int] = []
+## Enemies that a blast has just frozen, and are still alive.
+var froze: Array[int] = []
 var is_finisher: bool
 
 var points_awarded: int:

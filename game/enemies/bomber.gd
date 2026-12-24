@@ -39,3 +39,11 @@ func _act(delta: float) -> void:
 	if _fuse_seconds >= FUSE_SECONDS:
 		set_physics_process(false)
 		exploded.emit()
+
+
+func _strikes_within(seconds: float) -> bool:
+	return (
+		_is_lit
+		and _fuse_seconds + seconds >= FUSE_SECONDS
+		and _offset_to_prey().length() <= BLAST_RADIUS
+	)

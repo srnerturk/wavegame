@@ -140,7 +140,7 @@ func _flash_light(strength: float) -> void:
 		return
 	var light := OmniLight3D.new()
 	light.light_color = core_color(_tier)
-	light.light_energy = LIGHT_ENERGY * strength
+	light.light_energy = LIGHT_ENERGY * strength * Preferences.flash_share
 	light.omni_range = minf(_beam.reach * 1.5, LONGEST_LIGHT_RANGE)
 	light.position = Ground.to_world(_light_place(), LIGHT_HEIGHT)
 	light.add_to_group(LIGHT_GROUP)

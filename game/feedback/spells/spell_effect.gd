@@ -53,7 +53,7 @@ func _cover_floor(shader: Shader, color: Color) -> ShaderMaterial:
 func _flash(color: Color, place: Vector2) -> void:
 	var light := OmniLight3D.new()
 	light.light_color = color
-	light.light_energy = LIGHT_ENERGY
+	light.light_energy = LIGHT_ENERGY * Preferences.flash_share
 	light.omni_range = _area.reach * 1.5
 	light.position = Ground.to_world(place, 2.0)
 	add_child(light)

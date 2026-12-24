@@ -5,6 +5,13 @@ const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici"]
 
 
+var _language := TranslationServer.get_locale()
+
+
+func after_each() -> void:
+	TranslationServer.set_locale(_language)
+
+
 func _add_card() -> ItemCard:
 	var card: ItemCard = CARD_SCENE.instantiate()
 	add_child_autofree(card)
@@ -16,13 +23,15 @@ func _picture(card: ItemCard) -> Texture2D:
 
 
 func _assert_fits(card: ItemCard, what: String) -> void:
-	await wait_process_frames(2)
-	var column: Control = card.get_node("Column")
-	var bottom := 0.0
-	for child: Control in column.get_children():
-		if child.visible:
-			bottom = maxf(bottom, column.position.y + child.position.y + child.size.y)
-	assert_lte(bottom, card.size.y - 10.0, what)
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		await wait_process_frames(2)
+		var column: Control = card.get_node("Column")
+		var bottom := 0.0
+		for child: Control in column.get_children():
+			if child.visible:
+				bottom = maxf(bottom, column.position.y + child.position.y + child.size.y)
+		assert_lte(bottom, card.size.y - 10.0, "%s in %s" % [what, language])
 
 
 func test_every_item_has_its_own_picture() -> void:
@@ -62,3 +71,26 @@ func test_a_sword_card_shows_the_real_sword(file: String = use_parameters(SWORDS
 	)
 	assert_has(shown, wanted.mesh)
 	await _assert_fits(card, file)
+
+
+func _pairs() -> Array:
+	var pairs := []
+	for spell_id in Reactions.PARTNERS:
+		for item_id in Reactions.PARTNERS[spell_id]:
+			pairs.append([spell_id, item_id])
+	return pairs
+
+
+func test_an_item_tells_how_it_reacts_with_the_spell(pair: Array = use_parameters(_pairs())) -> void:
+	var card := _add_card()
+	card.show_reward(ItemCatalog.find(pair[1]), Spell.find(pair[0]))
+	var text: String = card.get_node("%Effect").text
+	assert_ne(text, ItemCard.name_key(ItemCatalog.find(pair[1])) + "_EFFECT")
+	assert_ne(tr(text), text, "it is translated")
+	await _assert_fits(card, text)
+
+
+func test_an_item_that_does_not_react_reads_as_always() -> void:
+	var card := _add_card()
+	card.show_reward(ItemCatalog.find(ItemCatalog.ECHO), Spell.find(Spell.ICE_WAVE))
+	assert_eq(card.get_node("%Effect").text, "ITEM_ECHO_EFFECT")

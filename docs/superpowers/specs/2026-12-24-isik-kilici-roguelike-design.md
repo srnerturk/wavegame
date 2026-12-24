@@ -69,10 +69,13 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 | Özel saldırı | Sağ tık | Y / Üçgen |
 | Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
+| Duraklatma | Esc | Start |
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
 - **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 2,5 sn'dir ve ekranda gösterilir.
+- **Kusursuz kaçış:** Bir darbeden önceki son 0,25 sn'de atılınca zaman 0,5 sn yavaşlar ve 3 sn içindeki
+  ilk isabetli vuruş iki kat hasar verir. Zaten yanan ateş ve oda tuzakları sayılmaz.
 - **Özel saldırı [T]:** 25 öldürmede dolar. Zaman 0,8 sn boyunca %30 hıza iner ve kılıca
   özgü büyük bir hüzme atılır. Bu sırada oyuncu hasar almaz.
 
@@ -141,17 +144,30 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 | Buz Dalgası | 5 m çevre | 3 sn dondurur. Donmuş düşman ilk vuruşta kırılıp ölür, kalkanı da korumaz. Boss donmaz |
 | Alev Dalgası | Önde 90°, 6,5 m | 4 sn boyunca yarım saniyede 2 hasar. 1,2 m yakındakine bir kez sıçrar. Boss dört kat yanar |
 
+**Tepkimeler:** Öğrenilen büyü bazı eşyalarla birleşir; kart bunu renkli yazıyla söyler.
+
+| Büyü | Eşya | Sonuç |
+|---|---|---|
+| Buz | Kor Tohumu | Donmuş düşmanın patlaması, sağ kalanları 3 sn dondurur |
+| Buz | Zincir Kıvılcım | Kıvılcım önce donmuşlara sıçrar ve 4 m yerine 6 m uzağa ulaşır; donmuşu kırar |
+| Alev | Kor Tohumu | Yanan ya da yanarak ölen düşman patlar, çevresini tutuşturur |
+| Alev | Işık İzi | Atılma izi, içinden geçilen düşmanları tutuşturur |
+
 ## 6. Skor, kombo ve ekonomi
 
 - **Skor:** Düşmanın taban puanı x kombo çarpanı. Harcanmaz.
-- **Altın:** Düşmanın taban puanı x kombo payı. Pay x1 komboda 1, x10 komboda 2'dir. Skor aynı
+- **Altın:** Düşmanın taban puanı x kombo payı. Pay x1 komboda 0,9, x10 komboda 1,7'dir. Skor aynı
   zamanda para olduğunda uzun bir kombo bütün dükkânı satın alıyordu.
 - **Kombo [T]:** x1 ile başlar, her 5 öldürmede 1 artar, en fazla x10 olur. Hasar alınca x1'e
   döner. 4 sn isabet yoksa bir kademe düşer. Bu sayaç dükkânda ve odalar arasında durur.
-- **Beklenen gelir:** İlk dükkâna 2.500-5.000, ikinciye 5.300-10.700 yeni altınla varılır.
+- **Beklenen gelir:** Botlar ilk dükkâna 2.500-3.300, ikinciye 5.300-7.400 yeni altınla varır; daha uzun
+  kombo yapan bir oyuncu daha fazla kazanır.
 - **Yenileme:** Satılmamış eşyalar 500 altına değişir; aynı dükkânda her yenileme iki kat pahalıdır.
 - **Fiyatlar:** Eşya tablosundaki fiyatlar ilk dükkân içindir, ikinci dükkânda 1,5 katıdır.
   Zor odaların bedava eşyalarıyla birlikte koşu başına 3-5 eşya hedeflenir.
+- **Lanetli sandık:** 4. ve 6. oda temizlenince köşede belirir, yanında 1 sn bekleyince açılır. Rastgele bir
+  eşya verir (eşya kalmadıysa 2.000 altın). Sonraki odanın bütçesi normalin yarısı kadar artar ve o odadaki
+  ilk darbe 2 kalp götürür. Kalkanın engellediği darbe laneti bitirmez.
 - Son dükkândan sonra kazanılan altın kullanılmaz. Boss puanı çarpanla artmaz.
 - **Can yenileme:** 1 kalp, 1.000 altın. Her dükkânda en fazla 2 kez alınır.
 - İçerik yalnızca hedeflerle açılır, altınla değil [Ö].
@@ -166,6 +182,11 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 | Patlayan | Yaklaşır, 1 sn yanıp sönerek patlar | 15 | 60 | 2 | 5 |
 | Kalkanlı | Önden hasar almaz; üçüncü vuruş kalkanı kırar | 40 | 100 | 3 | 6 |
 | Kor Büyücü | Oyuncunun altına 1,2 sn sonra yanan alan açar | 30 | 120 | 3 | 8 |
+| Buz Goblini | Koşucu gibi; donmaz ve yavaşlamaz, ateşten iki kat etkilenir | 20 | 60 | 2 | 4 |
+| Kor Goblini | Koşucu gibi; yanmaz, iki kat uzun donar ve yavaşlar | 20 | 60 | 2 | 7 |
+
+**Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
+Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
 
 Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Ekranda aynı anda en fazla 40 düşman bulunur;
 fazlası yer açıldıkça gelir.
@@ -177,8 +198,8 @@ fazlası yer açıldıkça gelir.
 | Dönen ateş çubuğu | Sürekli ve sabit hızda döner | 7 |
 
 Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyordu); böylece oyuncu onları silah gibi kullanabilir.
-İlk odadan sonra her oda tek bir yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,
-O3 Okçu, O4 alev, O5 Patlayan, O6 Kalkanlı, O7 ateş çubuğu, O8 Kor Büyücü. Oda düzeni, o ana
+İlk odadan sonra her oda bir ya da iki yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,
+O3 Okçu, O4 alev ve Buz Goblini, O5 Patlayan, O6 Kalkanlı, O7 ateş çubuğu ve Kor Goblini, O8 Kor Büyücü. Oda düzeni, o ana
 kadar tanıtılmış engelleri içerenler arasından seçilir; engel tanıtan odada o engeli içeren
 düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si ateş çubukludur.
 
@@ -205,13 +226,14 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
   kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
   ölürse donma bir kez uygulanır.
-- **Rahatlık ayarları:** Sarsıntı ve parlama kapatılabilir ya da azaltılabilir.
+- **Rahatlık ayarları:** Sarsıntı kapatılabilir ya da azaltılabilir. Az parlama ani ışıkları %30'a indirir.
 - **Kamera:** Sabit izometrik açı, ortografik, oyuncuyu yumuşak izler, dönmez.
 - **Performans hedefi:** 1080p'de, 40 düşmanla, geliştirme bilgisayarında 60 FPS.
 
 Oyun sırasında ekranda kalpler, kombo ve çarpan, skor, cüzdan, özel saldırı göstergesi ve oda
 numarası bulunur. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
-sonu ve açılacak hedeflerin listesi. Arayüz Türkçedir, metinler çeviri anahtarıyla tutulur [T].
+sonu ve açılacak hedeflerin listesi. Arayüz Türkçe ve İngilizcedir; ilk açılışta bilgisayarın dili Türkçe
+değilse İngilizce başlar. "Blade of Light" geçici bir kod adıdır.
 
 ## 9. Teknik yapı
 
@@ -235,7 +257,8 @@ sahneler, efektler, ses, kayıt dosyası  →  bağdaştırıcılar  →  kullan
   efektlere ve arayüze gider. Efektler hiçbir oyun kararı vermez.
 - Kılıç, eşya, düşman ve oda değerleri veri dosyalarında durur.
 - Kayıt `user://` altında sürüm numaralı tek JSON dosyasıdır: açılan içerik, hedef ilerlemesi,
-  en yüksek skor, zorluk seviyesi, ayarlar. Bozuk dosya yedeklenir, oyun temiz kayıtla açılır.
+  en yüksek skor. Ayarlar ayrı bir dosyada durur ki bozulurlarsa ilerleme kaybolmasın. Bozuk dosya
+  yedeklenir, oyun temiz kayıtla açılır.
 - `core` test önce yazılarak, GUT 9.6.1 ile geliştirilir [K]. Görsel his otomatik test edilmez, oynanarak onaylanır.
 
 ## 10. Fazlar

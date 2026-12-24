@@ -18,5 +18,5 @@ func _process(delta: float) -> void:
 
 
 func shake(amplitude: float) -> void:
-	_amplitude = amplitude
+	_amplitude = amplitude * Preferences.settings.shake_strength
 	_seconds_left = SECONDS

@@ -24,6 +24,10 @@ func cancel() -> void:
 	_warning.hide()
 
 
+func strikes_within(time: float) -> bool:
+	return not _has_landed and _seconds + time >= WINDUP_SECONDS and _reaches_prey()
+
+
 func _is_in_place() -> bool:
 	return _golem.offset_to_prey().length() <= FARTHEST_PREY
 
@@ -47,5 +51,9 @@ func _land() -> void:
 	_has_landed = true
 	_warning.hide()
 	_golem.ground_shaken.emit(Ground.to_world(_center), RADIUS)
-	if Ground.to_plane(_golem.prey.global_position).distance_to(_center) <= RADIUS:
+	if _reaches_prey():
 		_golem.prey_crushed.emit()
+
+
+func _reaches_prey() -> bool:
+	return Ground.to_plane(_golem.prey.global_position).distance_to(_center) <= RADIUS

@@ -43,7 +43,7 @@ func _ready() -> void:
 	add_child(light)
 	var tween := create_tween()
 	SpecialEffect.tween_parameter(tween, rays.material_override, &"power", 0.0, 1.0, BURST_SECONDS)
-	tween.parallel().tween_property(light, "light_energy", 6.0, BURST_SECONDS).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(light, "light_energy", 6.0 * Preferences.flash_share, BURST_SECONDS).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_burst)
 	SpecialEffect.tween_parameter(tween, rays.material_override, &"fade", 0.0, 1.0, AFTERGLOW_SECONDS * 0.6)
 	tween.parallel().tween_property(light, "light_energy", 0.0, AFTERGLOW_SECONDS)

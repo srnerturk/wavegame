@@ -33,6 +33,16 @@ func cancel() -> void:
 	_golem.collision_mask = _own_mask
 
 
+func strikes_within(time: float) -> bool:
+	if _phase != Phase.RUNNING:
+		return false
+	var offset := _offset_along_run()
+	return (
+		absf(offset.y) <= WIDTH / 2.0
+		and offset.x > 0.0 and offset.x <= _golem.body_radius + SPEED * time
+	)
+
+
 func _is_in_place() -> bool:
 	return _distance_to_wall(_golem.facing) >= SHORTEST_RUN
 
@@ -75,11 +85,16 @@ func _run(delta: float) -> void:
 	_golem.velocity = Ground.to_world(_direction * SPEED)
 	_golem.move_and_slide()
 	_way_left -= SPEED * delta
-	var offset := _golem.offset_to_prey().rotated(-_direction.angle())
+	var offset := _offset_along_run()
 	if absf(offset.y) <= WIDTH / 2.0 and absf(offset.x) <= _golem.body_radius:
 		_golem.struck_prey.emit()
 	if _way_left <= 0.0:
 		_crash()
+
+
+## The prey as the run sees it: x is ahead, y to the side.
+func _offset_along_run() -> Vector2:
+	return _golem.offset_to_prey().rotated(-_direction.angle())
 
 
 func _crash() -> void:

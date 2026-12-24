@@ -46,6 +46,8 @@ func _step() -> void:
 			print("BOT room %d (%s): %.1f s, hearts lost %d, gold %d" % [
 				_session.room_number, _session.layout, (_frames - _room_began) / 60.0, _hearts_lost,
 				_session.wallet.balance])
+			if _is_hard and _session.offers_chest:
+				await _open_chest()
 			await _leave_room()
 			_room_began = _frames
 			_hearts_lost = 0
@@ -77,11 +79,30 @@ func _fight() -> void:
 		_steer(MOVE, -Ground.to_plane(_run._player.global_position))
 		return
 	_steer(AIM, prey)
-	_steer(MOVE, prey if prey.length() > 2.8 else -prey * 0.5)
+	_steer(MOVE, _way_around(prey) if prey.length() > 2.8 else -prey * 0.5)
 	if _session.is_special_ready and _run._enemies.size() > 4 or _session.is_boss_fight:
 		_run._on_special_requested()
 	if prey.length() < 4.0:
 		_run._on_spell_requested()
+
+
+## Follows the paths of the room, so that a pillar in between does not stop the bot for good.
+func _way_around(prey: Vector2) -> Vector2:
+	var from := _run._player.global_position
+	var path := NavigationServer3D.map_get_path(
+		_run.get_world_3d().navigation_map, from, from + Ground.to_world(prey), true)
+	for point in path:
+		var step := Ground.to_plane(point - from)
+		if step.length() > 0.5:
+			return step
+	return prey
+
+
+func _open_chest() -> void:
+	_run._player.place_at(_run._room.chest_place() + Vector3(1.1, 0.0, 1.1))
+	_steer(MOVE, Vector2.ZERO)
+	await _wait(roundi(CursedChest.HOLD_SECONDS * 60.0) + 10)
+	print("BOT chest: %s" % ("is stuck" if _session.offers_chest else "opened"))
 
 
 func _leave_room() -> void:

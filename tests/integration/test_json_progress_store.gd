@@ -33,7 +33,7 @@ func _assert_starts_anew_and_keeps(text: String) -> void:
 	var progress := store.load_progress()
 	assert_eq(progress.best_score, 0)
 	assert_eq(progress.unlocked_items().size(), 8)
-	assert_eq(FileAccess.get_file_as_string(path + JsonProgressStore.BACKUP_SUFFIX), text)
+	assert_eq(FileAccess.get_file_as_string(path + JsonFile.BACKUP_SUFFIX), text)
 
 
 func test_what_was_saved_comes_back() -> void:

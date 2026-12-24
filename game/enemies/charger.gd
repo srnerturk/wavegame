@@ -40,6 +40,14 @@ func _act(delta: float) -> void:
 				_enter(State.CHASING)
 
 
+func _strikes_within(seconds: float) -> bool:
+	return (
+		_state == State.WINDING_UP
+		and _state_seconds + seconds >= windup_seconds
+		and _offset_to_prey().length() <= attack_range
+	)
+
+
 func _enter(state: State) -> void:
 	_state = state
 	_state_seconds = 0.0

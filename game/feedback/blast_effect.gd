@@ -6,6 +6,12 @@ const SECONDS := 0.3
 const BLAST_COLOR := Color(0.55, 1.0, 0.75)
 ## Reserved for explosions that hurt the player.
 const DANGER_COLOR := Color(1.0, 0.35, 0.05)
+## What the player's own frost and fire look like.
+const ELEMENT_COLORS: Dictionary[EnemyKind.Element, Color] = {
+	EnemyKind.Element.NONE: BLAST_COLOR,
+	EnemyKind.Element.ICE: SpellEffect.ICE,
+	EnemyKind.Element.FIRE: SpecialEffect.GOLD,
+}
 const SHADER := preload("res://game/feedback/shockwave.gdshader")
 
 var _radius: float

@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal retried
 signal sword_change_requested
+signal menu_requested
 
 const PICTURE_SIZE := 84.0
 const NAME_SIZE := 26
@@ -25,6 +26,7 @@ func _ready() -> void:
 	hide()
 	_retry.pressed.connect(retried.emit)
 	_change_sword.pressed.connect(sword_change_requested.emit)
+	(%Menu as Button).pressed.connect(menu_requested.emit)
 
 
 func show_result(run: RunSession, tracker: ProgressTracker) -> void:

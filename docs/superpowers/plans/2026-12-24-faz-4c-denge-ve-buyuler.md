@@ -27,12 +27,16 @@ daha basitti, ama oyuncu ne zaman kullanacağına karar veremezdi.
 - [x] Atılma 2,5 saniyede dolar (Rüzgâr Çizmesi ile 1,5), ekranda gösterilir, rüzgâr ve solan görüntü bırakır
 
 ## Görev 3: Kusursuz kaçış ve seçkin düşmanlar
-- [ ] Darbeden son anda atılmak zamanı kısa süre yavaşlatır, sonraki vuruşu güçlendirir
-- [ ] 5. odadan sonra ara sıra parlayan, dayanıklı, bol altınlı bir düşman gelir
+- [x] Darbeden son anda atılmak zamanı kısa süre yavaşlatır, sonraki vuruşu güçlendirir
+- [x] 5. odadan sonra ara sıra parlayan, dayanıklı, bol altınlı bir düşman gelir
 
 ## Görev 4: Dayanıklı düşmanlar (oyun sahibinin fikri)
-- [ ] Buza dayanıklı düşman donmaz, ateşten iki kat etkilenir; ateşe dayanıklının tersi geçerlidir
-- [ ] Dayanıklılık modelin kendisinden okunur: buz kristalli ya da kor zırhlı gövde, yalnızca renk değil
+- [x] Buza dayanıklı düşman donmaz, ateşten iki kat etkilenir; ateşe dayanıklının tersi geçerlidir
+- [x] Dayanıklılık modelin kendisinden okunur: buz kristalli ya da kor zırhlı gövde, yalnızca renk değil
+
+Uygulanan değerler: son an 0,25 sn; zaman 0,5 sn yavaşlar; sonraki vuruş 3 sn içinde iki kat güçlüdür.
+Seçkinler 6. odadan itibaren üç dalganın birinde gelir (Koşucu 50, Okçu 45, Kalkanlı 120 can; puan 3 kat,
+altın 4 kat). Buz Goblini 4., Kor Goblini 7. odada tanıtılır. Altın payı x1 komboda 0,9, x10'da 1,7'dir.
 
 ## Sonraki iş listesi (oyun sahibinin istekleri, ayrı plan yazılacak)
 - [ ] **Ana menü:** oyun açılınca Başla, Ayarlar, Nasıl Oynanır ve Çıkış

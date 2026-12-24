@@ -62,7 +62,7 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(TRAIL)
 	if not report.chain_links.is_empty():
 		sounds.append(CHAIN)
-	if not report.blast_centers.is_empty():
+	if not report.blasts.is_empty():
 		sounds.append(BLAST)
 	return sounds
 
