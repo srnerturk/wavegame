@@ -22,6 +22,8 @@
 [ext_resource type="Environment" path="res://game/rooms/dungeon_environment.tres" id="environment"]
 [ext_resource type="PackedScene" path="res://game/menu/pause_screen.tscn" id="pause"]
 
+[ext_resource type="Script" path="res://game/cinematics/story_stage.gd" id="story_stage"]
+
 [node name="Run" type="Node3D"]
 script = ExtResource("1")
 
@@ -66,6 +68,14 @@ script = ExtResource("18")
 camera_shake = NodePath("../IsoCamera/CameraShake")
 time = NodePath("../TimeControl")
 hud = NodePath("../RunHud")
+
+[node name="StoryStage" type="Node3D" parent="." node_paths=PackedStringArray("camera", "camera_shake", "special_stage", "hud", "player")]
+script = ExtResource("story_stage")
+camera = NodePath("../IsoCamera")
+camera_shake = NodePath("../IsoCamera/CameraShake")
+special_stage = NodePath("../SpecialStage")
+hud = NodePath("../RunHud")
+player = NodePath("../Player")
 
 [node name="SwordSelectScreen" parent="." instance=ExtResource("8")]
 

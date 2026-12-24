@@ -2,6 +2,7 @@ extends GutTest
 ## A shader with a mistake draws nothing at all, and reports no uniforms.
 
 const SHADERS := [
+	"res://game/cinematics/ember_cracks.gdshader",
 	"res://game/characters/toon.gdshader",
 	"res://game/feedback/afterimage.gdshader",
 	"res://game/feedback/dissolve.gdshader",

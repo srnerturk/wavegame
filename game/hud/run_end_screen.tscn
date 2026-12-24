@@ -33,11 +33,18 @@ theme_override_font_sizes/font_size = 90
 text = ""
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(560, 60)
+custom_minimum_size = Vector2(560, 50)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
 expand_mode = 1
+
+[node name="Line" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
+theme_override_font_sizes/font_size = 36
+text = ""
 
 [node name="Score" type="Label" parent="Center/Column"]
 unique_name_in_owner = true

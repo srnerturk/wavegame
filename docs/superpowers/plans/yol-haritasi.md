@@ -36,6 +36,12 @@ tasarım belgesinde; oyun sahibinin denemesini bekliyor.
 
 Ayrıntı: `2026-12-24-faz-4d-menuler.md`. Kodlandı, oyun sahibinin denemesini bekliyor.
 
+## Aşama 3B: Hikâye ve ilk sinematikler
+- [x] Hikâyenin omurgası ve hikâyeci ajan
+- [x] Bölüm 1'in açılışı, boss önü ve boss arkası
+
+Ayrıntı: `2026-12-24-faz-4e-hikaye-ve-sinematik.md`, çizgi roman tarzı seçildi, sahneler, sesler ve müzik bağlandı; oyun sahibinin izlemesi bekleniyor. Oyunun tamamı 4 ya da 5 bölüm olacak.
+
 ## Aşama 4: Bölüm 2
 - [ ] Deneme odası: büyük, merdivenli, iki katlı tek oda. Beğenilirse kalanı yapılır
 - [ ] Menüde bölüm seçimi; Bölüm 2 kilitliyken nasıl açılacağı görünür

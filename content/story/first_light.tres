@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="StoryReel" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/story_reel.gd" id="reel"]
+[ext_resource type="Script" path="res://game/cinematics/story_shot.gd" id="shot"]
+[ext_resource type="Script" path="res://game/cinematics/story_line.gd" id="line"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_first_light_01.ogg" id="music"]
+[ext_resource type="Texture2D" path="res://content/story/first_light.jpg" id="first_light"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_first_light_1.wav" id="tr_1"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_first_light_1.wav" id="en_1"]
+[ext_resource type="Texture2D" path="res://content/story/frozen_walls.jpg" id="frozen_walls"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_first_light_2.wav" id="tr_2"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_first_light_2.wav" id="en_2"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/sun_breaks_01.wav" id="crash"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("line")
+text = "STORY_FIRST_LIGHT_1"
+voices = Dictionary[String, AudioStream]({
+"en": ExtResource("en_1"),
+"tr": ExtResource("tr_1")
+})
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("shot")
+picture = ExtResource("first_light")
+line = SubResource("line_1")
+line_delay = 2.0
+seconds = 6.25
+zoom_from = 1.0
+zoom_to = 1.14
+focus = Vector2(0.5, 0.5)
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("line")
+text = "STORY_FIRST_LIGHT_2"
+voices = Dictionary[String, AudioStream]({
+"en": ExtResource("en_2"),
+"tr": ExtResource("tr_2")
+})
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("shot")
+picture = ExtResource("frozen_walls")
+line = SubResource("line_2")
+line_delay = 0.7
+seconds = 4.5
+fade_seconds = 0.15
+zoom_from = 1.0
+zoom_to = 1.14
+focus = Vector2(0.7, 0.2)
+
+[resource]
+script = ExtResource("reel")
+shots = Array[ExtResource("shot")]([SubResource("shot_1"), SubResource("shot_2")])
+music = ExtResource("music")

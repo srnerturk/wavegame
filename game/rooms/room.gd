@@ -49,6 +49,12 @@ func chest_place() -> Vector3:
 	return _chest_place.global_position
 
 
+func candles() -> Array[CandleLight]:
+	var lights: Array[CandleLight] = []
+	lights.assign(find_children("*", "CandleLight", true, false))
+	return lights
+
+
 func offer_chest() -> void:
 	var chest: CursedChest = CHEST_SCENE.instantiate()
 	chest.opened.connect(chest_opened.emit)

@@ -2,7 +2,9 @@ class_name BossStage
 extends Node3D
 ## Everything around the boss that is not a rule: its entrance, the weight of its blows, its end.
 
-signal over
+## Tells where it fell.
+signal burst
+signal over(place: Vector3)
 
 const ROAR_SHAKE := 0.25
 const FIST_SHAKE := 0.4
@@ -35,11 +37,12 @@ func fall(golem: EmberGolem) -> void:
 	camera_shake.shake(FALL_SHAKE)
 	var effect := GolemFall.create(golem)
 	effect.burst.connect(_on_burst)
-	effect.over.connect(over.emit)
+	effect.over.connect(over.emit.bind(golem.global_position))
 	add_child(effect)
 
 
 func _on_burst() -> void:
+	burst.emit()
 	time.freeze(BURST_FREEZE)
 	camera_shake.shake(BURST_SHAKE)
 

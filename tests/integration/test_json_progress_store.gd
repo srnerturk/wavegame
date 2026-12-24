@@ -68,6 +68,7 @@ func test_a_damaged_file_is_kept_aside(
 		"{\"version\": 1, \"best_score\": \"many\", \"tallies\": {}}",
 		"{\"version\": 1, \"best_score\": 5, \"tallies\": [3]}",
 		"{\"version\": 1, \"best_score\": 5, \"tallies\": {\"slayer\": null}}",
+		"{\"version\": 1, \"best_score\": 5, \"tallies\": {}, \"seen_scenes\": [4]}",
 	])
 ) -> void:
 	_write(text)
@@ -78,3 +79,17 @@ func test_a_file_from_a_newer_game_is_kept_aside() -> void:
 	var text := "{\"version\": 99, \"best_score\": 5, \"tallies\": {}}"
 	_write(text)
 	_assert_starts_anew_and_keeps(text)
+
+
+func test_scenes_already_seen_come_back() -> void:
+	var progress := Progress.new()
+	progress.remember_seen(Story.OPENING)
+	store.save_progress(progress)
+	assert_eq(store.load_progress().seen_scenes, [Story.OPENING] as Array[StringName])
+
+
+func test_a_file_from_before_the_story_keeps_what_was_achieved() -> void:
+	_write('{"version": 1, "best_score": 900, "tallies": {}}')
+	var progress := store.load_progress()
+	assert_eq(progress.best_score, 900)
+	assert_false(progress.has_seen(Story.OPENING))

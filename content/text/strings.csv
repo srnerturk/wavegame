@@ -103,6 +103,7 @@ ITEM_EMBER_SEED_WITH_FLAME_WAVE,Kestiğin düşman patlar; yanıyorsa çevresini
 ITEM_LIGHT_TRAIL_WITH_FLAME_WAVE,Atılırken içinden geçtiğin düşmanlar tutuşur,Dashing through enemies sets them on fire
 GAME_TITLE,Işık Kılıcı,Blade of Light
 MENU_START,Başla,Start
+MENU_WATCH_OPENING,Açılışı İzle,Watch the Opening
 MENU_HOW_TO,Nasıl Oynanır,How to Play
 MENU_SETTINGS,Ayarlar,Settings
 MENU_QUIT,Çıkış,Quit
@@ -165,3 +166,15 @@ TIP_SPECIAL,25 düşmanda özel saldırın dolar. Kalabalığın ortasında kull
 TIP_SPELL,2. odadan sonra bir büyü öğrenirsin. Renkli yazılı eşyalar büyünle birleşir,You learn a spell after room 2. Items with coloured text combine with it
 TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
 TIP_GOALS,Hedefleri tamamladıkça yeni kılıçlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new swords and items for good
+SKIP_SCENE,Geçmek için bir tuşa bas,Press any key to skip
+STORY_OPENING_1,"Bir kral, güneşi kendine istedi.",A king wanted the sun for himself.
+STORY_OPENING_2,Güneş kırıldı.,The sun broke.
+STORY_OPENING_3,Dünya karardı.,The world went dark.
+STORY_OPENING_4,Ama bir ışık sönmedi.,But one light did not go out.
+STORY_GOLEM,Güneşin ilk parçası burada. Geri al.,The first piece of the sun is here. Take it back.
+STORY_FIRST_LIGHT_1,Biri döndü.,One has returned.
+STORY_FIRST_LIGHT_2,Surların ardında bir ordu sabahı bekliyor.,"Beyond the walls, an army waits for morning."
+STORY_DEFEAT_1,Işık sönmedi.,The light did not go out.
+STORY_DEFEAT_2,Kalk. Hâlâ yanıyor.,Rise. It still burns.
+STORY_DEFEAT_3,Karanlık bir kez daha kazandı. Bir kez daha dene.,The dark won once more. Try once more.
+STORY_DEFEAT_4,Güneş seni bekliyor.,The sun is waiting for you.

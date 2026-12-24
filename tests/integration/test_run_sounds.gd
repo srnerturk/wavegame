@@ -309,3 +309,20 @@ func test_left_and_right_are_heard_as_they_are_seen() -> void:
 func test_every_spell_is_heard(id: StringName = use_parameters([Spell.ICE_WAVE, Spell.FLAME_WAVE])) -> void:
 	sounds.spell_cast(id)
 	assert_eq(_played(), [RunSounds.SPELLS[id]])
+
+
+func test_the_golem_is_heard_whenever_it_roars() -> void:
+	var golem: EmberGolem = load("res://game/enemies/boss/ember_golem.tscn").instantiate()
+	golem.prey = run.get_node("Player")
+	run.add_child(golem)
+	sounds.follow(golem, EnemyCatalog.EMBER_GOLEM)
+	assert_eq(_played().count(RunSounds.GOLEM_ROAR), 1, "it enters roaring")
+	await wait_seconds(0.2)
+	golem.enter_stage(2)
+	assert_eq(_played().count(RunSounds.GOLEM_ROAR), 2)
+
+
+func test_the_golem_bursts_loudly() -> void:
+	(run.get_node("BossStage") as BossStage).burst.emit()
+	assert_has(_played(), RunSounds.GOLEM_BURST)
+

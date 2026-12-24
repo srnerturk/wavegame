@@ -9,8 +9,12 @@ signal menu_requested
 const PICTURE_SIZE := 84.0
 const NAME_SIZE := 26
 const GOALS_SHOWN := 3
+const DEFEAT_LINES: Array[String] = [
+	"STORY_DEFEAT_1", "STORY_DEFEAT_2", "STORY_DEFEAT_3", "STORY_DEFEAT_4"
+]
 
 @onready var _title: Label = %Title
+@onready var _line: Label = %Line
 @onready var _score: Label = %Score
 @onready var _room: Label = %Room
 @onready var _items: HFlowContainer = %Items
@@ -31,6 +35,8 @@ func _ready() -> void:
 
 func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_title.text = "RUN_WON" if run.did_win else "RUN_LOST"
+	_line.visible = not run.did_win
+	_line.text = DEFEAT_LINES.pick_random()
 	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
 	_room.text = _describe_end(run)
 	_show_items(run.inventory.items)
