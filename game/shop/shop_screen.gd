@@ -30,6 +30,11 @@ func _ready() -> void:
 	_reroll.pressed.connect(_on_reroll_pressed)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _shop:
+		_refresh()
+
+
 func open(shop: Shop, wallet: Wallet, has_hard_way_out: bool = false, spell: Spell = null) -> void:
 	_spell = spell
 	_leave_hard.visible = has_hard_way_out

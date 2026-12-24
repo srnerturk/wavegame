@@ -103,8 +103,8 @@ func height() -> float:
 
 ## Lights up as if struck, everything it carries included.
 func flash() -> void:
-	create_tween().tween_method(_set_flash, 1.0, 0.0, FLASH_SECONDS)
-	_set_flash(1.0)
+	create_tween().tween_method(_set_flash, Preferences.flash_share, 0.0, FLASH_SECONDS)
+	_set_flash(Preferences.flash_share)
 
 
 ## Puts something in a hand, instead of what was there.

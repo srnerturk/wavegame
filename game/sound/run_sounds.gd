@@ -191,6 +191,6 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 
 ## A screen that opens puts the focus somewhere itself. That is not the player's move.
 func _on_focus_changed(control: Control) -> void:
-	if is_instance_valid(_focused) and _focused.is_visible_in_tree():
+	if can_process() and is_instance_valid(_focused) and _focused.is_visible_in_tree():
 		_board.play(MOVE)
 	_focused = control

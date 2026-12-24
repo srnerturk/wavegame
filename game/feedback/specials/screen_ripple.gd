@@ -34,5 +34,5 @@ func _ready() -> void:
 	SpecialEffect.tween_parameter(tween, material, &"radius", 0.0, WIDEST, SECONDS).set_ease(Tween.EASE_OUT).set_trans(
 		Tween.TRANS_QUAD
 	)
-	SpecialEffect.tween_parameter(tween, material, &"strength", STRENGTH, 0.0, SECONDS)
+	SpecialEffect.tween_parameter(tween, material, &"strength", STRENGTH * Preferences.flash_share, 0.0, SECONDS)
 	tween.chain().tween_callback(queue_free)

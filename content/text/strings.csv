@@ -1,100 +1,167 @@
-keys,tr
-ITEM_MIRROR_SHARD,Ayna Kırığı
-ITEM_MIRROR_SHARD_EFFECT,Hüzmen duvardan bir kez seker
-ITEM_FORKED_LIGHT,Çatal Işık
-ITEM_FORKED_LIGHT_EFFECT,İki yanına yarım hasarlı hüzme eklenir
-ITEM_EMBER_SEED,Kor Tohumu
-ITEM_EMBER_SEED_EFFECT,Kestiğin düşman patlar ve çevresini yakar
-ITEM_LONG_HORIZON,Uzun Ufuk
-ITEM_LONG_HORIZON_EFFECT,Hüzmenin menzili %30 artar
-ITEM_WARD_SEAL,Kalkan Mührü
-ITEM_WARD_SEAL_EFFECT,Her odada ilk hasar engellenir
-HEART,Kalp
-HEART_EFFECT,Bir kalbini yeniler
-SHOP_TITLE,Dükkân
-SHOP_LEAVE,Yola devam
-SHOP_SOLD,Alındı
-SHOP_BALANCE,Altın: %d
-SHOP_REROLL,Yenile (%d altın)
-ROOM_NUMBER,Oda %d / %d
-CONTROLS,WASD hareket   Fare nişan   Sol tık kes   Sağ tık özel   Boşluk atıl   R baştan
-DOOR_OPEN,Kapı açıldı!
-RUN_WON,Koşu tamamlandı!
-RUN_LOST,Yenildin
-RUN_SCORE,Skor: %d
-RUN_ROOM,Ulaşılan oda: %d
-RETRY,Tekrar
-ITEM_ICE_CORE,Buz Özü
-ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar
-HARD_DOOR,ZOR: bedava eşya
-REWARD_TITLE,Ödülünü seç
-REWARD_FREE,Bedava
-REWARD_POINTS,Altın
-REWARD_POINTS_EFFECT,Kesene altın eklenir
-ITEM_WIND_BOOTS,Rüzgâr Çizmesi
-ITEM_WIND_BOOTS_EFFECT,Daha sık atılırsın
-ITEM_LIGHT_TRAIL,Işık İzi
-ITEM_LIGHT_TRAIL_EFFECT,Atılırken içinden geçtiğin düşmanlar hasar alır
-ITEM_CHAIN_SPARK,Zincir Kıvılcım
-ITEM_CHAIN_SPARK_EFFECT,Vuruşun yakındaki iki düşmana daha sıçrar
-ITEM_ECHO,Yankı
-ITEM_ECHO_EFFECT,Üçüncü vuruşun kendini tekrarlar
-ITEM_BLACK_HOLE,Kara Delik
-ITEM_BLACK_HOLE_EFFECT,Özel saldırı önce düşmanları sana çeker
-ITEM_BRITTLE_ICE,Kırılgan Buz
-ITEM_BRITTLE_ICE_EFFECT,Yavaşlamış düşman %50 fazla hasar alır
-ITEM_GREEDY_LIGHT,Açgözlü Işık
-ITEM_GREEDY_LIGHT_EFFECT,%25 fazla skor ve altın ama bir kalp eksik
-ITEM_LAST_BREATH,Son Nefes
-ITEM_LAST_BREATH_EFFECT,Tek kalbin kalınca hasarın ikiye katlanır
-ITEM_TRAP_MASTER,Tuzak Ustası
-ITEM_TRAP_MASTER_EFFECT,Tuzaklar düşmanlara üç kat hasar verir
-SWORD_TITLE,Kılıcını seç
-SWORD_DAWN,Şafak
-SWORD_DAWN_STYLE,Geniş yay. Kalabalığı önünden biçer
-SWORD_DAWN_SPECIAL,Gün Doğumu
-SWORD_SPEAR,Mızrak Işığı
-SWORD_SPEAR_STYLE,Uzun ince çizgi. Düşmanları sıraya diz
-SWORD_SPEAR_SPECIAL,Ufuk Çizgisi
-SWORD_HAMMER,Güneş Çekici
-SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur
-SWORD_HAMMER_SPECIAL,Güneş Düşüşü
-CHANGE_SWORD,Kılıç değiştir
-SPECIAL_READY,Özel saldırı hazır: sağ tık
-ENEMY_EMBER_GOLEM,Kor Golemi
-RUN_BOSS_REACHED,Kor Golemi'ne ulaştın
-RUN_BOSS_SLAIN,Kor Golemi yıkıldı
-SPELL_TITLE,Bir büyü öğren
-SPELL_KEY,Q ile kullan
-SPELL_ICE_WAVE,Buz Dalgası
-SPELL_ICE_WAVE_EFFECT,Çevrendekiler donar. Donmuş düşman tek vuruşta kırılır
-SPELL_FLAME_WAVE,Alev Dalgası
-SPELL_FLAME_WAVE_EFFECT,Önündekiler tutuşur. Ateş yanındakine de sıçrar
-KEY_SPACE,Boşluk
-UNLOCKED,Yeni açıldı
-LOCKED,Kilitli
-GOAL_BOSS_MET,Kor Golemi'ne ulaş
-GOAL_SLAYER,Toplam 1000 düşman öldür
-GOAL_COMBO,x10 komboya ulaş
-GOAL_BOSS_SLAIN,Kor Golemi'ni yen
-GOAL_SPECIAL_KILLS,Tek özel saldırıyla 10 düşman öldür
-GOAL_ICE_KILLS,Bir koşuda Buz Özü ile 50 düşman öldür
-GOAL_HIGH_SCORE,Tek koşuda 50000 skor yap
-GOAL_LAST_HEART,Bir odayı tek kalple bitir
-GOAL_TRAPPER,Tuzaklarla toplam 30 düşman öldür
-RUN_BEST,En yüksek: %d
-RUN_NEW_BEST,Yeni rekor!
-RUN_GOALS,Sıradaki hedefler
-SHOP_LEAVE_HARD,Zor oda: bedava eşya
-PERFECT_DODGE,Kusursuz kaçış!
-CURSED,Lanetli
-CURSED_ROOM,Lanetli oda: ilk darbe 2 kalp götürür!
+keys,tr,en
+ITEM_MIRROR_SHARD,Ayna Kırığı,Mirror Shard
+ITEM_MIRROR_SHARD_EFFECT,Hüzmen duvardan bir kez seker,Your beam bounces off a wall once
+ITEM_FORKED_LIGHT,Çatal Işık,Forked Light
+ITEM_FORKED_LIGHT_EFFECT,İki yanına yarım hasarlı hüzme eklenir,Adds a beam of half damage on each side
+ITEM_EMBER_SEED,Kor Tohumu,Ember Seed
+ITEM_EMBER_SEED_EFFECT,Kestiğin düşman patlar ve çevresini yakar,Enemies you cut down explode and hurt those around them
+ITEM_LONG_HORIZON,Uzun Ufuk,Long Horizon
+ITEM_LONG_HORIZON_EFFECT,Hüzmenin menzili %30 artar,Your beam reaches 30% farther
+ITEM_WARD_SEAL,Kalkan Mührü,Ward Seal
+ITEM_WARD_SEAL_EFFECT,Her odada ilk hasar engellenir,Blocks the first blow in every room
+HEART,Kalp,Heart
+HEART_EFFECT,Bir kalbini yeniler,Restores one heart
+SHOP_TITLE,Dükkân,Shop
+SHOP_LEAVE,Yola devam,Move on
+SHOP_SOLD,Alındı,Sold
+SHOP_BALANCE,Altın: %d,Gold: %d
+SHOP_REROLL,Yenile (%d altın),Refresh (%d gold)
+ROOM_NUMBER,Oda %d / %d,Room %d / %d
+CONTROLS,WASD hareket   Fare nişan   Sol tık kes   Sağ tık özel   Boşluk atıl   Esc duraklat,WASD move   Mouse aim   Left click slash   Right click special   Space dash   Esc pause
+DOOR_OPEN,Kapı açıldı!,The door is open!
+RUN_WON,Koşu tamamlandı!,Run complete!
+RUN_LOST,Yenildin,You have fallen
+RUN_SCORE,Skor: %d,Score: %d
+RUN_ROOM,Ulaşılan oda: %d,Room reached: %d
+RETRY,Tekrar,Try again
+ITEM_ICE_CORE,Buz Özü,Ice Core
+ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar,Enemies that survive your blow slow down
+HARD_DOOR,ZOR: bedava eşya,HARD: free item
+REWARD_TITLE,Ödülünü seç,Choose your reward
+REWARD_FREE,Bedava,Free
+REWARD_POINTS,Altın,Gold
+REWARD_POINTS_EFFECT,Kesene altın eklenir,Adds gold to your purse
+ITEM_WIND_BOOTS,Rüzgâr Çizmesi,Wind Boots
+ITEM_WIND_BOOTS_EFFECT,Daha sık atılırsın,You can dash more often
+ITEM_LIGHT_TRAIL,Işık İzi,Light Trail
+ITEM_LIGHT_TRAIL_EFFECT,Atılırken içinden geçtiğin düşmanlar hasar alır,Dashing through enemies hurts them
+ITEM_CHAIN_SPARK,Zincir Kıvılcım,Chain Spark
+ITEM_CHAIN_SPARK_EFFECT,Vuruşun yakındaki iki düşmana daha sıçrar,Your blow leaps to two more enemies nearby
+ITEM_ECHO,Yankı,Echo
+ITEM_ECHO_EFFECT,Üçüncü vuruşun kendini tekrarlar,Your third blow repeats itself
+ITEM_BLACK_HOLE,Kara Delik,Black Hole
+ITEM_BLACK_HOLE_EFFECT,Özel saldırı önce düşmanları sana çeker,Your special first pulls enemies to you
+ITEM_BRITTLE_ICE,Kırılgan Buz,Brittle Ice
+ITEM_BRITTLE_ICE_EFFECT,Yavaşlamış düşman %50 fazla hasar alır,Slowed enemies take 50% more damage
+ITEM_GREEDY_LIGHT,Açgözlü Işık,Greedy Light
+ITEM_GREEDY_LIGHT_EFFECT,%25 fazla skor ve altın ama bir kalp eksik,"25% more score and gold, but one heart less"
+ITEM_LAST_BREATH,Son Nefes,Last Breath
+ITEM_LAST_BREATH_EFFECT,Tek kalbin kalınca hasarın ikiye katlanır,With one heart left your damage doubles
+ITEM_TRAP_MASTER,Tuzak Ustası,Trap Master
+ITEM_TRAP_MASTER_EFFECT,Tuzaklar düşmanlara üç kat hasar verir,Traps hurt enemies three times as much
+SWORD_TITLE,Kılıcını seç,Choose your sword
+SWORD_DAWN,Şafak,Dawn
+SWORD_DAWN_STYLE,Geniş yay. Kalabalığı önünden biçer,A wide arc. Mows down the crowd ahead
+SWORD_DAWN_SPECIAL,Gün Doğumu,Sunrise
+SWORD_SPEAR,Mızrak Işığı,Lightspear
+SWORD_SPEAR_STYLE,Uzun ince çizgi. Düşmanları sıraya diz,A long thin line. Line your enemies up
+SWORD_SPEAR_SPECIAL,Ufuk Çizgisi,Skyline
+SWORD_HAMMER,Güneş Çekici,Sunhammer
+SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur,Slow and heavy. Strike when surrounded
+SWORD_HAMMER_SPECIAL,Güneş Düşüşü,Sunfall
+CHANGE_SWORD,Kılıç değiştir,Change sword
+SPECIAL_READY,Özel saldırı hazır: sağ tık,Special ready: right click
+ENEMY_EMBER_GOLEM,Kor Golemi,Ember Golem
+RUN_BOSS_REACHED,Kor Golemi'ne ulaştın,You reached the Ember Golem
+RUN_BOSS_SLAIN,Kor Golemi yıkıldı,The Ember Golem has fallen
+SPELL_TITLE,Bir büyü öğren,Learn a spell
+SPELL_KEY,Q ile kullan,Press Q to cast
+SPELL_ICE_WAVE,Buz Dalgası,Ice Wave
+SPELL_ICE_WAVE_EFFECT,Çevrendekiler donar. Donmuş düşman tek vuruşta kırılır,Freezes everyone around you. The frozen shatter in one blow
+SPELL_FLAME_WAVE,Alev Dalgası,Flame Wave
+SPELL_FLAME_WAVE_EFFECT,Önündekiler tutuşur. Ateş yanındakine de sıçrar,Sets those ahead on fire. The fire leaps to their neighbours
+KEY_SPACE,Boşluk,Space
+UNLOCKED,Yeni açıldı,Unlocked
+LOCKED,Kilitli,Locked
+GOAL_BOSS_MET,Kor Golemi'ne ulaş,Reach the Ember Golem
+GOAL_SLAYER,Toplam 1000 düşman öldür,Slay 1000 enemies in total
+GOAL_COMBO,x10 komboya ulaş,Reach an x10 combo
+GOAL_BOSS_SLAIN,Kor Golemi'ni yen,Defeat the Ember Golem
+GOAL_SPECIAL_KILLS,Tek özel saldırıyla 10 düşman öldür,Slay 10 enemies with one special
+GOAL_ICE_KILLS,Bir koşuda Buz Özü ile 50 düşman öldür,Slay 50 enemies with Ice Core in one run
+GOAL_HIGH_SCORE,Tek koşuda 50000 skor yap,Score 50000 in one run
+GOAL_LAST_HEART,Bir odayı tek kalple bitir,Clear a room with one heart left
+GOAL_TRAPPER,Tuzaklarla toplam 30 düşman öldür,Slay 30 enemies with traps in total
+RUN_BEST,En yüksek: %d,Best: %d
+RUN_NEW_BEST,Yeni rekor!,New record!
+RUN_GOALS,Sıradaki hedefler,Next goals
+SHOP_LEAVE_HARD,Zor oda: bedava eşya,Hard room: free item
+PERFECT_DODGE,Kusursuz kaçış!,Perfect dodge!
+CURSED,Lanetli,Cursed
+CURSED_ROOM,Lanetli oda: ilk darbe 2 kalp götürür!,Cursed room: the first blow takes 2 hearts!
 CURSED_CHEST,"Lanetli sandık
 Bedava eşya, ama
 sonraki oda çok daha zor
-Açmak için yanında bekle"
-FOUND,Sandıktan çıktı
-ITEM_EMBER_SEED_WITH_ICE_WAVE,Kestiğin düşman patlar; donmuşsa çevresini de dondurur
-ITEM_CHAIN_SPARK_WITH_ICE_WAVE,"Vuruşun iki düşmana sıçrar, önce uzaktaki donmuşlara"
-ITEM_EMBER_SEED_WITH_FLAME_WAVE,Kestiğin düşman patlar; yanıyorsa çevresini de tutuşturur
-ITEM_LIGHT_TRAIL_WITH_FLAME_WAVE,Atılırken içinden geçtiğin düşmanlar tutuşur
+Açmak için yanında bekle","Cursed chest
+A free item, but
+the next room is far harder
+Wait beside it to open"
+FOUND,Sandıktan çıktı,Found in the chest
+ITEM_EMBER_SEED_WITH_ICE_WAVE,Kestiğin düşman patlar; donmuşsa çevresini de dondurur,Enemies you cut down explode; the frozen freeze those around them
+ITEM_CHAIN_SPARK_WITH_ICE_WAVE,"Vuruşun iki düşmana sıçrar, önce uzaktaki donmuşlara","Your blow leaps to two enemies, distant frozen ones first"
+ITEM_EMBER_SEED_WITH_FLAME_WAVE,Kestiğin düşman patlar; yanıyorsa çevresini de tutuşturur,Enemies you cut down explode; the burning set fire to those around them
+ITEM_LIGHT_TRAIL_WITH_FLAME_WAVE,Atılırken içinden geçtiğin düşmanlar tutuşur,Dashing through enemies sets them on fire
+GAME_TITLE,Işık Kılıcı,Blade of Light
+MENU_START,Başla,Start
+MENU_HOW_TO,Nasıl Oynanır,How to Play
+MENU_SETTINGS,Ayarlar,Settings
+MENU_QUIT,Çıkış,Quit
+MENU_BACK,Geri,Back
+MENU_MAIN,Ana menü,Main menu
+PAUSE_TITLE,Duraklatıldı,Paused
+PAUSE_RESUME,Devam,Resume
+PAUSE_RESTART,Baştan başla,Restart run
+PAUSE_WARNING,Bu koşu silinecek. Emin misin?,This run will be lost. Are you sure?
+PAUSE_YES,Evet,Yes
+PAUSE_NO,Vazgeç,Cancel
+SETTINGS_LANGUAGE,Dil,Language
+SETTINGS_LANGUAGE_NAME,Türkçe,English
+SETTINGS_MUSIC,Müzik,Music
+SETTINGS_EFFECTS,Efektler,Effects
+SETTINGS_INTERFACE,Arayüz sesleri,Menu sounds
+SETTINGS_SHAKE,Ekran sarsıntısı,Screen shake
+SETTINGS_SHAKE_0,Kapalı,Off
+SETTINGS_SHAKE_1,Az,Little
+SETTINGS_SHAKE_2,Tam,Full
+SETTINGS_FLASHES,Parlamalar,Flashes
+SETTINGS_FLASHES_0,Tam,Full
+SETTINGS_FLASHES_1,Az,Soft
+SETTINGS_WINDOW,Görüntü,Display
+SETTINGS_WINDOW_0,Pencere,Window
+SETTINGS_WINDOW_1,Tam ekran,Full screen
+HOW_TO_KEYS,Tuşlar,Controls
+HOW_TO_SURVIVE,Hayatta kal,Stay alive
+HOW_TO_GROW,Güçlen,Grow stronger
+HOW_TO_NEXT,Sonraki,Next
+HOW_TO_PREVIOUS,Önceki,Previous
+HOW_TO_MOUSE,Klavye ve fare,Keyboard and mouse
+HOW_TO_PAD,Gamepad,Gamepad
+KEYS_MOVE,Hareket,Move
+KEYS_MOVE_MOUSE,W A S D,W A S D
+KEYS_MOVE_PAD,Sol çubuk,Left stick
+KEYS_AIM,Nişan,Aim
+KEYS_AIM_MOUSE,Fare,Mouse
+KEYS_AIM_PAD,Sağ çubuk,Right stick
+KEYS_SLASH,Kes,Slash
+KEYS_SLASH_MOUSE,Sol tık,Left click
+KEYS_SLASH_PAD,X / Kare,X / Square
+KEYS_DASH,Atıl,Dash
+KEYS_DASH_MOUSE,Boşluk,Space
+KEYS_DASH_PAD,A / Çarpı,A / Cross
+KEYS_SPECIAL,Özel saldırı,Special
+KEYS_SPECIAL_MOUSE,Sağ tık,Right click
+KEYS_SPECIAL_PAD,Y / Üçgen,Y / Triangle
+KEYS_SPELL,Büyü,Spell
+KEYS_SPELL_MOUSE,Q,Q
+KEYS_SPELL_PAD,B / Daire,B / Circle
+KEYS_PAUSE,Duraklat,Pause
+KEYS_PAUSE_MOUSE,Esc,Esc
+KEYS_PAUSE_PAD,Start,Start
+TIP_DANGER,Yerdeki kırmızı mühür dolunca darbe iner. Dolmadan içinden çık,A red seal on the floor strikes once it is full. Leave it in time
+TIP_DASH,Atılırken hasar almazsın. Tam darbe inerken atılırsan sonraki vuruşun iki kat güçlü olur,Nothing hurts you while you dash. Dash just as a blow lands and your next one hits twice as hard
+TIP_TRAPS,Dikenler ve alevler düşmanları da yakar. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
+TIP_COMBO,"Darbe almadan kestikçe kombo büyür: ışığın renk değiştirir, skorun ve altının artar","Keep cutting without being hit and your combo grows: brighter light, more score, more gold"
+TIP_SPECIAL,25 düşmanda özel saldırın dolar. Kalabalığın ortasında kullan,Your special is ready after 25 enemies. Save it for a crowd
+TIP_SPELL,2. odadan sonra bir büyü öğrenirsin. Renkli yazılı eşyalar büyünle birleşir,You learn a spell after room 2. Items with coloured text combine with it
+TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
+TIP_GOALS,Hedefleri tamamladıkça yeni kılıçlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new swords and items for good

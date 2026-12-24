@@ -96,3 +96,11 @@ custom_minimum_size = Vector2(360, 90)
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 42
 text = "CHANGE_SWORD"
+
+[node name="Menu" type="Button" parent="Center/Column/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 90)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 42
+text = "MENU_MAIN"
+

@@ -5,6 +5,13 @@ const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici"]
 
 
+var _language := TranslationServer.get_locale()
+
+
+func after_each() -> void:
+	TranslationServer.set_locale(_language)
+
+
 func _add_card() -> ItemCard:
 	var card: ItemCard = CARD_SCENE.instantiate()
 	add_child_autofree(card)
@@ -16,13 +23,15 @@ func _picture(card: ItemCard) -> Texture2D:
 
 
 func _assert_fits(card: ItemCard, what: String) -> void:
-	await wait_process_frames(2)
-	var column: Control = card.get_node("Column")
-	var bottom := 0.0
-	for child: Control in column.get_children():
-		if child.visible:
-			bottom = maxf(bottom, column.position.y + child.position.y + child.size.y)
-	assert_lte(bottom, card.size.y - 10.0, what)
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		await wait_process_frames(2)
+		var column: Control = card.get_node("Column")
+		var bottom := 0.0
+		for child: Control in column.get_children():
+			if child.visible:
+				bottom = maxf(bottom, column.position.y + child.position.y + child.size.y)
+		assert_lte(bottom, card.size.y - 10.0, "%s in %s" % [what, language])
 
 
 func test_every_item_has_its_own_picture() -> void:

@@ -30,9 +30,11 @@ Ayrıntı: `2026-12-24-faz-4c-denge-ve-buyuler.md`, Görev 3-4. Son iki maddenin
 tasarım belgesinde; oyun sahibinin denemesini bekliyor.
 
 ## Aşama 3: Menüler
-- [ ] Ana menü: Başla, Ayarlar, Nasıl Oynanır, Çıkış
-- [ ] Türkçe ve İngilizce; seçim kaydedilir
-- [ ] Duraklatma, ses seviyeleri, sarsıntı ve parlamayı azaltma
+- [x] Ana menü: Başla, Ayarlar, Nasıl Oynanır, Çıkış
+- [x] Türkçe ve İngilizce; seçim kaydedilir
+- [x] Duraklatma, ses seviyeleri, sarsıntı ve parlamayı azaltma
+
+Ayrıntı: `2026-12-24-faz-4d-menuler.md`. Kodlandı, oyun sahibinin denemesini bekliyor.
 
 ## Aşama 4: Bölüm 2
 - [ ] Deneme odası: büyük, merdivenli, iki katlı tek oda. Beğenilirse kalanı yapılır

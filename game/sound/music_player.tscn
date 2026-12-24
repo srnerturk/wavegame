@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_fight_01.ogg" id="4"]
 
 [node name="Music" type="Node"]
+process_mode = 3
 script = ExtResource("1")
 
 [node name="Ambience" type="AudioStreamPlayer" parent="."]

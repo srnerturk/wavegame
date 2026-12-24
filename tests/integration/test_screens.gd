@@ -6,10 +6,16 @@ const SCREEN := Vector2(1920, 1080)
 var run: RunSession
 var tracker: ProgressTracker
 
+var _language := TranslationServer.get_locale()
+
 
 func before_each() -> void:
 	run = RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new([3, 5, 8, 1]))
 	tracker = ProgressTracker.new(run, Progress.new(), FakeProgressStore.new())
+
+
+func after_each() -> void:
+	TranslationServer.set_locale(_language)
 
 
 func _add(path: String) -> CanvasLayer:
@@ -29,10 +35,12 @@ func _add_to_picture(path: String) -> CanvasLayer:
 
 
 func _assert_fits(screen: CanvasLayer) -> void:
-	await wait_process_frames(3)
-	var needed := (screen.get_node("Center") as Control).get_combined_minimum_size()
-	assert_lte(needed.x, SCREEN.x - 80.0)
-	assert_lte(needed.y, SCREEN.y - 20.0)
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		await wait_process_frames(3)
+		var needed := (screen.get_node("Center") as Control).get_combined_minimum_size()
+		assert_lte(needed.x, SCREEN.x - 80.0, language)
+		assert_lte(needed.y, SCREEN.y - 20.0, language)
 
 
 func test_the_shop_fits() -> void:

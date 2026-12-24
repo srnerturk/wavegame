@@ -17,10 +17,11 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 | Atıl | Boşluk | A |
 | Özel saldırı | Sağ tık | Y |
 | Büyü | Q | B |
-| Baştan başla | R | |
+| Duraklat | Esc | Start |
 
-Geliştirme sürümünde **B** tuşu,
-rastgele eşyalar ve bir büyüyle doğrudan boss'a götürür; yeniden basınca normal koşuya döner.
+Oyun Türkçe ve İngilizcedir; dil, sesler, sarsıntı ve parlama ana menüdeki **Ayarlar**'dan değişir.
+
+Geliştirme sürümünde, koşu sırasında **R** baştan başlatır. **B** tuşu rastgele eşyalar ve bir büyüyle doğrudan boss'a götürür; yeniden basınca normal koşuya döner.
 **U** tuşu bütün kılıç ve eşyaları açar; ikisi de oyuncunun kaydına dokunmaz.
 
 ## Geliştirme

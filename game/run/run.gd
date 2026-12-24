@@ -88,6 +88,7 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 @onready var _reward_screen: RewardScreen = $RewardScreen
 @onready var _spell_screen: SpellScreen = $SpellScreen
 @onready var _end_screen: RunEndScreen = $RunEndScreen
+@onready var _pause_screen: PauseScreen = $PauseScreen
 @onready var _fade: Fade = $Fade
 @onready var _sounds: RunSounds = $Sounds
 
@@ -107,6 +108,10 @@ func _ready() -> void:
 	_spell_screen.chosen.connect(_on_spell_chosen)
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
+	_end_screen.menu_requested.connect(_go_to_menu)
+	_sword_screen.cancelled.connect(_go_to_menu)
+	_pause_screen.restart_requested.connect(_restart)
+	_pause_screen.menu_requested.connect(_go_to_menu)
 	_boss_stage.over.connect(_show_result)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	if _sword:
@@ -177,7 +182,9 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart"):
+	if event.is_action_pressed("pause"):
+		_pause()
+	elif event.is_action_pressed("restart") and OS.is_debug_build():
 		_restart()
 	elif event.is_action_pressed("boss_trial") and OS.is_debug_build():
 		_is_boss_trial = not _is_boss_trial
@@ -185,6 +192,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("open_everything") and OS.is_debug_build():
 		_is_everything_open = not _is_everything_open
 		_change_sword()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		_pause()
+
+
+## There is nothing to hold still before the first room and after the last one.
+func _pause() -> void:
+	if _session and not _end_screen.visible and not _pause_screen.visible:
+		_pause_screen.open()
+
+
+func _go_to_menu() -> void:
+	_sword = null
+	_is_boss_trial = false
+	get_tree().change_scene_to_file(MainMenu.PATH)
 
 
 func _restart() -> void:

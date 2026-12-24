@@ -69,6 +69,7 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 | Özel saldırı | Sağ tık | Y / Üçgen |
 | Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
+| Duraklatma | Esc | Start |
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
@@ -225,13 +226,14 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
   kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
   ölürse donma bir kez uygulanır.
-- **Rahatlık ayarları:** Sarsıntı ve parlama kapatılabilir ya da azaltılabilir.
+- **Rahatlık ayarları:** Sarsıntı kapatılabilir ya da azaltılabilir. Az parlama ani ışıkları %30'a indirir.
 - **Kamera:** Sabit izometrik açı, ortografik, oyuncuyu yumuşak izler, dönmez.
 - **Performans hedefi:** 1080p'de, 40 düşmanla, geliştirme bilgisayarında 60 FPS.
 
 Oyun sırasında ekranda kalpler, kombo ve çarpan, skor, cüzdan, özel saldırı göstergesi ve oda
 numarası bulunur. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
-sonu ve açılacak hedeflerin listesi. Arayüz Türkçedir, metinler çeviri anahtarıyla tutulur [T].
+sonu ve açılacak hedeflerin listesi. Arayüz Türkçe ve İngilizcedir; ilk açılışta bilgisayarın dili Türkçe
+değilse İngilizce başlar. "Blade of Light" geçici bir kod adıdır.
 
 ## 9. Teknik yapı
 
@@ -255,7 +257,8 @@ sahneler, efektler, ses, kayıt dosyası  →  bağdaştırıcılar  →  kullan
   efektlere ve arayüze gider. Efektler hiçbir oyun kararı vermez.
 - Kılıç, eşya, düşman ve oda değerleri veri dosyalarında durur.
 - Kayıt `user://` altında sürüm numaralı tek JSON dosyasıdır: açılan içerik, hedef ilerlemesi,
-  en yüksek skor, zorluk seviyesi, ayarlar. Bozuk dosya yedeklenir, oyun temiz kayıtla açılır.
+  en yüksek skor. Ayarlar ayrı bir dosyada durur ki bozulurlarsa ilerleme kaybolmasın. Bozuk dosya
+  yedeklenir, oyun temiz kayıtla açılır.
 - `core` test önce yazılarak, GUT 9.6.1 ile geliştirilir [K]. Görsel his otomatik test edilmez, oynanarak onaylanır.
 
 ## 10. Fazlar
