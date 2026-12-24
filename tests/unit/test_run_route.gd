@@ -25,9 +25,9 @@ func test_rooms_grow_harder() -> void:
 	assert_eq(waves, [2, 2, 3, 3, 3, 3, 3, 3] as Array[int])
 
 
-func test_only_the_fifth_room_can_be_hard() -> void:
+func test_only_the_fifth_and_the_last_room_can_be_hard() -> void:
 	for step in _rooms([0]):
-		assert_eq(step.has_hard_version, step.number == 5)
+		assert_eq(step.has_hard_version, step.number in [5, 8])
 
 
 func test_a_layout_never_repeats_back_to_back(

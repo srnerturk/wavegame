@@ -51,7 +51,8 @@ def hammer():
     lathe("steel", [(0.045, 0.99), (0.0005, 1.13)], n=8)
 
 
-for make in (dawn, spear, hammer):
-    start()
-    make()
-    finish("swords/" + make.__name__)
+if __name__ == "__main__":
+    for make in (dawn, spear, hammer):
+        start()
+        make()
+        finish("swords/" + make.__name__)

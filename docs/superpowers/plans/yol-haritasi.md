@@ -10,12 +10,14 @@ Bölüm 1 baştan sona oynanır: 3 kılıç ve özel saldırıları, 15 eşya, 2
 Kor Golemi, sesler ve müzik, gotik görünüm, altın ekonomisi, beklemeli atılma.
 
 ## Aşama 1: Kalıcı ilerleme
-- [ ] Hedefler yeni kılıç ve eşya açar
-- [ ] Kayıt: açılanlar, hedef ilerlemesi, en yüksek skor. Bölümleri de taşıyacak biçimde kurulur
-- [ ] Koşu sonunda açılanlar ve en yakın hedefler görünür
-- [ ] 8. odaya ikinci zor kapı
+- [x] Hedefler yeni kılıç ve eşya açar
+- [x] Kayıt: açılanlar, hedef ilerlemesi, en yüksek skor. Bölümleri de taşıyacak biçimde kurulur
+- [x] Koşu sonunda açılanlar ve en yakın hedefler görünür
+- [x] 8. odaya ikinci zor yol, dükkânın çıkışında
 
 Ayrıntı: `2026-12-24-faz-4b-boss-ve-kalici-cesitlilik.md`, Görev 2-5
+
+Kodlandı, oyun sahibinin denemesini bekliyor.
 
 ## Aşama 2: Dövüşe çeşitlilik
 - [ ] Kusursuz kaçış

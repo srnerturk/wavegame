@@ -51,7 +51,7 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 - **Oda [Ö]:** Elle tasarlanır; sırası ve düşman dizilimi rastgele seçilir. Her odada 2-3
   dalga vardır. Önceki dalganın %80'i ölünce ya da 20 sn geçince sonraki dalga gelir [T].
   Oda, son düşman ölünce biter ve kapı açılır. İlk sürüm için 10 oda düzeni yapılır [T].
-- **Yıldızlı odalar [T]:** Oyuncu iki kapıdan birini seçer: normal oda ya da zor oda. Zor
+- **Yıldızlı odalar [T]:** Oyuncu iki kapıdan birini (O8 için dükkânın iki çıkışından birini) seçer: normal oda ya da zor oda. Zor
   odada düşman bütçesi %50 fazladır; ödülü üç eşyadan birini bedava seçmektir.
 - **Dükkân:** Koşuda henüz alınmamış, açılmış eşyalardan 4 tanesi ve can yenileme satılır.
 - **Ölüm:** Can bitince koşu biter. Skor, ulaşılan oda ve yeni açılan içerik gösterilir.
@@ -87,7 +87,7 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 |---|---|---|---|---|---|
 | Şafak | 120° yay | 4 m | 10 | 2,5 | Baştan açık |
 | Mızrak Işığı | 1 m enli çizgi | 9 m | 14 | 1,8 | İlk kez boss'a ulaş |
-| Güneş Çekici | 360° patlama | 3,2 m | 20 | 0,9 | Tek koşuda 150 düşman öldür |
+| Güneş Çekici | 360° patlama | 3,2 m | 20 | 0,9 | Toplam 1.000 düşman öldür |
 
 Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
 yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.

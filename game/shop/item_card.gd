@@ -2,6 +2,8 @@ class_name ItemCard
 extends Button
 ## One thing to pick: an item, a heart or a sword.
 
+## Readable, but plainly not to be had yet.
+const LOCKED_ALPHA := 0.8
 const PICTURE_PATH := "res://content/icons/%s.png"
 
 @onready var _column: VBoxContainer = $Column
@@ -17,6 +19,21 @@ static func name_key(item: Item) -> String:
 
 static func picture_of(id: StringName) -> Texture2D:
 	return load(PICTURE_PATH % id)
+
+
+## The name of a sword or an item.
+static func key_of(content_id: StringName) -> String:
+	var kind := "ITEM_" if ItemCatalog.find(content_id) else "SWORD_"
+	return kind + String(content_id).to_upper()
+
+
+static func create_picture(content_id: StringName, side: float) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = picture_of(content_id)
+	picture.tooltip_text = key_of(content_id)
+	picture.custom_minimum_size = Vector2.ONE * side
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	return picture
 
 
 func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
@@ -45,15 +62,26 @@ func show_spell(spell: Spell) -> void:
 func show_sword(sword: SwordResource) -> void:
 	var key := "SWORD_" + String(sword.id).to_upper()
 	_show(key, key + "_STYLE", key + "_SPECIAL", true)
-	var preview := SwordPreview.create(sword)
-	_column.add_child(preview)
-	_column.move_child(preview, _picture.get_index())
-	_picture.hide()
+	_show_model(SwordPreview.create(sword))
+
+
+## Only its outline, and what it takes to open it.
+func show_locked_sword(sword: SwordResource, goal: Goal, tally: int) -> void:
+	var count := GoalRow.count_of(goal, tally) if goal.target > 1 else "LOCKED"
+	_show(key_of(sword.id), GoalRow.key_of(goal), count, false)
+	modulate.a = LOCKED_ALPHA
+	_show_model(SwordPreview.create(sword).as_silhouette())
 
 
 func show_heart(can_buy: bool) -> void:
 	_picture.texture = picture_of(&"heart")
 	_show("HEART", "HEART_EFFECT", str(Shop.HEART_PRICE), can_buy)
+
+
+func _show_model(preview: SwordPreview) -> void:
+	_column.add_child(preview)
+	_column.move_child(preview, _picture.get_index())
+	_picture.hide()
 
 
 func _show(title: String, effect: String, price: String, can_buy: bool) -> void:

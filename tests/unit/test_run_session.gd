@@ -211,6 +211,48 @@ func test_the_normal_door_has_no_reward() -> void:
 	assert_eq(run.state, State.FIGHTING)
 
 
+func test_the_last_shop_has_a_hard_way_out_that_pays_before_the_boss() -> void:
+	_go_to_hard_choice()
+	assert_true(run.offers_hard_door)
+	_go_on()
+	for i in 3:
+		_clear_room()
+		run.enter_door()
+	assert_eq(run.state, State.SHOPPING)
+	assert_true(run.offers_hard_door)
+	run.leave_shop(true)
+	assert_eq(run.room_number, 8)
+	assert_eq(run.room_budget, 87)
+	_clear_room()
+	run.enter_door()
+	assert_eq(run.state, State.REWARD)
+	run.choose_reward(0)
+	assert_true(run.is_boss_fight)
+
+
+func test_the_first_shop_has_no_hard_way_out() -> void:
+	_go_to_first_shop()
+	assert_false(run.offers_hard_door)
+	run.leave_shop(true)
+	assert_eq(run.room_budget, 36)
+
+
+func test_shops_and_rewards_only_offer_what_is_unlocked() -> void:
+	var known: Array[Item] = [ItemCatalog.find(&"wind_boots"), ItemCatalog.find(&"ward_seal")]
+	run = RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), known)
+	_go_to_first_shop()
+	assert_eq(run.shop.offers.map(func(offer: Shop.Offer) -> StringName: return offer.item.id),
+		[&"wind_boots", &"ward_seal"])
+	assert_false(run.shop.can_reroll())
+	run.leave_shop()
+	_clear_room()
+	run.enter_door(true)
+	_clear_room()
+	run.enter_door()
+	assert_eq(run.reward.options.size(), 3)
+	assert_eq(run.reward.options[2], null, "points fill the gap")
+
+
 func test_a_hard_door_that_is_not_there_changes_nothing() -> void:
 	_clear_room()
 	run.enter_door(true)

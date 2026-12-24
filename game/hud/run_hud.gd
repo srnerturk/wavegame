@@ -24,6 +24,7 @@ var _shown_multiplier := 1
 @onready var _special_hint: Label = $SpecialHint
 @onready var _spell: SpellSeal = $Spell
 @onready var _dash: CooldownSeal = $Dash
+@onready var _unlocks: VBoxContainer = $Unlocks
 @onready var _title: Label = $Title
 
 
@@ -57,6 +58,10 @@ func announce(key: String) -> void:
 	_notice.text = key
 	_notice.modulate.a = 1.0
 	create_tween().tween_property(_notice, "modulate:a", 0.0, NOTICE_SECONDS).set_ease(Tween.EASE_IN)
+
+
+func show_unlocked(goal: Goal) -> void:
+	_unlocks.add_child(UnlockNotice.create(goal))
 
 
 func announce_special(key: String) -> void:

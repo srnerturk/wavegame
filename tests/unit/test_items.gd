@@ -139,5 +139,5 @@ func test_brittle_ice_is_offered_only_to_owners_of_the_ice_core() -> void:
 
 
 func _offered_ids() -> Array:
-	return ItemCatalog.pick_unowned(inventory, 100, ScriptedRandom.new()).map(
+	return ItemCatalog.pick_unowned(ItemCatalog.all(), inventory, 100, ScriptedRandom.new()).map(
 		func(item: Item) -> StringName: return item.id)

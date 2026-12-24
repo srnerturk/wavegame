@@ -46,15 +46,17 @@ static func find(id: StringName) -> Item:
 	return null
 
 
-## The items that would be of use to their buyer.
-static func unowned(inventory: Inventory) -> Array[Item]:
-	return all().filter(func(item: Item) -> bool:
+## The items among these that would be of use to their buyer.
+static func unowned(items: Array[Item], inventory: Inventory) -> Array[Item]:
+	return items.filter(func(item: Item) -> bool:
 		return not inventory.has(item.id) and inventory.can_use(item))
 
 
 ## Picks up to count different items that are not owned yet.
-static func pick_unowned(inventory: Inventory, count: int, random: RandomSource) -> Array[Item]:
-	var candidates := unowned(inventory)
+static func pick_unowned(
+	items: Array[Item], inventory: Inventory, count: int, random: RandomSource
+) -> Array[Item]:
+	var candidates := unowned(items, inventory)
 	var picked: Array[Item] = []
 	while picked.size() < count and not candidates.is_empty():
 		picked.append(candidates.pop_at(random.pick_index(candidates.size())))

@@ -2,6 +2,14 @@ class_name RunSession
 extends RefCounted
 ## One run, from the first room to death or the fall of the boss.
 
+signal enemies_slain(count: int, cause: Cause)
+signal room_survived
+signal boss_met
+## By death or by victory.
+signal ended
+
+## What the player used to slay.
+enum Cause { SWORD, SPECIAL, TRAP, OTHER }
 enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED }
 
 const HEARTS := 5
@@ -44,11 +52,11 @@ var room_budget: int:
 	get:
 		return _room_budget
 
-## Whether the open door has a harder, rewarding one beside it.
+## Whether the way on, through a door or out of a shop, has a harder and rewarding one beside it.
 var offers_hard_door: bool:
 	get:
 		return (
-			_state == State.DOOR_OPEN
+			_state in [State.DOOR_OPEN, State.SHOPPING]
 			and _route.steps[_step_index + 1].has_hard_version
 		)
 
@@ -95,6 +103,8 @@ var reward: Reward
 var _sword: Sword
 var _charge := SpecialCharge.new()
 var _random: RandomSource
+## Everything shops and rewards may offer.
+var _items: Array[Item]
 var _route: RunRoute
 var _step_index := -1
 var _room: RunRoute.Step
@@ -105,7 +115,10 @@ var _state := State.FIGHTING
 var _did_win := false
 
 
-func _init(sword: Sword, walls: WallProbe, random: RandomSource) -> void:
+func _init(
+	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all()
+) -> void:
+	_items = items
 	_sword = sword
 	_random = random
 	inventory.item_added.connect(_on_item_added)
@@ -129,8 +142,10 @@ func add_enemy(id: int, kind: StringName) -> void:
 
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
-	var report := _settle(fight.strike(swing, targets, _beam_power()))
-	if swing.kind != Swing.Kind.SPECIAL:
+	var is_special := swing.kind == Swing.Kind.SPECIAL
+	var report := _settle(
+		fight.strike(swing, targets, _beam_power()), Cause.SPECIAL if is_special else Cause.SWORD)
+	if not is_special:
 		_charge.add_kills(report.kill_count)
 	return report
 
@@ -166,18 +181,20 @@ func echo_of(swing: Swing) -> Swing:
 
 func hazard_struck(enemy_ids: Array[int]) -> StrikeReport:
 	var factor := TRAP_MASTER_FACTOR if inventory.has(ItemCatalog.TRAP_MASTER) else 1
-	return _strike_without_sword(enemy_ids, HAZARD_DAMAGE * factor)
+	return _settle_with_charge(
+		fight.damage_enemies(enemy_ids, HAZARD_DAMAGE * factor), Cause.TRAP)
 
 
 func bomber_struck(enemy_ids: Array[int]) -> StrikeReport:
-	return _strike_without_sword(enemy_ids, BOMBER_DAMAGE)
+	return _settle_with_charge(fight.damage_enemies(enemy_ids, BOMBER_DAMAGE))
 
 
 ## The path of a dash. Harmless without the light trail.
 func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
 	if not has_light_trail:
 		return StrikeReport.new()
-	return _strike_without_sword(enemy_ids, TRAIL_DAMAGE, StrikeReport.Source.TRAIL)
+	return _settle_with_charge(
+		fight.damage_enemies(enemy_ids, TRAIL_DAMAGE, StrikeReport.Source.TRAIL))
 
 
 ## An enemy that destroys itself is gone, but nobody is paid for it.
@@ -201,6 +218,7 @@ func player_was_hit(is_heavy: bool = false) -> Hearts.Outcome:
 		fight.break_combo()
 	if outcome == Hearts.Outcome.DIED:
 		_state = State.ENDED
+		ended.emit()
 	return outcome
 
 
@@ -209,7 +227,7 @@ func enter_door(is_hard: bool = false) -> void:
 		return
 	if _is_room_hard:
 		_is_room_hard = false
-		reward = Reward.new(wallet, inventory, _random)
+		reward = Reward.new(wallet, inventory, _random, _items)
 		_state = State.REWARD
 		return
 	_is_room_hard = is_hard and offers_hard_door
@@ -228,8 +246,9 @@ func choose_spell(index: int) -> void:
 		_advance()
 
 
-func leave_shop() -> void:
+func leave_shop(is_hard: bool = false) -> void:
 	if _state == State.SHOPPING:
+		_is_room_hard = is_hard and offers_hard_door
 		_advance()
 
 
@@ -239,15 +258,9 @@ func skip_to_boss() -> void:
 	_advance()
 
 
-func _strike_without_sword(
-	enemy_ids: Array[int], damage: int, source := StrikeReport.Source.HAZARD
-) -> StrikeReport:
-	return _settle_with_charge(fight.damage_enemies(enemy_ids, damage, source))
-
-
-func _settle_with_charge(report: StrikeReport) -> StrikeReport:
+func _settle_with_charge(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
 	_charge.add_kills(report.kill_count)
-	return _settle(report)
+	return _settle(report, cause)
 
 
 func _beam_power() -> float:
@@ -260,8 +273,10 @@ func _on_item_added(item: Item) -> void:
 		hearts.lower_maximum()
 
 
-func _settle(report: StrikeReport) -> StrikeReport:
+func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
 	wallet.earn(report.gold)
+	if report.kill_count > 0:
+		enemies_slain.emit(report.kill_count, cause)
 	_count_deaths(report.kill_count)
 	return report
 
@@ -275,8 +290,10 @@ func _count_deaths(count: int) -> void:
 		if fight.boss and fight.boss.health_ratio == 0.0:
 			_did_win = true
 			_state = State.ENDED
+			ended.emit()
 	elif _waves.is_cleared:
 		_state = State.DOOR_OPEN
+		room_survived.emit()
 
 
 func _advance() -> void:
@@ -289,12 +306,13 @@ func _advance() -> void:
 			_state = State.LEARNING
 		RunRoute.Kind.BOSS:
 			_enter(step, [[EnemyCatalog.EMBER_GOLEM]])
+			boss_met.emit()
 		RunRoute.Kind.ROOM:
 			_enter_room(step)
 
 
 func _open_shop(step: RunRoute.Step) -> void:
-	shop = Shop.new(wallet, hearts, inventory, _random, SHOP_PRICE_FACTORS[step.number - 1])
+	shop = Shop.new(wallet, hearts, inventory, _random, SHOP_PRICE_FACTORS[step.number - 1], _items)
 	_state = State.SHOPPING
 
 

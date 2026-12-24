@@ -106,3 +106,14 @@ func test_the_dash_shows_when_it_is_back() -> void:
 	hud.show_dash(1.0)
 	assert_eq(seal.value, 1.0)
 	assert_gt(seal.scale.x, 1.0, "it gives a start")
+
+
+func test_what_a_goal_opens_is_shown_for_a_moment() -> void:
+	hud.show_unlocked(GoalCatalog.find(GoalCatalog.SLAYER))
+	hud.show_unlocked(GoalCatalog.find(GoalCatalog.COMBO))
+	var notices := hud.get_node("Unlocks").get_children()
+	assert_eq(notices.size(), 2)
+	var pictures := hud.get_node("Unlocks").find_children("*", "TextureRect", true, false)
+	assert_eq((pictures[0] as TextureRect).texture, load("res://content/icons/hammer.png"))
+	await wait_seconds(UnlockNotice.SECONDS + 0.5)
+	assert_eq(hud.get_node("Unlocks").get_child_count(), 0)

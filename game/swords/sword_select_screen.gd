@@ -13,12 +13,16 @@ func _ready() -> void:
 	hide()
 
 
-func open(swords: Array[SwordResource]) -> void:
+func open(swords: Array[SwordResource], progress: Progress) -> void:
 	for sword in swords:
 		var card: ItemCard = CARD_SCENE.instantiate()
 		card.pressed.connect(_on_card_pressed.bind(sword))
 		_cards.add_child(card)
-		card.show_sword(sword)
+		if progress.is_unlocked(sword.id):
+			card.show_sword(sword)
+		else:
+			var goal := GoalCatalog.opening(sword.id)
+			card.show_locked_sword(sword, goal, progress.tally_of(goal))
 	show()
 	(_cards.get_child(0) as ItemCard).grab_focus()
 

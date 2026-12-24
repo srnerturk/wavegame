@@ -1,0 +1,69 @@
+extends GutTest
+
+var progress: Progress
+
+
+func before_each() -> void:
+	progress = Progress.new()
+
+
+func test_every_goal_is_reached_exactly_at_its_target(
+	goal: Goal = use_parameters(GoalCatalog.all())
+) -> void:
+	assert_false(progress.is_reached(goal))
+	if goal.target > 1:
+		assert_false(progress.advance(goal, goal.target - 1))
+		assert_false(progress.is_unlocked(goal.unlocks))
+	assert_true(progress.advance(goal, 1 if goal.is_lifetime else goal.target))
+	assert_true(progress.is_reached(goal))
+	assert_true(progress.is_unlocked(goal.unlocks))
+	assert_false(progress.advance(goal, goal.target), "it is reached only once")
+
+
+func test_a_lifetime_goal_adds_up_and_the_others_keep_the_best() -> void:
+	var slayer := GoalCatalog.find(GoalCatalog.SLAYER)
+	progress.advance(slayer, 300)
+	progress.advance(slayer, 200)
+	assert_eq(progress.tally_of(slayer), 500)
+	var rich := GoalCatalog.find(GoalCatalog.HIGH_SCORE)
+	progress.advance(rich, 300)
+	progress.advance(rich, 200)
+	assert_eq(progress.tally_of(rich), 300)
+
+
+func test_eight_items_and_one_sword_are_there_from_the_start() -> void:
+	assert_eq(progress.unlocked_items().size(), 8)
+	assert_true(progress.is_unlocked(&"dawn"))
+	assert_false(progress.is_unlocked(&"spear"))
+	assert_false(progress.is_unlocked(&"hammer"))
+
+
+func test_every_goal_opens_something_different_that_exists() -> void:
+	var opened := {}
+	for goal in GoalCatalog.all():
+		opened[goal.unlocks] = true
+		assert_true(goal.unlocks in [&"spear", &"hammer"] or ItemCatalog.find(goal.unlocks) != null)
+	assert_eq(opened.size(), 9)
+
+
+func test_complete_progress_opens_everything() -> void:
+	var complete := Progress.complete()
+	assert_eq(complete.unlocked_items().size(), ItemCatalog.all().size())
+	assert_true(complete.is_unlocked(&"hammer"))
+	assert_eq(complete.nearest_goals(3), [] as Array[Goal])
+
+
+func test_the_nearest_goals_come_first() -> void:
+	progress.advance(GoalCatalog.find(GoalCatalog.TRAPPER), 27)
+	progress.advance(GoalCatalog.find(GoalCatalog.SLAYER), 500)
+	progress.advance(GoalCatalog.find(GoalCatalog.BOSS_MET), 1)
+	var ids := progress.nearest_goals(3).map(func(goal: Goal) -> StringName: return goal.id)
+	assert_eq(ids.size(), 3)
+	assert_eq(ids.slice(0, 2), [GoalCatalog.TRAPPER, GoalCatalog.SLAYER])
+
+
+func test_the_best_score_only_rises() -> void:
+	assert_true(progress.offer_score(500))
+	assert_false(progress.offer_score(400))
+	assert_false(progress.offer_score(500))
+	assert_eq(progress.best_score, 500)

@@ -21,6 +21,7 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 
 Geliştirme sürümünde **B** tuşu,
 rastgele eşyalar ve bir büyüyle doğrudan boss'a götürür; yeniden basınca normal koşuya döner.
+**U** tuşu bütün kılıç ve eşyaları açar; ikisi de oyuncunun kaydına dokunmaz.
 
 ## Geliştirme
 

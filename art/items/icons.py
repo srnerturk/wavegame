@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *  # noqa: E402,F403
 from studio import blurred, light_up  # noqa: E402
+from items import swords  # noqa: E402
 
 import numpy  # noqa: E402
 
@@ -44,6 +45,15 @@ def skull(at, size):
     lathe("black", [(0.035 * size, 0), (0.0005, 0.08 * size)], (x, y - 0.25 * size, z - 0.15 * size), n=4)
     for i in range(5):
         box("black", (x + (i - 2) * 0.05 * size, y - 0.232 * size, z - 0.25 * size), (0.012 * size, 0.012, 0.09 * size), bevel=0)
+
+
+
+def slanted(make):
+    """A weapon lying across the card, where a long one has the most room."""
+    make()
+    for part in parts():
+        part.data.transform(Matrix.Rotation(PI / 4, 4, "Y") @ part.matrix_world)
+        part.matrix_world = Matrix()
 
 
 # --- one function for every card, named after the item's id --------------------------------------
@@ -358,6 +368,14 @@ def flame_wave():
 # --- drawing -------------------------------------------------------------------------------------
 
 
+def spear():
+    slanted(swords.spear)
+
+
+def hammer():
+    slanted(swords.hammer)
+
+
 def frame(model, view):
     """Looks at the middle of the model, close enough to fill the picture."""
     scene = bpy.context.scene
@@ -414,7 +432,7 @@ for make, halo in (
     (mirror_shard, COLD), (forked_light, COLD), (ice_core, COLD), (ember_seed, WARM), (long_horizon, WARM), (ward_seal, WARM),
     (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
     (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (heart, (1.0, 0.25, 0.4)), (points, WARM),
-    (ice_wave, COLD), (flame_wave, WARM),
+    (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM),
 ):
     if ONLY and make.__name__ not in ONLY:
         continue

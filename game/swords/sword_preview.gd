@@ -7,15 +7,22 @@ const TURN_SPEED := 1.2
 ## All swords are shown at the same scale, so the spear looks as long as it is.
 const VIEW_SIZE := 2.35
 const TILT_DEGREES := -68.0
+const SILHOUETTE := Color(0.13, 0.13, 0.22)
 const AMBIENT := Color(0.55, 0.62, 0.95)
 
 var _sword: Node3D
+var _is_silhouette := false
 
 
 static func create(sword: SwordResource) -> SwordPreview:
 	var preview := SwordPreview.new()
 	preview._sword = sword.model.instantiate()
 	return preview
+
+
+func as_silhouette() -> SwordPreview:
+	_is_silhouette = true
+	return self
 
 
 func _ready() -> void:
@@ -36,11 +43,21 @@ func _ready() -> void:
 	view.add_child(tilted)
 	tilted.add_child(_sword)
 	ToonLook.dress(_sword)
+	if _is_silhouette:
+		_darken()
 	_sword.position.y = -_middle_height()
 
 
 func _process(delta: float) -> void:
 	_sword.rotate_y(TURN_SPEED * delta)
+
+
+func _darken() -> void:
+	var shadow := StandardMaterial3D.new()
+	shadow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shadow.albedo_color = SILHOUETTE
+	for mesh: MeshInstance3D in _sword.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = shadow
 
 
 ## Swords are held by the grip, but look best around their middle.

@@ -2,7 +2,7 @@ class_name ShopScreen
 extends CanvasLayer
 ## Shows a shop as cards and buys what the player picks.
 
-signal left
+signal left(is_hard: bool)
 signal item_bought
 signal heart_bought
 signal rerolled
@@ -18,15 +18,18 @@ var _heart_card: ItemCard
 @onready var _balance: Label = %Balance
 @onready var _reroll: Button = %Reroll
 @onready var _leave: Button = %Leave
+@onready var _leave_hard: Button = %LeaveHard
 
 
 func _ready() -> void:
 	hide()
-	_leave.pressed.connect(_on_leave_pressed)
+	_leave.pressed.connect(_on_leave_pressed.bind(false))
+	_leave_hard.pressed.connect(_on_leave_pressed.bind(true))
 	_reroll.pressed.connect(_on_reroll_pressed)
 
 
-func open(shop: Shop, wallet: Wallet) -> void:
+func open(shop: Shop, wallet: Wallet, has_hard_way_out: bool = false) -> void:
+	_leave_hard.visible = has_hard_way_out
 	_shop = shop
 	_wallet = wallet
 	_lay_out_cards()
@@ -79,6 +82,6 @@ func _on_reroll_pressed() -> void:
 		_leave.grab_focus()
 
 
-func _on_leave_pressed() -> void:
+func _on_leave_pressed(is_hard: bool) -> void:
 	hide()
-	left.emit()
+	left.emit(is_hard)

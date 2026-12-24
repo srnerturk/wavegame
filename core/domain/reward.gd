@@ -16,10 +16,12 @@ var _options: Array[Item]
 var _is_chosen := false
 
 
-func _init(wallet: Wallet, inventory: Inventory, random: RandomSource) -> void:
+func _init(
+	wallet: Wallet, inventory: Inventory, random: RandomSource, items: Array[Item] = ItemCatalog.all()
+) -> void:
 	_wallet = wallet
 	_inventory = inventory
-	_options = ItemCatalog.pick_unowned(inventory, OPTION_COUNT, random)
+	_options = ItemCatalog.pick_unowned(items, inventory, OPTION_COUNT, random)
 	_options.resize(OPTION_COUNT)
 
 

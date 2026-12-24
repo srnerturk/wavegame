@@ -5,12 +5,18 @@ extends CanvasLayer
 signal retried
 signal sword_change_requested
 
-const PICTURE_SIZE := 104.0
+const PICTURE_SIZE := 84.0
+const NAME_SIZE := 26
+const GOALS_SHOWN := 3
 
 @onready var _title: Label = %Title
 @onready var _score: Label = %Score
 @onready var _room: Label = %Room
 @onready var _items: HFlowContainer = %Items
+@onready var _unlocked_title: Label = %UnlockedTitle
+@onready var _unlocked: HBoxContainer = %Unlocked
+@onready var _goals_title: Label = %GoalsTitle
+@onready var _goals: VBoxContainer = %Goals
 @onready var _retry: Button = %Retry
 @onready var _change_sword: Button = %ChangeSword
 
@@ -21,11 +27,13 @@ func _ready() -> void:
 	_change_sword.pressed.connect(sword_change_requested.emit)
 
 
-func show_result(run: RunSession) -> void:
+func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_title.text = "RUN_WON" if run.did_win else "RUN_LOST"
-	_score.text = tr("RUN_SCORE") % run.total_score
+	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
 	_room.text = _describe_end(run)
 	_show_items(run.inventory.items)
+	_show_unlocked(tracker.reached)
+	_show_goals(tracker.progress)
 	show()
 	_retry.grab_focus()
 
@@ -39,9 +47,31 @@ func _describe_end(run: RunSession) -> String:
 func _show_items(items: Array[Item]) -> void:
 	_items.visible = not items.is_empty()
 	for item in items:
-		var picture := TextureRect.new()
-		picture.texture = ItemCard.picture_of(item.id)
-		picture.tooltip_text = ItemCard.name_key(item)
-		picture.custom_minimum_size = Vector2.ONE * PICTURE_SIZE
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_items.add_child(picture)
+		_items.add_child(ItemCard.create_picture(item.id, PICTURE_SIZE))
+
+
+func _describe_best(tracker: ProgressTracker) -> String:
+	return tr("RUN_NEW_BEST") if tracker.is_best_score else tr("RUN_BEST") % tracker.progress.best_score
+
+
+func _show_unlocked(goals: Array[Goal]) -> void:
+	_unlocked_title.visible = not goals.is_empty()
+	_unlocked.visible = not goals.is_empty()
+	for goal in goals:
+		var column := VBoxContainer.new()
+		var picture := ItemCard.create_picture(goal.unlocks, PICTURE_SIZE)
+		picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		column.add_child(picture)
+		var label := Label.new()
+		label.text = ItemCard.key_of(goal.unlocks)
+		label.add_theme_font_size_override("font_size", NAME_SIZE)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(label)
+		_unlocked.add_child(column)
+
+
+func _show_goals(progress: Progress) -> void:
+	var goals := progress.nearest_goals(GOALS_SHOWN)
+	_goals_title.visible = not goals.is_empty()
+	for goal in goals:
+		_goals.add_child(GoalRow.create(goal, progress.tally_of(goal)))

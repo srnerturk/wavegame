@@ -55,7 +55,8 @@ func _step() -> void:
 			_pick_all(_run._shop_screen._cards)
 			print("BOT shop: gold %d, left %d, items %d" % [
 				gold, _session.wallet.balance, _session.inventory.items.size()])
-			_run._shop_screen._leave.pressed.emit()
+			var is_hard := _is_hard and _session.offers_hard_door
+			(_run._shop_screen._leave_hard if is_hard else _run._shop_screen._leave).pressed.emit()
 			await _wait(30)
 		State.REWARD:
 			await _wait(30)
