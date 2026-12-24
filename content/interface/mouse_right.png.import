@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dp3dt3rfqx1il"
-path="res://.godot/imported/panel.png-6452e0b87acbf32435f8b94f2ce51a6e.ctex"
+uid="uid://bnh758afti3qi"
+path="res://.godot/imported/mouse_right.png-15491bafa2037ea5746453b0f7592351.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://content/interface/panel.png"
-dest_files=["res://.godot/imported/panel.png-6452e0b87acbf32435f8b94f2ce51a6e.ctex"]
+source_file="res://content/interface/mouse_right.png"
+dest_files=["res://.godot/imported/mouse_right.png-15491bafa2037ea5746453b0f7592351.ctex"]
 
 [params]
 

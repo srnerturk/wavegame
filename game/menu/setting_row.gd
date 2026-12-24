@@ -1,10 +1,11 @@
 class_name SettingRow
-extends Button
+extends ForgedButton
 ## One thing to choose. Left and right step through its values, accepting goes round.
 
-const ROW_SIZE := Vector2(980, 78)
-const MARGIN := 40.0
-const FONT_SIZE := 36
+const ROW_SIZE := Vector2(980, 84)
+const MARGIN := 64.0
+const FONT_SIZE := 28
+const VALUE_COLOR := Color(1.0, 0.82, 0.45)
 
 var _name_key: String
 ## The highest value. The lowest is 0.
@@ -54,7 +55,8 @@ func _ready() -> void:
 	line.add_child(title)
 	if _describe.is_valid():
 		_text = _label("")
-		_text.theme_type_variation = &"CardName"
+		_text.theme_type_variation = &"Number"
+		_text.add_theme_color_override("font_color", VALUE_COLOR)
 		line.add_child(_text)
 	else:
 		_gems = GemRow.create(_last)

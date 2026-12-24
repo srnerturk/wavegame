@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
+[ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
+[ext_resource type="PackedScene" path="res://game/rooms/sun.tscn" id="sun"]
 [ext_resource type="Script" path="res://game/menu/main_menu.gd" id="1"]
+[ext_resource type="Texture2D" path="res://content/interface/rose.png" id="rose"]
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 [ext_resource type="Environment" path="res://game/rooms/dungeon_environment.tres" id="environment"]
 [ext_resource type="PackedScene" path="res://game/rooms/open_hall.tscn" id="room"]
@@ -27,11 +31,8 @@ sword = ExtResource("sword")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("environment")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -20, 0)
-light_color = Color(0.8, 0.86, 1, 1)
+[node name="Sun" parent="." instance=ExtResource("sun")]
 light_energy = 0.55
-shadow_enabled = true
 
 [node name="Room" parent="." instance=ExtResource("room")]
 
@@ -62,6 +63,19 @@ mouse_filter = 2
 texture = SubResource("shade_picture")
 expand_mode = 1
 
+[node name="Window" type="TextureRect" parent="Interface"]
+modulate = Color(1, 1, 1, 0.13)
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 0.0
+offset_top = -480.0
+offset_right = 960.0
+offset_bottom = 480.0
+mouse_filter = 2
+texture = ExtResource("rose")
+expand_mode = 1
+
 [node name="Column" type="VBoxContainer" parent="Interface"]
 anchor_top = 0.5
 anchor_bottom = 0.5
@@ -73,6 +87,7 @@ alignment = 1
 
 [node name="Title" type="Label" parent="Interface/Column"]
 theme_type_variation = &"Title"
+script = ExtResource("gilded")
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 128
 text = "GAME_TITLE"
@@ -85,38 +100,38 @@ texture = ExtResource("ornament")
 expand_mode = 1
 
 [node name="Start" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_START"
 
 [node name="WatchOpening" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_WATCH_OPENING"
 
 [node name="HowTo" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_HOW_TO"
 
 [node name="Settings" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_SETTINGS"
 
 [node name="Quit" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_QUIT"
 
 [node name="SettingsScreen" parent="." instance=ExtResource("settings")]

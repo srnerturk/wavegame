@@ -57,3 +57,16 @@ func test_the_bell_wakes_a_statue_before_its_time() -> void:
 	await wait_physics_frames(2)
 	assert_null(soldier._ice)
 	assert_eq(run._session.fight.frozen_seconds_of(ids[-2]), 0.0)
+
+
+## A trial counts every scene as known, but whoever tries a chapter out wants to see them.
+func test_trying_out_the_chapter_in_the_game_itself_tells_its_opening() -> void:
+	var before := get_tree().current_scene
+	Run._sword = null
+	var game: Run = load("res://game/run/run.tscn").instantiate()
+	game.tree_entered.connect(func() -> void: get_tree().current_scene = game)
+	get_tree().root.add_child(game)
+	var story: StoryStage = game.get_node("StoryStage")
+	assert_true(story.is_telling)
+	get_tree().current_scene = before
+	game.free()

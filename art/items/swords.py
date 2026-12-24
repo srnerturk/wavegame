@@ -80,21 +80,32 @@ def through_points(points, share):
 
 
 def lash(spot, links, thick=0.036):
-    """Links of light along spot(share), and a bright barb at the end."""
+    """A chain of light along spot(share), and a bright barb at the end."""
     for i in range(links):
-        thin = thick * (1 - 0.5 * i / links)
-        begin, end = spot(i / links), spot((i + 0.86) / links)
-        long = (end - begin).length
-        turn = (end - begin).to_track_quat("Z", "Y").to_euler()
-        lathe("light", [(thin * 0.35, 0), (thin, long * 0.3), (thin * 0.78, long * 0.75), (thin * 0.3, long)], begin, turn, n=6, sharp=20)
-        if i % 3 == 2:
-            ring("gold", end, thin * 0.6 + 0.004, 0.009, turn, n=7, sides=4)
+        begin, end = spot(i / links), spot((i + 1) / links)
+        link = chain_link((end - begin).length)
+        size = thick / 0.036
+        turn = (end - begin).to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Rotation(PI / 2 * (i % 2), 4, "Z")
+        link.data.transform(Matrix.Translation(begin) @ turn @ Matrix.Diagonal((size, size, 1, 1)))
     tip = spot(1)
     ahead = (tip - spot(1 - 0.3 / links)).normalized()
-    aside = Vector((ahead.z, 0, -ahead.x))
-    lathe("sunlight", [(0.012, -0.03), (0.034, 0.03), (0.0005, 0.17)], tip, ahead.to_track_quat("Z", "Y").to_euler(), n=4, sharp=5)
+    before = set(parts())
+    chain_barb()
+    for part in set(parts()) - before:
+        part.data.transform(Matrix.Translation(tip) @ ahead.to_track_quat("Z", "Y").to_matrix().to_4x4())
+
+
+def chain_link(along=1.0, colour="light"):
+    """An oval link along z that reaches into its neighbours."""
+    link = ring(colour, (0, 0, 0), 0.42, 0.19, n=12, sides=6)
+    link.data.transform(Matrix.Translation((0, 0, along / 2)) @ Matrix.Diagonal((0.09, 0.09, along * 1.24, 1)) @ Matrix.Rotation(PI / 2, 4, "X"))
+    return link
+
+
+def chain_barb():
+    lathe("sunlight", [(0.012, -0.03), (0.036, 0.03), (0.0005, 0.2)], n=4, sharp=5)
     for k in (-1, 1):
-        tube("sunlight", tip + ahead * 0.035, tip + aside * 0.075 * k - ahead * 0.045, 0.016, 0.002, 5)
+        tube("sunlight", (0, 0, 0.035), (0.085 * k, 0, -0.05), 0.017, 0.002, 5)
 
 
 def whip_grip():
@@ -115,7 +126,7 @@ def whip():
 
 
 if __name__ == "__main__":
-    for make in (dawn, spear, hammer, dagger, whip):
+    for make in (dawn, spear, hammer, dagger, whip, whip_grip, chain_link, chain_barb):
         start()
         make()
         finish("swords/" + make.__name__)

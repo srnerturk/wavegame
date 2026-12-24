@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
+[ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
+[ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/menu/pause_screen.gd" id="1"]
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 [ext_resource type="PackedScene" path="res://game/menu/settings_screen.tscn" id="settings"]
@@ -13,12 +16,8 @@ process_mode = 3
 layer = 8
 script = ExtResource("1")
 
-[node name="Dim" type="ColorRect" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 0
-color = Color(0.018, 0.014, 0.045, 0.8)
+[node name="Dim" parent="." instance=ExtResource("backdrop")]
+color = Color(0.018, 0.018, 0.045, 0.8)
 
 [node name="Center" type="CenterContainer" parent="."]
 anchors_preset = 15
@@ -32,6 +31,7 @@ alignment = 1
 
 [node name="Title" type="Label" parent="Center/Column"]
 theme_type_variation = &"Title"
+script = ExtResource("gilded")
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 90
 text = "PAUSE_TITLE"
@@ -48,38 +48,38 @@ unique_name_in_owner = true
 theme_override_constants/separation = 12
 
 [node name="Resume" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "PAUSE_RESUME"
 
 [node name="Settings" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_SETTINGS"
 
 [node name="HowTo" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_HOW_TO"
 
 [node name="Restart" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "PAUSE_RESTART"
 
 [node name="MainMenu" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "MENU_MAIN"
 
 [node name="Question" type="VBoxContainer" parent="Center/Column"]
@@ -89,21 +89,21 @@ theme_override_constants/separation = 12
 
 [node name="Warning" type="Label" parent="Center/Column/Question"]
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 30
 text = "PAUSE_WARNING"
 
 [node name="No" type="Button" parent="Center/Column/Question"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "PAUSE_NO"
 
 [node name="Yes" type="Button" parent="Center/Column/Question"]
+script = ExtResource("lit_button")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 42
 text = "PAUSE_YES"
 
 [node name="SettingsScreen" parent="." instance=ExtResource("settings")]

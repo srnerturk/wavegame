@@ -94,6 +94,8 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 | İkiz Hançer | 22° ayrılan, 0,9 m enli iki çizgi | 3,4 m | 8 | 4,4 | Donmuş Surlar'a ilk kez gir |
 | Işık Kamçısı | 60° ince yay | 6,5 m | 9, son 1,6 m'de 18 | 1,5 | Şafaksız Komutan'ı yen |
 
+Işık Kamçısı fizikle sallanan bir zincir olarak görünür; vuruşu yine hüzmenin alanı belirler.
+
 Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
 yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
 Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
@@ -241,10 +243,13 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
   ölürse donma bir kez uygulanır.
 - **Rahatlık ayarları:** Sarsıntı kapatılabilir ya da azaltılabilir. Az parlama ani ışıkları %30'a indirir.
 - **Kamera:** Sabit izometrik açı, ortografik, oyuncuyu yumuşak izler, dönmez.
+- **Yumuşak görüntü:** Kenarlar pürüzsüz, ışık geçişleri ve gölge kenarları yumuşaktır; görüntü bulanıklaştırılmaz.
+  Her bölümün kendi renk ayarı vardır.
 - **Performans hedefi:** 1080p'de, 40 düşmanla, geliştirme bilgisayarında 60 FPS.
 
-Oyun sırasında ekranda kalpler, kombo ve çarpan, skor, cüzdan, özel saldırı göstergesi ve oda
-numarası bulunur. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
+Dövüşürken göz ortada kalır. Sol üstte kalpler ve bölümün yolu (her oda için ışığı yanan bir pencere, sonunda boss),
+sağ üstte altın ve skor, altta atılma, özel saldırı ve büyü mühürleri tuşlarıyla durur. Kombo yalnızca x2'den sonra
+sağda bir gül pencere olarak belirir; yaprakları süresi azaldıkça söner. Kontroller ekranda anlatılmaz. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
 sonu ve açılacak hedeflerin listesi. Arayüz Türkçe ve İngilizcedir; ilk açılışta bilgisayarın dili Türkçe
 değilse İngilizce başlar. "Blade of Light" geçici bir kod adıdır.
 

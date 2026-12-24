@@ -1,5 +1,12 @@
 [gd_resource type="Environment" format=3]
 
+[sub_resource type="Gradient" id="grading"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.012, 0.012, 0.028, 1, 0.352, 0.35, 0.366, 1, 0.712, 0.702, 0.694, 1, 1, 0.99, 0.965, 1)
+
+[sub_resource type="GradientTexture1D" id="grading_strip"]
+gradient = SubResource("grading")
+
 [resource]
 background_mode = 1
 background_color = Color(0.012, 0.014, 0.035, 1)
@@ -8,5 +15,13 @@ ambient_light_color = Color(0.44, 0.48, 0.68, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 3
 glow_enabled = true
-glow_intensity = 0.9
-glow_bloom = 0.05
+glow_intensity = 0.7
+glow_bloom = 0.03
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 1.8
+ssao_power = 1.4
+ssao_light_affect = 0.2
+adjustment_enabled = true
+adjustment_saturation = 1.06
+adjustment_color_correction = SubResource("grading_strip")

@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://content/interface/purse.png" id="rail"]
+[ext_resource type="Texture2D" path="res://content/icons/points.png" id="gold"]
+[ext_resource type="Script" path="res://game/hud/count_label.gd" id="count"]
+
+[node name="Purse" type="TextureRect"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -306.0
+offset_top = 32.0
+offset_right = 0.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("rail")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="TextureRect" parent="."]
+offset_left = 44.0
+offset_top = 7.0
+offset_right = 98.0
+offset_bottom = 61.0
+mouse_filter = 2
+texture = ExtResource("gold")
+expand_mode = 1
+
+[node name="Balance" type="Label" parent="."]
+theme_type_variation = &"Number"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 100.0
+offset_right = -36.0
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.8, 0.42, 1)
+theme_override_font_sizes/font_size = 32
+text = "0"
+script = ExtResource("count")

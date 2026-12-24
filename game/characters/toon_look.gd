@@ -13,6 +13,15 @@ static func dress(model: Node) -> void:
 			mesh.set_surface_override_material(i, _material(surface.resource_name if surface else ""))
 
 
+## A mesh of its own that wears the shader, for what is drawn many times.
+static func dressed(mesh: Mesh) -> Mesh:
+	var copy: Mesh = mesh.duplicate()
+	for i in copy.get_surface_count():
+		var surface := copy.surface_get_material(i)
+		copy.surface_set_material(i, _material(surface.resource_name if surface else ""))
+	return copy
+
+
 static func _material(surface: String) -> ShaderMaterial:
 	if not _materials.has(surface):
 		var material := ShaderMaterial.new()

@@ -35,7 +35,7 @@ static func _create(title: String, picture: StringName, name_key: String) -> Unl
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size.x = WIDTH
-	add_theme_stylebox_override("panel", get_theme_stylebox("normal", "Card"))
+	theme_type_variation = &"Tablet"
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	add_child(row)
@@ -43,8 +43,8 @@ func _ready() -> void:
 	var texts := VBoxContainer.new()
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(texts)
-	texts.add_child(_text(_title, 28, &""))
-	texts.add_child(_text(_name, 42, &"CardName"))
+	texts.add_child(_text(_title, 22, &""))
+	texts.add_child(_text(_name, 38, &"CardName"))
 	_appear()
 
 

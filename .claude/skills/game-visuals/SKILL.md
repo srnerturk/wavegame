@@ -18,6 +18,19 @@ anything raw or simple: plain circles, framed boxes, flat bars, traffic-sign arr
 | Ice blue (`SpellEffect.ICE`) | frost |
 | Pale yellow, dull wine | candles, cloth |
 
+## Picture quality: soft and smooth, never blurred
+
+Every chapter starts from the same picture. Change it in these shared places, never in a model.
+
+| What | Where | Rule |
+|---|---|---|
+| Edges | `project.godot` | MSAA 4x. No TAA and no FXAA: they blur |
+| Light on bodies and stone | `characters/toon.gdshader` | two wide steps that melt into each other |
+| Sun and shadows | `rooms/sun.tscn`, used by the run and the menu | blur just above 1, full opacity, no angular size: a wide sun washed small shadows away and made them grainy |
+| Corners, glow, colours | `rooms/*_environment.tres`, one per chapter | ambient occlusion, faint glow, a grading strip: cool shadows, nearly neutral lights. Snow needs saturation below 1 |
+
+A new chapter gets its own environment with all of these; `test_picture_quality.gd` checks it.
+
 ## Building blocks (`game/feedback`)
 
 - Warnings on the floor: `DangerMark` (circle, square, lane; `progress` 0 to 1). Lanes have no frame, only
@@ -32,13 +45,21 @@ anything raw or simple: plain circles, framed boxes, flat bars, traffic-sign arr
 
 ## Screens and texts
 
-- Theme `game/hud/gothic_theme.tres`, variations `Title`, `CardName`, `Card`. Screens share the shape
-  `CanvasLayer > Dim, Center > Column > Title, Ornament, Cards`; cards are `ItemCard`.
+- Look: church craft. Dark iron and old gold from `art/items/ironwork.py`; ornament only in frames, the middle stays empty.
+- Theme `game/hud/gothic_theme.tres`: `Title` and `CardName` are gothic; everything else uses `content/fonts/body*.tres`.
+  `Number`, `Key` (key cap), `Tablet` (notice). `ForgedBox` stretches a picture that is twice as sharp as it is shown.
+- Screens share `CanvasLayer > Dim (backdrop.tscn), Center > Column > Title, Ornament, Cards`. `Backdrop` fades them;
+  titles use `GildedLabel`, buttons `ForgedButton`, cards `ItemCard` with a glass from `ItemCard.HUES`.
+- Fight: `RouteRow`, `ComboRose`, `ForgedSeal` (dash, special, spell), `BossBar`, `CountLabel`. No control hints there.
 - They must fit 1920x1080 (`test_screens.gd`, `test_item_card.gd`).
-- Every text is a key in `content/text/strings.csv` (Turkish only today; English is planned).
+- Every text is a key in `content/text/strings.csv`, Turkish and English.
 
 ## Checking without a window
 
-Headless Godot draws nothing. Port the fragment shader to numpy, draw a few moments side by side with
+The owner can take real pictures: hand over `! tools/look.sh COMMIT`. It opens the game twice, and leaves
+the same seven scenes of that commit and of now in `.godot/look/before` and `now`, with frame times (limited
+by the screen). Join the pairs with Blender's Python and look at close-ups, not only at the whole picture.
+
+For a single shader: headless Godot draws nothing. Port the fragment shader to numpy, draw a few moments side by side with
 Blender's Python (it has numpy), save a PNG in `$TMPDIR` and look at it with Read. This has caught square
 cut-offs, blotches and sign-like arrows. Keep the port out of the repository, and tell the owner that motion was not seen.

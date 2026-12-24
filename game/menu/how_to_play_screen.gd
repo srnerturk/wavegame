@@ -21,7 +21,7 @@ const TIPS: Dictionary[int, Dictionary] = {
 }
 const TIP_WIDTH := 1100.0
 const KEY_COLUMN_WIDTH := 400.0
-const FONT_SIZE := 36
+const FONT_SIZE := 28
 
 var page := 0
 

@@ -1,0 +1,298 @@
+"""How the knight fights: a series of three blows for every weapon.
+
+The rules strike the moment the button is pressed, so a blow has no time to wind up. Its weight comes after:
+the way back from one blow is the wind-up of the next, and the last pose of a clip's pace is the first
+pose of the next clip. Whoever stops striking settles into rest.
+"""
+from dataclasses import dataclass, replace
+
+from biped import *  # noqa: F403
+
+# A body is not a board: the hips lead, the arms follow, the blade comes last. In frames.
+BODY_LEADS, BLADE_LAGS = 1.2, 0.8
+HOLD, SETTLE = 9, 20
+
+
+@dataclass(frozen=True)
+class Stance:
+    """Angles are degrees to the knight's right of ahead, heights and ways are metres."""
+
+    ahead: float = 0.0  # How far the pelvis is pushed ahead,
+    drop: float = 0.06  # and how far it sinks.
+    hips: float = 0.0
+    lean: float = 8.0
+    twist: float = 0.0  # The chest, further than the hips.
+    left: tuple = (0.16, 0.0, 0.0)  # Each foot: how far ahead, how high, how much on its toes.
+    right: tuple = (-0.2, 0.02, 12.0)
+    arm: tuple = (60.0, 0.95, 0.5)  # The sword hand around the body: angle, height, distance.
+    blade: tuple = (0.0, 20.0)  # Where the blade points: angle, rise.
+    off: tuple = (-65.0, 0.92, 0.42)
+    off_blade: tuple = (-30.0, 10.0)
+    grip: float = 0.0  # Where the other hand holds the shaft, ahead of the first one.
+    spin: float = 0.0
+
+
+FIELDS = tuple(Stance.__dataclass_fields__)
+
+
+def flat(stance):
+    values = []
+    for name in FIELDS:
+        value = getattr(stance, name)
+        values += value if isinstance(value, tuple) else (value,)
+    return values
+
+
+def raised(values):
+    """The other way around: numbers back into a stance."""
+    values, fields = list(values), {}
+    for name in FIELDS:
+        default = Stance.__dataclass_fields__[name].default
+        if isinstance(default, tuple):
+            fields[name] = tuple(values.pop(0) for _ in default)
+        else:
+            fields[name] = values.pop(0)
+    return Stance(**fields)
+
+
+def flow(keys, at):
+    """Runs through (frame, numbers) without stopping at each, and never past a turning point."""
+    if at <= keys[0][0]:
+        return keys[0][1]
+    for i, ((t0, a), (t1, b)) in enumerate(zip(keys, keys[1:])):
+        if at > t1:
+            continue
+        before, after = keys[max(0, i - 1)], keys[min(len(keys) - 1, i + 2)]
+        s, long = (at - t0) / (t1 - t0), t1 - t0
+        h = ((1 + 2 * s) * (1 - s) ** 2, s * (1 - s) ** 2, s * s * (3 - 2 * s), s * s * (s - 1))
+        return [
+            h[0] * p + h[1] * long * _slope(before, (t0, a), (t1, b), n)
+            + h[2] * q + h[3] * long * _slope((t0, a), (t1, b), after, n)
+            for n, (p, q) in enumerate(zip(a, b))
+        ]
+    return keys[-1][1]
+
+
+def _slope(before, here, after, n):
+    if before[0] == here[0] or here[0] == after[0]:
+        return 0.0
+    come = (here[1][n] - before[1][n]) / (here[0] - before[0])
+    go = (after[1][n] - here[1][n]) / (after[0] - here[0])
+    return 0.0 if come * go <= 0 else 2 * come * go / (come + go)
+
+
+def around(angle, height, distance):
+    return heading(angle) * distance + Vector((0, 0, height))
+
+
+def pointing(angle, rise):
+    return heading(angle) * math.cos(math.radians(rise)) + Vector((0, 0, math.sin(math.radians(rise))))
+
+
+class SwordPlay:
+    def __init__(self, moves):
+        self.moves, self.rig = moves, moves.rig
+
+    def record(self, weapon, pace, blows, two_handed=False, paired=False):
+        """blows: for each its (frame, stance) keys. The next blow's first stance is added at the pace."""
+        for i, blow in enumerate(blows):
+            start = blows[(i + 1) % len(blows)][0][1]
+            spun = blow[-1][1].spin
+            keys = [*blow, (pace - 1, replace(start, spin=spun)), (pace + HOLD, replace(start, spin=spun))]
+            keys = [(frame, flat(stance)) for frame, stance in keys]
+            frames = pace + HOLD + SETTLE
+
+            def pose(p, keys=keys, frames=frames):
+                self._pose(keys, p * frames, ease((p * frames - pace - HOLD) / SETTLE), two_handed, paired)
+
+            self.rig.clip(f"{weapon}_{i + 1}", frames, pose)
+
+    def _pose(self, keys, frame, rest, two_handed, paired):
+        body, arms = raised(flow(keys, frame + BODY_LEADS * ease(frame / 3))), raised(flow(keys, frame))
+        blade = raised(flow(keys, max(0, frame - BLADE_LAGS)))
+        drag = raised(flow(keys, frame - 5))
+        self._stand(body)
+        self._cloth(body, drag)
+        self._arms(arms, blade, two_handed, paired)
+        self.rig.turn("root", z=-body.spin)
+        if rest > 0:
+            self._settle(rest)
+
+    def _stand(self, s):
+        rig = self.rig
+        rig.moved["pelvis"] = (0, -s.ahead, -s.drop)
+        rig.turn("pelvis", x=s.lean * 0.25, z=-s.hips)
+        floor = self.moves.build.ankle[2]
+        for name, (ahead, height, tilt), wide in (("L", s.left, 0.1), ("R", s.right, 0.14)):
+            self.moves.leg(name, (-ahead + s.ahead, floor + height), tilt, wide)
+        rig.turn("spine", x=s.lean * 0.45, z=-s.twist * 0.45)
+        rig.turn("chest", x=s.lean * 0.3, z=-s.twist * 0.55)
+        rig.turn("head", x=-s.lean * 0.8, z=(s.hips + s.twist) * 0.85)
+
+    def _arms(self, s, blade, two_handed, paired):
+        rig = self.rig
+        wrist, way = around(*s.arm), pointing(*blade.blade)
+        self.moves.reach("R", wrist, heading(s.arm[0] + 60, -0.9))
+        rig.aim("hand.R", way, heading(blade.blade[0] + 90, 0.15))
+        other = around(*s.off)
+        if two_handed:
+            other = rig.place("hand.R", side(self.moves.build.wrist, -1)) + way.normalized() * s.grip
+        self.moves.reach("L", other, heading(s.off[0] - 40, -0.9))
+        if two_handed:
+            rig.aim("hand.L", heading(s.blade[0] + 70, 0.1))
+        elif paired:
+            rig.aim("hand.L", pointing(*blade.off_blade), heading(blade.off_blade[0] - 90, 0.15))
+
+    def _cloth(self, now, before):
+        """What hangs from the body comes after it."""
+        turn = (now.twist + now.hips + now.spin) - (before.twist + before.hips + before.spin)
+        sway = max(-0.7, min(0.7, turn / 90))
+        rush = max(0.0, now.ahead - before.ahead) * 70 + abs(turn) * 0.18
+        self.moves.cape(14 + rush, 18 + rush * 1.2, 22 + rush * 1.35, sway=sway)
+        self.moves.skirt(8 + rush * 0.35, 9 + rush * 0.4)
+
+    def _settle(self, rest):
+        rig = self.rig
+        turned, moved, spun = rig.turned, rig.moved, rig.turned["root"]
+        rig.clear()
+        self.moves.idle(0)
+        for bone in set(turned) | set(rig.turned):
+            goal = rig.turned.get(bone, Quaternion())
+            rig.turned[bone] = turned.get(bone, Quaternion()).slerp(goal, rest)
+        rig.moved["pelvis"] = Vector(moved["pelvis"]).lerp(Vector(rig.moved["pelvis"]), rest)
+        # A whole turn is no turn.
+        rig.turned["root"] = spun if rest < 1 else Quaternion()
+
+
+# --- the series --------------------------------------------------------------------------------
+
+
+def dawn(play):
+    """A dance of wide cuts: down to the left, up to the right, once around."""
+    right = Stance(hips=22, twist=38, arm=(88, 1.12, 0.56), blade=(112, 30), off=(-35, 1.02, 0.42), ahead=-0.03)
+    left = Stance(hips=-24, twist=-46, lean=13, drop=0.1, ahead=0.05, arm=(-48, 0.86, 0.42), blade=(-112, -10),
+                  off=(-105, 0.85, 0.42), left=(0.24, 0, 0), right=(-0.24, 0.05, 25))
+    wide = Stance(hips=26, twist=44, lean=9, drop=0.11, arm=(82, 1.0, 0.6), blade=(108, 8), off=(-50, 1.0, 0.45),
+                  left=(0.2, 0, 0), right=(-0.22, 0.02, 12))
+    play.record("dawn", 24, [
+        [
+            (0, right),
+            (4, replace(left, hips=-14, twist=-26, ahead=0.07, arm=(-15, 0.94, 0.5), blade=(-72, 2))),
+            (9, replace(left, twist=-52, blade=(-134, -16))),
+        ],
+        [
+            (0, left),
+            (4, replace(right, hips=12, twist=24, lean=10, ahead=0.06, drop=0.05, arm=(45, 1.04, 0.6), blade=(72, 18))),
+            (9, replace(right, twist=48, lean=2, drop=0.02, ahead=0.04, arm=(86, 1.24, 0.58), blade=(128, 44))),
+        ],
+        [
+            (0, wide),
+            (4, replace(wide, spin=-62, drop=0.15, arm=(45, 0.95, 0.62), blade=(4, 0), ahead=0.05)),
+            (9, replace(wide, spin=-225, drop=0.13, twist=-6, arm=(8, 0.92, 0.6), blade=(-26, -4))),
+            (15, replace(left, spin=-345, drop=0.14, ahead=0.09, blade=(-66, -8), arm=(-28, 0.9, 0.46))),
+            (18, replace(left, spin=-360, drop=0.11, twist=-30, blade=(-60, 30), arm=(-10, 1.05, 0.46))),
+        ],
+    ])
+
+
+def spear(play):
+    """Thrusts from the hip and the shoulder, then the whole body behind the point."""
+    hip = Stance(hips=34, twist=30, ahead=-0.09, drop=0.09, lean=6, arm=(98, 0.86, 0.36), blade=(-4, 4), grip=0.42,
+                 left=(0.22, 0, 0), right=(-0.28, 0, 4))
+    high = replace(hip, arm=(80, 1.16, 0.38), blade=(-5, -7), lean=4, drop=0.05, hips=40)
+    deep = replace(hip, ahead=-0.16, drop=0.17, hips=42, twist=36, arm=(112, 0.84, 0.42), lean=2, right=(-0.36, 0, 0))
+    out = replace(hip, ahead=0.15, drop=0.11, hips=-14, twist=-24, lean=16, arm=(10, 0.98, 0.62), blade=(0, 0), grip=0.06,
+                  left=(0.36, 0, 0), right=(-0.3, 0.07, 35))
+    lunge = replace(out, ahead=0.3, drop=0.2, hips=-22, twist=-30, lean=24, arm=(6, 0.9, 0.72), blade=(0, 2),
+                    left=(0.52, 0, 0), right=(-0.34, 0.09, 45))
+    play.record("spear", 33, [
+        [(0, hip), (4, out), (10, replace(out, ahead=0.17, blade=(0, -2)))],
+        [(0, high), (4, replace(out, arm=(14, 1.08, 0.62), blade=(0, -5))), (10, replace(out, ahead=0.17, arm=(14, 1.06, 0.62), blade=(0, -7)))],
+        [(0, deep), (4, replace(lunge, ahead=0.24)), (9, lunge), (17, replace(lunge, ahead=0.27, drop=0.17))],
+    ], two_handed=True)
+
+
+def hammer(play):
+    """Falls from the shoulder, bites into the floor and has to be heaved up again."""
+    right = Stance(hips=16, twist=26, lean=-9, ahead=-0.06, drop=0.03, arm=(52, 1.36, 0.36), blade=(150, 48), grip=-0.16,
+                   left=(0.2, 0, 0), right=(-0.22, 0, 6))
+    left = replace(right, hips=-14, twist=-30, arm=(-6, 1.38, 0.34), blade=(-150, 48))
+    tall = replace(right, hips=0, twist=4, lean=-15, ahead=-0.1, drop=0.0, arm=(24, 1.5, 0.3), blade=(178, 62),
+                   right=(-0.24, 0.03, 18), left=(0.18, 0, 0))
+    down = Stance(hips=-6, twist=-14, lean=30, ahead=0.1, drop=0.2, arm=(8, 0.72, 0.5), blade=(-6, -34), grip=-0.16,
+                  left=(0.32, 0, 0), right=(-0.26, 0.04, 26))
+    crash = replace(down, lean=40, ahead=0.16, drop=0.3, arm=(6, 0.6, 0.52), blade=(0, -30), left=(0.4, 0, 0), right=(-0.32, 0.07, 42))
+
+    def fall(start, end, heave):
+        return [
+            (0, start),
+            (5, end),
+            (8, replace(end, drop=end.drop + 0.03, blade=(end.blade[0], end.blade[1] + 7))),
+            (12, end),
+            (26, replace(end, lean=end.lean - 6, drop=end.drop - 0.02)),
+            (44, heave),
+        ]
+
+    play.record("hammer", 67, [
+        fall(right, down, replace(left, lean=6, drop=0.12, arm=(-12, 1.0, 0.44), blade=(-96, 2))),
+        fall(left, replace(down, hips=8, twist=10, arm=(20, 0.72, 0.5), blade=(6, -34)),
+             replace(tall, lean=8, drop=0.13, arm=(30, 0.98, 0.46), blade=(60, 20))),
+        fall(tall, crash, replace(right, lean=10, drop=0.16, arm=(48, 0.92, 0.48), blade=(92, -6))),
+    ], two_handed=True)
+
+
+def daggers(play):
+    """Both hands in turn, then both at once."""
+    coil = Stance(hips=20, twist=34, lean=14, drop=0.12, arm=(72, 1.02, 0.5), blade=(86, 12), off=(-20, 0.92, 0.42), off_blade=(48, 8),
+                  left=(0.2, 0, 0), right=(-0.2, 0.03, 18))
+    other = replace(coil, hips=-20, twist=-36, arm=(16, 0.9, 0.4), blade=(-62, -4), off=(-74, 1.02, 0.5), off_blade=(-88, 12))
+    open_ = replace(coil, hips=0, twist=0, lean=6, drop=0.08, arm=(78, 1.1, 0.52), blade=(82, 24), off=(-78, 1.1, 0.52), off_blade=(-82, 24))
+    play.record("daggers", 14, [
+        [(0, coil), (4, replace(other, ahead=0.07, arm=(10, 0.94, 0.52), blade=(-46, 0))), (7, replace(other, blade=(-78, -8)))],
+        [(0, other), (4, replace(coil, ahead=0.07, off=(-8, 0.94, 0.52), off_blade=(46, 0), hips=14)), (7, replace(coil, off_blade=(72, -6)))],
+        [
+            (0, open_),
+            (4, replace(open_, ahead=0.12, drop=0.15, lean=22, arm=(4, 0.96, 0.5), blade=(-38, 0), off=(-4, 0.88, 0.5), off_blade=(38, 0),
+                        left=(0.32, 0, 0), right=(-0.26, 0.06, 34))),
+            (8, replace(open_, ahead=0.1, drop=0.13, lean=18, arm=(20, 0.94, 0.5), blade=(-20, 4), off=(-20, 0.9, 0.5), off_blade=(20, 4))),
+        ],
+    ], paired=True)
+
+
+def whip(play):
+    """The arm goes first and the lash comes after it."""
+    back = Stance(hips=24, twist=36, lean=0, ahead=-0.05, drop=0.05, arm=(98, 1.3, 0.52), blade=(150, 34), off=(-40, 0.98, 0.42))
+    across = Stance(hips=-22, twist=-42, lean=12, ahead=0.05, drop=0.09, arm=(-44, 1.0, 0.42), blade=(-138, 12), off=(-110, 0.86, 0.42),
+                    left=(0.26, 0, 0), right=(-0.24, 0.05, 26))
+    over = replace(back, hips=14, twist=24, lean=-10, arm=(50, 1.5, 0.36), blade=(172, 56), ahead=-0.08, drop=0.02)
+    crack = Stance(hips=-8, twist=-16, lean=18, ahead=0.1, drop=0.1, arm=(12, 1.08, 0.66), blade=(-14, 2), off=(-120, 0.9, 0.42),
+                   left=(0.32, 0, 0), right=(-0.26, 0.06, 32))
+    play.record("whip", 40, [
+        [
+            (0, back),
+            (4, replace(crack, arm=(8, 1.1, 0.62), blade=(-30, 8))),
+            (8, replace(crack, twist=-30, arm=(-20, 1.04, 0.5), blade=(-52, -6))),
+            (18, replace(across, blade=(-96, -20), arm=(-36, 0.9, 0.44))),
+        ],
+        [
+            (0, across),
+            (4, replace(crack, hips=8, twist=18, arm=(34, 1.1, 0.66), blade=(26, 6))),
+            (8, replace(crack, hips=14, twist=30, arm=(56, 1.08, 0.62), blade=(54, -4))),
+            (18, replace(back, lean=6, arm=(84, 1.0, 0.56), blade=(104, -14))),
+        ],
+        [
+            (0, over),
+            (4, replace(crack, lean=24, ahead=0.15, drop=0.14, blade=(0, 6))),
+            (9, replace(crack, lean=30, ahead=0.18, drop=0.17, arm=(8, 0.86, 0.6), blade=(-2, -26))),
+            (18, replace(crack, lean=22, ahead=0.12, drop=0.12, arm=(24, 0.84, 0.54), blade=(30, -24))),
+        ],
+    ])
+
+
+def record_all(moves):
+    play = SwordPlay(moves)
+    dawn(play)
+    spear(play)
+    hammer(play)
+    daggers(play)
+    whip(play)

@@ -89,6 +89,11 @@ var boss: Combatant:
 	get:
 		return _boss
 
+## Which blow of the series fell last, from 0.
+var swing_step: int:
+	get:
+		return _series.last_step
+
 var _series: SwingSeries
 var _inventory: Inventory
 var _walls: WallProbe

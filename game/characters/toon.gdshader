@@ -1,5 +1,5 @@
 shader_type spatial;
-// Painted light: two soft steps instead of a smooth falloff, and a cold rim so that every
+// Painted light: two wide steps that melt into each other, and a cold rim so that every
 // character stands out from the dark floor. Colours come from the model's vertices.
 
 uniform float metal : hint_range(0.0, 1.0) = 0.0;
@@ -22,7 +22,10 @@ void fragment() {
 	ALBEDO = color * (1.0 - glow);
 	ROUGHNESS = mix(0.9, 0.35, metal);
 	SPECULAR = 0.0;
-	float rim = smoothstep(0.55, 1.0, 1.0 - facing) * rim_strength * (0.4 + 0.6 * sky);
+	// What looks down gets less of the light that comes from everywhere.
+	AO = mix(0.7, 1.0, smoothstep(-0.9, 0.5, world_normal.y));
+	float rim = smoothstep(0.4, 1.0, 1.0 - facing);
+	rim *= rim * rim_strength * (0.4 + 0.6 * sky);
 	EMISSION = COLOR.rgb * glow * glow_strength + rim_color * rim * (1.0 - glow) * (0.25 + color)
 			+ vec3(0.85, 0.95, 1.0) * flash * (0.7 + 0.8 * (1.0 - facing))
 			+ vec3(1.0, 0.72, 0.3) * gilded * pow(1.0 - facing, 1.6) * 1.3;
@@ -30,8 +33,8 @@ void fragment() {
 
 void light() {
 	float slope = dot(NORMAL, LIGHT);
-	float lit = 0.6 * smoothstep(-0.05, 0.2, slope) + 0.4 * smoothstep(0.4, 0.7, slope);
+	float lit = 0.6 * smoothstep(-0.05, 0.35, slope) + 0.4 * smoothstep(0.3, 0.8, slope);
 	DIFFUSE_LIGHT += lit * ATTENUATION * LIGHT_COLOR / PI;
 	float shine = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), 40.0);
-	SPECULAR_LIGHT += metal * smoothstep(0.3, 0.6, shine) * 0.35 * ATTENUATION * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += metal * smoothstep(0.1, 0.8, shine) * 0.4 * ATTENUATION * LIGHT_COLOR / PI;
 }

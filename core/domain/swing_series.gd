@@ -10,7 +10,13 @@ const PATIENCE_SECONDS := 0.4
 ## Absorbs floating point drift when frame times are summed.
 const TIME_TOLERANCE := 0.0001
 
+## Which blow of the series fell last, from 0.
+var last_step: int:
+	get:
+		return _last_step
+
 var _sword: Sword
+var _last_step := 0
 var _next_swing := 0
 var _seconds_since_swing := INF
 
@@ -29,7 +35,8 @@ func try_swing(combo_tier: int) -> Beam:
 		return null
 	if _seconds_since_swing >= _sword.seconds_per_swing + PATIENCE_SECONDS - TIME_TOLERANCE:
 		_next_swing = 0
-	var is_finisher := _next_swing == LENGTH - 1
+	_last_step = _next_swing
+	var is_finisher := _last_step == LENGTH - 1
 	_next_swing = (_next_swing + 1) % LENGTH
 	_seconds_since_swing = 0.0
 	return _create_beam(is_finisher, combo_tier)

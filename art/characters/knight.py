@@ -4,11 +4,18 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from biped import *  # noqa: E402,F403
+from sword_play import record_all  # noqa: E402
 
 HIP, KNEE, ANKLE = (0.13, 0.0, 0.70), (0.15, -0.025, 0.41), (0.155, 0.0, 0.10)
 SHOULDER, ELBOW, WRIST = (0.30, 0.0, 1.07), (0.40, 0.03, 0.85), (0.43, -0.06, 0.64)
 BUILD = Build(HIP, KNEE, ANKLE, 0.19, SHOULDER, ELBOW, WRIST, waist=0.76, chest=0.95, neck=1.2, crown=1.5)
 GAIT = Gait(speed=6.0, frames=24, stance=0.27, front=-0.25)
+
+
+def plume(t):
+    """Along the horsehair, from the tip of the helmet to its end."""
+    return (0, 0.03 + 0.3 * t, 1.86 + 0.07 * math.sin(t * 2.4) - 0.36 * t * t)
+
 
 CLOTH_BONES = {
     "front1": ("hips", (0, -0.23, 0.74), (0, -0.25, 0.55)),
@@ -18,6 +25,9 @@ CLOTH_BONES = {
     "cape1": ("chest", (0, 0.2, 1.14), (0, 0.25, 0.86)),
     "cape2": ("cape1", (0, 0.25, 0.86), (0, 0.31, 0.58)),
     "cape3": ("cape2", (0, 0.31, 0.58), (0, 0.38, 0.28)),
+    "plume1": ("head", plume(0.1), plume(0.4)),
+    "plume2": ("plume1", plume(0.4), plume(0.7)),
+    "plume3": ("plume2", plume(0.7), plume(1.0)),
 }
 
 
@@ -183,7 +193,8 @@ def helmet():
     lathe("gold", [(0.034, 0), (0.026, 0.05)], (0, 0.01, 1.79), n=8)
     for i in range(8):
         t = i / 7
-        ball("wine", (0, 0.03 + 0.3 * t, 1.86 + 0.07 * math.sin(t * 2.4) - 0.36 * t * t), (0.03 + 0.03 * math.sin(t * PI), 0.075, 0.062 - 0.02 * t), (-0.5 - t, 0, 0), 8)
+        on("head" if i == 0 else f"plume{min(3, 1 + int((t - 0.1) / 0.3))}")
+        ball("wine", plume(t), (0.03 + 0.03 * math.sin(t * PI), 0.075, 0.062 - 0.02 * t), (-0.5 - t, 0, 0), 8)
 
 
 # --- movement ----------------------------------------------------------------------------------
@@ -220,18 +231,34 @@ class Moves(Biped):
 
     def run(self, p):
         rig = self.rig
-        rig.moved["pelvis"] = (0, 0, -0.075 + 0.035 * math.sin(4 * PI * p - 0.75 * PI))
-        swing = math.cos(2 * PI * (p - 0.02))
-        rig.turn("pelvis", x=8, z=-9 * swing)
+        rig.moved["pelvis"] = (0, 0, -0.07 + 0.045 * math.sin(4 * PI * p - 0.75 * PI))
+        swing, late = math.cos(2 * PI * (p - 0.02)), math.cos(2 * PI * (p - 0.09))
+        # The hips drop over the leg that swings; the shoulders and the head answer a moment later.
+        tip = 5 * math.sin(2 * PI * (p - 0.02))
+        rig.turn("pelvis", x=8, y=tip, z=-11 * swing)
         self.run_legs(p, GAIT)
-        rig.turn("spine", x=9, z=8 * swing)
-        rig.turn("chest", x=5, z=9 * swing)
-        rig.turn("head", x=-16, z=-7 * swing)
+        rig.turn("spine", x=9, y=-tip * 0.8, z=9 * swing)
+        rig.turn("chest", x=5 + 2 * math.sin(4 * PI * p), y=-tip * 0.7, z=12 * late)
+        rig.turn("head", x=-16 - 2 * math.sin(4 * PI * p - 0.8), y=tip * 0.4, z=-8 * late)
         self.arm("L", heading(-40, -1.0) + Vector((0, 0.75 * swing + 0.35, 0)), heading(0, 0.35 - 0.35 * swing))
         self.arm("R", heading(120, -1.1) + Vector((0, 0.25 * swing, 0)), heading(75, -0.45), heading(128 + 5 * swing, -0.12 + 0.1 * swing), heading(0, 1))
         wave = 2 * PI * p * 2
         self.cape(48 + 4 * math.sin(wave), 62 + 8 * math.sin(wave - 1.1), 70 + 13 * math.sin(wave - 2.2), sway=0.1 * swing)
         self.skirt(24 + 14 * abs(swing), 30 + 12 * abs(swing))
+
+    def run_back(self, p):
+        """Quick steps away from the enemy, with the eyes and the blade still on him."""
+        rig, swing = self.rig, math.cos(2 * PI * (p + 0.02))
+        rig.moved["pelvis"] = (0, 0, -0.1 + 0.025 * math.sin(4 * PI * p + 0.75 * PI))
+        rig.turn("pelvis", x=-3, z=9 * swing)
+        self.run_legs(-p, GAIT)
+        rig.turn("spine", x=7, z=-7 * swing)
+        rig.turn("chest", x=6, z=-6 * swing)
+        rig.turn("head", x=-8, z=4 * swing)
+        self.arm("R", heading(48, -0.9), heading(5, 0.1), heading(-10, 0.6 + 0.08 * swing), heading(-90))
+        self.arm("L", heading(-80, -1.1 + 0.15 * swing), heading(-25, 0.05))
+        self.cape(4, 2 + 3 * swing, -4 + 5 * swing, sway=0.08 * swing)
+        self.skirt(6 + 8 * abs(swing), 18 + 10 * abs(swing))
 
     # Actions
 
@@ -250,38 +277,6 @@ class Moves(Biped):
         self.cape(76, 84 + flutter, 88 - flutter)
         self.skirt(38, 55)
 
-    def slash(self, begin, end, spins=False, width=1.0):
-        """Sweeps the blade from one side to the other. Angles are to the knight's right."""
-        way = 1 if end > begin else -1
-
-        def pose(p, frames):
-            frame = p * frames
-            sweep = ease(min(1, (frame + 0.6) / 4.6))
-            rest = ease((frame - (16 if spins else 10)) / (frames - (16 if spins else 10)))
-            angle = mix(begin, end, sweep) + way * 8 * ease((frame - 4) / 8)
-            rig = self.rig
-            if spins:
-                rig.turn("root", z=-way * 360 * ease((frame - 2) / 17))
-            lead = angle * (1 - rest)
-            rig.moved["pelvis"] = (0, 0, mix(-0.09 * width, -0.035, rest))
-            self.leg("L", (-0.2, 0.1), wide=0.1)
-            self.leg("R", (0.24, 0.12), 12, wide=0.14)
-            rig.turn("spine", x=mix(12 * width, 4, rest), z=-lead * 0.22)
-            rig.turn("chest", x=mix(7, 2, rest), z=-lead * 0.3)
-            rig.turn("head", x=mix(-12, -5, rest), z=lead * 0.42)
-            spun = Quaternion((0, 0, 1), math.radians(-way * 360 * ease((frame - 2) / 17))) if spins else Quaternion()
-            lag = -way * 26 * (1 - sweep) + way * 16 * sweep
-            home = (heading(50, -1.1), heading(8), heading(-14, 0.75), heading(-90))
-            struck = (heading(angle * 0.82 + 8, -0.42), heading(angle, -0.2), heading(angle + lag, -0.05), heading(0, 1))
-            upper, fore, hand, flat = (spun @ a.normalized().lerp(b.normalized(), rest) for a, b in zip(struck, home))
-            self.arm("R", upper, fore, hand, flat)
-            away = heading(-100 - angle * 0.25, -0.55).lerp(heading(-75, -1.9), rest)
-            self.arm("L", spun @ away, spun @ heading(-70 - angle * 0.4, -0.1).lerp(heading(-20, -0.5), rest))
-            self.cape(24, 32, 38, sway=way * 0.35 * (1 - rest))
-            self.skirt(12, 14)
-
-        return pose
-
     def hurt(self, p):
         self.idle(0)
         rig, hit = self.rig, math.sin(PI * min(1, p * 1.0 + 0.25)) if p < 0.75 else 0.0
@@ -299,14 +294,9 @@ def main():
     moves = Moves(rig, BUILD)
     rig.clip("idle", 120, moves.idle, loops=True, every=4)
     rig.clip("run", GAIT.frames, moves.run, loops=True)
+    rig.clip("run_back", GAIT.frames, moves.run_back, loops=True)
     rig.clip("dash", 16, moves.dash)
-    for name, begin, end, frames, spins in (
-        ("slash_left", 78, -78, 22, False),
-        ("slash_right", -78, 78, 22, False),
-        ("finisher", 105, -105, 26, True),
-    ):
-        pose = moves.slash(begin, end, spins, 1.4 if spins else 1.0)
-        rig.clip(name, frames, lambda p, pose=pose, frames=frames: pose(p, frames))
+    record_all(moves)
     rig.clip("hurt", 16, moves.hurt)
     finish("knight", rig)
 

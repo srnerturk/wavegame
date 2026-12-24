@@ -137,8 +137,8 @@ func _ready() -> void:
 	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	_story.prepare(_progress, progress_store)
-	# Whoever tries out the boss in the game itself wants to see its scenes too.
-	_story.repeats = _is_boss_trial and get_tree().current_scene == self
+	# Whoever tries out a boss or a chapter in the game itself wants to see its scenes too.
+	_story.repeats = (_is_boss_trial or _is_chapter_trial) and get_tree().current_scene == self
 	if _sword:
 		_start_run()
 	else:
@@ -492,7 +492,7 @@ func _release_special() -> void:
 	var origin := Ground.to_plane(_player.global_position)
 	var swing := _session.try_special(origin, _player.aim)
 	var tier := BeamEffect.CORE_COLORS.size() - 1
-	_player.play_swing(true)
+	_player.play_finisher()
 	_add_effect(
 		BeamEffect.create(swing.main, tier, 1.0).as_special(), _room.relief.on_ground(origin)
 	)
@@ -516,7 +516,7 @@ func _on_spell_requested() -> void:
 	var cast := _session.try_cast(origin, _player.aim, _targets())
 	if cast == null:
 		return
-	_player.play_swing(true)
+	_player.play_finisher()
 	_sounds.spell_cast(cast.spell.id)
 	_camera_shake.shake(FINISHER_SHAKE)
 	_add_effect(SpellEffect.create(cast), _room.relief.on_ground(origin))
@@ -585,7 +585,7 @@ func _targets() -> Array[ArenaSession.Target]:
 
 
 func _show_swing(swing: Swing, tier: int) -> void:
-	var sweep_sign := _player.play_swing(swing.is_finisher)
+	var sweep_sign := _player.play_swing(_session.fight.swing_step, swing.main.beam.reach)
 	_sounds.swing(_sword.id, swing)
 	for placed in swing.beams:
 		var is_reflected := placed.origin != swing.main.origin

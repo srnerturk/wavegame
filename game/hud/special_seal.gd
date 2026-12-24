@@ -1,8 +1,10 @@
 class_name SpecialSeal
-extends TextureProgressBar
+extends ForgedSeal
 ## An iron sun that turns to light as enemies fall, and beats once it is ready.
 
-const BEAT_SCALE := 1.1
+const DARK := preload("res://content/interface/sun_seal.png")
+const LIT := preload("res://content/interface/sun_seal_lit.png")
+const BEAT_SCALE := 1.06
 const BEAT_SECONDS := 0.45
 
 var _beating: Tween
@@ -10,6 +12,8 @@ var _beating: Tween
 
 func show_charge(ratio: float, is_ready: bool) -> void:
 	value = ratio
+	_show_ready(is_ready)
+	_icon.texture = LIT if is_ready else DARK
 	if is_ready == (_beating != null):
 		return
 	if is_ready:

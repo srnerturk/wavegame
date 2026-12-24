@@ -245,7 +245,7 @@ func test_the_shop_speaks_the_new_language_at_once() -> void:
 	shop.open(Shop.new(run.wallet, run.hearts, run.inventory, ScriptedRandom.new(), 1.0), run.wallet)
 	TranslationServer.set_locale("en")
 	await wait_process_frames(2)
-	assert_eq(shop.get_node("%Balance").text, "Gold: 0")
+	assert_string_starts_with(shop.get_node("%Reroll").text, "Refresh")
 
 
 func _open_chapters(progress: Progress) -> ChapterScreen:
