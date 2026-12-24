@@ -17,7 +17,7 @@ const HEAVY_HIT_HEARTS := 2
 ## The boss calls this many at once, as long as no more than the limit are alive.
 const GUARDS := 6
 const MOST_GUARDS := 10
-const WIND_BOOTS_COOLDOWN_SECONDS := 0.6
+const WIND_BOOTS_COOLDOWN_SECONDS := 1.5
 
 var state: State:
 	get:

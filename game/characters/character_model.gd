@@ -78,6 +78,18 @@ func hold_still(is_held: bool) -> void:
 	_tree.process_mode = Node.PROCESS_MODE_DISABLED if is_held else Node.PROCESS_MODE_INHERIT
 
 
+## The body as it stands now, with all it carries, but without anything that would move it.
+func copy_pose() -> Skeleton3D:
+	var copy: Skeleton3D = _skeleton.duplicate(0)
+	for modifier in copy.find_children("*", "SkeletonModifier3D", true, false):
+		modifier.free()
+	return copy
+
+
+func pose_transform() -> Transform3D:
+	return _skeleton.global_transform
+
+
 ## Lights up as if struck, everything it carries included.
 func flash() -> void:
 	create_tween().tween_method(_set_flash, 1.0, 0.0, FLASH_SECONDS)

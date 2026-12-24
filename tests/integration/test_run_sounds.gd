@@ -295,7 +295,7 @@ func test_the_run_passes_its_room_and_strikes_on() -> void:
 
 
 func test_the_dash_is_heard() -> void:
-	(run.get_node("Player") as Player).dash_started.emit()
+	(run.get_node("Player") as Player).dash_started.emit(Vector2.RIGHT)
 	assert_eq(_played(), [&"dash"])
 
 

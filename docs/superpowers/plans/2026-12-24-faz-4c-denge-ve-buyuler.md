@@ -22,6 +22,10 @@ daha basitti, ama oyuncu ne zaman kullanacağına karar veremezdi.
 - [x] Oyuncunun ateşi soluk altın rengidir; turuncu yalnızca oyuncuya zarar veren ateştir
 - [ ] **Durulur.** Oyun sahibi üç kılıçla ve iki büyüyle oynar
 
+## Oyun testinden gelenler
+- [x] Kapının açılmaması: aynı noktada doğan düşman odadan fırlıyor ya da zemine gömülüyordu
+- [x] Atılma 2,5 saniyede dolar (Rüzgâr Çizmesi ile 1,5), ekranda gösterilir, rüzgâr ve solan görüntü bırakır
+
 ## Görev 3: Kusursuz kaçış ve seçkin düşmanlar
 - [ ] Darbeden son anda atılmak zamanı kısa süre yavaşlatır, sonraki vuruşu güçlendirir
 - [ ] 5. odadan sonra ara sıra parlayan, dayanıklı, bol altınlı bir düşman gelir

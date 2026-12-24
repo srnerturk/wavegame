@@ -13,15 +13,16 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.EMBER_MAGE: preload("res://game/enemies/ember_mage.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 }
-const SAFE_DISTANCE := 6.0
 const ATTEMPTS := 16
 ## Enemies appear along the edge of this area, just inside the walls.
 const HALF_EXTENTS := Vector2(9.2, 6.2)
-const PACK_SPREAD := 0.8
+## Wide enough that nobody in a pack touches another. Bodies on one spot are thrown out of the room.
+const PACK_RADIUS := 0.65
 ## The boss rises in front of the closed door.
 const BOSS_PLACE := Vector2(0.0, -3.0)
 
 @export var prey: Node3D
+@export var safe_distance := 6.0
 
 var _pack_place := Vector2.ZERO
 var _pack_members_left := 0
@@ -48,22 +49,23 @@ func _pick_place(kind: EnemyKind) -> Vector2:
 		return _pick_edge_point()
 	if _pack_members_left == 0:
 		_pack_members_left = kind.pack_size
-		_pack_place = _pick_edge_point()
+		var room_for_all := HALF_EXTENTS - Vector2.ONE * PACK_RADIUS
+		_pack_place = _pick_edge_point().clamp(-room_for_all, room_for_all)
 	_pack_members_left -= 1
-	var scatter := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * PACK_SPREAD
-	return (_pack_place + scatter).clamp(-HALF_EXTENTS, HALF_EXTENTS)
+	return _pack_place + Vector2.from_angle(TAU * _pack_members_left / kind.pack_size) * PACK_RADIUS
 
 
+## Settles for the farthest one when no place is far enough.
 func _pick_edge_point() -> Vector2:
 	var prey_position := Ground.to_plane(prey.global_position)
+	var farthest := _random_edge_point()
 	for attempt in ATTEMPTS:
+		if farthest.distance_to(prey_position) >= safe_distance:
+			break
 		var point := _random_edge_point()
-		if point.distance_to(prey_position) >= SAFE_DISTANCE:
-			return point
-	return Vector2(
-		-HALF_EXTENTS.x if prey_position.x > 0.0 else HALF_EXTENTS.x,
-		-HALF_EXTENTS.y if prey_position.y > 0.0 else HALF_EXTENTS.y
-	)
+		if point.distance_to(prey_position) > farthest.distance_to(prey_position):
+			farthest = point
+	return farthest
 
 
 func _random_edge_point() -> Vector2:

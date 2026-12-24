@@ -1,0 +1,57 @@
+extends GutTest
+## Bodies that share one spot are thrown out of the room by the physics, and an enemy out there
+## keeps the door shut for good.
+
+const PACKS := 60
+
+var spawner: EnemySpawner
+var prey: Node3D
+var _spawned: Array[Enemy] = []
+
+
+func before_each() -> void:
+	prey = Node3D.new()
+	add_child_autofree(prey)
+	spawner = EnemySpawner.new()
+	spawner.prey = prey
+	spawner.process_mode = Node.PROCESS_MODE_DISABLED
+	spawner.spawned.connect(func(enemy: Enemy, _kind: StringName) -> void: _spawned.append(enemy))
+	add_child_autofree(spawner)
+	_spawned.clear()
+
+
+func _spawn_pack() -> Array[Vector2]:
+	_spawned.clear()
+	var pack: Array[StringName] = []
+	pack.resize(EnemyCatalog.find(EnemyCatalog.SWARMLING).pack_size)
+	pack.fill(EnemyCatalog.SWARMLING)
+	spawner.spawn(pack)
+	var places: Array[Vector2] = []
+	for enemy in _spawned:
+		places.append(Ground.to_plane(enemy.position))
+		enemy.free()
+	return places
+
+
+func test_nobody_in_a_pack_stands_on_another() -> void:
+	seed(7)
+	var nearest := INF
+	for i in PACKS:
+		var places := _spawn_pack()
+		for a in places.size():
+			assert_true(Rect2(-EnemySpawner.HALF_EXTENTS, EnemySpawner.HALF_EXTENTS * 2.0).grow(0.01).has_point(places[a]))
+			for b in a:
+				nearest = minf(nearest, places[a].distance_to(places[b]))
+	assert_gt(nearest, 0.56, "two bodies wide")
+
+
+## In the middle of the room there is always a place far enough. Here there is none.
+func test_even_without_a_safe_place_they_do_not_share_one() -> void:
+	seed(7)
+	spawner.safe_distance = 100.0
+	var places := {}
+	for i in 20:
+		_spawned.clear()
+		spawner.spawn([EnemyCatalog.RUNNER])
+		places[_spawned[0].position] = true
+	assert_eq(places.size(), 20)

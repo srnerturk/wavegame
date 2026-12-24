@@ -39,6 +39,24 @@ art/build.sh items/icons.py   # rebuild models or pictures
 | models, animations, icons | `blender-art` |
 | sounds, music | `game-sounds` |
 
+## Agents (`.claude/agents`)
+
+| Agent | Owns |
+|---|---|
+| `gameplay-engineer` | rules, enemies, player, saving, `run.gd` |
+| `level-designer` | rooms, paths, chapters |
+| `interface-engineer` | menus, HUD, cards, texts |
+| `effects-artist` | shaders, particles, warnings |
+| `model-artist` | Blender models, clips, pictures |
+| `sound-designer` | sounds, music, sources |
+| `cinematic-director` | 10-15 s cinematics |
+| `playtester` | finds bugs, measures balance, changes nothing |
+
+- Small or connected work: do it yourself. Delegate large, separate pieces, and give the plan's path, the
+  task's number, the calls between the pieces, and what is out of scope.
+- Run agents together only when their folders do not meet. They cannot ask the owner: bring questions here.
+- Check their work yourself with `tools/test.sh all` before saying it is done.
+
 ## How we work
 
 1. Written plan per phase → owner approves → test-first code → owner plays → feedback.
@@ -50,7 +68,7 @@ art/build.sh items/icons.py   # rebuild models or pictures
 
 ## Saving context
 
-- Start from the current plan in `docs/superpowers/plans/`; do not read old plans or the whole design.
+- Start from `docs/superpowers/plans/yol-haritasi.md` (roadmap) and the plan it names; do not read old plans or the whole design.
   Find the section with `grep -n "^## "` and read only that.
 - Never read whole: `run.gd` (grep the function), `strings.csv`, `sources.csv`, `*.tscn`, `*.import`,
   `library.tres`, `addons/`.

@@ -48,6 +48,8 @@ var _tint := StandardMaterial3D.new()
 
 
 func _ready() -> void:
+	# Bodies that overlap push each other apart, and must not do it through the floor.
+	axis_lock_linear_y = true
 	_navigation.target_position = prey.global_position
 	_body.scale = Vector3.ONE * 0.01
 	facing = _offset_to_prey().normalized()

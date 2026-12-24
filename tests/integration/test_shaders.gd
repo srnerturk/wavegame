@@ -3,6 +3,7 @@ extends GutTest
 
 const SHADERS := [
 	"res://game/characters/toon.gdshader",
+	"res://game/feedback/afterimage.gdshader",
 	"res://game/feedback/dissolve.gdshader",
 	"res://game/feedback/beam.gdshader",
 	"res://game/feedback/danger_mark.gdshader",

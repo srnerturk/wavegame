@@ -70,3 +70,16 @@ func test_a_blow_lights_up_whom_it_strikes() -> void:
 	enemy.knock_back(Vector2.RIGHT)
 	var mesh: MeshInstance3D = _body(enemy).find_children("*", "MeshInstance3D", true, false)[0]
 	assert_eq(mesh.get_instance_shader_parameter("flash"), 1.0)
+
+
+## A sunken rat cannot be seen, gets stuck behind pillars, and keeps the door shut.
+func test_enemies_that_appear_on_one_spot_stay_on_the_floor(kind: String = use_parameters(KINDS)) -> void:
+	var crowd: Array[Enemy] = []
+	for i in 4:
+		crowd.append(_enter(kind, 8.0))
+	for i in 60:
+		await wait_physics_frames(1)
+		for enemy in crowd:
+			enemy.knock_back(Vector2.from_angle(i))
+	for enemy in crowd:
+		assert_almost_eq(enemy.global_position.y, 0.0, 0.01)
