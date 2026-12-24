@@ -23,3 +23,7 @@ func probe(from: Vector2, direction: Vector2, distance: float) -> Contact:
 		return null
 	var travel := (from - _point).dot(_normal) / approach
 	return Contact.new(from + direction * travel, _normal) if travel <= distance else null
+
+
+func nearest(from: Vector2, distance: float) -> Contact:
+	return null if _normal == Vector2.ZERO else probe(from, -_normal, distance)

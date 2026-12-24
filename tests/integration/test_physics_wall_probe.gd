@@ -25,3 +25,10 @@ func test_finds_the_wall_and_the_side_it_faces() -> void:
 func test_finds_nothing_out_of_reach_or_in_the_open() -> void:
 	assert_null(probe.probe(Vector2.ZERO, Vector2.RIGHT, 4.0))
 	assert_null(probe.probe(Vector2.ZERO, Vector2.LEFT, 10.0))
+
+
+func test_finds_the_nearest_wall_in_any_direction() -> void:
+	var contact := probe.nearest(Vector2(2, 1), 4.0)
+	assert_almost_eq(contact.point, Vector2(4.5, 1), Vector2.ONE * 0.05)
+	assert_almost_eq(contact.normal, Vector2.LEFT, Vector2.ONE * 0.01)
+	assert_null(probe.nearest(Vector2(0, 0), 4.0))

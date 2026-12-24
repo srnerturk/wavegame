@@ -10,7 +10,7 @@ var _total := 0
 
 
 ## Returns the points awarded.
-func add(base_points: int, multiplier: int) -> int:
-	var awarded := base_points * multiplier
+func add(base_points: int, multiplier: int, bonus: float = 1.0) -> int:
+	var awarded := roundi(base_points * multiplier * bonus)
 	_total += awarded
 	return awarded

@@ -8,7 +8,7 @@ var beam: Beam
 
 
 func before_each() -> void:
-	beam = Beam.new(4.0, 120.0, 10, false)
+	beam = ArcBeam.new(4.0, 120.0, 10, false)
 
 
 func _covers(target: Vector2) -> bool:
@@ -42,3 +42,26 @@ func test_covers_a_target_standing_on_the_origin() -> void:
 
 func test_direction_length_does_not_matter() -> void:
 	assert_true(beam.covers(ORIGIN, Vector2(0, 7), Vector2(0, 3), RADIUS))
+
+
+func test_a_line_covers_what_its_width_touches() -> void:
+	var line := LineBeam.new(9.0, 1.0, 14)
+	assert_true(line.covers(ORIGIN, FORWARD, Vector2(8.9, 0), RADIUS))
+	assert_true(line.covers(ORIGIN, FORWARD, Vector2(5, 0.85), RADIUS))
+	assert_false(line.covers(ORIGIN, FORWARD, Vector2(5, 0.95), RADIUS))
+	assert_false(line.covers(ORIGIN, FORWARD, Vector2(9.5, 0), RADIUS))
+	assert_false(line.covers(ORIGIN, FORWARD, Vector2(-1, 0), RADIUS))
+	assert_true(line.covers(ORIGIN, FORWARD, ORIGIN, RADIUS))
+
+
+func test_a_burst_covers_every_side() -> void:
+	var burst := BurstBeam.new(3.5, 24)
+	assert_true(burst.covers(ORIGIN, FORWARD, Vector2(-3.8, 0), RADIUS))
+	assert_false(burst.covers(ORIGIN, FORWARD, Vector2(0, 4), RADIUS))
+
+
+func test_a_ring_spares_its_middle() -> void:
+	var ring := RingBeam.new(3.5, 5.0, 12)
+	assert_false(ring.covers(ORIGIN, FORWARD, Vector2(2, 0), RADIUS))
+	assert_true(ring.covers(ORIGIN, FORWARD, Vector2(0, 4), RADIUS))
+	assert_false(ring.covers(ORIGIN, FORWARD, Vector2(5.5, 0), RADIUS))

@@ -10,6 +10,10 @@ const HARD_BUDGET_FACTOR := 1.5
 ## Low enough that traps alone do not empty a room.
 const HAZARD_DAMAGE := 5
 const BOMBER_DAMAGE := 10
+const TRAP_MASTER_FACTOR := 3
+const TRAIL_DAMAGE := 8
+const LAST_BREATH_POWER := 2.0
+const WIND_BOOTS_COOLDOWN_SECONDS := 0.6
 
 var state: State:
 	get:
@@ -45,6 +49,28 @@ var total_score: int:
 	get:
 		return fight.total_score
 
+var is_special_ready: bool:
+	get:
+		return _charge.is_ready
+
+var special_ratio: float:
+	get:
+		return _charge.ratio
+
+var pulls_before_special: bool:
+	get:
+		return inventory.has(ItemCatalog.BLACK_HOLE)
+
+var has_light_trail: bool:
+	get:
+		return inventory.has(ItemCatalog.LIGHT_TRAIL)
+
+var dash_cooldown_seconds: float:
+	get:
+		if inventory.has(ItemCatalog.WIND_BOOTS):
+			return WIND_BOOTS_COOLDOWN_SECONDS
+		return Dash.DEFAULT_COOLDOWN_SECONDS
+
 var hearts := Hearts.new(HEARTS)
 var wallet := Wallet.new()
 var inventory := Inventory.new()
@@ -54,6 +80,8 @@ var shop: Shop
 ## The reward being chosen. Null until a hard room is beaten.
 var reward: Reward
 
+var _sword: Sword
+var _charge := SpecialCharge.new()
 var _random: RandomSource
 var _route: RunRoute
 var _step_index := -1
@@ -66,7 +94,9 @@ var _did_win := false
 
 
 func _init(sword: Sword, walls: WallProbe, random: RandomSource) -> void:
+	_sword = sword
 	_random = random
+	inventory.item_added.connect(_on_item_added)
 	_route = RunRoute.new(random)
 	fight = ArenaSession.new(sword, inventory, walls)
 	_advance()
@@ -86,15 +116,37 @@ func add_enemy(id: int, kind: StringName) -> void:
 
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
-	return _settle(fight.strike(swing, targets))
+	var report := _settle(fight.strike(swing, targets, _beam_power()))
+	if swing.kind != Swing.Kind.SPECIAL:
+		_charge.add_kills(report.kill_count)
+	return report
+
+
+## Returns null until enough enemies have been slain.
+func try_special(origin: Vector2, direction: Vector2) -> Swing:
+	return Swing.special(_sword.special, origin, direction) if _charge.try_spend() else null
+
+
+## The repetition a finisher leaves behind. Null when there is none.
+func echo_of(swing: Swing) -> Swing:
+	var is_real_finisher := swing.is_finisher and swing.kind == Swing.Kind.SLASH
+	return swing.echoed() if is_real_finisher and inventory.has(ItemCatalog.ECHO) else null
 
 
 func hazard_struck(enemy_ids: Array[int]) -> StrikeReport:
-	return _settle(fight.damage_enemies(enemy_ids, HAZARD_DAMAGE))
+	var factor := TRAP_MASTER_FACTOR if inventory.has(ItemCatalog.TRAP_MASTER) else 1
+	return _strike_without_sword(enemy_ids, HAZARD_DAMAGE * factor)
 
 
 func bomber_struck(enemy_ids: Array[int]) -> StrikeReport:
-	return _settle(fight.damage_enemies(enemy_ids, BOMBER_DAMAGE))
+	return _strike_without_sword(enemy_ids, BOMBER_DAMAGE)
+
+
+## The path of a dash. Harmless without the light trail.
+func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
+	if not has_light_trail:
+		return StrikeReport.new()
+	return _strike_without_sword(enemy_ids, TRAIL_DAMAGE, StrikeReport.Source.TRAIL)
 
 
 ## An enemy that destroys itself is gone, but nobody is paid for it.
@@ -133,6 +185,24 @@ func choose_reward(index: int) -> void:
 func leave_shop() -> void:
 	if _state == State.SHOPPING:
 		_advance()
+
+
+func _strike_without_sword(
+	enemy_ids: Array[int], damage: int, source := StrikeReport.Source.HAZARD
+) -> StrikeReport:
+	var report := _settle(fight.damage_enemies(enemy_ids, damage, source))
+	_charge.add_kills(report.kill_count)
+	return report
+
+
+func _beam_power() -> float:
+	var is_last_breath := hearts.current == 1 and inventory.has(ItemCatalog.LAST_BREATH)
+	return LAST_BREATH_POWER if is_last_breath else 1.0
+
+
+func _on_item_added(item: Item) -> void:
+	if item.id == ItemCatalog.GREEDY_LIGHT:
+		hearts.lower_maximum()
 
 
 func _settle(report: StrikeReport) -> StrikeReport:

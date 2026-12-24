@@ -1,0 +1,36 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/swords/sword_select_screen.gd" id="1"]
+
+[node name="SwordSelectScreen" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+color = Color(0.04, 0.04, 0.1, 0.85)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Column"]
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.15, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 90
+text = "SWORD_TITLE"
+
+[node name="Cards" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 24
+alignment = 1

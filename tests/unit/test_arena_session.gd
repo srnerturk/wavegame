@@ -10,7 +10,7 @@ var inventory: Inventory
 
 func before_each() -> void:
 	inventory = Inventory.new()
-	session = ArenaSession.new(Sword.new(4.0, 120.0, 10, 2.5), inventory, FakeWalls.none())
+	session = ArenaSession.new(TestSwords.dawn(), inventory, FakeWalls.none())
 
 
 func _target(id: int, position: Vector2) -> ArenaSession.Target:
@@ -29,7 +29,7 @@ func _shieldbearer(id: int, position: Vector2, facing := Vector2.LEFT) -> ArenaS
 
 
 func _finisher() -> Swing:
-	return Swing.single(Beam.new(4.0, 180.0, 15, true), Vector2.ZERO, Vector2.RIGHT)
+	return Swing.single(ArcBeam.new(4.0, 180.0, 15, true), Vector2.ZERO, Vector2.RIGHT)
 
 
 ## A crowd in front of the player, farther away with every id.
@@ -41,7 +41,7 @@ func _crowd(count: int) -> Array[ArenaSession.Target]:
 
 
 func _strike(targets: Array[ArenaSession.Target]) -> StrikeReport:
-	var beam := Beam.new(4.0, 120.0, 10, false)
+	var beam := ArcBeam.new(4.0, 120.0, 10, false)
 	return session.strike(Swing.single(beam, Vector2.ZERO, Vector2.RIGHT), targets)
 
 
@@ -209,7 +209,7 @@ func test_a_shield_does_not_cover_the_back() -> void:
 
 
 func test_a_beam_reflected_from_behind_passes_the_shield() -> void:
-	var beam := Beam.new(4.0, 120.0, 10, false)
+	var beam := ArcBeam.new(4.0, 120.0, 10, false)
 	var swing := Swing.new([
 		PlacedBeam.new(beam, Vector2.ZERO, Vector2.RIGHT),
 		PlacedBeam.new(beam.halved(), Vector2(4, 0), Vector2.LEFT),
@@ -261,3 +261,75 @@ func test_counts_the_living_by_kind() -> void:
 	session.remove_enemy(1)
 	assert_eq(session.count_alive(), {EnemyCatalog.SHIELDBEARER: 1} as Dictionary[StringName, int])
 	assert_eq(session.total_score, 0)
+
+
+func _own(id: StringName) -> void:
+	inventory.add(ItemCatalog.find(id))
+
+
+func _special() -> Swing:
+	return Swing.special(BurstBeam.new(7.0, 40), Vector2.ZERO, Vector2.RIGHT)
+
+
+func test_chain_spark_jumps_to_the_two_nearest_enemies_left_out() -> void:
+	_own(ItemCatalog.CHAIN_SPARK)
+	var report := _strike([
+		_runner(0, Vector2(4, 0)), _runner(1, Vector2(5.5, 0)), _runner(2, Vector2(6, 0)),
+		_runner(3, Vector2(6.5, 0)), _runner(4, Vector2(20, 0)),
+	])
+	assert_eq(report.hits.map(func(hit: StrikeReport.Hit) -> int: return hit.enemy_id), [0, 1, 2])
+	assert_eq(report.hits[1].damage, 5)
+	assert_eq(report.hits[1].source, StrikeReport.Source.CHAIN)
+	assert_eq(report.chain_links.size(), 2)
+	assert_eq(report.chain_links[0].from, Vector2(4, 0))
+	assert_eq(report.chain_links[0].to, Vector2(5.5, 0))
+
+
+func test_chain_spark_stays_within_four_meters() -> void:
+	_own(ItemCatalog.CHAIN_SPARK)
+	assert_eq(_strike([_runner(0, Vector2(4, 0)), _runner(1, Vector2(8.5, 0))]).hits.size(), 1)
+
+
+func test_an_echo_chains_but_does_not_explode() -> void:
+	_own(ItemCatalog.CHAIN_SPARK)
+	_own_ember_seed()
+	var echo := _finisher().echoed()
+	var report := session.strike(echo, [_runner(0, Vector2(4, 0)), _runner(1, Vector2(5.5, 0))])
+	assert_eq(report.blast_centers.size(), 0)
+	assert_eq(report.hits.size(), 2)
+
+
+func test_brittle_ice_hurts_more_only_while_slowed() -> void:
+	_own(ItemCatalog.ICE_CORE)
+	_own(ItemCatalog.BRITTLE_ICE)
+	var tough := _runner(0, Vector2(2, 0), 100)
+	assert_eq(_strike([tough]).hits[0].damage, 10)
+	assert_eq(_strike([tough]).hits[0].damage, 15)
+	session.tick(2.0, true)
+	assert_eq(_strike([tough]).hits[0].damage, 10)
+
+
+func test_more_power_strengthens_beams() -> void:
+	var beam := ArcBeam.new(4.0, 120.0, 10)
+	var swing := Swing.single(beam, Vector2.ZERO, Vector2.RIGHT)
+	assert_eq(session.strike(swing, [_runner(0, Vector2(2, 0), 100)], 2.0).hits[0].damage, 20)
+
+
+func test_a_special_breaks_shields() -> void:
+	var hit := session.strike(_special(), [_shieldbearer(0, Vector2(5, 0))]).hits[0]
+	assert_true(hit.broke_shield)
+	assert_true(hit.died)
+
+
+func test_greedy_light_raises_the_score() -> void:
+	_own(ItemCatalog.GREEDY_LIGHT)
+	assert_eq(_strike(_crowd(1)).points_awarded, 38)
+	assert_eq(session.total_score, 38)
+
+
+func test_every_item_together_still_ends() -> void:
+	for item in ItemCatalog.all():
+		inventory.add(item)
+	var report := session.strike(_finisher(), _crowd(30))
+	assert_eq(report.kill_count, 30)
+	assert_lte(report.blast_centers.size(), 30)

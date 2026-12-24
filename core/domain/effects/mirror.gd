@@ -1,6 +1,6 @@
 class_name Mirror
 extends ShapeEffect
-## Bounces the sword's beam once off the wall it points at.
+## Bounces the sword's beam once off a wall.
 
 
 func order() -> Order:
@@ -9,8 +9,5 @@ func order() -> Order:
 
 func apply(swing: Swing, walls: WallProbe) -> Swing:
 	var main := swing.main
-	var contact := walls.probe(main.origin, main.direction, main.beam.reach)
-	if contact == null:
-		return swing
-	var reflected := main.direction.bounce(contact.normal)
-	return swing.with_added([PlacedBeam.new(main.beam.halved(), contact.point, reflected)])
+	var reflected := main.beam.reflected(main.origin, main.direction, walls)
+	return swing.with_added([reflected]) if reflected else swing

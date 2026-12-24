@@ -8,7 +8,7 @@ var series: SwingSeries
 
 
 func before_each() -> void:
-	series = SwingSeries.new(Sword.new(4.0, 120.0, 10, 2.5))
+	series = SwingSeries.new(TestSwords.dawn())
 
 
 func _swing(tier: int = LOWEST_TIER) -> Beam:
@@ -48,7 +48,7 @@ func test_combo_tier_widens_the_beam() -> void:
 
 
 func test_arc_never_exceeds_240_degrees() -> void:
-	series = SwingSeries.new(Sword.new(4.0, 200.0, 10, 2.5))
+	series = SwingSeries.new(TestSwords.arc(200.0))
 	assert_almost_eq(_swing(TOP_TIER).arc_degrees, 240.0, 0.001)
 
 
@@ -66,3 +66,36 @@ func test_a_pause_starts_the_series_again() -> void:
 	_swing()
 	series.tick(0.4)
 	assert_false(_swing().is_finisher)
+
+
+func test_a_line_grows_wider_not_longer() -> void:
+	series = SwingSeries.new(TestSwords.spear())
+	var beams: Array[Beam] = []
+	for i in 3:
+		beams.append(series.try_swing(TOP_TIER))
+		series.tick(0.56)
+	assert_almost_eq(beams[0].width, 1.3, 0.001)
+	assert_almost_eq(beams[2].width, 1.95, 0.001)
+	assert_eq(beams[2].reach, 9.0)
+	assert_eq(beams[2].damage, 21)
+
+
+func test_a_burst_grows_in_radius() -> void:
+	series = SwingSeries.new(TestSwords.hammer())
+	var beams: Array[Beam] = []
+	for i in 3:
+		beams.append(series.try_swing(LOWEST_TIER))
+		series.tick(1.0)
+	assert_almost_eq(beams[0].reach, 3.5, 0.001)
+	assert_almost_eq(beams[2].reach, 5.25, 0.001)
+	assert_eq(beams[2].damage, 36)
+	assert_true(beams[2].is_finisher, "a slow sword still reaches its finisher")
+
+
+func test_a_slow_sword_allows_a_longer_pause() -> void:
+	series = SwingSeries.new(TestSwords.hammer())
+	for i in 2:
+		series.try_swing(LOWEST_TIER)
+		series.tick(1.0)
+	series.tick(0.4)
+	assert_false(series.try_swing(LOWEST_TIER).is_finisher)

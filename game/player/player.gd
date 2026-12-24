@@ -3,6 +3,10 @@ extends CharacterBody3D
 ## Turns input into movement, aim and slash intent. The arena decides what a slash does.
 
 signal slash_requested
+signal special_requested
+## One step of a dash, on the ground plane.
+signal dashed(from: Vector2, to: Vector2)
+signal dash_started
 
 const SPEED := 6.0
 const DASH_SPEED := 20.0
@@ -14,6 +18,8 @@ const SWORD_REST_DEGREES := 60.0
 const SWORD_SWING_SECONDS := 0.1
 
 var aim := Vector2.RIGHT
+## True while a special attack plays out.
+var is_protected := false
 
 var _dash := Dash.new()
 var _dash_direction := Vector2.ZERO
@@ -25,6 +31,7 @@ var _sword_tween: Tween
 
 @onready var _body: Node3D = $Body
 @onready var _sword_pivot: Node3D = $Body/SwordPivot
+@onready var _blade: MeshInstance3D = $Body/SwordPivot/Blade
 
 
 func _ready() -> void:
@@ -46,6 +53,8 @@ func _physics_process(delta: float) -> void:
 	_update_dash(movement)
 	_move(movement)
 	_update_slash(delta)
+	if Input.is_action_just_pressed("special"):
+		special_requested.emit()
 	_body.rotation.y = -aim.angle()
 	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
 
@@ -57,6 +66,17 @@ func set_active(is_active: bool) -> void:
 	_body.show()
 
 
+func equip(sword: SwordResource) -> void:
+	var blade := _blade.mesh.duplicate() as BoxMesh
+	blade.size = sword.blade_size
+	_blade.mesh = blade
+	_blade.position.x = 0.45 + sword.blade_size.x / 2.0
+
+
+func set_dash_cooldown(seconds: float) -> void:
+	_dash.cooldown_seconds = seconds
+
+
 func place_at(place: Vector3) -> void:
 	global_position = place
 	velocity = Vector3.ZERO
@@ -64,7 +84,7 @@ func place_at(place: Vector3) -> void:
 
 ## Returns whether the blow got through.
 func try_hurt() -> bool:
-	if _dash.is_active or _invulnerable_seconds > 0.0:
+	if is_protected or _dash.is_active or _invulnerable_seconds > 0.0:
 		return false
 	_invulnerable_seconds = INVULNERABLE_SECONDS
 	return true
@@ -113,12 +133,16 @@ func _mouse_offset() -> Vector2:
 func _update_dash(movement: Vector2) -> void:
 	if Input.is_action_just_pressed("dash") and _dash.try_start():
 		_dash_direction = aim if movement.is_zero_approx() else movement.normalized()
+		dash_started.emit()
 
 
 func _move(movement: Vector2) -> void:
 	var planar := _dash_direction * DASH_SPEED if _dash.is_active else movement * SPEED
 	velocity = Ground.to_world(planar)
+	var from := Ground.to_plane(global_position)
 	move_and_slide()
+	if _dash.is_active:
+		dashed.emit(from, Ground.to_plane(global_position))
 
 
 func _update_slash(delta: float) -> void:

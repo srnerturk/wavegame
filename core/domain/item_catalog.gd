@@ -8,6 +8,15 @@ const ICE_CORE := &"ice_core"
 const EMBER_SEED := &"ember_seed"
 const LONG_HORIZON := &"long_horizon"
 const WARD_SEAL := &"ward_seal"
+const WIND_BOOTS := &"wind_boots"
+const LIGHT_TRAIL := &"light_trail"
+const CHAIN_SPARK := &"chain_spark"
+const ECHO := &"echo"
+const BLACK_HOLE := &"black_hole"
+const BRITTLE_ICE := &"brittle_ice"
+const GREEDY_LIGHT := &"greedy_light"
+const LAST_BREATH := &"last_breath"
+const TRAP_MASTER := &"trap_master"
 
 
 static func all() -> Array[Item]:
@@ -18,6 +27,15 @@ static func all() -> Array[Item]:
 		Item.new(EMBER_SEED, 3000).with_blast(DeathBlast.new()),
 		Item.new(LONG_HORIZON, 1500).with_shape(LongReach.new()),
 		Item.new(WARD_SEAL, 5000).with_shield(),
+		Item.new(WIND_BOOTS, 1500),
+		Item.new(LIGHT_TRAIL, 3000),
+		Item.new(CHAIN_SPARK, 5000),
+		Item.new(ECHO, 5000),
+		Item.new(BLACK_HOLE, 5000),
+		Item.new(BRITTLE_ICE, 3000).that_needs(ICE_CORE),
+		Item.new(GREEDY_LIGHT, 3000),
+		Item.new(LAST_BREATH, 3000),
+		Item.new(TRAP_MASTER, 1500),
 	]
 
 
@@ -30,7 +48,8 @@ static func find(id: StringName) -> Item:
 
 ## Picks up to count different items that are not owned yet.
 static func pick_unowned(inventory: Inventory, count: int, random: RandomSource) -> Array[Item]:
-	var candidates := all().filter(func(item: Item) -> bool: return not inventory.has(item.id))
+	var candidates := all().filter(func(item: Item) -> bool:
+		return not inventory.has(item.id) and inventory.can_use(item))
 	var picked: Array[Item] = []
 	while picked.size() < count and not candidates.is_empty():
 		picked.append(candidates.pop_at(random.pick_index(candidates.size())))

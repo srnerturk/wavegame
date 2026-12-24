@@ -22,3 +22,10 @@ func test_can_start_again_one_second_after_the_last_start() -> void:
 	assert_false(dash.try_start())
 	dash.tick(0.1)
 	assert_true(dash.try_start())
+
+
+func test_a_shorter_cooldown_brings_it_back_sooner() -> void:
+	dash.cooldown_seconds = 0.6
+	dash.try_start()
+	dash.tick(0.6)
+	assert_true(dash.try_start())

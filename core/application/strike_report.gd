@@ -2,7 +2,7 @@ class_name StrikeReport
 extends RefCounted
 ## Everything the outside world needs to show about one strike.
 
-enum Source { BEAM, BLAST, HAZARD }
+enum Source { BEAM, BLAST, CHAIN, TRAIL, HAZARD }
 
 
 class Hit:
@@ -22,6 +22,7 @@ class Hit:
 
 var hits: Array[Hit] = []
 var blast_centers: Array[Vector2] = []
+var chain_links: Array[Chain.Link] = []
 var is_finisher: bool
 
 var points_awarded: int:

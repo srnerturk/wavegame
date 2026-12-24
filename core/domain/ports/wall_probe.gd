@@ -1,7 +1,7 @@
 @abstract
 class_name WallProbe
 extends RefCounted
-## Answers where a straight line on the ground plane first meets a wall.
+## Answers where the walls are on the ground plane.
 
 
 class Contact:
@@ -15,5 +15,9 @@ class Contact:
 		normal = p_normal
 
 
-## Returns null when there is no wall within the distance.
+## The first wall in a direction. Null when there is none within the distance.
 @abstract func probe(from: Vector2, direction: Vector2, distance: float) -> Contact
+
+
+## The closest wall on any side. Null when there is none within the distance.
+@abstract func nearest(from: Vector2, distance: float) -> Contact

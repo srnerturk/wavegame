@@ -38,5 +38,11 @@ func heal(amount: int) -> void:
 	_current = mini(_maximum, _current + amount)
 
 
+## Takes a full heart along, but never the last one.
+func lower_maximum() -> void:
+	_maximum -= 1
+	_current = maxi(1, _current - 1)
+
+
 func raise_shield() -> void:
 	_has_shield = true
