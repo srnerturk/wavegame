@@ -69,6 +69,7 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 @onready var _reward_screen: RewardScreen = $RewardScreen
 @onready var _end_screen: RunEndScreen = $RunEndScreen
 @onready var _fade: Fade = $Fade
+@onready var _sounds: RunSounds = $Sounds
 
 
 func _ready() -> void:
@@ -82,6 +83,8 @@ func _ready() -> void:
 	_reward_screen.chosen.connect(_on_reward_chosen)
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
+	_player.dash_started.connect(_sounds.dash)
+	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen)
 	if _sword:
 		_start_run()
 	else:
@@ -118,6 +121,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	_hud.show_run(_session, BeamEffect.rim_color(_session.fight.tier))
+	_sounds.watch(_session)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -143,6 +147,7 @@ func _enter_room() -> void:
 	_room.enemies_struck.connect(_on_enemies_struck)
 	_are_doors_open = false
 	add_child(_room)
+	_sounds.follow_hazards(_room.hazards)
 	_player.place_at(_room.entrance())
 	_player.set_dash_cooldown(_session.dash_cooldown_seconds)
 	_player.set_active(true)
@@ -184,6 +189,7 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 	var id := enemy.get_instance_id()
 	_enemies[id] = enemy
 	_session.add_enemy(id, kind)
+	_sounds.follow(enemy, kind)
 	enemy.struck_prey.connect(_hurt_player)
 	enemy.threat_released.connect(_on_threat_released)
 	if enemy is Bomber:
@@ -194,6 +200,7 @@ func _on_threat_released(threat: Threat) -> void:
 	threat.add_to_group(THREAT_GROUP)
 	threat.struck_prey.connect(_hurt_player)
 	_room.add_child(threat)
+	_sounds.follow_threat(threat)
 
 
 func _on_enemies_struck(ids: Array[int]) -> void:
@@ -232,6 +239,7 @@ func _hurt_player() -> void:
 		return
 	var outcome := _session.player_was_hit()
 	_hud.show_hit(outcome)
+	_sounds.player_struck(outcome)
 	_camera_shake.shake(HURT_SHAKE)
 	if outcome == Hearts.Outcome.DIED:
 		_lose()
@@ -278,6 +286,7 @@ func _on_special_requested() -> void:
 	_is_pulling = _session.pulls_before_special
 	_time.slow(SPECIAL_SECONDS, SPECIAL_TIME_SCALE)
 	_special_stage.dim()
+	_sounds.special_started(_is_pulling)
 	_special_effect = SpecialEffect.create(_sword.id, _sword.to_sword().special, _player)
 	add_child(_special_effect)
 	_hud.announce_special("SWORD_%s_SPECIAL" % String(_sword.id).to_upper())
@@ -296,6 +305,7 @@ func _release_special() -> void:
 		BeamEffect.create(swing.main, tier, 1.0).as_special(), Ground.to_world(origin)
 	)
 	_special_effect.release(swing.main)
+	_sounds.special_released(_sword.id)
 	_time.freeze(SPECIAL_FREEZE)
 	_camera_shake.shake(SPECIAL_SHAKE)
 	_show_strike(_session.strike(swing, _targets()), tier)
@@ -304,6 +314,7 @@ func _release_special() -> void:
 func _end_special() -> void:
 	_player.is_protected = false
 	_special_stage.restore()
+	_sounds.special_ended()
 
 
 func _pull_enemies(delta: float) -> void:
@@ -335,6 +346,7 @@ func _targets() -> Array[ArenaSession.Target]:
 
 func _show_swing(swing: Swing, tier: int) -> void:
 	var sweep_sign := _player.play_swing(swing.is_finisher)
+	_sounds.swing(_sword.id, swing)
 	for placed in swing.beams:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
@@ -352,6 +364,7 @@ func _show_report(report: StrikeReport, tier: int) -> void:
 		return
 	_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
 	_camera_shake.shake(FINISHER_SHAKE if report.is_finisher else HIT_SHAKE)
+	_sounds.slash_landed(report, tier)
 	_show_strike(report, tier)
 
 
@@ -369,6 +382,7 @@ func _show_strike(report: StrikeReport, tier: int) -> void:
 
 
 func _show_hits(report: StrikeReport, tier: int) -> void:
+	_sounds.strike_spread(report)
 	for hit in report.hits:
 		_show_hit(hit, tier, report.is_finisher)
 	_open_doors_if_cleared()

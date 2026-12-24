@@ -1,0 +1,306 @@
+extends GutTest
+## What happens in the run is heard.
+
+var run: Run
+var sounds: RunSounds
+var board: Soundboard
+
+
+func before_each() -> void:
+	run = load("res://game/run/run.tscn").instantiate()
+	add_child_autofree(run)
+	sounds = run.get_node("Sounds")
+	board = sounds.get_node("Board")
+	watch_signals(board)
+
+
+func after_each() -> void:
+	Run._sword = null
+
+
+func _played() -> Array:
+	return range(get_signal_emit_count(board, "played")).map(
+		func(index: int) -> StringName: return get_signal_parameters(board, "played", index)[0])
+
+
+func _report(kills: int, survivors: int = 0) -> StrikeReport:
+	var report := StrikeReport.new()
+	for index in kills + survivors:
+		var hit := StrikeReport.Hit.new()
+		hit.died = index < kills
+		report.hits.append(hit)
+	return report
+
+
+func _enter_runner() -> Enemy:
+	var enemy: Enemy = load("res://game/enemies/runner.tscn").instantiate()
+	enemy.prey = run.get_node("Player")
+	enemy.position = Vector3(0.9, 0.0, 0.0)
+	run.add_child(enemy)
+	return enemy
+
+
+func _enter_bomber() -> Bomber:
+	var bomber: Bomber = load("res://game/enemies/bomber.tscn").instantiate()
+	bomber.prey = run.get_node("Player")
+	bomber.position = Vector3(4.0, 0.0, 0.0)
+	run.add_child(bomber)
+	return bomber
+
+
+func _enter_trap(path: String) -> Hazard:
+	var trap: Hazard = load(path).instantiate()
+	run.add_child(trap)
+	return trap
+
+
+func _swing(is_finisher: bool, kind := Swing.Kind.SLASH) -> Swing:
+	var beam := ArcBeam.new(4.0, 120.0, 10, is_finisher)
+	return Swing.new([PlacedBeam.new(beam, Vector2.ZERO, Vector2.RIGHT)], kind)
+
+
+func test_every_sound_has_recordings_and_a_channel() -> void:
+	for entry in board.library.entries:
+		assert_gt(entry.recordings.size(), 0, entry.id)
+		assert_ne(AudioServer.get_bus_index(entry.bus), -1, entry.id)
+		assert_false(entry.recordings.has(null), entry.id)
+
+
+func test_only_the_fire_bar_goes_round() -> void:
+	for entry in board.library.entries:
+		for recording in entry.recordings:
+			assert_eq(
+				recording is AudioStreamOggVorbis and (recording as AudioStreamOggVorbis).loop,
+				entry.id == &"fire_bar_loop", entry.id)
+			if recording is AudioStreamWAV:
+				assert_eq((recording as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_DISABLED, entry.id)
+
+
+func test_whatever_warns_of_danger_may_not_be_silenced() -> void:
+	for entry in board.library.entries:
+		if entry.bus == &"Danger" and entry.id != RunSounds.HURT:
+			assert_eq(entry.priority, VoiceLimiter.Priority.DANGER, entry.id)
+
+
+func test_the_channels_lead_where_the_settings_will_look(params: Array = use_parameters([
+	["Danger", &"Effects"], ["Action", &"Effects"], ["Ambience", &"Effects"],
+	["Effects", &"Master"], ["Music", &"Master"], ["Interface", &"Master"],
+])) -> void:
+	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(params[0])), params[1])
+
+
+func test_every_sword_is_heard_with_its_special() -> void:
+	for sword in Run.SWORDS:
+		sounds.swing(sword.id, _swing(false))
+		sounds.special_released(sword.id)
+	assert_eq(_played(), [
+		&"swing_dawn", &"special_sunrise", &"swing_spear", &"special_horizon",
+		&"swing_hammer", &"special_sunfall"])
+
+
+func test_an_echo_is_heard_from_further_away() -> void:
+	sounds.swing(&"dawn", _swing(false))
+	sounds.swing(&"dawn", _swing(false, Swing.Kind.ECHO))
+	assert_lt(
+		(board.get_child(1) as AudioStreamPlayer).volume_db,
+		(board.get_child(0) as AudioStreamPlayer).volume_db)
+
+
+func test_a_landed_slash_is_heard() -> void:
+	sounds.slash_landed(_report(0, 2), 0)
+	assert_eq(_played(), [&"hit_beam"])
+
+
+func test_deaths_follow_one_another() -> void:
+	# The frame that loads the scene is long enough to swallow the pauses between them.
+	await wait_process_frames(3)
+	sounds.strike_spread(_report(3))
+	await wait_seconds(0.3)
+	assert_eq(_played(), [&"enemy_death", &"enemy_death", &"enemy_death"])
+
+
+func test_what_a_strike_does_besides_is_heard_with_it() -> void:
+	var report := _report(0, 1)
+	report.hits[0].blocked = true
+	sounds.strike_spread(report)
+	assert_eq(_played(), [&"shield_block"])
+
+
+func test_a_blow_sounds_like_what_it_did() -> void:
+	sounds.player_struck(Hearts.Outcome.BLOCKED)
+	sounds.player_struck(Hearts.Outcome.HURT)
+	assert_eq(_played(), [&"player_ward_block", &"player_hurt"])
+
+
+func test_death_silences_everything_but_itself() -> void:
+	var trap := _enter_trap("res://game/hazards/fire_bar.tscn")
+	sounds.follow_hazards([trap])
+	sounds.player_struck(Hearts.Outcome.HURT)
+	sounds.player_struck(Hearts.Outcome.DIED)
+	await wait_seconds(RunSounds.DEFEAT_FADE_SECONDS + 0.2)
+	assert_eq(board.get_child_count(), 1)
+	assert_eq(_played().back(), &"player_death")
+
+
+func test_traps_behind_the_result_stay_silent() -> void:
+	var spikes: Spikes = _enter_trap("res://game/hazards/spikes.tscn")
+	sounds.follow_hazards([spikes])
+	sounds.player_struck(Hearts.Outcome.DIED)
+	spikes.phase_changed.emit(HazardCycle.Phase.WARNING)
+	assert_eq(_played(), [&"player_death"])
+
+
+func test_a_goblin_is_heard_coming_and_drawing_its_blade() -> void:
+	var goblin := _enter_runner()
+	sounds.follow(goblin, EnemyCatalog.RUNNER)
+	await wait_for_signal(goblin.attack_started, 2.0)
+	assert_eq(_played(), [&"enemy_emerge", &"runner_windup"])
+
+
+func test_every_enemy_that_strikes_itself_warns_in_its_own_voice() -> void:
+	for kind in [
+		EnemyCatalog.RUNNER, EnemyCatalog.SWARMLING, EnemyCatalog.SHIELDBEARER,
+		EnemyCatalog.ARCHER, EnemyCatalog.BOMBER
+	]:
+		assert_true(RunSounds.WINDUPS.has(kind), kind)
+	assert_false(RunSounds.WINDUPS.has(EnemyCatalog.EMBER_MAGE), "its embers warn instead")
+
+
+func test_a_barrel_blows_up_where_it_stood() -> void:
+	var bomber := _enter_bomber()
+	sounds.follow(bomber, EnemyCatalog.BOMBER)
+	bomber.exploded.emit()
+	assert_eq(_played(), [&"enemy_emerge", &"bomber_blast"])
+	bomber.free()
+	assert_eq((board.get_child(-1) as Node3D).position, Vector3(4.0, 0.0, 0.0))
+
+
+func test_embers_warn_and_then_burn() -> void:
+	var patch: FirePatch = load("res://game/enemies/fire_patch.tscn").instantiate()
+	patch.prey = run.get_node("Player")
+	run.add_child(patch)
+	sounds.follow_threat(patch)
+	patch.ignited.emit()
+	assert_eq(_played(), [&"ember_warning", &"fire_burn"])
+
+
+func test_an_arrow_is_heard_leaving_the_bow() -> void:
+	var arrow: Arrow = load("res://game/enemies/arrow.tscn").instantiate()
+	arrow.prey = run.get_node("Player")
+	run.add_child(arrow)
+	sounds.follow_threat(arrow)
+	assert_eq(_played(), [&"arrow_release"])
+
+
+func test_a_trap_is_heard_warning_and_striking(params: Array = use_parameters([
+	["res://game/hazards/spikes.tscn", &"spikes_warning", &"spikes_rise"],
+	["res://game/hazards/flame_jet.tscn", &"flame_warning", &"fire_burn"],
+])) -> void:
+	var trap: TimedHazard = _enter_trap(params[0])
+	sounds.follow_hazards([trap])
+	trap.phase_changed.emit(HazardCycle.Phase.WARNING)
+	trap.phase_changed.emit(HazardCycle.Phase.OPEN)
+	assert_eq(_played(), [params[1], params[2]])
+	trap.phase_changed.emit(HazardCycle.Phase.CLOSED)
+	await wait_seconds(0.1)
+	assert_eq(board.get_child_count(), 0)
+
+
+func test_a_trap_that_is_already_warning_is_heard_at_once() -> void:
+	var spikes: Spikes = load("res://game/hazards/spikes.tscn").instantiate()
+	spikes.head_start_seconds = spikes.closed_seconds + 0.01
+	run.add_child(spikes)
+	sounds.follow_hazards([spikes])
+	assert_eq(_played(), [&"spikes_warning"])
+
+
+func test_a_fire_bar_is_heard_until_the_room_is_won() -> void:
+	var bar := _enter_trap("res://game/hazards/fire_bar.tscn")
+	sounds.follow_hazards([bar])
+	assert_eq(_played(), [&"fire_bar_loop"])
+	await wait_seconds(0.1)
+	assert_eq(board.get_child_count(), 1)
+	bar.shut_down()
+	await wait_seconds(0.1)
+	assert_eq(board.get_child_count(), 0)
+
+
+func test_the_black_hole_is_heard_only_by_its_owner() -> void:
+	sounds.special_started(false)
+	assert_eq(_played(), [&"special_windup"])
+	sounds.special_started(true)
+	assert_has(_played(), &"black_hole_pull")
+
+
+func test_music_steps_back_for_a_special() -> void:
+	var amplifier: AudioEffectAmplify = AudioServer.get_bus_effect(
+		AudioServer.get_bus_index(&"Music"), 0)
+	sounds.special_started(false)
+	await wait_seconds(0.2)
+	assert_lt(amplifier.volume_db, -8.0)
+	sounds.special_ended()
+	await wait_seconds(0.5)
+	assert_almost_eq(amplifier.volume_db, 0.0, 0.01)
+
+
+func test_the_run_is_heard_as_it_goes() -> void:
+	var session := RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new())
+	sounds.watch(session)
+	assert_eq(_played(), [])
+	while session.state == RunSession.State.FIGHTING:
+		for kind in session.tick(0.15):
+			session.add_enemy(1, kind)
+			session.hazard_struck([1])
+			session.hazard_struck([1])
+	sounds.watch(session)
+	assert_has(_played(), &"door_open")
+
+
+func test_the_music_follows_the_run() -> void:
+	watch_signals(Music)
+	var session := RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new())
+	sounds.watch(session)
+	assert_signal_emitted_with_parameters(Music, "mood_changed", [MusicPlayer.Mood.FIGHT])
+	while session.hearts.current > 0:
+		session.player_was_hit()
+	sounds.watch(session)
+	assert_signal_emitted_with_parameters(Music, "mood_changed", [MusicPlayer.Mood.CALM])
+
+
+func test_choices_and_purchases_are_heard() -> void:
+	var shop: ShopScreen = run.get_node("ShopScreen")
+	shop.item_bought.emit()
+	shop.heart_bought.emit()
+	(run.get_node("SwordSelectScreen") as SwordSelectScreen).chosen.emit(Run.SWORDS[0])
+	assert_eq(_played(), [&"shop_buy", &"heart_buy", &"ui_confirm"])
+
+
+func test_moving_between_cards_is_heard_but_not_opening_a_screen() -> void:
+	var cards: Array[Button] = [Button.new(), Button.new()]
+	for card in cards:
+		run.add_child(card)
+	run.get_node("SwordSelectScreen").hide()
+	cards[0].grab_focus()
+	assert_eq(_played(), [])
+	cards[1].grab_focus()
+	assert_eq(_played(), [&"ui_move"])
+
+
+func test_the_run_passes_its_room_and_strikes_on() -> void:
+	(run.get_node("SwordSelectScreen") as SwordSelectScreen).chosen.emit(Run.SWORDS[1])
+	(run.get_node("Player") as Player).slash_requested.emit()
+	await wait_process_frames(2)
+	assert_has(_played(), &"swing_spear")
+	assert_true((Music.get_node("Fight") as AudioStreamPlayer).playing)
+
+
+func test_the_dash_is_heard() -> void:
+	(run.get_node("Player") as Player).dash_started.emit()
+	assert_eq(_played(), [&"dash"])
+
+
+func test_left_and_right_are_heard_as_they_are_seen() -> void:
+	var listener: AudioListener3D = run.get_node("Player/Ears")
+	var camera: Camera3D = run.get_node("IsoCamera")
+	assert_true(listener.is_current())
+	assert_almost_eq(listener.global_basis.x, camera.global_basis.x, Vector3.ONE * 0.001)

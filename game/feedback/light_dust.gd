@@ -46,7 +46,7 @@ static func _create(places: PackedVector3Array, count: int, dust_color: Color) -
 
 
 func _ready() -> void:
-	mesh = _mote_mesh()
+	mesh = mote_mesh()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lifetime = LIFE_SECONDS
 	lifetime_randomness = 0.5
@@ -76,7 +76,8 @@ static func _place_in(beam: Beam, along: Vector2) -> Vector2:
 	return along.rotated(randf_range(-half, half)) * beam.reach * randf_range(INNERMOST, 1.0)
 
 
-static func _mote_mesh() -> QuadMesh:
+## A soft point of light that always faces the camera.
+static func mote_mesh() -> QuadMesh:
 	if _mote:
 		return _mote
 	var soft := GradientTexture2D.new()

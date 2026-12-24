@@ -1,0 +1,83 @@
+class_name StrikeSounds
+## Which sounds a swing and its strike make.
+
+const SWING := "swing_%s"
+const FINISHER_SWING := &"swing_finisher"
+const REFLECTION := &"mirror_flash"
+const ECHO_BOOST_DB := -6.0
+const HIT := &"hit_beam"
+const FINISHER_HIT := &"hit_finisher"
+const BLOCK := &"shield_block"
+const BROKEN_SHIELD := &"shield_break"
+const CHILL := &"ice_chill"
+const TRAIL := &"light_trail"
+const CHAIN := &"chain_spark"
+const BLAST := &"ember_seed_blast"
+const DEATH := &"enemy_death"
+const CROWD_DEATH := &"enemy_death_crowd"
+## From this many deaths on, one great shatter replaces the single ones.
+const CROWD := 4
+const MOST_CROWD_BOOST_DB := 4.0
+const CROWD_BOOST_DB_PER_DEATH := 0.5
+const MOST_SEMITONES := 3
+
+
+static func swing(sword_id: StringName, released: Swing) -> Array[StringName]:
+	var sounds: Array[StringName] = [StringName(SWING % sword_id)]
+	if released.is_finisher:
+		sounds.append(FINISHER_SWING)
+	if released.beams.any(
+		func(placed: PlacedBeam) -> bool: return placed.origin != released.main.origin):
+		sounds.append(REFLECTION)
+	return sounds
+
+
+static func swing_boost_db(released: Swing) -> float:
+	return ECHO_BOOST_DB if released.kind == Swing.Kind.ECHO else 0.0
+
+
+static func is_hit_heard(report: StrikeReport) -> bool:
+	return report.hits.any(func(blow: StrikeReport.Hit) -> bool: return not blow.blocked)
+
+
+static func hit(report: StrikeReport) -> StringName:
+	return FINISHER_HIT if report.is_finisher else HIT
+
+
+## What a strike does beyond wounding and killing, each heard once however many it touches.
+static func aftermath(report: StrikeReport) -> Array[StringName]:
+	var sounds: Array[StringName] = []
+	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.blocked):
+		sounds.append(BLOCK)
+	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.broke_shield):
+		sounds.append(BROKEN_SHIELD)
+	if report.hits.any(
+		func(blow: StrikeReport.Hit) -> bool: return blow.slow_seconds > 0.0 and not blow.died):
+		sounds.append(CHILL)
+	if report.hits.any(
+		func(blow: StrikeReport.Hit) -> bool: return blow.source == StrikeReport.Source.TRAIL):
+		sounds.append(TRAIL)
+	if not report.chain_links.is_empty():
+		sounds.append(CHAIN)
+	if not report.blast_centers.is_empty():
+		sounds.append(BLAST)
+	return sounds
+
+
+static func deaths(report: StrikeReport) -> Array[StringName]:
+	var sounds: Array[StringName] = []
+	if report.kill_count >= CROWD:
+		sounds.append(CROWD_DEATH)
+		return sounds
+	sounds.resize(report.kill_count)
+	sounds.fill(DEATH)
+	return sounds
+
+
+static func crowd_boost_db(kill_count: int) -> float:
+	return clampf((kill_count - CROWD) * CROWD_BOOST_DB_PER_DEATH, 0.0, MOST_CROWD_BOOST_DB)
+
+
+## Rises by a semitone with every combo tier.
+static func hit_pitch(tier: int) -> float:
+	return pow(2.0, mini(tier, MOST_SEMITONES) / 12.0)

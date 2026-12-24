@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundEntry" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_finisher_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_finisher_02.wav" id="3"]
+[ext_resource type="AudioStream" path="res://content/sounds/strikes/hit_finisher_03.wav" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"hit_finisher"
+recordings = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+bus = &"Action"
+volume_db = -2.0
+pitch_share = 0.08
+max_voices = 3
+gap_msec = 50
+priority = 2

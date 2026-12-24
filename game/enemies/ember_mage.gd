@@ -13,7 +13,7 @@ func _act(delta: float) -> void:
 	_seconds_until_cast = maxf(0.0, _seconds_until_cast - delta)
 	if _take_position(delta) and _seconds_until_cast == 0.0:
 		_seconds_until_cast = CAST_SECONDS
-		_body.play(ATTACK)
+		_start_attack()
 		var patch: FirePatch = FIRE_PATCH_SCENE.instantiate()
 		patch.prey = prey
 		patch.position = prey.global_position

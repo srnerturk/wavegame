@@ -1,0 +1,204 @@
+"""Turns raw recordings into the game's sounds.
+
+  blender -b -P art/sounds/prepare.py -- measure   shows how every raw recording is shaped
+  blender -b -P art/sounds/prepare.py              writes the chosen ones listed in sources.csv
+
+Each sound starts at once, is cut to its length, fades out and peaks at -3 dBFS.
+A loop (.ogg) has its end blended into its beginning and is set to an average level instead.
+A recording that has not been downloaded is skipped, and the game keeps the file it has.
+Runs in Blender because it can read MP3 and M4A.
+"""
+import array
+import csv
+import math
+import pathlib
+import sys
+import wave
+from typing import NamedTuple
+
+import aud
+import numpy
+
+HERE = pathlib.Path(__file__).parent
+SOUNDS = HERE.parent.parent / "content" / "sounds"
+RATE = 48000
+BEST_QUALITY = 3
+PEAK = 10 ** (-3 / 20) * 32767
+AUDIBLE = 10 ** (-34 / 20)
+# A blow must be heard the moment it lands, so a soft run-up to it is cut away.
+STRUCK = 10 ** (-18 / 20)
+BLOWS = {"hit_beam", "hit_finisher", "enemy_death", "enemy_death_crowd", "player_hurt",
+         "player_ward_block", "shield_block", "shield_break", "mirror_flash", "chain_spark",
+         "arrow_release", "bomber_blast", "spikes_rise", "ui_move", "ui_confirm"}
+# These fade away slowly, and even the quiet end belongs to them.
+FADING = 10 ** (-50 / 20)
+SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_ready",
+               "special_sunrise", "special_horizon", "special_sunfall", "combo_tier_up",
+               "door_open", "heart_buy", "low_heart", "run_won"}
+# One sharp peak would keep all the rest too quiet, so it is pressed down by this much.
+PRESSED_DB = {"shieldbearer_windup": 5, "ember_warning": 3, "spikes_warning": 6,
+              "bomber_blast": 5, "special_sunfall": 9, "special_horizon": 4}
+LEAD_IN = int(RATE * 0.002)
+LONGEST = {
+    "swing_dawn": 0.35, "swing_spear": 0.4, "swing_hammer": 0.7, "swing_finisher": 0.6,
+    "dash": 0.3, "player_hurt": 0.5, "player_death": 1.8, "player_ward_block": 0.7,
+    "hit_beam": 0.2, "hit_finisher": 0.45, "enemy_death": 0.5, "enemy_death_crowd": 1.1,
+    "shield_block": 0.35, "shield_break": 0.8, "ember_seed_blast": 0.5, "chain_spark": 0.3,
+    "mirror_flash": 0.35, "light_trail": 0.3, "ice_chill": 0.4,
+    "runner_windup": 0.4, "swarm_windup": 0.3, "shieldbearer_windup": 0.6, "archer_aim": 1.0,
+    "arrow_release": 0.35, "bomber_fuse": 1.0, "bomber_blast": 1.0, "ember_warning": 1.2,
+    "enemy_emerge": 0.4,
+    "spikes_warning": 0.7, "spikes_rise": 0.4, "flame_warning": 0.7, "fire_burn": 2.0,
+    "special_ready": 0.8, "special_windup": 0.4, "special_sunrise": 1.5, "special_horizon": 1.4,
+    "special_sunfall": 1.8, "black_hole_pull": 0.4,
+    "combo_tier_up": 0.6, "ui_confirm": 0.25, "ui_move": 0.1, "door_open": 1.2, "shop_buy": 0.6,
+    "heart_buy": 0.7, "low_heart": 1.2, "run_won": 3.0,
+}
+# The encoder garbles an incomplete last block, which would click at every turn of a loop.
+BLOCK = 1024
+OUTRO = 10 ** (-14 / 20)
+LOOP_PEAK = 10 ** (-2 / 20)
+
+
+class Loop(NamedTuple):
+    channels: int
+    average_db: float
+    blend_seconds: float
+
+
+LOOPS = {
+    # Heard from a place, so it needs one channel.
+    "fire_bar_loop": Loop(1, -20.0, 0.3),
+    "dungeon_ambience": Loop(2, -30.0, 1.0),
+    "music_fight": Loop(2, -20.0, 2.0),
+    "music_shop": Loop(2, -20.0, 2.0),
+}
+
+
+def read(raw):
+    sound = aud.Sound.file(str(raw)).rechannel(1).resample(RATE, BEST_QUALITY)
+    return array.array("h", (
+        int(max(-1.0, min(1.0, sample)) * 32767) for sample in sound.data()[:, 0]))
+
+
+def trim(samples, sound_id):
+    loudest = max(map(abs, samples))
+    opening = loudest * (STRUCK if sound_id in BLOWS else AUDIBLE)
+    first = next(i for i, sample in enumerate(samples) if abs(sample) > opening)
+    ending = loudest * (FADING if sound_id in SLOW_FADERS else AUDIBLE)
+    last = max(i for i, sample in enumerate(samples) if abs(sample) > ending)
+    start = max(0, first - LEAD_IN)
+    return samples[start:min(last + LEAD_IN, start + int(LONGEST[sound_id] * RATE))]
+
+
+def press(samples, sound_id):
+    drive = 10 ** (PRESSED_DB.get(sound_id, 0) / 20)
+    if drive == 1:
+        return samples
+    loudest = max(map(abs, samples))
+    return array.array("h", (
+        int(32767 * math.tanh(sample / loudest * drive)) for sample in samples))
+
+
+def shape(samples):
+    gain = PEAK / max(map(abs, samples))
+    fade = min(int(RATE * 0.04), len(samples) // 3)
+    last = len(samples)
+    return array.array("h", (
+        int(sample * gain * min(1.0, index / LEAD_IN, (last - index) / fade))
+        for index, sample in enumerate(samples)))
+
+
+def write(samples, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as sound:
+        sound.setnchannels(1)
+        sound.setsampwidth(2)
+        sound.setframerate(RATE)
+        sound.writeframes(samples.tobytes())
+
+
+def read_loop(raw, channels):
+    sound = aud.Sound.file(str(raw)).rechannel(channels).resample(RATE, BEST_QUALITY)
+    return numpy.array(sound.data(), dtype=numpy.float32)
+
+
+def cut_outro(samples):
+    """A song that dies away at its end would leave a hole in the loop."""
+    def average(part):
+        return float(numpy.sqrt((part ** 2).mean()))
+    quiet = average(samples) * OUTRO
+    while average(samples[-RATE:]) < quiet:
+        samples = samples[:-RATE]
+    return samples
+
+
+def blend_ends(samples, seconds):
+    """Lays the end over the beginning, so the last sample runs on into the first."""
+    loud = numpy.flatnonzero(abs(samples).max(axis=1) > abs(samples).max() * AUDIBLE)
+    samples = samples[loud[0]:loud[-1] + 1]
+    length = int(seconds * RATE)
+    samples = samples[(len(samples) - length) % BLOCK:]
+    angle = numpy.linspace(0.0, numpy.pi / 2, length, dtype=numpy.float32)[:, None]
+    blended = samples[:-length].copy()
+    blended[:length] = blended[:length] * numpy.sin(angle) + samples[-length:] * numpy.cos(angle)
+    return blended
+
+
+def level(samples, average_db):
+    """The average is a plain RMS, which only comes close to a loudness in LUFS."""
+    average = float(numpy.sqrt((samples ** 2).mean()))
+    gain = min(10 ** (average_db / 20) / average, LOOP_PEAK / float(abs(samples).max()))
+    return samples * gain
+
+
+def write_loop(samples, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    channels = aud.CHANNELS_STEREO if samples.shape[1] == 2 else aud.CHANNELS_MONO
+    aud.Sound.buffer(numpy.ascontiguousarray(samples, dtype=numpy.float32), RATE).write(
+        str(path), RATE, channels, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 160000)
+
+
+def prepare(raw, sound_id, path):
+    if sound_id in LOOPS:
+        loop = LOOPS[sound_id]
+        samples = blend_ends(cut_outro(read_loop(raw, loop.channels)), loop.blend_seconds)
+        write_loop(level(samples, loop.average_db), path)
+    else:
+        write(shape(press(trim(read(raw), sound_id), sound_id)), path)
+
+
+def measure(rows):
+    print("raw                     silence  peak at  length   body  brightness   raw peak")
+    for row in rows:
+        if row["sound_id"] in LOOPS:
+            continue
+        samples = read(HERE / "raw" / row["raw"])
+        loudest = max(map(abs, samples))
+        first = next(i for i, sample in enumerate(samples) if abs(sample) > loudest * AUDIBLE)
+        cut = press(trim(samples, row["sound_id"]), row["sound_id"])
+        top = max(map(abs, cut))
+        peak_at = next(i for i, sample in enumerate(cut) if abs(sample) == top)
+        body = (sum(s * s for s in cut) / len(cut)) ** 0.5 / top
+        crossings = sum(a < 0 <= b for a, b in zip(cut, cut[1:])) / (len(cut) / RATE)
+        print(f"{row['raw']:<24}{first / 48:5.0f} ms{peak_at / 48:6.0f} ms{len(cut) / 48:5.0f} ms"
+              f"{body:7.2f}{crossings:9.0f} Hz{loudest / 32767:10.2f}")
+
+
+def main():
+    with open(HERE / "sources.csv", newline="") as table:
+        listed = list(csv.DictReader(table))
+    rows = [row for row in listed if (HERE / "raw" / row["raw"]).exists()]
+    if len(rows) < len(listed):
+        print(f"{len(listed) - len(rows)} recordings are not downloaded yet and are skipped")
+    if sys.argv[-1] == "measure":
+        measure(rows)
+        return
+    for row in rows:
+        if row["file"]:
+            prepare(HERE / "raw" / row["raw"], row["sound_id"], SOUNDS / row["file"])
+            print(row["file"])
+
+
+if __name__ == "__main__":
+    main()

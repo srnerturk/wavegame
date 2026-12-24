@@ -3,11 +3,17 @@ class_name TimedHazard
 extends Hazard
 ## A hazard that warns, opens and closes in a steady rhythm.
 
+signal phase_changed(phase: HazardCycle.Phase)
+
 @export var warning_seconds := 0.7
 @export var open_seconds := 1.0
 @export var closed_seconds := 2.0
 ## Lets neighbouring hazards take turns.
 @export var head_start_seconds := 0.0
+
+var phase: HazardCycle.Phase:
+	get:
+		return _cycle.phase
 
 var _cycle: HazardCycle
 
@@ -25,6 +31,7 @@ func _physics_process(delta: float) -> void:
 	_cycle.tick(delta)
 	if _cycle.phase != previous:
 		_show_phase(_cycle.phase)
+		phase_changed.emit(_cycle.phase)
 	if _cycle.phase == HazardCycle.Phase.OPEN:
 		_strike_overlapping(_cycle.try_strike)
 

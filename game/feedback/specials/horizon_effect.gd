@@ -49,3 +49,6 @@ func _add_ring(distance: float) -> void:
 	ring.position = Vector3(distance, HEIGHT, 0.0)
 	ring.rotation.z = PI / 2.0
 	add_child(ring)
+
+func _light_color() -> Color:
+	return CYAN

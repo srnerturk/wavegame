@@ -12,6 +12,10 @@ const GOLD := Color(1.0, 0.86, 0.5)
 const DAWN := Color(1.0, 0.5, 0.62)
 const CYAN := Color(0.3, 0.85, 1.0)
 const FLOOR_HEIGHT := 0.04
+const SECOND_WAVE_DELAY := 0.12
+const SECOND_WAVE_SHARE := 0.7
+const GLINT_SIZE := 6.0
+const GLINT_SECONDS := 0.3
 
 var _beam: Beam
 var _bearer: Player
@@ -47,6 +51,8 @@ func release(placed: PlacedBeam) -> void:
 	_is_released = true
 	_stand(Ground.to_world(placed.origin), placed.direction)
 	_show_release()
+	add_child(ScreenRipple.create(global_position))
+	_leave_scar()
 	_real_tween().tween_callback(queue_free).set_delay(SECONDS)
 
 
@@ -54,6 +60,30 @@ func release(placed: PlacedBeam) -> void:
 
 
 @abstract func _show_release() -> void
+
+
+## The colour of the light it brings.
+@abstract func _light_color() -> Color
+
+
+## The ground remembers the blow longer than this show lasts.
+func _leave_scar() -> void:
+	var scar := GroundScar.create(_beam, _light_color())
+	scar.transform = transform
+	scar.position.y = GroundScar.HEIGHT
+	add_sibling(scar)
+
+
+## A glint, a wave to the edge of the blow, and a paler one behind it.
+func _burst(second_color: Color) -> void:
+	var glint := _add_mesh(QuadMesh.new(), shader_material(SparkEffect.STAR_SHADER, _light_color()))
+	glint.position.y = 1.0
+	glint.scale = Vector3.ONE * GLINT_SIZE
+	add_child(BlastEffect.create(_beam.reach, _light_color()))
+	var tween := _real_tween()
+	tween_parameter(tween, glint.material_override, &"fade", 0.0, 1.0, GLINT_SECONDS)
+	var follow := func() -> void: add_child(BlastEffect.create(_beam.reach * SECOND_WAVE_SHARE, second_color))
+	tween.tween_callback(follow).set_delay(SECOND_WAVE_DELAY)
 
 
 func _follow_bearer() -> void:

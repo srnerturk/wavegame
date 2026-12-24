@@ -75,3 +75,16 @@ func test_bodies_stand_on_the_mark() -> void:
 	var code := (mark.material_override as ShaderMaterial).shader.code
 	assert_false(code.contains("depth_test_disabled"))
 	assert_gt((mark.material_override as ShaderMaterial).render_priority, 0)
+
+
+func test_an_enemy_comes_out_of_a_seal_that_does_not_look_like_danger(
+	kind: String = use_parameters(["runner", "swarmling", "archer", "bomber", "shieldbearer", "ember_mage"])
+) -> void:
+	var enemy := _charging(kind)
+	var seal: SummoningSeal = enemy.get_node("Portal")
+	assert_true(seal.visible)
+	assert_gt(seal.size.x, enemy.body_radius * 2.0)
+	var light: Color = (seal.material_override as ShaderMaterial).get_shader_parameter("ember")
+	assert_gt(light.b, light.r)
+	await wait_seconds(Enemy.EMERGE_SECONDS + 0.1)
+	assert_false(seal.visible)

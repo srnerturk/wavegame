@@ -145,11 +145,11 @@ profesyonel olsun. Boss bunların hepsini kullanacağı için Faz 4B'den önce y
 - [x] Arayüz: yakut kalpler, dolan güneş mührü, demir çerçeveler, altın başlıklar; tuşlar yalnızca
       ilk odada; koşu sonunda eşyaların resimleri
 - [x] Yazı tipi: Grenze Gotisch (OFL); büyük başlıklar süslü, metinler ve eşya adları sade harflerle
-- [ ] Oyun sahibi uyarıları ve arayüzü oynayarak onaylar
-- [ ] Hüzme: içinde enerji akan, ucu alev gibi dağılan bir iz
-- [ ] Vuruş: düşman bir an parlar, ışık darbenin yönüne saçılır
-- [ ] Özel saldırılar: hafif ekran dalgalanması, zeminde sönen iz, daha katmanlı patlama
-- [ ] Ortam: mumlarda kor taneleri, pencerelerden ışık demetleri; düşman kapıları da mühür diline geçer
+- [ ] Oyun sahibi uyarıları, arayüzü ve yeni efektleri oynayarak onaylar
+- [x] Hüzme: içinde enerji akan, ucu alev gibi dağılan bir iz
+- [x] Vuruş: düşman bir an parlar, ışık darbenin yönüne saçılır
+- [x] Özel saldırılar: hafif ekran dalgalanması, zeminde sönen iz, daha katmanlı patlama
+- [x] Ortam: mumlarda kor taneleri, pencerelerden ışık demetleri; düşman kapıları da mühür diline geçer
 
 ## Riskler
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/run/run.gd" id="1"]
 [ext_resource type="Script" path="res://game/run/iso_camera.gd" id="2"]
@@ -13,6 +13,10 @@
 [ext_resource type="PackedScene" path="res://game/hud/run_end_screen.tscn" id="10"]
 [ext_resource type="Script" path="res://game/run/fade.gd" id="11"]
 [ext_resource type="PackedScene" path="res://game/shop/reward_screen.tscn" id="12"]
+[ext_resource type="Script" path="res://game/sound/run_sounds.gd" id="14"]
+[ext_resource type="Script" path="res://game/sound/soundboard.gd" id="15"]
+[ext_resource type="Resource" path="res://content/sounds/library.tres" id="16"]
+[ext_resource type="Script" path="res://game/sound/ducker.gd" id="17"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -82,3 +86,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("14")
+
+[node name="Board" type="Node" parent="Sounds"]
+script = ExtResource("15")
+library = ExtResource("16")
+
+[node name="Ducker" type="Node" parent="Sounds"]
+script = ExtResource("17")

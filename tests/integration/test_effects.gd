@@ -81,3 +81,34 @@ func test_the_sword_lights_the_room_and_not_the_knight() -> void:
 	var light: OmniLight3D = bearer.get_node("SwordLight")
 	for mesh: MeshInstance3D in bearer.get_node("Body").find_children("*", "MeshInstance3D", true, false):
 		assert_eq(mesh.layers & light.light_cull_mask, 0)
+
+
+func test_a_special_ripples_the_picture_but_not_the_hud(id: StringName = use_parameters(SWORDS)) -> void:
+	var hud: CanvasLayer = autofree(load("res://game/hud/run_hud.tscn").instantiate())
+	var effect: SpecialEffect = _start(id)
+	assert_eq(_count(effect, "CanvasLayer"), 0)
+	effect.release(_beam_of(id))
+	var ripple: CanvasLayer = effect.find_children("*", "CanvasLayer", true, false)[0]
+	assert_lt(ripple.layer, hud.layer)
+	effect.queue_free()
+
+
+func test_a_special_leaves_a_mark_that_cools_down(id: StringName = use_parameters(SWORDS)) -> void:
+	var stage := Node3D.new()
+	add_child_autofree(stage)
+	var effect := SpecialEffect.create(id, _beam_of(id).beam, bearer)
+	stage.add_child(effect)
+	effect.release(_beam_of(id))
+	await wait_seconds(SpecialEffect.SECONDS + 0.15)
+	assert_eq(stage.get_child_count(), 1, "the mark outlives the show")
+	assert_true(stage.get_child(0) is GroundScar)
+	await wait_seconds(GroundScar.SECONDS)
+	assert_eq(stage.get_child_count(), 0)
+
+
+func test_an_explosion_ends_exactly_at_its_radius() -> void:
+	var blast := BlastEffect.create(2.0, Color.CYAN)
+	add_child(blast)
+	await wait_seconds(BlastEffect.SECONDS * 0.8)
+	assert_almost_eq(blast.get_aabb().size.x * blast.scale.x, 4.0, 0.1)
+	blast.queue_free()

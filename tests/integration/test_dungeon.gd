@@ -121,3 +121,23 @@ func test_candlelight_wavers_without_going_out() -> void:
 	assert_lt(least, most)
 	assert_between(least, 1.5, 2.5)
 	assert_between(most, 1.5, 2.5)
+
+
+func test_candles_give_off_pale_sparks_and_not_fire() -> void:
+	var candle := CandleLight.new()
+	add_child_autofree(candle)
+	var embers: CPUParticles3D = candle.get_child(0)
+	assert_true(embers.emitting)
+	assert_lt(embers.amount, 10)
+	assert_gt(embers.color.g, embers.color.r * 0.75)
+
+
+func test_light_falls_from_every_window_to_the_floor() -> void:
+	var decoration := _add("res://game/rooms/shell.tscn").get_node("Decoration")
+	for window: String in ["Great", "North", "South"]:
+		var pool: MeshInstance3D = decoration.get_node(window + "Pool")
+		var shaft: MeshInstance3D = decoration.get_node(window + "Shaft")
+		var spread := shaft.global_transform * shaft.get_aabb()
+		assert_almost_eq(spread.position.y, 0.0, 0.1, window)
+		assert_gt(spread.end.y, 2.5, window)
+		assert_true(spread.intersects((pool.global_transform * pool.get_aabb()).grow(0.1)), window)

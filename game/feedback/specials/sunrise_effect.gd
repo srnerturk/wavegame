@@ -32,6 +32,7 @@ func _show_release() -> void:
 	tween_parameter(tween, _sigil, &"fade", 0.0, 1.0, SECONDS)
 	tween.tween_property(light, "light_energy", 0.0, RISE_SECONDS)
 	add_child(LightDust.create_around(_beam.reach, GOLD))
+	_burst(DAWN)
 
 
 func _create_pillars() -> MultiMesh:
@@ -62,3 +63,6 @@ func _create_pillars() -> MultiMesh:
 			pillars.set_instance_custom_data(index, Color(ring * RING_DELAY, height, 0.0))
 			index += 1
 	return pillars
+
+func _light_color() -> Color:
+	return GOLD

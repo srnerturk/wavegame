@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://game/rooms/door.gd" id="1"]
 
@@ -21,6 +21,8 @@
 [ext_resource type="Shader" path="res://game/rooms/mist.gdshader" id="mist"]
 
 [ext_resource type="Shader" path="res://game/rooms/window_light.gdshader" id="window_light"]
+
+[ext_resource type="Shader" path="res://game/rooms/window_shaft.gdshader" id="window_shaft"]
 
 [sub_resource type="BoxShape3D" id="floor_shape"]
 size = Vector3(20, 0.2, 14)
@@ -57,6 +59,24 @@ shader_parameter/windows = 2.0
 [sub_resource type="PlaneMesh" id="small_pool"]
 material = SubResource("small_light")
 size = Vector2(2.1, 3.2)
+
+[sub_resource type="ShaderMaterial" id="great_moonlight"]
+render_priority = -1
+shader = ExtResource("window_shaft")
+shader_parameter/windows = 3.0
+
+[sub_resource type="PlaneMesh" id="great_shaft"]
+material = SubResource("great_moonlight")
+size = Vector2(3.4, 4.501)
+
+[sub_resource type="ShaderMaterial" id="small_moonlight"]
+render_priority = -1
+shader = ExtResource("window_shaft")
+shader_parameter/windows = 2.0
+
+[sub_resource type="PlaneMesh" id="small_shaft"]
+material = SubResource("small_moonlight")
+size = Vector2(2.1, 4.070)
 
 [node name="Shell" type="Node3D"]
 
@@ -198,6 +218,21 @@ mesh = SubResource("small_pool")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.9, 0.03, 4.5)
 cast_shadow = 0
 mesh = SubResource("small_pool")
+
+[node name="GreatShaft" type="MeshInstance3D" parent="Decoration"]
+transform = Transform3D(1, 0, 0, 0, 0.75532, -0.65535, 0, 0.65535, 0.75532, -4.5, 1.505, -5.2)
+cast_shadow = 0
+mesh = SubResource("great_shaft")
+
+[node name="NorthShaft" type="MeshInstance3D" parent="Decoration"]
+transform = Transform3D(0, 0.67572, 0.73715, 0, 0.73715, -0.67572, -1, 0, 0, -8.4, 1.405, -4.4)
+cast_shadow = 0
+mesh = SubResource("small_shaft")
+
+[node name="SouthShaft" type="MeshInstance3D" parent="Decoration"]
+transform = Transform3D(0, 0.67572, 0.73715, 0, 0.73715, -0.67572, -1, 0, 0, -8.4, 1.405, 4.5)
+cast_shadow = 0
+mesh = SubResource("small_shaft")
 
 [node name="Mist" type="MeshInstance3D" parent="Decoration"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

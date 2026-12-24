@@ -16,6 +16,15 @@ static func build(beam: Beam, direction: Vector2, sweep_sign: float) -> ArrayMes
 	return _build_band(360.0 * sweep_sign, INNER_RADIUS, beam.reach, direction)
 
 
+## How long the sweep and how deep the blade is, in metres.
+static func size_of(beam: Beam) -> Vector2:
+	if beam is LineBeam:
+		return Vector2(beam.reach, (beam as LineBeam).width / 2.0)
+	var degrees := (beam as ArcBeam).arc_degrees if beam is ArcBeam else 360.0
+	var inner := (beam as RingBeam).inner_reach if beam is RingBeam else INNER_RADIUS
+	return Vector2(deg_to_rad(degrees) * (inner + beam.reach) / 2.0, beam.reach - inner)
+
+
 static func _build_band(degrees: float, inner: float, outer: float, direction: Vector2) -> ArrayMesh:
 	var half := deg_to_rad(degrees) / 2.0
 	var surface := SurfaceTool.new()

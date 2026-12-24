@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## Subclasses decide how to attack.
 
 signal struck_prey
+## The blow is on its way, but can still be escaped.
+signal attack_started
 ## Something dangerous that now lives on its own, like an arrow.
 signal threat_released(threat: Threat)
 
@@ -66,6 +68,7 @@ func _physics_process(delta: float) -> void:
 
 func knock_back(direction: Vector2) -> void:
 	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
+	_body.flash()
 	# An attack goes on whatever hits it, so its body must not pretend otherwise.
 	if not _body.is_playing(ATTACK):
 		_body.play(HURT)
@@ -95,6 +98,11 @@ func give_up_body() -> Node3D:
 	_body.position = Vector3.ZERO
 	remove_child(_body)
 	return _body
+
+
+func _start_attack() -> void:
+	_body.play(ATTACK)
+	attack_started.emit()
 
 
 func _emerge(delta: float) -> void:

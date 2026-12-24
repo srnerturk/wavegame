@@ -27,7 +27,7 @@ func _act(delta: float) -> void:
 		_approach(delta)
 		if _offset_to_prey().length() <= TRIGGER_DISTANCE:
 			_is_lit = true
-			_body.play(ATTACK)
+			_start_attack()
 		return
 	_fuse_seconds += delta
 	_warning.show()
