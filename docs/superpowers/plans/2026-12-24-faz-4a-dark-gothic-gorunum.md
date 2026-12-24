@@ -1,6 +1,6 @@
 # Faz 4A Uygulama Planı: Dark Gothic Görünüm
 
-Durum: onaylandı, Görev 1 beğenildi; Görev 2-6 kodlandı, oyun sahibinin denemesini bekliyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: tamamlandı ve onaylandı (koşu süresi ve akıcılık sorusu yanıtsız, Faz 4B'de yeniden sorulacak) · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Kutu ve kapsüllerin yerini kendi ortaçağ modellerimizin alması; karanlık bir gotik
 zindanda ışık kılıcının parlaması.
