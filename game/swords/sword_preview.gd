@@ -1,46 +1,52 @@
 class_name SwordPreview
 extends SubViewportContainer
-## Shows a sword's own blade slowly turning, in a small world of its own.
+## Shows the real sword slowly turning, in a small world of its own.
 
+const HEIGHT := 170.0
 const TURN_SPEED := 1.2
-const VIEW_SIZE := 2.4
-const BLADE_COLOR := Color(0.6, 1.0, 1.0)
+## All swords are shown at the same scale, so the spear looks as long as it is.
+const VIEW_SIZE := 2.35
+const TILT_DEGREES := -68.0
+const AMBIENT := Color(0.55, 0.62, 0.95)
 
-var _blade_size: Vector3
-var _blade := MeshInstance3D.new()
+var _sword: Node3D
 
 
 static func create(sword: SwordResource) -> SwordPreview:
 	var preview := SwordPreview.new()
-	preview._blade_size = sword.blade_size
+	preview._sword = sword.model.instantiate()
 	return preview
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 130)
+	custom_minimum_size = Vector2(0, HEIGHT)
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var view := SubViewport.new()
 	view.own_world_3d = true
 	view.transparent_bg = true
+	view.msaa_3d = Viewport.MSAA_4X
 	add_child(view)
 	view.add_child(_create_camera())
-	view.add_child(_blade)
-	var box := BoxMesh.new()
-	box.size = _blade_size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = BLADE_COLOR
-	material.emission_enabled = true
-	material.emission = BLADE_COLOR * 0.4
-	box.material = material
-	_blade.mesh = box
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-50, 30, 0)
 	view.add_child(light)
+	var tilted := Node3D.new()
+	tilted.rotation_degrees.z = TILT_DEGREES
+	view.add_child(tilted)
+	tilted.add_child(_sword)
+	ToonLook.dress(_sword)
+	_sword.position.y = -_middle_height()
 
 
 func _process(delta: float) -> void:
-	_blade.rotate_x(TURN_SPEED * delta)
+	_sword.rotate_y(TURN_SPEED * delta)
+
+
+## Swords are held by the grip, but look best around their middle.
+func _middle_height() -> float:
+	var mesh: MeshInstance3D = _sword.find_children("*", "MeshInstance3D", true, false)[0]
+	return mesh.get_aabb().get_center().y
 
 
 func _create_camera() -> Camera3D:
@@ -49,4 +55,9 @@ func _create_camera() -> Camera3D:
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.size = VIEW_SIZE
 	camera.position.z = 4.0
+	var environment := Environment.new()
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = AMBIENT
+	environment.ambient_light_energy = 0.8
+	camera.environment = environment
 	return camera

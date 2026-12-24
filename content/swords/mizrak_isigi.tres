@@ -15,5 +15,4 @@ special_shape = 1
 special_reach = 24.0
 special_width = 3.0
 special_damage = 60
-blade_size = Vector3(2, 0.06, 0.1)
 model = ExtResource("2")

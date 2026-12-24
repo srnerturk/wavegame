@@ -2,8 +2,11 @@ class_name ItemCard
 extends Button
 ## One thing to pick: an item, a heart or a sword.
 
+const PICTURE_PATH := "res://content/icons/%s.png"
+
 @onready var _column: VBoxContainer = $Column
 @onready var _name: Label = %Name
+@onready var _picture: TextureRect = %Picture
 @onready var _effect: Label = %Effect
 @onready var _price: Label = %Price
 
@@ -14,6 +17,7 @@ static func name_key(item: Item) -> String:
 
 func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
 	var key := name_key(offer.item)
+	_picture_of(offer.item.id)
 	_show(key, key + "_EFFECT", "SHOP_SOLD" if offer.is_sold else str(offer.price), can_buy)
 
 
@@ -21,8 +25,10 @@ func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
 func show_reward(item: Item) -> void:
 	if item:
 		var key := name_key(item)
+		_picture_of(item.id)
 		_show(key, key + "_EFFECT", "REWARD_FREE", true)
 	else:
+		_picture_of(&"points")
 		_show("REWARD_POINTS", "REWARD_POINTS_EFFECT", str(Reward.CONSOLATION_POINTS), true)
 
 
@@ -31,11 +37,17 @@ func show_sword(sword: SwordResource) -> void:
 	_show(key, key + "_STYLE", key + "_SPECIAL", true)
 	var preview := SwordPreview.create(sword)
 	_column.add_child(preview)
-	_column.move_child(preview, _name.get_index() + 1)
+	_column.move_child(preview, _picture.get_index())
+	_picture.hide()
 
 
 func show_heart(can_buy: bool) -> void:
+	_picture_of(&"heart")
 	_show("HEART", "HEART_EFFECT", str(Shop.HEART_PRICE), can_buy)
+
+
+func _picture_of(id: StringName) -> void:
+	_picture.texture = load(PICTURE_PATH % id)
 
 
 func _show(title: String, effect: String, price: String, can_buy: bool) -> void:
