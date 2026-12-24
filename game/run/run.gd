@@ -137,8 +137,8 @@ func _ready() -> void:
 	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	_story.prepare(_progress, progress_store)
-	# Whoever tries out the boss in the game itself wants to see its scenes too.
-	_story.repeats = _is_boss_trial and get_tree().current_scene == self
+	# Whoever tries out a boss or a chapter in the game itself wants to see its scenes too.
+	_story.repeats = (_is_boss_trial or _is_chapter_trial) and get_tree().current_scene == self
 	if _sword:
 		_start_run()
 	else:
