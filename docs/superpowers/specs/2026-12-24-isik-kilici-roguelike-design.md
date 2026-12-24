@@ -1,0 +1,246 @@
+# Işık Kılıcı (çalışma adı): Oyun Tasarım Dokümanı
+
+Durum: onaylandı · Tarih: 2026-12-24 · Motor: Godot 4.6 · Platform: bilgisayar
+
+**[K]** oyun sahibinin kararıdır. **[Ö]** sohbette önerilen ve itiraz edilmeyen fikirdir.
+**[T]** bu dokümanda ilk kez yapılan tercihtir. Sayıların hepsi başlangıç değeridir,
+oynayarak ayarlanır.
+
+## 1. Niyet
+
+Oyuncu, izometrik bir zindanda üzerine koşan düşman kalabalığını kılıcından çıkan
+ışık hüzmesiyle biçer [K]. Oyunu ayıran şey vuruşların Final Fantasy tadında bir görsel
+şölen olmasıdır [K]. Görseller cartoon tarzındadır [K]. Oyun bir roguelike'tır: skorla
+eşya alınır, ölünce koşu biter, ama yeni kılıçlar ve eşyalar kalıcı olarak açılır [K].
+
+### Hedefler
+- Tek bir düşmanı kesmek bile keyif versin.
+- Bir koşu yaklaşık 10 dakika sürsün ve sıkmasın [K].
+- Zorluk ve düşman çeşitliliği koşu boyunca kolaydan zora artsın [K].
+- Eşya birleşimleri her koşunun görüntüsünü ve oynanışını değiştirsin [Ö].
+
+### İlk sürümde olmayanlar [T]
+Çok oyunculu, mobil, hikâye ve diyalog, birden fazla kat, kalıcı güçlenme, koşu ortasında
+kayıt, çevrimiçi skor tablosu, tamamen rastgele üretilen odalar.
+
+### Olursa başarısız sayılacağımız şeyler
+- Efektler yüzünden tuzağın, ateşin ya da düşman saldırısının görülememesi.
+- Eşyaların yalnızca yüzdelik artış gibi hissettirmesi.
+- Oyuncunun odalar arasında beklemesi ya da boş dolaşması.
+
+## 2. Üretim yaklaşımları
+
+| Yaklaşım | Artı | Eksi |
+|---|---|---|
+| **A) 3D + hazır cartoon modeller + özel efektler (seçilen) [K]** | Şölene en hızlı yol, ışık sahneyi gerçekten aydınlatır | Modeller başka oyunlarda görülebilir |
+| B) 3D + özgün modeller | Kendine ait görünüm | Eğlence kanıtlanmadan büyük emek |
+| C) 2D elle çizilmiş izometrik | En saf çizgi film görünümü | Her animasyon birçok yöne çizilir, ışık taklit edilir |
+
+A seçildi, çünkü emek oyunun iddiası olan vuruş hissine gider. Ana karakter ve boss daha
+sonra özgün modellerle değiştirilebilir. Modeller ortak palet ve ortak cartoon gölgelendirici
+ile birleştirilir. Aday paketler KayKit ve Quaternius'tur; kullanım lisansı indirme
+sırasında doğrulanır ve `CREDITS.md` dosyasına yazılır.
+
+## 3. Koşunun akışı
+
+```
+O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* → BOSS
+```
+
+- **Süre:** 8 oda x ~50 sn, 2 dükkân x ~30 sn, boss ~2 dk.
+- **Oda [Ö]:** Elle tasarlanır; sırası ve düşman dizilimi rastgele seçilir. Her odada 2-3
+  dalga vardır. Önceki dalganın %80'i ölünce ya da 20 sn geçince sonraki dalga gelir [T].
+  Oda, son düşman ölünce biter ve kapı açılır. İlk sürüm için 10 oda düzeni yapılır [T].
+- **Yıldızlı odalar [T]:** Oyuncu iki kapıdan birini seçer: normal oda ya da zor oda. Zor
+  odada düşman bütçesi %50 fazladır; ödülü üç eşyadan birini bedava seçmektir.
+- **Dükkân:** Koşuda henüz alınmamış, açılmış eşyalardan 4 tanesi ve can yenileme satılır.
+- **Ölüm:** Can bitince koşu biter. Skor, ulaşılan oda ve yeni açılan içerik gösterilir.
+  "Tekrar" düğmesi 3 saniye içinde yeni koşuyu başlatır.
+- **Zafer:** Boss ölünce bir üst zorluk seviyesi açılır (toplam 5 seviye). Her seviye düşman
+  bütçesini %15, düşman hızını %5 artırır [T].
+
+## 4. Oyuncu ve kontroller
+
+| Eylem | Klavye ve fare | Gamepad |
+|---|---|---|
+| Hareket | WASD | Sol çubuk |
+| Nişan | Fare | Sağ çubuk, boştaysa hareket yönü |
+| Kesme | Sol tık (basılı tutulabilir) | X / Kare |
+| Özel saldırı | Sağ tık | Y / Üçgen |
+| Atılma | Boşluk | A / Çarpı |
+
+- **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
+  Hasardan sonra 1 sn dokunulmazlık vardır.
+- **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 1 sn'dir.
+- **Özel saldırı [T]:** 25 öldürmede dolar. Zaman 0,8 sn boyunca %30 hıza iner ve kılıca
+  özgü büyük bir hüzme atılır. Bu sırada oyuncu hasar almaz.
+
+## 5. Hüzme, kılıçlar ve eşyalar
+
+Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kılıç hüzmenin
+şeklini, eşyalar ona ne olacağını belirler** [Ö].
+
+### Kılıçlar
+
+| Kılıç | Hüzme | Menzil | Hasar | Saniyedeki vuruş | Açılma |
+|---|---|---|---|---|---|
+| Şafak | 120° yay | 4 m | 10 | 2,5 | Baştan açık |
+| Mızrak Işığı | 1 m enli çizgi | 9 m | 14 | 1,8 | İlk kez boss'a ulaş |
+| Güneş Çekici | 360° patlama | 3,5 m | 24 | 1,0 | Tek koşuda 150 düşman öldür |
+
+Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
+yayda açı, çizgide en, patlamada yarıçaptır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
+Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
+
+### Eşyalar (15) [T]
+
+| # | Eşya | Etki | Fiyat | Açılma |
+|---|---|---|---|---|
+| 1 | Ayna Kırığı | Hüzme duvardan bir kez seker | 3.000 | Baştan |
+| 2 | Çatal Işık | Hüzmenin iki yanından yarım hasarlı kopya çıkar | 5.000 | Baştan |
+| 3 | Buz Özü | Vurulan düşman 2 sn %50 yavaşlar | 1.500 | Baştan |
+| 4 | Kor Tohumu | Ölen düşman patlar, 2 m çevreye 10 hasar verir | 3.000 | Baştan |
+| 5 | Uzun Ufuk | Hüzme menzili %30 artar | 1.500 | Baştan |
+| 6 | Rüzgâr Çizmesi | Atılma bekleme süresi 0,6 sn'ye iner | 1.500 | Baştan |
+| 7 | Işık İzi | Atılma, geçtiği yerde 8 hasarlık iz bırakır | 3.000 | Baştan |
+| 8 | Kalkan Mührü | Her odada ilk hasar engellenir | 5.000 | Baştan |
+| 9 | Zincir Kıvılcım | Vuruş en yakın 2 düşmana 5 hasarla sıçrar | 5.000 | x10 komboya ulaş |
+| 10 | Yankı | Serinin üçüncü vuruşu 0,3 sn sonra tekrarlanır | 5.000 | Boss'u yen |
+| 11 | Kara Delik | Özel saldırı önce düşmanları merkeze çeker | 5.000 | Tek özel saldırıyla 10 düşman kes |
+| 12 | Kırılgan Buz | Yavaşlamış düşman %50 fazla hasar alır | 3.000 | Buz Özü ile bir koşuda 50 düşman kes |
+| 13 | Açgözlü Işık | Kazanılan skor %25 artar, can 1 kalp azalır | 3.000 | Tek koşuda 50.000 skor yap |
+| 14 | Son Nefes | 1 kalp kaldığında hasar iki katına çıkar | 3.000 | Bir odayı 1 kalple bitir |
+| 15 | Tuzak Ustası | Tuzakların düşmanlara verdiği hasar 3 katına çıkar | 1.500 | Tuzaklarla 30 düşman öldür (toplam) |
+
+Şekil değiştiren iki eşyanın her hüzmedeki karşılığı:
+
+| Eşya | Yay | Çizgi | Patlama |
+|---|---|---|---|
+| Ayna Kırığı | Ortası menzil içinde duvara değerse, o noktadan yansıma yönüne aynı yay | Duvardan yansıyıp kalan menzili kadar gider | Menzildeki en yakın duvar noktasından odaya doğru 120° yay |
+| Çatal Işık | İki yanına 40°'lik ek yay (240° sınırına dahil değildir) | 20° sağa ve sola birer kopya | Dışına 1,5 m'lik ek halka |
+
+Yansıma ve kopyalar yarım hasar verir. Bir düşman aynı vuruştan yalnızca bir kez, en yüksek
+hasarla etkilenir.
+
+**Ne sayılır:** Kaynağı ne olursa olsun (hüzme, eşya, tuzak, patlama) her düşman ölümü skor,
+kombo ve özel saldırı dolumu kazandırır; düşmanı tuzağa çekmek bu yüzden değerlidir. Tek
+istisna: özel saldırının öldürdükleri özel saldırıyı doldurmaz. İsabet eşyalarını (3, 9)
+yalnızca hüzme, yansıması, kopyası ve yankısı tetikler; iz, patlama ve tuzak tetiklemez.
+
+Eşyalar birlikte çalışır ve etkileri şu sırayla uygulanır: şekil (1, 2, 5) → isabet
+(3, 9, 12, 14) → ölüm (4) → tekrar (10). Sıçrama, patlama ve yankı başka bir sıçrama,
+patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
+
+## 6. Skor, kombo ve ekonomi
+
+- **Skor:** Düşmanın taban puanı x kombo çarpanı. Kazanılan puan hem toplam skora hem cüzdana
+  yazılır; alışveriş yalnızca cüzdanı azaltır [Ö].
+- **Kombo [T]:** x1 ile başlar, her 5 öldürmede 1 artar, en fazla x10 olur. Hasar alınca x1'e
+  döner. 4 sn isabet yoksa bir kademe düşer. Bu sayaç dükkânda ve odalar arasında durur.
+- **Beklenen gelir:** Toplam 320 oda bütçesi yaklaşık 200 düşman eder; bütçe başına ~32 taban
+  puan ve ortalama x3 çarpanla odalardan ~30.000 skor gelir. İlk dükkâna ~6.000, ikinciye
+  ~17.000 yeni puanla varılır.
+- **Fiyatlar:** Eşya tablosundaki fiyatlar ilk dükkân içindir, ikinci dükkânda 1,5 katıdır.
+  Zor odaların bedava eşyalarıyla birlikte koşu başına 4-7 eşya hedeflenir.
+- Son dükkândan sonra kazanılan puan yalnızca toplam skora yarar. Boss puanı çarpanla artmaz.
+- **Can yenileme:** 1 kalp, 1.000 puan. Her dükkânda en fazla 2 kez alınır.
+- İkinci bir para birimi yoktur. İçerik yalnızca hedeflerle açılır [Ö].
+
+## 7. Düşmanlar ve engeller [T]
+
+| Düşman | Davranış | Can | Puan | Bütçe | İlk oda |
+|---|---|---|---|---|---|
+| Koşucu | Doğruca koşar, yakından vurur | 10 | 30 | 1 | 1 |
+| Sürü | Küçük ve hızlı, 5'li gelir | 5 | 15 | 0,5 | 1 |
+| Okçu | Uzak durur, 1 sn nişan alıp ok atar | 15 | 60 | 2 | 3 |
+| Patlayan | Yaklaşır, 1 sn yanıp sönerek patlar | 15 | 60 | 2 | 5 |
+| Kalkanlı | Önden hasar almaz; üçüncü vuruş kalkanı kırar | 40 | 100 | 3 | 6 |
+| Kor Büyücü | Oyuncunun altına 1,2 sn sonra yanan alan açar | 30 | 120 | 3 | 8 |
+
+Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Ekranda aynı anda en fazla 40 düşman bulunur;
+fazlası yer açıldıkça gelir.
+
+| Engel | Davranış | İlk oda |
+|---|---|---|
+| Diken zemini | 0,7 sn uyarı, 1 sn açık, 2 sn kapalı | 2 |
+| Alev püskürteci | 0,7 sn uyarı, 1,5 sn alev, 2 sn kapalı | 4 |
+| Dönen ateş çubuğu | Sürekli ve sabit hızda döner | 7 |
+
+Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyordu); böylece oyuncu onları silah gibi kullanabilir.
+İlk odadan sonra her oda tek bir yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,
+O3 Okçu, O4 alev, O5 Patlayan, O6 Kalkanlı, O7 ateş çubuğu, O8 Kor Büyücü. Oda düzeni, o ana
+kadar tanıtılmış engelleri içerenler arasından seçilir; engel tanıtan odada o engeli içeren
+düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si ateş çubukludur.
+
+**Boss: Kor Golemi, 900 can, 5.000 puan.**
+1. %100-60: Yumruk (uyarılı daire) ve düz hat boyunca koşu.
+2. %60-25: Koşucu çağırır, zeminde yanan şeritler açar.
+3. %25-0: Hızlanır, dönen ateş çubuklarını vücudundan çıkarır.
+
+## 8. Görsel şölen ve okunabilirlik
+
+Şölen kademelidir [Ö]:
+
+| An | Donma | Kamera | Görsel |
+|---|---|---|---|
+| Normal vuruş | 0,03 sn | Çok hafif sarsıntı | İnce hüzme, kıvılcım |
+| Üçüncü vuruş | 0,06 sn | Orta sarsıntı | Geniş hüzme, zeminde ışık izi |
+| Ölüm | yok | yok | Işık parçalarına dağılma, uçan skor |
+| Özel saldırı | 0,12 sn + yavaş çekim | Yakınlaşma | Ekran kararır, büyük hüzme, şok dalgası |
+
+- **Kombo hüzmeyi büyütür:** x1-2 camgöbeği, x3-5 mavi, x6-9 mor, x10 beyaz ve altın kenarlı.
+  Genişlik her renk
+  basamağında %10, en fazla %30 artar ve vuruş alanını da büyütür.
+- **Tehlike rengi ayrıdır:** Kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
+  kullanılır. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir.
+- **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
+  ölürse donma bir kez uygulanır.
+- **Rahatlık ayarları:** Sarsıntı ve parlama kapatılabilir ya da azaltılabilir.
+- **Kamera:** Sabit izometrik açı, ortografik, oyuncuyu yumuşak izler, dönmez.
+- **Performans hedefi:** 1080p'de, 40 düşmanla, geliştirme bilgisayarında 60 FPS.
+
+Oyun sırasında ekranda kalpler, kombo ve çarpan, skor, cüzdan, özel saldırı göstergesi ve oda
+numarası bulunur. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
+sonu ve açılacak hedeflerin listesi. Arayüz Türkçedir, metinler çeviri anahtarıyla tutulur [T].
+
+## 9. Teknik yapı
+
+Dil GDScript'tir [T]. Kurallar Godot sahnelerinden ayrıdır, bağımlılık yalnızca içeri doğrudur:
+
+```
+sahneler, efektler, ses, kayıt dosyası  →  bağdaştırıcılar  →  kullanım durumları  →  kurallar
+```
+
+| Katman | Klasör | Sorumluluk |
+|---|---|---|
+| Kurallar | `core/domain` | Kombo, skor ve cüzdan, can, hüzme tanımı, eşya etkileri, oda bütçesi, hedefler |
+| Kullanım durumları | `core/application` | Koşu başlat, vuruş uygula, oda bitir, eşya al, koşu bitir |
+| Bağdaştırıcılar | `adapters` | Kayıt, rastgelelik, içerik verisi okuma, sahne ile kurallar arasında çeviri |
+| Oyun | `game` | Sahneler, fizik, düşman hareketi, efekt, ses, arayüz |
+
+- `core` hiçbir `Node`, sahne, dosya ya da `Input` kullanmaz. Rastgelelik ve kayıt arayüz
+  üzerinden dışarıdan verilir; aynı tohum aynı koşuyu üretir.
+- **Vuruşun akışı:** Kılıç bir hüzme tanımı üretir → eşyalar tanımı değiştirir → sahne
+  düşmanların konumunu verir → kurallar kimin vurulduğunu, hasarı, ölümü ve skoru hesaplar → sonuç olayları
+  efektlere ve arayüze gider. Efektler hiçbir oyun kararı vermez.
+- Kılıç, eşya, düşman ve oda değerleri veri dosyalarında durur.
+- Kayıt `user://` altında sürüm numaralı tek JSON dosyasıdır: açılan içerik, hedef ilerlemesi,
+  en yüksek skor, zorluk seviyesi, ayarlar. Bozuk dosya yedeklenir, oyun temiz kayıtla açılır.
+- `core` test önce yazılarak, GUT 9.6.1 ile geliştirilir [K]. Görsel his otomatik test edilmez, oynanarak onaylanır.
+
+## 10. Fazlar
+
+| Faz | İçerik | Bitti sayılması için |
+|---|---|---|
+| 1. Vuruş hissi | Tek oda, Şafak, Koşucu, atılma, kombo, hüzme, donma, parçalanma, uçan skor; geçici görseller | Oyun sahibi 5 dakika oynayıp tek düşmanı kesmenin keyifli olduğunu onaylar |
+| 2. Koşu döngüsü | Dalgalar, can, ölüm, 3 oda düzeni, dükkân, 5 eşya (1, 2, 4, 5, 8), koşu sonu ekranı | Koşu baştan ölüme ya da son odaya oynanır ve yeniden başlar |
+| 3. Çeşitlilik | 3A: kalan 5 düşman, 3 engel, 10 oda, zor oda (O5), Buz Özü. 3B: 3 kılıç, özel saldırılar, kalan 9 eşya; içerik henüz kilitsiz, görseller geçici | Art arda iki koşu belirgin biçimde farklı hissettirir |
+| 4. Boss ve şölen | Boss, ikinci zor oda (O8), hedefler, kilit açma ve kayıt, hazır cartoon modeller, ortak gölgelendirici, nihai efektler | Koşu boss'la biter, tek ekran görüntüsü oyunu anlatır ve tehlikeler yine okunur |
+| 5. Cila | Ses, müzik, menüler, ayarlar, zorluk seviyeleri, denge, Windows ve macOS paketleri | Oyunu bilmeyen biri yardımsız bir koşu bitirir |
+
+Her faz oynanabilir bir sürümle biter. Faz 1 onaylanmadan Faz 2'ye geçilmez. Her fazın uygulama
+planı kendi başında ayrıca yazılır.
+
+## 11. Açık konular
+
+- **Yayın yeri ve oyunun adı:** Faz 5'ten önce kararlaştırılır, önceki fazları etkilemez.
