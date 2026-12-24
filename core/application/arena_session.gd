@@ -130,14 +130,14 @@ func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeR
 		var beams := swing.beams_covering(target.position, target.radius)
 		if beams.is_empty() or not _enemies.has(target.id):
 			continue
+		var enemy := _enemies[target.id]
 		var hit := _hit_with_beams(target, beams, swing.breaks_shields, power)
 		report.hits.append(hit)
 		if hit.died and _inventory.blast and swing.kind != Swing.Kind.ECHO:
-			report.blast_centers.append(target.position)
+			report.blasts.append(StrikeReport.Blast.new(target.position, _element_on(enemy)))
 	if _inventory.has(ItemCatalog.CHAIN_SPARK):
 		_chain(targets, report)
-	for center in report.blast_centers:
-		_explode(center, targets, report)
+	_explode_all(targets, report)
 	return report
 
 
@@ -152,6 +152,11 @@ func damage_enemies(
 	return report
 
 
+## Returns the enemies among these that caught fire.
+func ignite(ids: Array[int]) -> Array[int]:
+	return ids.filter(func(id: int) -> bool: return _enemies.has(id) and _catch_fire(_enemies[id]))
+
+
 ## Returns the enemies that froze or caught fire.
 func cast(
 	spell: Spell, origin: Vector2, direction: Vector2, targets: Array[Target]
@@ -162,6 +167,11 @@ func cast(
 		if is_reached and _enemies.has(target.id) and _enchant(_enemies[target.id], spell):
 			ids.append(target.id)
 	return ids
+
+
+## How long the ice still holds this enemy.
+func frozen_seconds_of(id: int) -> float:
+	return _enemies[id].frozen_seconds
 
 
 ## Lets every fire go on for this long.
@@ -176,8 +186,15 @@ func burn(delta: float, targets: Array[Target]) -> StrikeReport:
 		if enemy.burn.is_over:
 			enemy.burn = null
 		if not enemy.is_untouchable:
-			var damage := Burn.DAMAGE * (Burn.BOSS_FACTOR if enemy.kind.is_boss else 1)
-			report.hits.append(_hit(target.id, damage, StrikeReport.Source.BURN))
+			var damage := Burn.DAMAGE * enemy.kind.share_of(EnemyKind.Element.FIRE)
+			if enemy.kind.is_boss:
+				damage *= Burn.BOSS_FACTOR
+			var hit := _hit(target.id, damage, StrikeReport.Source.BURN)
+			report.hits.append(hit)
+			if hit.died and _inventory.blast:
+				report.blasts.append(
+					StrikeReport.Blast.new(target.position, EnemyKind.Element.FIRE))
+	_explode_all(targets, report)
 	return report
 
 
@@ -200,12 +217,34 @@ func tick(delta: float, is_combo_running: bool) -> void:
 func _enchant(enemy: Combatant, spell: Spell) -> bool:
 	match spell.id:
 		Spell.ICE_WAVE:
-			if enemy.kind.is_boss:
-				return false
-			enemy.frozen_seconds = Frost.SECONDS
+			return _freeze(enemy)
 		Spell.FLAME_WAVE:
+			if enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
+				return false
 			enemy.burn = Burn.new(true)
 	return true
+
+
+## Returns whether the ice took hold.
+func _freeze(enemy: Combatant) -> bool:
+	if enemy.kind.is_boss:
+		return false
+	enemy.frozen_seconds = Frost.SECONDS * enemy.kind.share_of(EnemyKind.Element.ICE)
+	return enemy.is_frozen
+
+
+## A fire that was passed on does not leap any further. Returns whether a new one began.
+func _catch_fire(enemy: Combatant) -> bool:
+	if enemy.burn or enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
+		return false
+	enemy.burn = Burn.new(false)
+	return true
+
+
+func _element_on(enemy: Combatant) -> EnemyKind.Element:
+	if enemy.is_frozen:
+		return EnemyKind.Element.ICE
+	return EnemyKind.Element.FIRE if enemy.burn else EnemyKind.Element.NONE
 
 
 func _spread_fire(from: Target, targets: Array[Target]) -> Array[int]:
@@ -214,8 +253,7 @@ func _spread_fire(from: Target, targets: Array[Target]) -> Array[int]:
 		var gap := from.position.distance_to(target.position) - from.radius - target.radius
 		if gap > Burn.LEAP_DISTANCE or not _enemies.has(target.id):
 			continue
-		if _enemies[target.id].burn == null:
-			_enemies[target.id].burn = Burn.new(false)
+		if _catch_fire(_enemies[target.id]):
 			caught.append(target.id)
 	return caught
 
@@ -237,8 +275,8 @@ func _hit_with_beams(
 	var hit := _hit(target.id, damage, StrikeReport.Source.BEAM)
 	hit.broke_shield = broke_shield
 	if _inventory.chill and not hit.died and not hit.blocked:
-		hit.slow_seconds = Chill.SECONDS
-		_enemies[target.id].slow_seconds = Chill.SECONDS
+		hit.slow_seconds = Chill.SECONDS * enemy.kind.share_of(EnemyKind.Element.ICE)
+		enemy.slow_seconds = hit.slow_seconds
 	return hit
 
 
@@ -262,15 +300,39 @@ func _chain(targets: Array[Target], report: StrikeReport) -> void:
 			struck[target.id] = target.position
 		elif not struck_ids.has(target.id) and _enemies.has(target.id):
 			others[target.id] = target.position
-	for link in Chain.leaps(struck, others):
+	var frozen := others.keys().filter(func(id: int) -> bool: return _enemies[id].is_frozen)
+	for link in Chain.leaps(struck, others, frozen):
 		report.chain_links.append(link)
 		report.hits.append(_hit(link.target_id, Chain.DAMAGE, StrikeReport.Source.CHAIN))
 
 
-func _explode(center: Vector2, targets: Array[Target], report: StrikeReport) -> void:
-	for target in _nearest_first(targets, center):
-		if _enemies.has(target.id) and _inventory.blast.covers(center, target.position, target.radius):
-			report.hits.append(_hit(target.id, DeathBlast.DAMAGE, StrikeReport.Source.BLAST))
+func _explode_all(targets: Array[Target], report: StrikeReport) -> void:
+	for blast in report.blasts:
+		_explode(blast, targets, report)
+	var is_alive := func(id: int) -> bool: return _enemies.has(id)
+	report.froze = report.froze.filter(is_alive)
+	report.caught_fire = report.caught_fire.filter(is_alive)
+
+
+func _explode(blast: StrikeReport.Blast, targets: Array[Target], report: StrikeReport) -> void:
+	for target in _nearest_first(targets, blast.center):
+		if not (
+			_enemies.has(target.id)
+			and _inventory.blast.covers(blast.center, target.position, target.radius)
+		):
+			continue
+		var hit := _hit(target.id, DeathBlast.DAMAGE, StrikeReport.Source.BLAST)
+		report.hits.append(hit)
+		if hit.died or hit.blocked:
+			continue
+		var enemy := _enemies[target.id]
+		match blast.element:
+			EnemyKind.Element.ICE:
+				if not target.id in report.froze and _freeze(enemy):
+					report.froze.append(target.id)
+			EnemyKind.Element.FIRE:
+				if _catch_fire(enemy):
+					report.caught_fire.append(target.id)
 
 
 func _nearest_first(targets: Array[Target], from: Vector2) -> Array[Target]:
@@ -300,7 +362,7 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	hit.shattered = enemy.is_frozen
 	if hit.died:
 		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
-		hit.gold = roundi(enemy.kind.points * _combo.gold_factor * _greed())
+		hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())
 		_enemies.erase(id)
 		_combo.register_kill()
 	else:

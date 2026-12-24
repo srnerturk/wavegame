@@ -1,6 +1,6 @@
 class_name UnlockNotice
 extends PanelContainer
-## Slides in with the picture of what has just been opened, and goes by itself.
+## Slides in with the picture of what the player has just got, and goes by itself.
 
 const SECONDS := 4.0
 const SLIDE_SECONDS := 0.35
@@ -8,12 +8,27 @@ const WIDTH := 480.0
 const PICTURE_SIZE := 96.0
 const FLARE := Color(2.2, 2.0, 1.6)
 
-var _goal: Goal
+var _title: String
+var _picture: StringName
+var _name: String
 
 
-static func create(goal: Goal) -> UnlockNotice:
+static func of_goal(goal: Goal) -> UnlockNotice:
+	return _create("UNLOCKED", goal.unlocks, ItemCard.key_of(goal.unlocks))
+
+
+## No item means gold.
+static func of_find(item: Item) -> UnlockNotice:
+	if item:
+		return _create("FOUND", item.id, ItemCard.name_key(item))
+	return _create("FOUND", &"points", "REWARD_POINTS")
+
+
+static func _create(title: String, picture: StringName, name_key: String) -> UnlockNotice:
 	var notice := UnlockNotice.new()
-	notice._goal = goal
+	notice._title = title
+	notice._picture = picture
+	notice._name = name_key
 	return notice
 
 
@@ -24,12 +39,12 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	add_child(row)
-	row.add_child(ItemCard.create_picture(_goal.unlocks, PICTURE_SIZE))
+	row.add_child(ItemCard.create_picture(_picture, PICTURE_SIZE))
 	var texts := VBoxContainer.new()
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(texts)
-	texts.add_child(_text("UNLOCKED", 28, &""))
-	texts.add_child(_text(ItemCard.key_of(_goal.unlocks), 42, &"CardName"))
+	texts.add_child(_text(_title, 28, &""))
+	texts.add_child(_text(_name, 42, &"CardName"))
 	_appear()
 
 

@@ -1,3 +1,4 @@
+@abstract
 class_name Threat
 extends Node3D
 ## Something an enemy left behind that can still hurt its prey.
@@ -5,6 +6,11 @@ extends Node3D
 signal struck_prey
 
 var prey: Node3D
+
+
+## Whether it harms the prey within this time, if the prey stays where it is. What burns already
+## does not count.
+@abstract func is_about_to_strike(seconds: float) -> bool
 
 
 func _distance_to_prey() -> float:

@@ -3,10 +3,22 @@ extends RefCounted
 ## What the rules know about one kind of enemy.
 
 const UNLIMITED := 1000
+## What the element it does not resist does to an enemy that resists the other one.
+const WEAKNESS := 2
+const ELITE_POINTS := 3
+const ELITE_GOLD := 4
+
+enum Element { NONE, ICE, FIRE }
 
 var id: StringName
 var health: int
 var points: int
+## Before the combo has its say.
+var gold: int
+## The kind whose body and behaviour it has. Its own, except for elites.
+var body: StringName
+## Leaves it cold, while the other element harms it all the more.
+var resists := Element.NONE
 ## Share of a room's budget taken by one of them.
 var cost := 1.0
 ## The room that introduces this kind.
@@ -17,12 +29,15 @@ var pack_size := 1
 var is_horde := false
 var has_shield := false
 var is_boss := false
+var is_elite := false
 
 
 func _init(p_id: StringName, p_health: int, p_points: int) -> void:
 	id = p_id
 	health = p_health
 	points = p_points
+	gold = p_points
+	body = p_id
 
 
 func as_horde(p_cost: float, p_pack_size: int) -> EnemyKind:
@@ -42,6 +57,30 @@ func as_special(p_cost: float, p_first_room: int, p_max_alive: int) -> EnemyKind
 func as_boss() -> EnemyKind:
 	is_boss = true
 	return self
+
+
+func resisting(element: Element) -> EnemyKind:
+	resists = element
+	return self
+
+
+## One of its kind that lives longer and pays far better. Only one is alive at a time.
+func to_elite(elite_id: StringName, elite_health: int, elite_cost: float) -> EnemyKind:
+	var elite := EnemyKind.new(elite_id, elite_health, points * ELITE_POINTS)
+	elite.gold = gold * ELITE_GOLD
+	elite.body = id
+	elite.has_shield = has_shield
+	elite.is_elite = true
+	elite.cost = elite_cost
+	elite.max_alive = 1
+	return elite
+
+
+## How much of an element's effect it feels: none, all, or twice as much.
+func share_of(element: Element) -> int:
+	if resists == Element.NONE:
+		return 1
+	return 0 if resists == element else WEAKNESS
 
 
 func with_shield() -> EnemyKind:

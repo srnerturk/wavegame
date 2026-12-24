@@ -15,6 +15,8 @@ enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED }
 const HEARTS := 5
 const SHOP_PRICE_FACTORS: Array[float] = [1.0, 1.5]
 const HARD_BUDGET_FACTOR := 1.5
+## The share of enemies a curse adds on top.
+const CURSE_BUDGET_SHARE := 0.5
 ## Low enough that traps alone do not empty a room.
 const HAZARD_DAMAGE := 5
 const BOMBER_DAMAGE := 10
@@ -60,6 +62,19 @@ var offers_hard_door: bool:
 			and _route.steps[_step_index + 1].has_hard_version
 		)
 
+## Whether a cursed chest waits in this room.
+var offers_chest: bool:
+	get:
+		return (
+			_state == State.DOOR_OPEN
+			and room_number in RunRoute.ROOMS_WITH_CHEST
+			and not _is_next_room_cursed
+		)
+
+var is_room_cursed: bool:
+	get:
+		return _is_room_cursed
+
 var total_score: int:
 	get:
 		return fight.total_score
@@ -86,6 +101,20 @@ var dash_cooldown_seconds: float:
 			return WIND_BOOTS_COOLDOWN_SECONDS
 		return Dash.DEFAULT_COOLDOWN_SECONDS
 
+## Whether the path of a dash sets enemies on fire.
+var is_trail_burning: bool:
+	get:
+		return (
+			has_light_trail
+			and spells.spell != null
+			and Reactions.exists(spells.spell.id, ItemCatalog.LIGHT_TRAIL)
+		)
+
+## Whether the next blow is a mighty one, earned by a dash at the last moment.
+var is_counter_ready: bool:
+	get:
+		return _counter.is_ready
+
 var spell_options: Array[Spell]:
 	get:
 		return Spell.all()
@@ -102,6 +131,7 @@ var reward: Reward
 
 var _sword: Sword
 var _charge := SpecialCharge.new()
+var _counter := CounterBlow.new()
 var _random: RandomSource
 ## Everything shops and rewards may offer.
 var _items: Array[Item]
@@ -110,6 +140,10 @@ var _step_index := -1
 var _room: RunRoute.Step
 var _room_budget: int
 var _is_room_hard := false
+var _is_next_room_cursed := false
+var _is_room_cursed := false
+## Until the first blow of a cursed room has landed.
+var _is_blow_cursed := false
 var _waves: WaveDirector
 var _state := State.FIGHTING
 var _did_win := false
@@ -132,6 +166,7 @@ func tick(delta: float) -> Array[StringName]:
 	var is_fighting := _state == State.FIGHTING
 	fight.tick(delta, is_fighting)
 	spells.tick(delta)
+	_counter.tick(delta)
 	if not is_fighting:
 		return []
 	return _waves.tick(delta, fight.count_alive())
@@ -145,6 +180,8 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 	var is_special := swing.kind == Swing.Kind.SPECIAL
 	var report := _settle(
 		fight.strike(swing, targets, _beam_power()), Cause.SPECIAL if is_special else Cause.SWORD)
+	if not report.hits.is_empty():
+		_counter.spend()
 	if not is_special:
 		_charge.add_kills(report.kill_count)
 	return report
@@ -193,8 +230,15 @@ func bomber_struck(enemy_ids: Array[int]) -> StrikeReport:
 func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
 	if not has_light_trail:
 		return StrikeReport.new()
-	return _settle_with_charge(
-		fight.damage_enemies(enemy_ids, TRAIL_DAMAGE, StrikeReport.Source.TRAIL))
+	var report := fight.damage_enemies(enemy_ids, TRAIL_DAMAGE, StrikeReport.Source.TRAIL)
+	if is_trail_burning:
+		report.caught_fire = fight.ignite(enemy_ids)
+	return _settle_with_charge(report)
+
+
+## A blow was escaped at the very last moment.
+func dodge_perfectly() -> void:
+	_counter.earn()
 
 
 ## An enemy that destroys itself is gone, but nobody is paid for it.
@@ -213,8 +257,9 @@ func call_guards() -> Array[StringName]:
 
 
 func player_was_hit(is_heavy: bool = false) -> Hearts.Outcome:
-	var outcome := hearts.take_hit(HEAVY_HIT_HEARTS if is_heavy else 1)
+	var outcome := hearts.take_hit(HEAVY_HIT_HEARTS if is_heavy or _is_blow_cursed else 1)
 	if outcome != Hearts.Outcome.BLOCKED:
+		_is_blow_cursed = false
 		fight.break_combo()
 	if outcome == Hearts.Outcome.DIED:
 		_state = State.ENDED
@@ -232,6 +277,20 @@ func enter_door(is_hard: bool = false) -> void:
 		return
 	_is_room_hard = is_hard and offers_hard_door
 	_advance()
+
+
+## Takes what the chest holds and curses the next room.
+## Returns null when it holds gold, because no item is left to give.
+func open_chest() -> Item:
+	if not offers_chest:
+		return null
+	_is_next_room_cursed = true
+	var found := ItemCatalog.pick_unowned(_items, inventory, 1, _random)
+	if found.is_empty():
+		wallet.earn(Reward.CONSOLATION_POINTS)
+		return null
+	inventory.add(found[0])
+	return found[0]
 
 
 func choose_reward(index: int) -> void:
@@ -265,7 +324,8 @@ func _settle_with_charge(report: StrikeReport, cause := Cause.OTHER) -> StrikeRe
 
 func _beam_power() -> float:
 	var is_last_breath := hearts.current == 1 and inventory.has(ItemCatalog.LAST_BREATH)
-	return LAST_BREATH_POWER if is_last_breath else 1.0
+	var power := LAST_BREATH_POWER if is_last_breath else 1.0
+	return power * CounterBlow.POWER if _counter.is_ready else power
 
 
 func _on_item_added(item: Item) -> void:
@@ -317,7 +377,13 @@ func _open_shop(step: RunRoute.Step) -> void:
 
 
 func _enter_room(step: RunRoute.Step) -> void:
-	_room_budget = roundi(step.budget * (HARD_BUDGET_FACTOR if _is_room_hard else 1.0))
+	_is_room_cursed = _is_next_room_cursed
+	_is_blow_cursed = _is_room_cursed
+	_is_next_room_cursed = false
+	var factor := HARD_BUDGET_FACTOR if _is_room_hard else 1.0
+	if _is_room_cursed:
+		factor += CURSE_BUDGET_SHARE
+	_room_budget = roundi(step.budget * factor)
 	_enter(step, WavePlanner.plan(_room_budget, step.wave_count, step.number, _random))
 
 

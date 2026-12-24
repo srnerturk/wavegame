@@ -11,6 +11,8 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.BOMBER: preload("res://game/enemies/bomber.tscn"),
 	EnemyCatalog.SHIELDBEARER: preload("res://game/enemies/shieldbearer.tscn"),
 	EnemyCatalog.EMBER_MAGE: preload("res://game/enemies/ember_mage.tscn"),
+	EnemyCatalog.FROSTLING: preload("res://game/enemies/frostling.tscn"),
+	EnemyCatalog.EMBERLING: preload("res://game/enemies/emberling.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 }
 const ATTEMPTS := 16
@@ -29,12 +31,15 @@ var _pack_members_left := 0
 
 
 func spawn(kinds: Array[StringName]) -> void:
-	for kind in kinds:
-		var enemy: Enemy = SCENES[kind].instantiate()
+	for id in kinds:
+		var kind := EnemyCatalog.find(id)
+		var enemy: Enemy = SCENES[kind.body].instantiate()
 		enemy.prey = prey
-		enemy.position = Ground.to_world(_pick_place(EnemyCatalog.find(kind)))
+		enemy.position = Ground.to_world(_pick_place(kind))
 		add_child(enemy)
-		spawned.emit(enemy, kind)
+		if kind.is_elite:
+			enemy.make_elite()
+		spawned.emit(enemy, id)
 
 
 func freeze_all() -> void:

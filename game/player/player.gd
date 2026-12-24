@@ -15,12 +15,20 @@ const INVULNERABLE_SECONDS := 1.0
 ## A click this long before the sword recovers still counts.
 const SLASH_BUFFER_SECONDS := 0.15
 const BLINK_SECONDS := 0.1
+const CHARGED_LIGHT := SpecialEffect.GOLD
+const CHARGED_ENERGY := 4.0
 ## The second render layer. The sword's own light leaves it out, or the armour would burn white.
 const KNIGHT_LAYER := 2
 
 var aim := Vector2.RIGHT
 ## True while a special attack plays out.
 var is_protected := false
+## The sword shines while a mighty blow waits in it.
+var is_charged := false:
+	set(value):
+		is_charged = value
+		_sword_light.light_color = CHARGED_LIGHT if value else _calm_light
+		_sword_light.light_energy = CHARGED_ENERGY if value else _calm_energy
 
 ## How far the dash has returned.
 var dash_ratio: float:
@@ -35,6 +43,9 @@ var _aims_with_mouse := true
 var _is_backhand_next := false
 
 @onready var _body: CharacterModel = $Body
+@onready var _sword_light: OmniLight3D = $SwordLight
+@onready var _calm_light := _sword_light.light_color
+@onready var _calm_energy := _sword_light.light_energy
 
 
 func _ready() -> void:

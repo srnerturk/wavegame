@@ -93,6 +93,10 @@ func _act(delta: float) -> void:
 			_close_in(delta)
 
 
+func _strikes_within(seconds: float) -> bool:
+	return _attack != null and _attack.strikes_within(seconds)
+
+
 func _continue_attack(delta: float) -> void:
 	if _attack.advance(delta):
 		_last_attack = _attack

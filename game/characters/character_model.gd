@@ -90,6 +90,17 @@ func pose_transform() -> Transform3D:
 	return _skeleton.global_transform
 
 
+## A golden edge all around, everything it carries included.
+func gild() -> void:
+	_set_on_meshes(&"gilded", 1.0)
+
+
+## How tall the model itself is, whatever it carries.
+func height() -> float:
+	var skin: MeshInstance3D = _skeleton.find_children("*", "MeshInstance3D", false, false)[0]
+	return skin.get_aabb().end.y
+
+
 ## Lights up as if struck, everything it carries included.
 func flash() -> void:
 	create_tween().tween_method(_set_flash, 1.0, 0.0, FLASH_SECONDS)
@@ -111,8 +122,12 @@ func drop(hand: String) -> void:
 
 
 func _set_flash(brightness: float) -> void:
+	_set_on_meshes(&"flash", brightness)
+
+
+func _set_on_meshes(parameter: StringName, value: float) -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mesh.set_instance_shader_parameter("flash", brightness)
+		mesh.set_instance_shader_parameter(parameter, value)
 
 
 ## idle and run are blended by speed; each action is then laid over the result.

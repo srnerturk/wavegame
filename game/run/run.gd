@@ -32,6 +32,7 @@ const REFLECTION_DELAY := 0.05
 const REFLECTION_FLASH_RADIUS := 0.8
 const DEFEAT_PAUSE_SECONDS := 0.6
 const STEEL_COLOR := Color(0.8, 0.9, 1.0)
+const CURSE_COLOR := Color(0.6, 0.3, 1.0)
 const SPARKS := 5
 const THREAT_GROUP := "threats"
 const ECHO_DELAY := 0.3
@@ -42,6 +43,8 @@ const SPECIAL_WINDUP_SECONDS := SpecialEffect.WINDUP_SECONDS
 const SPECIAL_SHAKE := 0.45
 const SPECIAL_FREEZE := 0.12
 const ICE_SHARDS := 20
+const DODGE_SECONDS := 0.5
+const DODGE_TIME_SCALE := 0.3
 const PULL_REACH := 8.0
 const PULL_NEAREST := 2.0
 ## In game time, which runs slow during a special attack.
@@ -169,6 +172,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_hud.show_run(_session, BeamEffect.rim_color(_session.fight.tier))
 	_hud.show_dash(_player.dash_ratio)
+	_player.is_charged = _session.is_counter_ready
 	_sounds.watch(_session)
 
 
@@ -197,6 +201,7 @@ func _enter_room() -> void:
 		_room.queue_free()
 	_room = LAYOUTS[_session.layout].instantiate()
 	_room.left.connect(_on_room_left)
+	_room.chest_opened.connect(_on_chest_opened)
 	_room.player_struck.connect(_hurt_player)
 	_room.enemies_struck.connect(_on_enemies_struck)
 	_are_doors_open = false
@@ -206,6 +211,16 @@ func _enter_room() -> void:
 	_player.set_dash_cooldown(_session.dash_cooldown_seconds)
 	_player.set_active(true)
 	_camera.snap()
+	if _session.is_room_cursed:
+		_hud.announce("CURSED_ROOM")
+
+
+func _on_chest_opened() -> void:
+	_hud.show_found(_session.open_chest())
+	_sounds.chest_opened()
+	_camera_shake.shake(FINISHER_SHAKE)
+	_add_effect(
+		BlastEffect.create(CursedChest.REACH, CURSE_COLOR), _room.chest_place() + Vector3.UP * BEAM_HEIGHT)
 
 
 func _on_room_left(through_hard_door: bool) -> void:
@@ -238,9 +253,10 @@ func _show_next_step() -> void:
 		RunSession.State.FIGHTING:
 			_enter_room()
 		RunSession.State.SHOPPING:
-			_shop_screen.open(_session.shop, _session.wallet, _session.offers_hard_door)
+			_shop_screen.open(
+				_session.shop, _session.wallet, _session.offers_hard_door, _session.spells.spell)
 		RunSession.State.REWARD:
-			_reward_screen.open(_session.reward)
+			_reward_screen.open(_session.reward, _session.spells.spell)
 		RunSession.State.LEARNING:
 			_spell_screen.open(_session.spell_options)
 		RunSession.State.ENDED:
@@ -332,6 +348,8 @@ func _lose() -> void:
 
 func _on_slash_requested() -> void:
 	var tier := _session.fight.tier
+	if _session.is_counter_ready:
+		tier = BeamEffect.CORE_COLORS.size() - 1
 	var swing := _session.fight.try_swing(Ground.to_plane(_player.global_position), _player.aim)
 	if swing == null:
 		return
@@ -407,17 +425,15 @@ func _on_spell_requested() -> void:
 	for id in cast.enemy_ids:
 		match cast.spell.id:
 			Spell.ICE_WAVE:
-				_enemies[id].freeze(Frost.SECONDS)
+				_enemies[id].freeze(_session.fight.frozen_seconds_of(id))
 			Spell.FLAME_WAVE:
 				_enemies[id].burn(Burn.SECONDS)
 
 
 func _burn_enemies(delta: float) -> void:
 	var report := _session.burn(delta, _targets())
-	for id in report.caught_fire:
-		_enemies[id].burn(Burn.SECONDS)
-	if not report.hits.is_empty():
-		_show_hits(report, _session.fight.tier)
+	if not (report.hits.is_empty() and report.caught_fire.is_empty()):
+		_show_strike(report, _session.fight.tier)
 
 
 func _pull_enemies(delta: float) -> void:
@@ -430,12 +446,29 @@ func _on_dash_started(direction: Vector2) -> void:
 	_struck_by_dash.clear()
 	_sounds.dash()
 	add_child(DashEffect.create(_player, direction))
+	if not _player.is_protected and _is_harm_close():
+		_reward_dodge()
+
+
+func _is_harm_close() -> bool:
+	var dangers: Array = _enemies.values() + get_tree().get_nodes_in_group(THREAT_GROUP)
+	return dangers.any(func(danger: Node3D) -> bool:
+		return danger.is_about_to_strike(CounterBlow.LAST_MOMENT_SECONDS))
+
+
+func _reward_dodge() -> void:
+	_session.dodge_perfectly()
+	_time.slow(DODGE_SECONDS, DODGE_TIME_SCALE)
+	add_child(ScreenRipple.create(_player.global_position))
+	_hud.announce("PERFECT_DODGE")
+	_sounds.perfect_dodge()
 
 
 func _on_player_dashed(from: Vector2, to: Vector2) -> void:
 	if not _session.has_light_trail or from.is_equal_approx(to):
 		return
-	_add_effect(TrailEffect.create(to - from), Ground.to_world((from + to) / 2.0, 0.04))
+	_add_effect(
+		TrailEffect.create(to - from, _session.is_trail_burning), Ground.to_world((from + to) / 2.0, 0.04))
 	var ids: Array[int] = []
 	for id in _find_enemies_within(to, TRAIL_REACH):
 		if not _struck_by_dash.has(id):
@@ -482,16 +515,20 @@ func _show_strike(report: StrikeReport, tier: int) -> void:
 		_add_effect(
 			LightningEffect.create(link.to - link.from), Ground.to_world(link.from, BEAM_HEIGHT)
 		)
-	for center in report.blast_centers:
+	for blast in report.blasts:
 		_add_effect(
-			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.BLAST_COLOR),
-			Ground.to_world(center, BEAM_HEIGHT)
+			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.ELEMENT_COLORS[blast.element]),
+			Ground.to_world(blast.center, BEAM_HEIGHT)
 		)
 	_show_hits(report, tier)
 
 
 func _show_hits(report: StrikeReport, tier: int) -> void:
 	_sounds.strike_spread(report)
+	for id in report.caught_fire:
+		_enemies[id].burn(Burn.SECONDS)
+	for id in report.froze:
+		_enemies[id].freeze(_session.fight.frozen_seconds_of(id))
 	for hit in report.hits:
 		_show_hit(hit, tier, report.is_finisher)
 	if _golem:
@@ -526,6 +563,8 @@ func _open_doors_if_cleared() -> void:
 	_are_doors_open = true
 	get_tree().call_group(THREAT_GROUP, "queue_free")
 	_room.open_doors(_session.offers_hard_door)
+	if _session.offers_chest:
+		_room.offer_chest()
 	_hud.announce("DOOR_OPEN")
 
 

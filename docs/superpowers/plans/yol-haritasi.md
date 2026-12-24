@@ -17,16 +17,17 @@ Kor Golemi, sesler ve müzik, gotik görünüm, altın ekonomisi, beklemeli atı
 
 Ayrıntı: `2026-12-24-faz-4b-boss-ve-kalici-cesitlilik.md`, Görev 2-5
 
-Kodlandı, oyun sahibinin denemesini bekliyor.
+Kodlandı, oyun sahibi beğendi.
 
 ## Aşama 2: Dövüşe çeşitlilik
-- [ ] Kusursuz kaçış
-- [ ] Seçkin düşmanlar
-- [ ] Buza ve ateşe dayanıklı düşmanlar; dayanıklılık modelden okunur
-- [ ] Element tepkimeleri: büyüler eşyalarla birleşir
-- [ ] Lanetli sandık: ödül verir, odayı zorlaştırır
+- [x] Kusursuz kaçış
+- [x] Seçkin düşmanlar
+- [x] Buza ve ateşe dayanıklı düşmanlar; dayanıklılık modelden okunur
+- [x] Element tepkimeleri: büyüler eşyalarla birleşir
+- [x] Lanetli sandık: ödül verir, odayı zorlaştırır
 
-Ayrıntı: `2026-12-24-faz-4c-denge-ve-buyuler.md`, Görev 3-4. Son iki madde orada yok, plan ister.
+Ayrıntı: `2026-12-24-faz-4c-denge-ve-buyuler.md`, Görev 3-4. Son iki maddenin kuralları
+tasarım belgesinde; oyun sahibinin denemesini bekliyor.
 
 ## Aşama 3: Menüler
 - [ ] Ana menü: Başla, Ayarlar, Nasıl Oynanır, Çıkış

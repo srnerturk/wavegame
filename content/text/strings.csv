@@ -86,3 +86,15 @@ RUN_BEST,En yüksek: %d
 RUN_NEW_BEST,Yeni rekor!
 RUN_GOALS,Sıradaki hedefler
 SHOP_LEAVE_HARD,Zor oda: bedava eşya
+PERFECT_DODGE,Kusursuz kaçış!
+CURSED,Lanetli
+CURSED_ROOM,Lanetli oda: ilk darbe 2 kalp götürür!
+CURSED_CHEST,"Lanetli sandık
+Bedava eşya, ama
+sonraki oda çok daha zor
+Açmak için yanında bekle"
+FOUND,Sandıktan çıktı
+ITEM_EMBER_SEED_WITH_ICE_WAVE,Kestiğin düşman patlar; donmuşsa çevresini de dondurur
+ITEM_CHAIN_SPARK_WITH_ICE_WAVE,"Vuruşun iki düşmana sıçrar, önce uzaktaki donmuşlara"
+ITEM_EMBER_SEED_WITH_FLAME_WAVE,Kestiğin düşman patlar; yanıyorsa çevresini de tutuşturur
+ITEM_LIGHT_TRAIL_WITH_FLAME_WAVE,Atılırken içinden geçtiğin düşmanlar tutuşur

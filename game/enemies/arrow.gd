@@ -26,6 +26,14 @@ func _physics_process(delta: float) -> void:
 		position += step
 
 
+func is_about_to_strike(seconds: float) -> bool:
+	var from := Ground.to_plane(global_position)
+	var place := Ground.to_plane(prey.global_position)
+	var nearest := Geometry2D.get_closest_point_to_segment(
+		place, from, from + direction * SPEED * seconds)
+	return nearest.distance_to(place) <= HIT_DISTANCE
+
+
 func _meets_wall(step: Vector3) -> bool:
 	var from := global_position + Vector3.UP * HEIGHT
 	var query := PhysicsRayQueryParameters3D.create(from, from + step, WALL_LAYER)

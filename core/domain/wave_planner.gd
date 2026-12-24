@@ -7,6 +7,9 @@ const SPECIAL_SHARE := 0.5
 const NEWCOMERS := 2
 ## One in this many picks brings a swarm instead of a runner.
 const SWARM_ODDS := 5
+const FIRST_ROOM_WITH_ELITES := 6
+## One in this many waves of a late room has an elite.
+const ELITE_ODDS := 3
 
 
 ## Each wave is an array of enemy kind ids in the order they come out.
@@ -45,7 +48,8 @@ class Wave:
 	## Returns the part of the budget that could not be spent.
 	func fill(budget: float) -> float:
 		_left = budget
-		_add_specials(budget * WavePlanner.SPECIAL_SHARE)
+		var allowance := budget * WavePlanner.SPECIAL_SHARE
+		_add_specials(allowance - _add_elite(allowance))
 		_add_horde()
 		return _left
 
@@ -59,6 +63,16 @@ class Wave:
 		for group in _groups:
 			kinds.append_array(group)
 		return kinds
+
+	## Returns what it cost.
+	func _add_elite(allowance: float) -> float:
+		if _room_number < WavePlanner.FIRST_ROOM_WITH_ELITES:
+			return 0.0
+		if _random.pick_index(WavePlanner.ELITE_ODDS) != 0:
+			return 0.0
+		var elites := EnemyCatalog.elites().filter(
+			func(kind: EnemyKind) -> bool: return kind.cost <= allowance)
+		return _add(elites[_random.pick_index(elites.size())])
 
 	func _add_specials(allowance: float) -> void:
 		var candidates := EnemyCatalog.specials_known_in(_room_number)

@@ -62,3 +62,26 @@ func test_a_sword_card_shows_the_real_sword(file: String = use_parameters(SWORDS
 	)
 	assert_has(shown, wanted.mesh)
 	await _assert_fits(card, file)
+
+
+func _pairs() -> Array:
+	var pairs := []
+	for spell_id in Reactions.PARTNERS:
+		for item_id in Reactions.PARTNERS[spell_id]:
+			pairs.append([spell_id, item_id])
+	return pairs
+
+
+func test_an_item_tells_how_it_reacts_with_the_spell(pair: Array = use_parameters(_pairs())) -> void:
+	var card := _add_card()
+	card.show_reward(ItemCatalog.find(pair[1]), Spell.find(pair[0]))
+	var text: String = card.get_node("%Effect").text
+	assert_ne(text, ItemCard.name_key(ItemCatalog.find(pair[1])) + "_EFFECT")
+	assert_ne(tr(text), text, "it is translated")
+	await _assert_fits(card, text)
+
+
+func test_an_item_that_does_not_react_reads_as_always() -> void:
+	var card := _add_card()
+	card.show_reward(ItemCatalog.find(ItemCatalog.ECHO), Spell.find(Spell.ICE_WAVE))
+	assert_eq(card.get_node("%Effect").text, "ITEM_ECHO_EFFECT")

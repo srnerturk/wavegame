@@ -10,6 +10,8 @@ const ROOMS_WITH_TWO_WAVES := 2
 const ROOMS_BEFORE_SHOPS: Array[int] = [3, 7]
 ## A spell is learned after this room.
 const ROOM_BEFORE_SPELL := 2
+## A cursed chest shows itself once these are cleared.
+const ROOMS_WITH_CHEST: Array[int] = [4, 6]
 const BOSS_LAYOUT := &"open_hall"
 const ROOMS_WITH_HARD_VERSION: Array[int] = [5, 8]
 

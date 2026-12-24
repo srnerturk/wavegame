@@ -42,7 +42,8 @@ func test_nobody_comes_before_their_first_room(
 func test_a_new_enemy_is_introduced_by_exactly_two(
 	params: Array = use_parameters([
 		[3, EnemyCatalog.ARCHER], [5, EnemyCatalog.BOMBER],
-		[6, EnemyCatalog.SHIELDBEARER], [8, EnemyCatalog.EMBER_MAGE],
+		[4, EnemyCatalog.FROSTLING], [6, EnemyCatalog.SHIELDBEARER], [7, EnemyCatalog.EMBERLING],
+		[8, EnemyCatalog.EMBER_MAGE],
 	])
 ) -> void:
 	assert_eq(_plan(params[0])[0].count(params[1]), 2)

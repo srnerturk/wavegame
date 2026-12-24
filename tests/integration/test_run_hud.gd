@@ -117,3 +117,18 @@ func test_what_a_goal_opens_is_shown_for_a_moment() -> void:
 	assert_eq((pictures[0] as TextureRect).texture, load("res://content/icons/hammer.png"))
 	await wait_seconds(UnlockNotice.SECONDS + 0.5)
 	assert_eq(hud.get_node("Unlocks").get_child_count(), 0)
+
+
+func test_a_cursed_room_is_called_so_the_whole_time() -> void:
+	var label: Label = hud.get_node("Room")
+	var plain := label.text
+	run._is_room_cursed = true
+	_show()
+	assert_ne(label.text, plain)
+	assert_string_contains(label.text, tr("CURSED"))
+
+
+func test_what_a_chest_held_is_shown(item: Item = use_parameters([ItemCatalog.find(ItemCatalog.ECHO), null])) -> void:
+	hud.show_found(item)
+	var picture: TextureRect = hud.get_node("Unlocks").find_children("*", "TextureRect", true, false)[0]
+	assert_eq(picture.texture, ItemCard.picture_of(item.id if item else &"points"))

@@ -3,12 +3,14 @@ extends Node3D
 ## A hand-made layout: walls, obstacles, hazards, doors and the paths enemies can walk.
 
 signal left(through_hard_door: bool)
+signal chest_opened
 signal player_struck
 signal enemies_struck(ids: Array[int])
 
 const WALL_LAYER := 1
 const FLOOR_LAYER := 8
 const AGENT_RADIUS := 0.5
+const CHEST_SCENE := preload("res://game/rooms/cursed_chest.tscn")
 
 var hazards: Array[Hazard]:
 	get:
@@ -19,6 +21,7 @@ var _hazards: Array[Hazard] = []
 @onready var _door: Door = $Shell/Door
 @onready var _hard_door: Door = $Shell/HardDoor
 @onready var _entrance: Marker3D = $Shell/Entrance
+@onready var _chest_place: Marker3D = $Shell/ChestPlace
 
 
 func _ready() -> void:
@@ -40,6 +43,16 @@ func open_doors(offers_hard_door: bool) -> void:
 
 func entrance() -> Vector3:
 	return _entrance.global_position
+
+
+func chest_place() -> Vector3:
+	return _chest_place.global_position
+
+
+func offer_chest() -> void:
+	var chest: CursedChest = CHEST_SCENE.instantiate()
+	chest.opened.connect(chest_opened.emit)
+	_chest_place.add_child(chest)
 
 
 func _adopt(hazard: Hazard) -> void:

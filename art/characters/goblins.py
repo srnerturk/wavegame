@@ -1,4 +1,5 @@
-"""Two goblins: a raider with a cleaver and a mad one with a powder keg on its back."""
+"""Four goblins: a raider with a cleaver, a mad one with a powder keg, one grown over with ice and
+one in a shell of cooling lava."""
 import os
 import sys
 
@@ -13,31 +14,31 @@ BUILD = Build(HIP, KNEE, ANKLE, 0.18, SHOULDER, ELBOW, WRIST, waist=0.56, chest=
 # --- shape -------------------------------------------------------------------------------------
 
 
-def body():
+def body(skin="goblin"):
     for s, k in SIDES.items():
         on(f"thigh.{s}")
-        tube("goblin", side(HIP, k), side(KNEE, k), 0.092, 0.066, 8)
+        tube(skin, side(HIP, k), side(KNEE, k), 0.092, 0.066, 8)
         on(f"shin.{s}")
-        tube("goblin", side(KNEE, k), side(ANKLE, k), 0.064, 0.05, 8)
+        tube(skin, side(KNEE, k), side(ANKLE, k), 0.064, 0.05, 8)
         for i in range(2):
             ring("rag", (0.148 * k, 0, 0.12 + 0.05 * i), 0.055, 0.02, (0.2 - 0.3 * i, 0, 0), n=8, sides=4)
         on(f"foot.{s}")
-        ball("goblin", (0.15 * k, -0.05, 0.045), (0.068, 0.12, 0.046), n=8)
+        ball(skin, (0.15 * k, -0.05, 0.045), (0.068, 0.12, 0.046), n=8)
         on(f"toe.{s}")
         for i in (-1, 0, 1):
             lathe("bone", [(0.016, 0), (0.0005, 0.05)], (0.15 * k + 0.036 * i, -0.15, 0.035), (PI / 2, 0, 0), n=4)
         on(f"upper_arm.{s}")
-        tube("goblin", side(SHOULDER, k), side(ELBOW, k), 0.07, 0.056, 8)
+        tube(skin, side(SHOULDER, k), side(ELBOW, k), 0.07, 0.056, 8)
         on(f"fore_arm.{s}")
-        tube("goblin", side(ELBOW, k), side(WRIST, k), 0.056, 0.048, 8)
+        tube(skin, side(ELBOW, k), side(WRIST, k), 0.056, 0.048, 8)
         way = Vector(side(WRIST, k)) - Vector(side(ELBOW, k))
         lathe("leather", [(0.066, 0.05), (0.06, 0.1), (0.07, 0.155)], side(ELBOW, k), way.to_track_quat("Z", "Y").to_euler(), n=8)
         on(f"hand.{s}")
-        ball("goblin", (0.35 * k, -0.09, 0.52), (0.056, 0.07, 0.06), n=8)
+        ball(skin, (0.35 * k, -0.09, 0.52), (0.056, 0.07, 0.06), n=8)
         for i in (-1, 0, 1):
             lathe("bone", [(0.013, 0), (0.0005, 0.055)], (0.35 * k + 0.034 * i, -0.14, 0.51), (PI / 2 + 0.3, 0, 0), n=4)
     on("hips")
-    lathe("goblin", [(0.15, 0.46), (0.18, 0.56), (0.17, 0.62)], scale=(1, 0.85, 1), n=10)
+    lathe(skin, [(0.15, 0.46), (0.18, 0.56), (0.17, 0.62)], scale=(1, 0.85, 1), n=10)
     for i in range(7):
         a = 2 * PI * i / 7 + 0.2
         plate("leather" if i % 2 else "dark_leather", [(-0.075, 0), (0.075, 0), (0.06, -0.13), (0, -0.19), (-0.06, -0.13)], 0.018, (0.175 * math.cos(a), 0.15 * math.sin(a), 0.575), (0.12, 0, a + PI / 2), 0)
@@ -46,25 +47,25 @@ def body():
     lathe("dark_leather", [(0.2, -0.028), (0.212, 0), (0.2, 0.028)], (0, 0, 0.575), scale=(1, 0.88, 1), n=12)
     on("chest")
     lathe("leather", [(0.205, 0.68), (0.218, 0.79), (0.18, 0.87), (0.1, 0.9)], scale=(1, 0.86, 1), n=12)
-    tube("goblin", (0, 0, 0.86), (0, -0.03, 0.97), 0.085, 0.08, 8)
+    tube(skin, (0, 0, 0.86), (0, -0.03, 0.97), 0.085, 0.08, 8)
 
 
-def head(ear_angle=0.0):
+def head(ear_angle=0.0, skin="goblin"):
     on("head")
-    ball("goblin", (0, -0.05, 1.06), (0.205, 0.19, 0.165), n=14)
-    ball("goblin", (0, -0.15, 0.99), (0.14, 0.12, 0.08), n=10)
-    lathe("goblin_pale", [(0.0005, 0), (0.032, 0.05), (0.045, 0.13)], (0, -0.39, 1.015), (-PI / 2 + 0.25, 0, 0), n=8)
+    ball(skin, (0, -0.05, 1.06), (0.205, 0.19, 0.165), n=14)
+    ball(skin, (0, -0.15, 0.99), (0.14, 0.12, 0.08), n=10)
+    lathe("goblin_pale" if skin == "goblin" else skin, [(0.0005, 0), (0.032, 0.05), (0.045, 0.13)], (0, -0.39, 1.015), (-PI / 2 + 0.25, 0, 0), n=8)
     box("black", (0, -0.252, 0.967), (0.17, 0.03, 0.02), bevel=0)
     for k in (-1, 1):
         def ear(u, v, k=k):
             wide = 0.092 * math.sin(PI * min(1, 0.18 + v * 0.82)) * (1 - v * 0.25)
             return k * (0.17 + 0.34 * v), 0.0 + 0.13 * v + 0.045 * math.cos((u - 0.5) * PI), 1.09 + (0.08 + ear_angle) * v + (u - 0.5) * 2 * wide
 
-        sheet("goblin", ear, 4, 6, 0.02)
+        sheet(skin, ear, 4, 6, 0.02)
         ball("black", (k * 0.08, -0.213, 1.09), (0.054, 0.03, 0.046), n=8)
         ball("eye_yellow", (k * 0.08, -0.226, 1.086), (0.04, 0.028, 0.034), n=8)
         ball("black", (k * 0.073, -0.251, 1.084), (0.011, 0.008, 0.024), n=6)
-        box("goblin", (k * 0.085, -0.236, 1.135), (0.12, 0.065, 0.038), (0, -k * 0.42, 0), 0.01)
+        box(skin, (k * 0.085, -0.236, 1.135), (0.12, 0.065, 0.038), (0, -k * 0.42, 0), 0.01)
         lathe("bone", [(0.018, 0), (0.0005, 0.07)], (k * 0.066, -0.25, 0.965), (0.15, k * 0.15, 0), n=5)
     ring("gold", (0.43, 0.09, 1.05), 0.03, 0.008, (0, PI / 2, 0.3), n=8, sides=4)
 
@@ -108,6 +109,77 @@ def powder_gear():
     tube("rag", (0, 0.43, 1.07), (0.03, 0.42, 1.2), 0.016, 0.014, 5)
     tube("rag", (0.03, 0.42, 1.2), (0.09, 0.38, 1.27), 0.014, 0.012, 5)
     ball("ember", (0.1, 0.37, 1.29), 0.045, n=8)
+
+
+def shard(colour, at, radius, tall, way):
+    """A crystal growing from a point in some direction."""
+    turn = Vector(way).to_track_quat("Z", "Y").to_euler()
+    lathe(colour, [(radius * 0.8, -tall * 0.1), (radius, tall * 0.35), (radius * 0.6, tall * 0.7), (0.0005, tall)], at, turn, n=6, sharp=5)
+
+
+def frost_gear():
+    """Ice has burst out of its back and shoulders, and hangs from its fist as a club."""
+    on("head")
+    for x, tall, r in ((0, 0.4, 0.075), (-0.1, 0.3, 0.06), (0.1, 0.3, 0.06), (-0.175, 0.2, 0.045), (0.175, 0.2, 0.045)):
+        shard("ice" if x == 0 else "ice_pale", (x, -0.03, 1.15), r, tall, (x * 2.2, 0.25, 1))
+    ring("ice", (0, -0.045, 1.14), 0.205, 0.024, n=12, sides=4)
+    on("chest")
+    for x, z, tall, r in ((0, 0.86, 0.46, 0.085), (-0.12, 0.8, 0.38, 0.07), (0.12, 0.8, 0.38, 0.07), (0, 0.72, 0.34, 0.07), (-0.1, 0.66, 0.24, 0.05), (0.1, 0.66, 0.24, 0.05)):
+        shard("ice" if x == 0 else "ice_pale", (x, 0.13, z), r, tall, (x * 3, 1, 0.75))
+    for s, k in SIDES.items():
+        on(f"upper_arm.{s}")
+        for out, tall in ((0.6, 0.24), (1.6, 0.18), (0.0, 0.17)):
+            shard("ice_pale" if out else "ice", (0.23 * k, 0.02 * out, 0.86), 0.05, tall, (k * out, 0.25, 1))
+        on(f"fore_arm.{s}")
+        shard("ice", (0.33 * k, 0.0, 0.6), 0.035, 0.15, (k, 0.4, 0.3))
+    on("hand.R")
+    tube("ice_pale", (-0.35, 0.05, 0.52), (-0.35, -0.2, 0.52), 0.026, 0.032, 6)
+    shard("ice", (-0.35, -0.16, 0.52), 0.075, 0.46, (0, -1, 0))
+    for x, z in ((-1, 0.3), (1, 0.3), (0, 1), (0.2, -1)):
+        shard("ice_pale", (-0.35, -0.28, 0.52), 0.034, 0.17, (x, -0.7, z))
+
+
+def ember_gear():
+    """Plates of black rock over glowing flesh. The light shows through every gap."""
+    on("spine")
+    lathe("ember", [(0.2, 0.56), (0.212, 0.66), (0.216, 0.73)], scale=(1, 0.87, 1), n=12)
+    on("chest")
+    lathe("ember", [(0.214, 0.68), (0.226, 0.79), (0.186, 0.87)], scale=(1, 0.87, 1), n=12)
+    for row, (z, r, n, tall) in enumerate(((0.62, 0.222, 7, 0.1), (0.735, 0.236, 7, 0.1), (0.84, 0.212, 6, 0.08))):
+        on("spine" if row == 0 else "chest")
+        for i in range(n):
+            a = 2 * PI * (i + 0.5 * (row % 2)) / n - PI / 2
+            wide = r * 2 * PI / n * 0.86
+            box("basalt" if (i + row) % 3 else "basalt_pale", (r * math.cos(a), r * 0.87 * math.sin(a), z), (wide, 0.055, tall), (0.12, 0, a + PI / 2), 0)
+    for s, k in SIDES.items():
+        on(f"upper_arm.{s}")
+        ball("ember", (0.235 * k, 0, 0.855), 0.098, n=8)
+        lathe("basalt", [(0.14, -0.05), (0.13, 0.03), (0.07, 0.09), (0.0005, 0.11)], (0.25 * k, 0, 0.87), (0, k * 0.55, 0), n=7, sharp=5)
+        shard("basalt_pale", (0.29 * k, 0, 0.93), 0.036, 0.16, (k, 0, 1.1))
+        on(f"fore_arm.{s}")
+        way = Vector(side(WRIST, k)) - Vector(side(ELBOW, k))
+        turn = way.to_track_quat("Z", "Y").to_euler()
+        ring("ember", Vector(side(ELBOW, k)) + way * 0.35, 0.068, 0.014, turn, n=8, sides=4)
+        lathe("basalt", [(0.082, 0.07), (0.076, 0.12), (0.088, 0.17)], side(ELBOW, k), turn, n=7, sharp=5)
+        on(f"shin.{s}")
+        lathe("basalt", [(0.085, 0.12), (0.09, 0.2), (0.075, 0.27)], (0.148 * k, -0.012, 0), n=7, sharp=5)
+        ring("ember", (0.148 * k, -0.012, 0.195), 0.09, 0.01, n=8, sides=4)
+    on("head")
+    lathe("ember", [(0.212, 1.12), (0.2, 1.19), (0.13, 1.25)], (0, -0.045, 0), n=10)
+    for i in range(6):
+        a = 2 * PI * i / 6
+        box("basalt" if i % 2 else "basalt_pale", (0.19 * math.cos(a), -0.045 + 0.18 * math.sin(a), 1.2), (0.17, 0.05, 0.13), (0.42, 0, a + PI / 2), 0.016)
+    box("basalt", (0, -0.045, 1.275), (0.2, 0.2, 0.05), (0, 0, 0.4), 0.02)
+    for k in (-1, 1):
+        # Two broad horns: nothing pointed upwards, unlike the crystals of its cold cousin.
+        tube("basalt_pale", (0.17 * k, -0.04, 1.2), (0.32 * k, -0.07, 1.25), 0.06, 0.045, 7)
+        tube("basalt_pale", (0.32 * k, -0.07, 1.25), (0.38 * k, -0.15, 1.37), 0.045, 0.006, 7)
+    on("hand.R")
+    tube("dark_steel", (-0.35, 0.05, 0.52), (-0.35, -0.36, 0.52), 0.022, 0.022, 6)
+    ball("ember", (-0.35, -0.42, 0.52), 0.095, n=8)
+    for i in range(6):
+        a = 2 * PI * i / 6
+        box("basalt", (-0.35 + 0.085 * math.cos(a), -0.42, 0.52 + 0.085 * math.sin(a)), (0.05, 0.19, 0.075), (0, -a, 0), 0)
 
 
 # --- movement ----------------------------------------------------------------------------------
@@ -197,11 +269,11 @@ class PowderGoblin(Raider):
             self.arm(s, heading(-k * 60, 0.35), heading(k * 25, 1.7), heading(k * 60, 0.9))
 
 
-def build(name, gear, moves, ear_angle):
+def build(name, gear, moves, ear_angle, skin="goblin"):
     start()
     rig = skeleton(BUILD)
-    body()
-    head(ear_angle)
+    body(skin)
+    head(ear_angle, skin)
     gear()
     poses = moves(rig, BUILD)
     rig.clip("idle", 80, poses.idle, loops=True, every=4)
@@ -213,3 +285,5 @@ def build(name, gear, moves, ear_angle):
 
 build("goblin", raider_gear, Raider, 0.0)
 build("powder_goblin", powder_gear, PowderGoblin, -0.1)
+build("frostling", frost_gear, Raider, 0.0, "goblin_frost")
+build("emberling", ember_gear, Raider, -0.05, "goblin_ash")

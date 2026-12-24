@@ -37,6 +37,11 @@ func cancel() -> void:
 	pass
 
 
+## Whether its blow lands within this time, if the prey stays where it is.
+func strikes_within(_time: float) -> bool:
+	return false
+
+
 ## Whether the prey stands where this attack makes sense.
 func _is_in_place() -> bool:
 	return true

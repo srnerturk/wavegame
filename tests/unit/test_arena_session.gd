@@ -160,7 +160,8 @@ func test_ember_seed_blasts_enemies_near_the_slain() -> void:
 	assert_eq(report.hits[1].enemy_id, 1)
 	assert_eq(report.hits[1].source, StrikeReport.Source.BLAST)
 	assert_true(report.hits[1].died)
-	assert_eq(report.blast_centers, [Vector2(4, 0)] as Array[Vector2])
+	assert_eq(report.blasts.size(), 1)
+	assert_eq(report.blasts[0].center, Vector2(4, 0))
 	assert_eq(session.total_score, 60)
 
 
@@ -184,7 +185,7 @@ func test_two_blasts_hurt_a_tough_enemy_twice() -> void:
 func test_without_ember_seed_nothing_explodes() -> void:
 	var report := _strike([_runner(0, Vector2(4, 0)), _runner(1, Vector2(6, 0))])
 	assert_eq(report.hits.size(), 1)
-	assert_eq(report.blast_centers.size(), 0)
+	assert_eq(report.blasts.size(), 0)
 
 
 func test_a_shield_blocks_the_beam_from_the_front() -> void:
@@ -241,7 +242,7 @@ func test_hazard_kills_score_but_do_not_explode() -> void:
 	assert_eq(report.hits.size(), 1)
 	assert_eq(report.hits[0].source, StrikeReport.Source.HAZARD)
 	assert_true(report.hits[0].died)
-	assert_eq(report.blast_centers.size(), 0)
+	assert_eq(report.blasts.size(), 0)
 	assert_eq(session.total_score, 30)
 
 
@@ -295,7 +296,7 @@ func test_an_echo_chains_but_does_not_explode() -> void:
 	_own_ember_seed()
 	var echo := _finisher().echoed()
 	var report := session.strike(echo, [_runner(0, Vector2(4, 0)), _runner(1, Vector2(5.5, 0))])
-	assert_eq(report.blast_centers.size(), 0)
+	assert_eq(report.blasts.size(), 0)
 	assert_eq(report.hits.size(), 2)
 
 
@@ -332,4 +333,4 @@ func test_every_item_together_still_ends() -> void:
 		inventory.add(item)
 	var report := session.strike(_finisher(), _crowd(30))
 	assert_eq(report.kill_count, 30)
-	assert_lte(report.blast_centers.size(), 30)
+	assert_lte(report.blasts.size(), 30)

@@ -37,6 +37,8 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_score.text = str(run.total_score)
 	_wallet.text = str(run.wallet.balance)
 	_room.text = "" if run.is_boss_fight else tr("ROOM_NUMBER") % [run.room_number, RunRoute.BUDGETS.size()]
+	if run.is_room_cursed and not run.is_boss_fight:
+		_room.text += " · " + tr("CURSED")
 	_boss.show_boss(run.fight.boss)
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
@@ -61,7 +63,12 @@ func announce(key: String) -> void:
 
 
 func show_unlocked(goal: Goal) -> void:
-	_unlocks.add_child(UnlockNotice.create(goal))
+	_unlocks.add_child(UnlockNotice.of_goal(goal))
+
+
+## What a chest held. No item means gold.
+func show_found(item: Item) -> void:
+	_unlocks.add_child(UnlockNotice.of_find(item))
 
 
 func announce_special(key: String) -> void:

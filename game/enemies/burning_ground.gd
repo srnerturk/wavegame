@@ -27,6 +27,14 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+func is_about_to_strike(seconds: float) -> bool:
+	return (
+		not _is_burning
+		and _seconds < warning_seconds and _seconds + seconds >= warning_seconds
+		and covers(Ground.to_plane(prey.global_position))
+	)
+
+
 ## Whether this place on the ground plane burns, or is about to.
 @abstract func covers(place: Vector2) -> bool
 

@@ -108,7 +108,7 @@ func test_the_dead_do_not_freeze() -> void:
 func test_items_are_heard_when_they_strike() -> void:
 	var report := _report(0, 1)
 	report.hits[0].source = StrikeReport.Source.TRAIL
-	report.blast_centers = [Vector2.ZERO, Vector2.ONE]
+	report.blasts = [StrikeReport.Blast.new(Vector2.ZERO), StrikeReport.Blast.new(Vector2.ONE)]
 	report.chain_links = [Chain.Link.new()]
 	assert_eq(StrikeSounds.aftermath(report), [&"light_trail", &"chain_spark", &"ember_seed_blast"])
 

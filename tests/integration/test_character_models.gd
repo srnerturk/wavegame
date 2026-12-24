@@ -18,6 +18,8 @@ const MODELS := [
 	["rat", 0.6, 1500, 0.0],
 	["skeleton", 1.65, 5000, 3.5],
 	["powder_goblin", 1.4, 5000, 3.6],
+	["frostling", 1.55, 5000, 4.0],
+	["emberling", 1.4, 5000, 4.0],
 	["orc", 1.75, 5000, 3.0],
 	["mage", 2.0, 5000, 0.0],
 	[GOLEM, 3.3, 9000, 2.5],
@@ -25,6 +27,7 @@ const MODELS := [
 ## Name, scene and the bone that lands the blow.
 const STRIKERS := [
 	["goblin", "runner", "hand.R"], ["rat", "swarmling", "head"], ["orc", "shieldbearer", "hand.R"],
+	["frostling", "frostling", "hand.R"], ["emberling", "emberling", "hand.R"],
 ]
 
 var _scene: Node3D

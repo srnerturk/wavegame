@@ -29,6 +29,8 @@ PALETTE = {
     "rust": ("metal", (0.24, 0.115, 0.07)),
     "goblin": ("matte", (0.13, 0.27, 0.065)),
     "goblin_pale": ("matte", (0.27, 0.40, 0.12)),
+    "goblin_frost": ("matte", (0.10, 0.20, 0.30)),
+    "goblin_ash": ("matte", (0.085, 0.07, 0.075)),
     "orc": ("matte", (0.16, 0.22, 0.17)),
     "orc_pale": ("matte", (0.27, 0.33, 0.24)),
     "bone": ("matte", (0.62, 0.55, 0.39)),

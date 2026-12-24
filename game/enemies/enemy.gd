@@ -18,6 +18,9 @@ const BLOCKED_SPEED_SHARE := 0.3
 const DETOUR_DEGREES := 70.0
 const CHILLED_TINT := Color(0.35, 0.75, 1.0, 0.55)
 const FROZEN_TINT := Color(0.45, 0.82, 1.0, 0.72)
+const ELITE_SIZE := 1.3
+## Between the head and the crown.
+const CROWN_GAP := 0.2
 const INSTANT_TURN := 0.0
 const ATTACK := &"attack"
 const HURT := &"hurt"
@@ -30,6 +33,8 @@ const HURT := &"hurt"
 var prey: Node3D
 var facing := Vector2.RIGHT
 
+## Of the body one sees. The body others bump into stays the same, or it could get stuck.
+var _size := 1.0
 var _emerging_seconds := 0.0
 var _slow_seconds := 0.0
 var _frozen_seconds := 0.0
@@ -111,6 +116,20 @@ func burn(seconds: float) -> void:
 	add_child(BurningFlames.create(seconds, body_radius))
 
 
+## Larger, gilded and crowned.
+func make_elite() -> void:
+	_size = ELITE_SIZE
+	_body.gild()
+	var crown := EliteCrown.new()
+	crown.position.y = _body.height() * ELITE_SIZE + CROWN_GAP
+	add_child(crown)
+
+
+## Whether its blow lands within this time, if the prey stays where it is.
+func is_about_to_strike(seconds: float) -> bool:
+	return _ice == null and _strikes_within(seconds)
+
+
 ## The shield is gone for good. Only bearers have one to lose.
 func lose_shield() -> void:
 	_body.drop(CharacterModel.LEFT_HAND)
@@ -124,6 +143,11 @@ func give_up_body() -> Node3D:
 	return _body
 
 
+## For enemies that strike with their own body. What others release tells for itself.
+func _strikes_within(_seconds: float) -> bool:
+	return false
+
+
 func _start_attack() -> void:
 	_body.play(ATTACK)
 	attack_started.emit()
@@ -131,7 +155,7 @@ func _start_attack() -> void:
 
 func _emerge(delta: float) -> void:
 	_emerging_seconds += delta
-	_body.scale = Vector3.ONE * clampf(_emerging_seconds / EMERGE_SECONDS, 0.01, 1.0)
+	_body.scale = Vector3.ONE * _size * clampf(_emerging_seconds / EMERGE_SECONDS, 0.01, 1.0)
 	_body.rotation.y = -facing.angle()
 	_portal.visible = _emerging_seconds < EMERGE_SECONDS
 

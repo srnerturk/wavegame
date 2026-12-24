@@ -96,7 +96,7 @@ func test_the_second_shop_is_pricier() -> void:
 func test_a_kill_brings_points_and_gold() -> void:
 	_slay()
 	assert_eq(run.total_score, 30)
-	assert_eq(run.wallet.balance, 30)
+	assert_eq(run.wallet.balance, 27)
 
 
 func test_the_combo_multiplies_gold_far_less_than_points() -> void:
@@ -107,13 +107,13 @@ func test_the_combo_multiplies_gold_far_less_than_points() -> void:
 	var gold := run.wallet.balance
 	_slay()
 	assert_eq(run.total_score - score, 300)
-	assert_eq(run.wallet.balance - gold, 60)
+	assert_eq(run.wallet.balance - gold, 51)
 
 
 func test_greedy_light_brings_more_gold_too() -> void:
 	run.inventory.add(ItemCatalog.find(ItemCatalog.GREEDY_LIGHT))
 	_slay()
-	assert_eq(run.wallet.balance, 38)
+	assert_eq(run.wallet.balance, 34)
 
 
 func test_shopping_does_not_lower_the_score() -> void:
@@ -408,5 +408,5 @@ func test_deaths_by_fire_pay_and_charge_the_special() -> void:
 	run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
 	for i in 300:
 		run.burn(1.0 / 60.0, [target])
-	assert_eq(run.wallet.balance, 30)
+	assert_eq(run.wallet.balance, 27)
 	assert_gt(run.special_ratio, 0.0)
