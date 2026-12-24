@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/hazards/falling_icicle.gd" id="1"]
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/falling_icicle.glb" id="icicle"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 1.0
+radius = 1.3
+
+[node name="FallingIcicle" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1")
+warning_seconds = 1.0
+open_seconds = 0.15
+closed_seconds = 2.2
+
+[node name="Zone" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("shape")
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+script = ExtResource("danger_mark")
+size = Vector2(2.6, 2.6)
+
+[node name="Icicle" parent="." instance=ExtResource("icicle")]
+script = ExtResource("scenery")

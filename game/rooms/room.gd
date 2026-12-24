@@ -38,9 +38,14 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Hazard:
 			_adopt(child)
-		elif child is RaisedGround:
-			rises.append(child.to_rise())
-	relief = Relief.new(rises)
+	for ground: RaisedGround in find_children("*", "RaisedGround", true, false):
+		rises.append(ground.to_rise())
+	var ice: Array[Rect2] = []
+	for sheet: IceSheet in find_children("*", "IceSheet", true, false):
+		ice.append(sheet.to_area())
+	relief = Relief.new(rises, ice)
+	for hazard in _hazards:
+		hazard.stand_at(relief.height_at(Ground.to_plane(hazard.global_position)))
 	_bake_paths()
 
 

@@ -25,10 +25,10 @@ func test_the_fight_takes_place_in_the_large_hall() -> void:
 	assert_eq(run._player.relief, run._room.relief)
 
 
-func test_the_boss_keeps_its_own_hall() -> void:
+func test_the_commander_waits_in_a_yard_of_his_own() -> void:
 	run._session.skip_to_boss()
 	run._enter_room()
-	assert_eq(run._room.size, Vector2(20, 14))
+	assert_eq(run._session.layout, &"commander_yard")
 	assert_true(run._player.relief.is_flat)
 
 
@@ -44,3 +44,16 @@ func test_a_slain_soldier_stands_as_a_statue_until_it_is_broken() -> void:
 	assert_true(run._enemies.has(900))
 	run._show_strike(run._session.fight.damage_enemies([900], 10), 0)
 	assert_false(run._enemies.has(900))
+
+
+func test_the_bell_wakes_a_statue_before_its_time() -> void:
+	run._spawner.spawn([EnemyCatalog.FROZEN_SOLDIER, EnemyCatalog.BELL_RINGER] as Array[StringName])
+	var ids := run._enemies.keys()
+	var soldier := run._enemies[ids[-2]]
+	var ringer: BellRinger = run._enemies[ids[-1]]
+	run._show_strike(run._session.fight.damage_enemies([ids[-2]], 10), 0)
+	assert_not_null(soldier._ice)
+	ringer.bell_rung.emit()
+	await wait_physics_frames(2)
+	assert_null(soldier._ice)
+	assert_eq(run._session.fight.frozen_seconds_of(ids[-2]), 0.0)

@@ -8,6 +8,10 @@ const FROZEN_RAMPARTS := &"frozen_ramparts"
 static var _chapters: Array[Chapter] = [_fading_cathedral(), _frozen_ramparts()]
 
 
+static func all() -> Array[Chapter]:
+	return _chapters
+
+
 static func first() -> Chapter:
 	return _chapters[0]
 
@@ -33,26 +37,37 @@ static func _fading_cathedral() -> Chapter:
 			LayoutCatalog.HazardKind.FLAMES: 4, LayoutCatalog.HazardKind.FIRE_BARS: 7,
 		})
 	chapter.short_rooms = 2
+	chapter.meeting_goal = GoalCatalog.BOSS_MET
+	chapter.victory_goal = GoalCatalog.BOSS_SLAIN
 	return chapter.ending_with(EnemyCatalog.EMBER_GOLEM, &"open_hall")
 
 
-## Its own rooms, boss and some of its enemies are still to come; until then it borrows from the cathedral.
 static func _frozen_ramparts() -> Chapter:
 	var chapter := Chapter.new(
 		FROZEN_RAMPARTS,
-		[42, 49, 56, 63, 74, 84, 91, 102],
-		[&"rampart_terrace"],
+		[40, 46, 53, 59, 70, 79, 86, 96],
+		[
+			&"rampart_terrace", &"grand_stairs", &"spiked_yard", &"frozen_yard", &"frozen_stairs",
+			&"icicle_walk", &"guarded_dais", &"last_watch",
+		],
 		{
-			EnemyCatalog.FROSTLING: 1, EnemyCatalog.ARCHER: 2, EnemyCatalog.SHIELDBEARER: 3,
-			EnemyCatalog.BOMBER: 4,
+			EnemyCatalog.FROSTLING: 1, EnemyCatalog.RAMPART_ARCHER: 2, EnemyCatalog.SHIELDBEARER: 3,
+			EnemyCatalog.BELL_RINGER: 4, EnemyCatalog.BOMBER: 5,
 		},
-		{LayoutCatalog.HazardKind.NONE: 1})
+		{
+			LayoutCatalog.HazardKind.NONE: 1, LayoutCatalog.HazardKind.SPIKES: 2,
+			LayoutCatalog.HazardKind.ICE: 3, LayoutCatalog.HazardKind.ICICLES: 5,
+		})
 	chapter.crowd = EnemyCatalog.FROZEN_SOLDIER
 	chapter.pack = EnemyCatalog.SNOW_WOLF
 	chapter.elites = [
-		EnemyCatalog.ELITE_SOLDIER, EnemyCatalog.ELITE_ARCHER, EnemyCatalog.ELITE_SHIELDBEARER
+		EnemyCatalog.ELITE_SOLDIER, EnemyCatalog.ELITE_RAMPART_ARCHER,
+		EnemyCatalog.ELITE_SHIELDBEARER,
 	]
 	chapter.special_share = 0.62
 	chapter.first_room_with_elites = 3
 	chapter.price_factor = 1.35
-	return chapter.ending_with(EnemyCatalog.EMBER_GOLEM, &"open_hall")
+	chapter.opened_by = GoalCatalog.BOSS_SLAIN
+	chapter.entry_goal = GoalCatalog.RAMPARTS_ENTERED
+	chapter.victory_goal = GoalCatalog.COMMANDER_SLAIN
+	return chapter.ending_with(EnemyCatalog.DAWNLESS_COMMANDER, &"commander_yard")

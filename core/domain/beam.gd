@@ -33,6 +33,11 @@ func _init(p_reach: float, p_damage: int, p_is_finisher: bool) -> void:
 ) -> bool
 
 
+## What it does to somebody it covers.
+func damage_to(_origin: Vector2, _target: Vector2, _target_radius: float) -> int:
+	return _damage
+
+
 ## Grows the way this shape grows: an arc opens, a line thickens, a burst spreads.
 @abstract func widened(factor: float) -> Beam
 

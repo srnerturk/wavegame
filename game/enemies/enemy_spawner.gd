@@ -15,7 +15,10 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.EMBERLING: preload("res://game/enemies/emberling.tscn"),
 	EnemyCatalog.FROZEN_SOLDIER: preload("res://game/enemies/frozen_soldier.tscn"),
 	EnemyCatalog.SNOW_WOLF: preload("res://game/enemies/snow_wolf.tscn"),
+	EnemyCatalog.RAMPART_ARCHER: preload("res://game/enemies/rampart_archer.tscn"),
+	EnemyCatalog.BELL_RINGER: preload("res://game/enemies/bell_ringer.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
+	EnemyCatalog.DAWNLESS_COMMANDER: preload("res://game/enemies/boss/dawnless_commander.tscn"),
 }
 const ATTEMPTS := 16
 ## Enemies appear this far inside the walls.
@@ -60,27 +63,35 @@ func freeze_all() -> void:
 func _pick_place(kind: EnemyKind) -> Vector2:
 	if kind.is_boss:
 		return BOSS_PLACE
+	if kind.holds_high_ground and not _relief.terraces().is_empty():
+		return _pick_far_point(_random_terrace_point)
 	if kind.pack_size == 1:
-		return _pick_edge_point()
+		return _pick_far_point(_random_edge_point)
 	if _pack_members_left == 0:
 		_pack_members_left = kind.pack_size
 		var room_for_all := _half_extents - Vector2.ONE * PACK_RADIUS
-		_pack_place = _pick_edge_point().clamp(-room_for_all, room_for_all)
+		_pack_place = _pick_far_point(_random_edge_point).clamp(-room_for_all, room_for_all)
 	_pack_members_left -= 1
 	return _pack_place + Vector2.from_angle(TAU * _pack_members_left / kind.pack_size) * PACK_RADIUS
 
 
 ## Settles for the farthest one when no place is far enough.
-func _pick_edge_point() -> Vector2:
+func _pick_far_point(pick: Callable) -> Vector2:
 	var prey_position := Ground.to_plane(prey.global_position)
-	var farthest := _random_edge_point()
+	var farthest: Vector2 = pick.call()
 	for attempt in ATTEMPTS:
 		if farthest.distance_to(prey_position) >= safe_distance:
 			break
-		var point := _random_edge_point()
+		var point: Vector2 = pick.call()
 		if point.distance_to(prey_position) > farthest.distance_to(prey_position):
 			farthest = point
 	return farthest
+
+
+func _random_terrace_point() -> Vector2:
+	var terraces := _relief.terraces()
+	var area := terraces[randi() % terraces.size()].grow(-WALL_DISTANCE)
+	return area.position + area.size * Vector2(randf(), randf())
 
 
 func _random_edge_point() -> Vector2:

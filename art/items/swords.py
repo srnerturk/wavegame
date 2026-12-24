@@ -1,4 +1,4 @@
-"""The three swords. Each points up from the middle of its grip."""
+"""The weapons of light. Each points up from the middle of its grip."""
 import os
 import sys
 
@@ -51,8 +51,71 @@ def hammer():
     lathe("steel", [(0.045, 0.99), (0.0005, 1.13)], n=8)
 
 
+def dagger():
+    """One of a pair: a short, broad leaf of light between two hooked quillons."""
+    lathe("dark_leather", [(0.022, -0.075), (0.028, 0.0), (0.022, 0.075)], n=8)
+    for z in (-0.045, 0.0, 0.045):
+        ring("gold", (0, 0, z), 0.026, 0.005, n=8, sides=4)
+    ring("gold", (0, 0, -0.115), 0.03, 0.013, (PI / 2, 0, 0), n=10, sides=5)
+    ball("sunlight", (0, 0, 0.1), (0.034, 0.04, 0.034), n=8)
+    for k in (-1, 1):
+        tube("gold", (0, 0, 0.095), (k * 0.095, 0, 0.105), 0.026, 0.018, 8)
+        tube("gold", (k * 0.095, 0, 0.105), (k * 0.125, 0, 0.165), 0.018, 0.005, 6)
+    blade("steel", [(0.04, 0.11), (0.034, 0.21), (0.001, 0.27)], 0.023)
+    blade("light", [(0.028, 0.11), (0.05, 0.24), (0.04, 0.42), (0.001, 0.58)], 0.014)
+
+
+# How the lash lies when nobody swings it: (sideways, height), in the plane of a blade's flat. A knight
+# on guard holds that plane upright, so the lash rises from his fist and then sags towards the floor.
+LASH = [(0.0, 0.16), (0.075, 0.36), (0.06, 0.57), (-0.08, 0.77), (-0.27, 0.93), (-0.43, 1.11), (-0.47, 1.31), (-0.42, 1.47), (-0.48, 1.6)]
+
+
+def through_points(points, share):
+    """A smooth way through (sideways, height) points."""
+    at = min(share, 0.9999) * (len(points) - 1)
+    i, s = int(at), at % 1
+    before, a, b, after = (Vector(points[min(len(points) - 1, max(0, j))]) for j in (i - 1, i, i + 1, i + 2))
+    x, z = 0.5 * (2 * a + (b - before) * s + (2 * before - 5 * a + 4 * b - after) * s**2 + (3 * a - before - 3 * b + after) * s**3)
+    return Vector((x, 0, z))
+
+
+def lash(spot, links, thick=0.036):
+    """Links of light along spot(share), and a bright barb at the end."""
+    for i in range(links):
+        thin = thick * (1 - 0.5 * i / links)
+        begin, end = spot(i / links), spot((i + 0.86) / links)
+        long = (end - begin).length
+        turn = (end - begin).to_track_quat("Z", "Y").to_euler()
+        lathe("light", [(thin * 0.35, 0), (thin, long * 0.3), (thin * 0.78, long * 0.75), (thin * 0.3, long)], begin, turn, n=6, sharp=20)
+        if i % 3 == 2:
+            ring("gold", end, thin * 0.6 + 0.004, 0.009, turn, n=7, sides=4)
+    tip = spot(1)
+    ahead = (tip - spot(1 - 0.3 / links)).normalized()
+    aside = Vector((ahead.z, 0, -ahead.x))
+    lathe("sunlight", [(0.012, -0.03), (0.034, 0.03), (0.0005, 0.17)], tip, ahead.to_track_quat("Z", "Y").to_euler(), n=4, sharp=5)
+    for k in (-1, 1):
+        tube("sunlight", tip + ahead * 0.035, tip + aside * 0.075 * k - ahead * 0.045, 0.016, 0.002, 5)
+
+
+def whip_grip():
+    grip(-0.13, 0.09)
+    lathe("gold", [(0.0005, -0.215), (0.036, -0.175), (0.026, -0.13)], n=8)
+    # A small thorned crown lets the lash go.
+    lathe("gold", [(0.03, 0.085), (0.05, 0.12), (0.034, 0.16)], n=8)
+    for i in range(4):
+        a = i * PI / 2
+        c, s = math.cos(a), math.sin(a)
+        tube("steel", (0.04 * c, 0.04 * s, 0.12), (0.085 * c, 0.085 * s, 0.185), 0.013, 0.002, 6)
+
+
+def whip():
+    """A lash of links of light that ends in a barb."""
+    whip_grip()
+    lash(lambda share: through_points(LASH, share), 18)
+
+
 if __name__ == "__main__":
-    for make in (dawn, spear, hammer):
+    for make in (dawn, spear, hammer, dagger, whip):
         start()
         make()
         finish("swords/" + make.__name__)

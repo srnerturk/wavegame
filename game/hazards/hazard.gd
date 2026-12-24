@@ -18,6 +18,13 @@ func shut_down() -> void:
 	calmed.emit()
 
 
+## On a terrace one sees it up there. Its zone stays on the plane, where all bodies meet.
+func stand_at(height: float) -> void:
+	for child in get_children():
+		if child is Node3D and not child is CollisionShape3D:
+			child.position.y += height
+
+
 @abstract func _show_harmless() -> void
 
 

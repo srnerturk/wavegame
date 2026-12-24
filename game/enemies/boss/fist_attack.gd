@@ -29,15 +29,15 @@ func strikes_within(time: float) -> bool:
 
 
 func _is_in_place() -> bool:
-	return _golem.offset_to_prey().length() <= FARTHEST_PREY
+	return _boss.offset_to_prey().length() <= FARTHEST_PREY
 
 
 func _begin() -> void:
 	_has_landed = false
-	_center = Ground.to_plane(_golem.global_position) + _golem.facing * AHEAD
+	_center = Ground.to_plane(_boss.global_position) + _boss.facing * AHEAD
 	_warning.global_position = Ground.to_world(_center, DangerMark.HEIGHT)
 	_warning.show()
-	_golem.perform(&"attack")
+	_boss.perform(&"attack")
 
 
 func _proceed(_delta: float) -> bool:
@@ -50,10 +50,10 @@ func _proceed(_delta: float) -> bool:
 func _land() -> void:
 	_has_landed = true
 	_warning.hide()
-	_golem.ground_shaken.emit(Ground.to_world(_center), RADIUS)
+	_boss.ground_shaken.emit(Ground.to_world(_center), RADIUS)
 	if _reaches_prey():
-		_golem.prey_crushed.emit()
+		_boss.prey_crushed.emit()
 
 
 func _reaches_prey() -> bool:
-	return Ground.to_plane(_golem.prey.global_position).distance_to(_center) <= RADIUS
+	return Ground.to_plane(_boss.prey.global_position).distance_to(_center) <= RADIUS

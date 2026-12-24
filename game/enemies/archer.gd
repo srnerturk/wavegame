@@ -7,6 +7,8 @@ const LOCKED_SECONDS := 0.3
 const RELOAD_SECONDS := 1.4
 const ARROW_SCENE := preload("res://game/enemies/arrow.tscn")
 
+@export var arrow_speed := Arrow.SPEED
+
 var _aim_seconds := 0.0
 var _reload_seconds := 0.0
 
@@ -44,5 +46,6 @@ func _shoot() -> void:
 	var arrow: Arrow = ARROW_SCENE.instantiate()
 	arrow.prey = prey
 	arrow.direction = facing
+	arrow.speed = arrow_speed
 	arrow.position = global_position
 	threat_released.emit(arrow)

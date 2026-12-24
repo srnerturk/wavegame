@@ -1,4 +1,5 @@
-"""The Frozen Ramparts: a snowed-in castle yard under the open sky, with a terrace before the keep.
+"""The Frozen Ramparts: snowed-in castle yards under the open sky. Three plans share one style: a
+terrace with stairs on both sides, one with a grand flight in the middle, and a level yard.
 The keep stands behind the fight, a battlement runs along the west, and two low walls on the near side."""
 import os
 import sys
@@ -9,11 +10,7 @@ from masonry import *  # noqa: E402,F403
 HALF_X, HALF_Y = 15.0, 10.0
 EDGE = 3.0  # where the terrace begins
 FOOT = -1.0  # where the stairs begin
-STAIRS_X = 11.0
-RISE = 1.6
 STEPS = 16
-KEEP = RISE + 4.6
-WEST_TOP = RISE + 1.5
 chance = random.Random(11)
 
 NORTH = Wall((0, HALF_Y, 0), (1, 0, 0), (0, -1, 0))
@@ -23,6 +20,15 @@ EAST = Wall((HALF_X + 0.5, 0, 0), (0, 1, 0), (1, 0, 0))
 SOUTH_INSIDE = Wall((0, -HALF_Y, 0), (1, 0, 0), (0, 1, 0))
 EAST_INSIDE = Wall((HALF_X, 0, 0), (0, 1, 0), (-1, 0, 0))
 FRONT = Wall((0, EDGE, 0), (1, 0, 0), (0, -1, 0))
+
+
+def lay_out(rise, stairs=()):
+    """How high the terrace lies, and from where to where each flight of stairs reaches."""
+    global RISE, STAIRS, FRONTS, KEEP, WEST_TOP
+    RISE, STAIRS = rise, stairs
+    KEEP, WEST_TOP = rise + 4.6, rise + 1.5
+    ends = [-HALF_X, *(x for flight in stairs for x in flight), HALF_X]
+    FRONTS = [(a, b) for a, b in zip(ends[::2], ends[1::2]) if b > a] if rise else []
 
 
 def between(stones, wall, u0, u1, h0, h1, d0, d1, tone=1.0, cut=0.03):
@@ -88,7 +94,8 @@ def pave(stones, low, high, top):
 
 def ground():
     box("black", (0, 0, -0.2), (2 * HALF_X + 1, 2 * HALF_Y + 1, 0.2), bevel=0)
-    box("black", (0, (EDGE + HALF_Y) / 2, RISE / 2 - 0.06), (2 * HALF_X - 0.1, HALF_Y - EDGE - 0.1, RISE - 0.08), bevel=0)
+    if RISE:
+        box("black", (0, (EDGE + HALF_Y) / 2, RISE / 2 - 0.06), (2 * HALF_X - 0.1, HALF_Y - EDGE - 0.1, RISE - 0.08), bevel=0)
     slabs = Stones("flagstone", 3)
     pave(slabs, (-HALF_X, -HALF_Y), (HALF_X, EDGE), 0)
     pave(slabs, (-HALF_X, EDGE), (HALF_X, HALF_Y), RISE)
@@ -96,19 +103,20 @@ def ground():
     steps = Stones("rampart_pale", 4)
     trodden = Stones("snow_worn", 8)
     deep = (EDGE - FOOT) / STEPS
-    for side in (-1, 1):
+    for left, right in STAIRS:
         for i in range(1, STEPS):
             y = FOOT + i * deep
-            ends = [0, chance.uniform(1.2, 2.8), HALF_X - STAIRS_X]
+            ends = [0, chance.uniform(1.2, 2.8), right - left]
+            if right - left > 5:
+                ends.insert(2, chance.uniform(4, 5.5))
             for a, b in zip(ends, ends[1:]):
-                low = side * (STAIRS_X + a), side * (STAIRS_X + b)
-                steps.block((min(low) + 0.008, y, -0.05), (max(low) - 0.008, y + deep, i * RISE / STEPS - 0.01), 0.7 + 0.4 * i / STEPS, 0.006)
+                steps.block((left + a + 0.008, y, -0.05), (left + b - 0.008, y + deep, i * RISE / STEPS - 0.01), 0.7 + 0.4 * i / STEPS, 0.006)
             # Snow stays where nobody treads: along both sides.
-            for near, far in ((0.15, chance.uniform(0.45, 0.95)), (chance.uniform(2.9, 3.4), 3.95)):
-                ends = side * (STAIRS_X + near), side * (STAIRS_X + far)
-                trodden.block((min(ends), y + 0.02, i * RISE / STEPS - 0.02), (max(ends), y + deep, i * RISE / STEPS + 0.004), 1.3, 0.01)
-    steps.build()
-    trodden.build()
+            for near, far in ((0.15, chance.uniform(0.45, 0.95)), (right - left - chance.uniform(0.6, 1.1), right - left - 0.05)):
+                trodden.block((left + near, y + 0.02, i * RISE / STEPS - 0.02), (left + far, y + deep, i * RISE / STEPS + 0.004), 1.3, 0.01)
+    if STAIRS:
+        steps.build()
+        trodden.build()
 
 
 def fade(_u, h):
@@ -210,9 +218,8 @@ def low_battlement(stones, trim, wall, inside, begin, end, foot):
     icicles(wall, begin, end, top, 0.06, 0.45, 0.45)
 
 
-def rail(trim, side):
+def rail(trim, x):
     """Runs beside the stairs, with posts at both ends."""
-    x = side * STAIRS_X
     n = 5
     for i in range(n):
         a, b = i / n, (i + 1) / n
@@ -278,29 +285,33 @@ def walls():
     trim = Stones("rampart_pale", 6)
     keep(stones, trim)
     west_wall(stones, trim)
-    FRONT.face(stones, -STAIRS_X, STAIRS_X, 0, RISE - 0.16, tone=lambda _u, h: 0.6 + 0.25 * h)
-    x = -STAIRS_X + 0.3
-    while x < STAIRS_X - 0.31:
-        wide = min(1.12, STAIRS_X - 0.3 - x)
-        trim.block((x + 0.01, EDGE - 0.12, RISE - 0.16), (x + wide - 0.01, EDGE + 0.3, RISE + 0.012), 1.3, 0.02)
-        x += wide
-    x = -STAIRS_X + 0.4
-    while x < STAIRS_X - 1:
-        wide = chance.uniform(0.8, 2.6)
-        snow_on(FRONT, x, min(x + wide, STAIRS_X - 0.4), RISE - 0.03, -0.16, 0.16, 0.08)
-        x += wide + chance.uniform(0.2, 1.1)
-    icicles(FRONT, -STAIRS_X + 0.4, STAIRS_X - 0.4, RISE - 0.13, 0.13, 0.7, 0.62)
+    for left, right in FRONTS:
+        FRONT.face(stones, left, right, 0, RISE - 0.16, tone=lambda _u, h: 0.6 + 0.25 * h)
+        x = left + 0.3
+        while x < right - 0.31:
+            wide = min(1.12, right - 0.3 - x)
+            trim.block((x + 0.01, EDGE - 0.12, RISE - 0.16), (x + wide - 0.01, EDGE + 0.3, RISE + 0.012), 1.3, 0.02)
+            x += wide
+        x = left + 0.4
+        while x < right - 1:
+            wide = chance.uniform(0.8, 2.6)
+            snow_on(FRONT, x, min(x + wide, right - 0.4), RISE - 0.03, -0.16, 0.16, 0.08)
+            x += wide + chance.uniform(0.2, 1.1)
+        icicles(FRONT, left + 0.4, right - 0.4, RISE - 0.13, 0.13, 0.7, 0.62)
 
     low_battlement(stones, trim, SOUTH, SOUTH_INSIDE, -HALF_X - 0.5, HALF_X + 0.5, 0)
-    low_battlement(stones, trim, EAST, EAST_INSIDE, -HALF_Y, FOOT, 0)
+    climbs_east = any(right == HALF_X for _left, right in STAIRS)
+    low_battlement(stones, trim, EAST, EAST_INSIDE, -HALF_Y, FOOT if climbs_east else EDGE, 0)
     low_battlement(stones, trim, EAST, EAST_INSIDE, EDGE, HALF_Y, RISE)
-    for i in range(4):
+    for i in range(4 if climbs_east else 0):
         foot = RISE * (i + 0.5) / 4
         EAST.face(stones, FOOT + i, FOOT + i + 1, -1.8, foot + 0.5, course=0.4, tone=lambda _u, h: max(0.02, min(1.0, 0.75 + h * 0.5)))
         between(trim, EAST, FOOT + i, FOOT + i + 1, foot + 0.4, foot + 0.6, -0.5, 0.05, 1.15)
         snow_on(EAST, FOOT + i, FOOT + i + 1, foot + 0.6, -0.5, 0.08, 0.1)
-    for side in (-1, 1):
-        rail(trim, side)
+    for flight in STAIRS:
+        for x in flight:
+            if abs(x) < HALF_X:
+                rail(trim, x)
     stones.build()
     trim.build()
     tower(-HALF_X - 0.35, HALF_Y + 0.35, 1.25, 0, KEEP + 0.9, [(-PI / 4, RISE + 3.0)])
@@ -308,7 +319,7 @@ def walls():
     tower(-HALF_X - 0.45, -HALF_Y - 0.45, 1.1, -1.8, WEST_TOP - 0.2, [(-PI / 4, 1.2)])
 
     # Drifts lean on the walls, where nobody walks.
-    for wall, begin, end, base in ((NORTH, -14.5, -3.6, RISE), (NORTH, 3.6, 14.5, RISE), (WEST, -9.7, FOOT - 0.4, 0), (WEST, EDGE + 0.5, 9.5, RISE), (FRONT, -10.5, 10.5, 0)):
+    for wall, begin, end, base in ((NORTH, -14.5, -3.6, RISE), (NORTH, 3.6, 14.5, RISE), (WEST, -9.7, FOOT - 0.4, 0), (WEST, EDGE + 0.5, 9.5, RISE), *((FRONT, a + 0.5, b - 0.5, 0) for a, b in FRONTS)):
         u = begin
         while u < end:
             wide = chance.uniform(0.7, 1.9)
@@ -347,8 +358,63 @@ def frozen_guard():
         lathe("icicle", [(0.12, 0.2), (0.1, 0.2 + size * 0.6), (0.0005, 0.2 + size)], (0.6 * math.cos(a), 0.6 * math.sin(a), 0), (0.16 * math.sin(a), -0.16 * math.cos(a), 0), n=5)
 
 
+DAIS = (7.0, 5.0, 1.2)
+DAIS_STAIRS = 3.0  # as long as they are wide
+
+
+def dais():
+    """A stone platform in the middle of a yard, with stairs in the west and in the east."""
+    wide, deep, high = DAIS
+    half_x, half_y = wide / 2, deep / 2
+    box("black", (0, 0, high / 2 - 0.05), (wide - 0.1, deep - 0.1, high - 0.08), bevel=0)
+    slabs, stones, trim, trodden = Stones("flagstone", 31), Stones("rampart", 32), Stones("rampart_pale", 33), Stones("snow_worn", 34)
+    pave(slabs, (-half_x + 0.05, -half_y + 0.05), (half_x - 0.05, half_y - 0.05), high)
+    sides = (
+        Wall((0, -half_y, 0), (1, 0, 0), (0, -1, 0)), Wall((0, half_y, 0), (1, 0, 0), (0, 1, 0)),
+        Wall((half_x, 0, 0), (0, 1, 0), (1, 0, 0)), Wall((-half_x, 0, 0), (0, 1, 0), (-1, 0, 0)),
+    )
+    for i, wall in enumerate(sides):
+        half = half_x if i < 2 else half_y
+        for a, b in ((-half, half),) if i < 2 else ((-half, -DAIS_STAIRS / 2), (DAIS_STAIRS / 2, half)):
+            wall.face(stones, a, b, 0, high - 0.14, depth=0.04, tone=lambda _u, h: 0.75 + 0.25 * h)
+            between(trim, wall, a, b, high - 0.14, high + 0.012, -0.22, 0.08, 1.25)
+            snow_on(wall, a + 0.1, b - 0.1, high - 0.02, -0.14, 0.12, 0.06)
+            icicles(wall, a + 0.1, b - 0.1, high - 0.12, 0.09, 0.5, 0.6)
+    steps, length = 12, DAIS_STAIRS / 12
+    for k in (-1, 1):
+        for i in range(1, steps):
+            xs = sorted((k * (half_x + DAIS_STAIRS - i * length), k * (half_x + DAIS_STAIRS - (i + 1) * length)))
+            top = i * high / steps
+            trim.block((xs[0], -DAIS_STAIRS / 2, -0.05), (xs[1], DAIS_STAIRS / 2, top - 0.01), 0.75 + 0.35 * i / steps, 0.006)
+            for y0, y1 in ((-1.42, -chance.uniform(0.95, 1.15)), (chance.uniform(0.95, 1.15), 1.42)):
+                trodden.block((xs[0] + 0.01, y0, top - 0.02), (xs[1] - 0.01, y1, top + 0.004), 1.3, 0.01)
+        for y in (-1, 1):
+            for x, foot in ((half_x, high), (half_x + DAIS_STAIRS, 0)):
+                at = Vector((k * x, y * (DAIS_STAIRS / 2 + 0.05), foot))
+                trim.block((at.x - 0.2, at.y - 0.2, foot - 0.3), (at.x + 0.2, at.y + 0.2, foot + 0.5), 1.1, 0.03)
+                pile(at.x, at.y, foot + 0.49, 0.24, 0.24, 0.14)
+    for part in (slabs, stones, trim, trodden):
+        part.build()
+
+
+def falling_icicle():
+    """Its longest point ends at the ground."""
+    for x, y, r, foot, tall in ((0, 0, 0.17, 0, 1.7), (0.17, 0.05, 0.1, 0.55, 1.1), (-0.14, 0.1, 0.11, 0.4, 1.2), (0.0, -0.16, 0.08, 0.8, 0.85)):
+        lathe("ice", [(0.0005, 0), (r * 0.55, tall * 0.45), (r, tall * 0.92), (r * 0.7, tall)], (x, y, foot), n=6, sharp=5)
+    ball("snow", (0, 0, 1.7), (0.26, 0.24, 0.1), n=8)
+
+
+PLANS = {"ramparts": (1.6, ((-15, -11), (11, 15))), "stairs": (1.6, ((-4, 4),)), "yard": (0,)}
+
 if __name__ == "__main__":
-    for path, build in (("ramparts_ground", ground), ("ramparts_walls", walls), ("frozen_guard", frozen_guard)):
+    for name, plan in PLANS.items():
+        lay_out(*plan)
+        for part, build in (("ground", ground), ("walls", walls)):
+            chance.seed(11)
+            start()
+            build()
+            finish(f"dungeon/{name}_{part}")
+    for path, build in (("frozen_guard", frozen_guard), ("dais", dais), ("falling_icicle", falling_icicle)):
         start()
         build()
         finish("dungeon/" + path)

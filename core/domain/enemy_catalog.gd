@@ -15,8 +15,12 @@ const ELITE_ARCHER := &"elite_archer"
 const ELITE_SHIELDBEARER := &"elite_shieldbearer"
 const FROZEN_SOLDIER := &"frozen_soldier"
 const SNOW_WOLF := &"snow_wolf"
+const RAMPART_ARCHER := &"rampart_archer"
+const BELL_RINGER := &"bell_ringer"
+const ELITE_RAMPART_ARCHER := &"elite_rampart_archer"
 const ELITE_SOLDIER := &"elite_soldier"
 const EMBER_GOLEM := &"ember_golem"
+const DAWNLESS_COMMANDER := &"dawnless_commander"
 
 static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(RUNNER, 10, 30).as_horde(1.0, 1),
@@ -29,7 +33,10 @@ static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(EMBERLING, 20, 60).as_special(2.0, 4).resisting(EnemyKind.Element.FIRE),
 	EnemyKind.new(FROZEN_SOLDIER, 10, 45).as_horde(1.5, 1).rising_again(),
 	EnemyKind.new(SNOW_WOLF, 10, 25).as_horde(1.0, 3),
+	EnemyKind.new(RAMPART_ARCHER, 15, 70).as_special(2.5, 3).on_high_ground(),
+	EnemyKind.new(BELL_RINGER, 25, 120).as_special(3.0, 1),
 	EnemyKind.new(EMBER_GOLEM, 900, 5000).as_boss(),
+	EnemyKind.new(DAWNLESS_COMMANDER, 1000, 8000).as_boss([0.5]).rising_again(),
 ])
 
 
@@ -45,6 +52,7 @@ static func _index(kinds: Array[EnemyKind]) -> Dictionary[StringName, EnemyKind]
 		index[RUNNER].to_elite(ELITE_RUNNER, 50, 3.0),
 		index[FROZEN_SOLDIER].to_elite(ELITE_SOLDIER, 50, 5.0),
 		index[ARCHER].to_elite(ELITE_ARCHER, 45, 4.0),
+		index[RAMPART_ARCHER].to_elite(ELITE_RAMPART_ARCHER, 45, 4.5),
 		index[SHIELDBEARER].to_elite(ELITE_SHIELDBEARER, 120, 6.0),
 	]:
 		index[elite.id] = elite

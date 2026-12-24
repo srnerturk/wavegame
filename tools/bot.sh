@@ -2,8 +2,8 @@
 # Bots play whole runs, headless and faster than real time. They are healed, so every run ends.
 #   tools/bot.sh MODE:SEED:SWORD ...   e.g. tools/bot.sh normal:1:0 hard:2:1 boss:3:2
 # MODE normal | hard (takes the hard door) | boss (straight to the boss with random items)
-#      | ramparts (the second chapter)
-# SWORD 0 dawn, 1 spear, 2 hammer. An even seed takes the ice wave, an odd one the flame wave.
+#      | ramparts (the second chapter) | commander (straight to its boss)
+# SWORD 0 dawn, 1 spear, 2 hammer, 3 daggers, 4 whip. An even seed takes the ice wave, an odd one the flame wave.
 source "$(dirname "$0")/env.sh"
 [ $# -gt 0 ] || { sed -n 2,6p "$0"; exit 1; }
 for run in "$@"; do

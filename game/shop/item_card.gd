@@ -1,6 +1,6 @@
 class_name ItemCard
 extends Button
-## One thing to pick: an item, a heart or a sword.
+## One thing to pick: an item, a heart, a sword or a chapter.
 
 ## Readable, but plainly not to be had yet.
 const LOCKED_ALPHA := 0.8
@@ -29,6 +29,10 @@ static func picture_of(id: StringName) -> Texture2D:
 static func key_of(content_id: StringName) -> String:
 	var kind := "ITEM_" if ItemCatalog.find(content_id) else "SWORD_"
 	return kind + String(content_id).to_upper()
+
+
+static func chapter_key(chapter: Chapter) -> String:
+	return "CHAPTER_" + String(chapter.id).to_upper()
 
 
 static func create_picture(content_id: StringName, side: float) -> TextureRect:
@@ -75,6 +79,16 @@ func show_locked_sword(sword: SwordResource, goal: Goal, tally: int) -> void:
 	_show(key_of(sword.id), GoalRow.key_of(goal), count, false)
 	modulate.a = LOCKED_ALPHA
 	_show_model(SwordPreview.create(sword).as_silhouette())
+
+
+func show_chapter(chapter: Chapter, number: int, is_open: bool) -> void:
+	var key := chapter_key(chapter)
+	_picture.texture = picture_of(chapter.id)
+	if is_open:
+		_show(key, key + "_STORY", tr("CHAPTER_NUMBER") % number, true)
+	else:
+		_show(key, GoalRow.key_of(GoalCatalog.find(chapter.opened_by)), "LOCKED", false)
+		modulate.a = LOCKED_ALPHA
 
 
 func show_heart(can_buy: bool) -> void:

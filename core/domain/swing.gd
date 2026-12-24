@@ -51,15 +51,15 @@ func with_added(extra: Array[PlacedBeam]) -> Swing:
 
 ## Overlapping beams do not add up: the strongest one counts. Zero means a miss.
 func damage_to(target: Vector2, target_radius: float) -> int:
-	return strongest(beams_covering(target, target_radius))
+	return strongest(beams_covering(target, target_radius), target, target_radius)
 
 
 func beams_covering(target: Vector2, target_radius: float) -> Array[PlacedBeam]:
 	return _beams.filter(func(placed: PlacedBeam) -> bool: return placed.covers(target, target_radius))
 
 
-static func strongest(candidates: Array[PlacedBeam]) -> int:
+static func strongest(candidates: Array[PlacedBeam], target: Vector2, target_radius: float) -> int:
 	var highest := 0
 	for placed in candidates:
-		highest = maxi(highest, placed.beam.damage)
+		highest = maxi(highest, placed.damage_to(target, target_radius))
 	return highest

@@ -19,6 +19,7 @@ const TRAIL_STRENGTH := 0.5
 ## The special's own show stands on top of this, so the beam itself stays modest.
 const SPECIAL_STRENGTH := 1.2
 const FINISHER_FADE_SECONDS := 0.24
+const WHIP_TIP_STRENGTH := 1.3
 const CREST_STRENGTH := 0.8
 const CREST_RISE := 1.3
 const SPECIAL_FADE_SECONDS := 0.45
@@ -68,6 +69,9 @@ func _ready() -> void:
 	elif _beam.is_finisher:
 		fade = FINISHER_FADE_SECONDS
 	_play(_add_layer(mesh, HEIGHT, strength).material_override, fade)
+	if _beam is WhipBeam:
+		var tip := BeamMesh.build_tip(_beam as WhipBeam, _direction, _sweep_sign)
+		_play(_add_layer(tip, HEIGHT, strength * WHIP_TIP_STRENGTH).material_override, fade)
 	if leaves_trail:
 		_play(_add_layer(mesh, TRAIL_HEIGHT, TRAIL_STRENGTH).material_override, TRAIL_SECONDS)
 		_raise_crest(mesh, fade)
@@ -116,7 +120,7 @@ func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	material.set_shader_parameter("strength", strength)
 	material.set_shader_parameter("sweep", 0.0)
 	material.set_shader_parameter("size", BeamMesh.size_of(_beam))
-	material.set_shader_parameter("has_tip", 1.0 if _beam is LineBeam or _beam is ArcBeam else 0.0)
+	material.set_shader_parameter("has_tip", 0.0 if _beam is BurstBeam or _beam is RingBeam else 1.0)
 	var layer := MeshInstance3D.new()
 	layer.mesh = mesh
 	layer.material_override = material

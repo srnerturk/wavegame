@@ -112,3 +112,29 @@ func test_the_boss_calls_the_crowd_of_its_chapter() -> void:
 	var run := _run(ramparts)
 	run.skip_to_boss()
 	assert_eq(run.call_guards()[0], EnemyCatalog.FROZEN_SOLDIER)
+
+
+func test_the_ramparts_have_their_own_archers_and_a_bell_ringer() -> void:
+	var seen := {}
+	for run_seed in 20:
+		for room in range(1, 9):
+			for id: StringName in _plan(ramparts, room, run_seed):
+				seen[EnemyCatalog.find(id).body] = true
+	assert_true(seen.has(EnemyCatalog.RAMPART_ARCHER))
+	assert_true(seen.has(EnemyCatalog.BELL_RINGER))
+	assert_false(seen.has(EnemyCatalog.ARCHER))
+	assert_true(EnemyCatalog.find(EnemyCatalog.ELITE_RAMPART_ARCHER).holds_high_ground)
+
+
+func test_the_ramparts_introduce_their_traps_one_by_one() -> void:
+	assert_eq(ramparts.layouts.size(), 8)
+	for run_seed in 10:
+		var hazards := []
+		for step in RunRoute.new(EngineRandomSource.new(run_seed), ramparts).steps:
+			if step.kind == RunRoute.Kind.ROOM:
+				hazards.append(LayoutCatalog.HAZARDS[step.layout])
+		assert_eq(hazards[0], Hazard.NONE)
+		assert_eq(hazards[1], Hazard.SPIKES)
+		assert_eq(hazards[2], Hazard.ICE)
+		assert_ne(hazards[3], Hazard.ICICLES)
+		assert_eq(hazards[4], Hazard.ICICLES)

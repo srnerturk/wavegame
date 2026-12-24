@@ -36,12 +36,17 @@ var _steps: Array[Step] = []
 func _init(random: RandomSource, chapter: Chapter = ChapterCatalog.first()) -> void:
 	_chapter = chapter
 	var previous_layout := &""
+	var seen: Array[StringName] = []
 	for index in chapter.budgets.size():
 		var room_number := index + 1
 		var layouts := chapter.layouts_suited_for(room_number)
-		if layouts.size() > 1:
+		var unseen := layouts.filter(func(layout: StringName) -> bool: return not layout in seen)
+		if not unseen.is_empty():
+			layouts.assign(unseen)
+		elif layouts.size() > 1:
 			layouts.erase(previous_layout)
 		previous_layout = layouts[random.pick_index(layouts.size())]
+		seen.append(previous_layout)
 		_steps.append(_room(room_number, previous_layout))
 		if room_number in ROOMS_BEFORE_SHOPS:
 			_steps.append(_shop(ROOMS_BEFORE_SHOPS.find(room_number) + 1))

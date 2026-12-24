@@ -32,8 +32,12 @@ func _init(run: RunSession, p_progress: Progress, store: ProgressStore) -> void:
 	_store = store
 	run.enemies_slain.connect(_on_enemies_slain)
 	run.room_survived.connect(_on_room_survived)
-	run.boss_met.connect(_advance.bind(GoalCatalog.BOSS_MET, 1))
+	run.boss_met.connect(_reach.bind(run.chapter.meeting_goal))
 	run.ended.connect(_on_run_ended)
+
+
+func run_began() -> void:
+	_reach(_run.chapter.entry_goal)
 
 
 func _on_enemies_slain(count: int, cause: RunSession.Cause) -> void:
@@ -58,9 +62,15 @@ func _on_room_survived() -> void:
 
 func _on_run_ended() -> void:
 	if _run.did_win:
-		_advance(GoalCatalog.BOSS_SLAIN, 1)
+		_reach(_run.chapter.victory_goal)
 	_is_best_score = _progress.offer_score(_run.total_score)
 	_store.save_progress(_progress)
+
+
+## For what is done at once. Not every chapter has a goal for it.
+func _reach(goal_id: StringName) -> void:
+	if not goal_id.is_empty():
+		_advance(goal_id, 1)
 
 
 ## A goal is kept the moment it is reached, so that nothing can take it away.

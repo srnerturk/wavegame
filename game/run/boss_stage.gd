@@ -2,8 +2,8 @@ class_name BossStage
 extends Node3D
 ## Everything around the boss that is not a rule: its entrance, the weight of its blows, its end.
 
+signal burst(kind: StringName)
 ## Tells where it fell.
-signal burst
 signal over(place: Vector3)
 
 const ROAR_SHAKE := 0.25
@@ -22,27 +22,30 @@ const RUBBLE_COLOR := Color(0.3, 0.31, 0.38)
 @export var time: TimeControl
 @export var hud: RunHud
 
+var _kind: StringName
 
-func enter(golem: EmberGolem) -> void:
-	hud.announce_boss("ENEMY_EMBER_GOLEM")
+
+func enter(boss: Boss, kind: StringName) -> void:
+	_kind = kind
+	hud.announce_boss("ENEMY_" + kind.to_upper())
 	camera_shake.shake(ROAR_SHAKE)
-	golem.roared.connect(camera_shake.shake.bind(ROAR_SHAKE))
-	golem.ground_shaken.connect(_show_impact)
-	golem.wall_struck.connect(_show_crash)
+	boss.roared.connect(camera_shake.shake.bind(ROAR_SHAKE))
+	boss.ground_shaken.connect(_show_impact)
+	boss.wall_struck.connect(_show_crash)
 
 
-func fall(golem: EmberGolem) -> void:
+func fall(boss: Boss) -> void:
 	time.freeze(FALL_FREEZE)
 	time.slow(FALL_SLOW_SECONDS, FALL_TIME_SCALE)
 	camera_shake.shake(FALL_SHAKE)
-	var effect := GolemFall.create(golem)
+	var effect := BossFall.create(boss)
 	effect.burst.connect(_on_burst)
-	effect.over.connect(over.emit.bind(golem.global_position))
+	effect.over.connect(over.emit.bind(boss.global_position))
 	add_child(effect)
 
 
 func _on_burst() -> void:
-	burst.emit()
+	burst.emit(_kind)
 	time.freeze(BURST_FREEZE)
 	camera_shake.shake(BURST_SHAKE)
 

@@ -246,3 +246,61 @@ func test_the_shop_speaks_the_new_language_at_once() -> void:
 	TranslationServer.set_locale("en")
 	await wait_process_frames(2)
 	assert_eq(shop.get_node("%Balance").text, "Gold: 0")
+
+
+func _open_chapters(progress: Progress) -> ChapterScreen:
+	var store := FakeProgressStore.new()
+	store.progress = progress
+	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
+	menu.progress_store = store
+	add_child_autofree(menu)
+	menu.get_node("%Start").pressed.emit()
+	return menu.get_node("ChapterScreen")
+
+
+func _chapter_cards(screen: ChapterScreen) -> Array:
+	return screen.get_node("%Cards").get_children()
+
+
+func test_the_second_chapter_is_shown_but_locked_until_the_golem_falls() -> void:
+	var screen := _open_chapters(Progress.new())
+	assert_true(screen.visible)
+	assert_eq(_focus(), _chapter_cards(screen)[0])
+	assert_false(_chapter_cards(screen)[0].disabled)
+	assert_true(_chapter_cards(screen)[1].disabled)
+	assert_eq(_chapter_cards(screen)[1].get_node("%Effect").text, "GOAL_BOSS_SLAIN")
+	await _assert_fits(screen, "chapters")
+
+
+func test_an_open_chapter_can_be_chosen_with_the_keys() -> void:
+	var screen := _open_chapters(Progress.complete())
+	watch_signals(screen)
+	screen.chosen.disconnect((screen.get_parent() as MainMenu)._begin)
+	await _press(&"ui_right")
+	assert_eq(_focus(), _chapter_cards(screen)[1])
+	_chapter_cards(screen)[1].pressed.emit()
+	assert_signal_emitted_with_parameters(screen, "chosen", [ChapterCatalog.FROZEN_RAMPARTS])
+	await _assert_fits(screen, "open chapters")
+
+
+func test_the_chapters_can_be_left_again() -> void:
+	var screen := _open_chapters(Progress.complete())
+	await _press(&"ui_cancel")
+	assert_false(screen.visible)
+	assert_eq(_focus(), screen.get_parent().get_node("%Start"))
+	screen.open_for(Progress.complete())
+	assert_eq(_chapter_cards(screen).size(), 2, "no card comes twice")
+
+
+func test_a_run_plays_the_chosen_chapter() -> void:
+	Run._sword = Run.SWORDS[0]
+	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
+	var run: Run = load("res://game/run/run.tscn").instantiate()
+	var store := FakeProgressStore.new()
+	run.progress_store = store
+	add_child_autofree(run)
+	assert_eq(run._session.chapter.id, ChapterCatalog.FROZEN_RAMPARTS)
+	assert_true(store.progress.is_unlocked(&"daggers"))
+	Run._sword = null
+	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
+	ReliefMap.publish(Relief.new(), Vector2.ONE)

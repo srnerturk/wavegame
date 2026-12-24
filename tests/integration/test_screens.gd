@@ -99,7 +99,7 @@ func test_a_locked_sword_tells_how_to_open_it_and_cannot_be_taken() -> void:
 	var screen: SwordSelectScreen = _add("res://game/swords/sword_select_screen.tscn")
 	screen.open(Run.SWORDS, progress)
 	var cards := (screen.get_node("%Cards") as Control).get_children()
-	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true])
+	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true, true, true])
 	var hammer: ItemCard = cards[2]
 	assert_eq((hammer.get_node("%Effect") as Label).text, "GOAL_SLAYER")
 	assert_eq((hammer.get_node("%Price") as Label).text, "640 / 1000")
@@ -177,3 +177,12 @@ func test_a_victory_needs_no_consolation() -> void:
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
 	assert_false((screen.get_node("%Line") as Label).visible)
+
+
+func test_the_first_victory_tells_of_the_new_chapter() -> void:
+	tracker._reach(GoalCatalog.BOSS_SLAIN)
+	run._did_win = true
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_string_contains((screen.get_node("%Room") as Label).text, tr("CHAPTER_FROZEN_RAMPARTS"))
+	await _assert_fits(screen)

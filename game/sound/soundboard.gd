@@ -74,7 +74,7 @@ func _start(
 	player.stream = _pick_recording(entry)
 	player.bus = entry.bus
 	player.volume_db = entry.volume_db + boost_db
-	player.pitch_scale = pitch * randf_range(1.0 - entry.pitch_share, 1.0 + entry.pitch_share)
+	player.pitch_scale = entry.pitch * pitch * randf_range(1.0 - entry.pitch_share, 1.0 + entry.pitch_share)
 	player.finished.connect(player.queue_free)
 	player.tree_exiting.connect(_limiter.finish.bind(voice))
 	voice.silenced.connect(_fade.bind(player, HUSH_SECONDS))

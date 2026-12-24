@@ -1,4 +1,4 @@
-"""Pictures for the cards: every item, the heart and the points. Drawn here, never in the game."""
+"""Pictures for the cards: every item, the heart, the points and the chapters. Drawn here, never in the game."""
 import os
 import sys
 
@@ -376,6 +376,121 @@ def hammer():
     slanted(swords.hammer)
 
 
+def daggers():
+    """The pair, crossed."""
+    for k in (-1, 1):
+        before = len(parts())
+        swords.dagger()
+        lie = Matrix.Translation((-0.17 * k, 0.035 * k, 0)) @ Matrix.Rotation(k * 0.72, 4, "Y")
+        for part in parts()[before:]:
+            part.data.transform(lie)
+
+
+def whip():
+    """The lash lies in coils around its own grip."""
+    swords.whip_grip()
+    lean = Matrix.Rotation(0.65, 4, "Y")
+    for part in parts():
+        part.data.transform(Matrix.Translation((-0.1, -0.12, -0.06)) @ lean @ Matrix.Scale(1.35, 4))
+    leaves = Vector((-0.1, -0.12, -0.06)) + lean @ Vector((0, 0, 0.21))
+
+    def coil(share):
+        a = 0.95 - 2 * PI * 2.2 * share
+        r = 0.36 + 0.2 * share
+        lies = Vector((r * math.cos(a), -0.1 + 0.2 * share, r * 0.92 * math.sin(a)))
+        lies = leaves.lerp(lies, ease(share / 0.07))
+        return lies + Vector((0.34, 0, 0.16)) * ease((share - 0.9) / 0.1)
+
+    swords.lash(coil, 40, 0.056)
+
+
+# The chapters
+
+
+def pointed_arch(half, straight, tall, grow=0.0):
+    """(x, z) points of a gothic opening that stands on z = 0."""
+    half, tall = half + grow, tall + grow
+    curve = [(half * math.cos(a * PI / 12) ** 0.8, straight + (tall - straight) * math.sin(a * PI / 12)) for a in range(6)]
+    return [(half, 0)] + curve + [(0, tall)] + [(-x, z) for x, z in reversed(curve)] + [(-half, 0)]
+
+
+def spire(at, half, tall, colour="dark_steel"):
+    lathe(colour, [(half * 1.45, 0), (0.0005, tall)], at, (0, 0, PI / 4), n=4, sharp=10)
+
+
+def fading_cathedral():
+    """A cathedral front whose rose window still burns, above the last candles."""
+    box("stone", (0, 0, -0.18), (0.72, 0.4, 0.98), bevel=0.01)
+    plate("stone_pale", [(-0.4, 0), (0.4, 0), (0, 0.42)], 0.42, (0, 0, 0.29))
+    plate("stone", [(-0.29, 0), (0.29, 0), (0, 0.3)], 0.03, (0, -0.215, 0.325), bevel=0)
+    for k in (-1, 1):
+        box("stone_pale", (0.47 * k, 0, -0.09), (0.25, 0.46, 1.16), bevel=0.012)
+        for z in (-0.28, 0.16, 0.5):
+            box("stone_pale", (0.47 * k, 0, z), (0.3, 0.5, 0.05), bevel=0.012)
+        spire((0.47 * k, 0, 0.52), 0.125, 0.5)
+        for x in (-0.11, 0.11):
+            spire((0.47 * k + x, -0.2, 0.52), 0.032, 0.2, "stone_pale")
+        plate("black", pointed_arch(0.055, 0.17, 0.27, 0.018), 0.02, (0.47 * k, -0.232, -0.2), bevel=0)
+        plate("candle", pointed_arch(0.05, 0.17, 0.26), 0.02, (0.47 * k, -0.24, -0.195), bevel=0)
+    # The rose.
+    middle = Vector((0, -0.21, 0.16))
+    upright = (PI / 2, 0, 0)
+    lathe("sunlight", [(0.255, -0.012), (0.255, 0.012)], middle, upright, n=28)
+    ring("stone_pale", middle, 0.275, 0.04, upright, n=28, sides=6)
+    ring("basalt", middle + Vector((0, -0.02, 0)), 0.085, 0.016, upright, n=16, sides=5)
+    for i in range(8):
+        a = i * PI / 4
+        out = Vector((math.cos(a), 0, math.sin(a)))
+        tube("basalt", middle + out * 0.085 + Vector((0, -0.02, 0)), middle + out * 0.26 + Vector((0, -0.02, 0)), 0.013, 0.013, 5)
+        b = a + PI / 8
+        ring("basalt", middle + Vector((math.cos(b) * 0.19, -0.02, math.sin(b) * 0.19)), 0.052, 0.011, upright, n=12, sides=5)
+    # The door.
+    for i, colour in enumerate(("stone_pale", "basalt", "window_glow")):
+        plate(colour, pointed_arch(0.13, 0.2, 0.38, 0.07 - 0.035 * i), 0.03, (0, -0.215 - 0.014 * i, -0.64), bevel=0)
+    for i in range(3):
+        box("stone_pale", (0, -0.34 - 0.06 * i, -0.655 - 0.055 * i), (1.0 + 0.1 * i, 0.3, 0.055), bevel=0.01)
+    for x, tall in ((-0.46, 0.2), (-0.33, 0.12), (0.34, 0.16), (0.47, 0.1)):
+        lathe("wax", [(0.045, 0), (0.04, tall), (0.015, tall - 0.01)], (x, -0.42, -0.63), n=9)
+        flame((x, -0.42, -0.64 + tall), 0.42, "sunlight")
+
+
+def frozen_ramparts():
+    """A battlement tower under snow, with ice hanging from its crown."""
+    lathe("rampart", [(0.40, -0.72), (0.355, -0.5), (0.335, 0.12)], n=14, sharp=20)
+    for row in range(5):
+        for i in range(7):
+            a = 2 * PI * (i + 0.5 * (row % 2)) / 7 - 0.2
+            r = 0.385 - 0.012 * row
+            box("rampart_pale" if (i + row) % 3 else "rampart", (r * math.cos(a) * 0.93, r * math.sin(a) * 0.93, -0.55 + 0.145 * row), (0.05, 0.19, 0.095), (0, 0, a), 0.014)
+    lathe("rampart_pale", [(0.33, 0.06), (0.45, 0.2), (0.46, 0.34), (0.38, 0.34), (0.37, 0.29), (0.0005, 0.29)], n=16, sharp=20)
+    lathe("snow", [(0.375, 0.29), (0.3, 0.335), (0.0005, 0.35)], n=16)
+    for i in range(8):
+        a = 2 * PI * i / 8 - PI / 2 + 0.2
+        x, y = 0.42 * math.cos(a), 0.42 * math.sin(a)
+        box("rampart_pale", (x, y, 0.42), (0.1, 0.2, 0.22), (0, 0, a), 0.012)
+        ball("snow", (x, y, 0.535), (0.075, 0.125, 0.045), (0, 0, a), 9)
+    for i in range(18):
+        a = 2 * PI * i / 18
+        long = (0.3, 0.14, 0.22, 0.1, 0.26, 0.17)[i % 6]
+        lathe("ice_pale", [(0.034, 0.02), (0.022, -long * 0.45), (0.0005, -long)], (0.445 * math.cos(a), 0.445 * math.sin(a), 0.19), n=6)
+    # A narrow window with cold light, and a banner stiff with frost.
+    plate("black", pointed_arch(0.055, 0.2, 0.3, 0.02), 0.03, (0.1, -0.36, -0.36), (0, 0, 0.27), 0)
+    plate("light", pointed_arch(0.036, 0.2, 0.28), 0.03, (0.104, -0.372, -0.35), (0, 0, 0.27), 0)
+    tube("wood_dark", (0, 0.05, 0.3), (0, 0.05, 1.02), 0.018, 0.014, 6)
+    sheet("navy", lambda u, v: (0.015 + 0.42 * u, 0.05 + 0.05 * math.sin(u * 6), 0.98 - (0.24 - 0.09 * (round(u * 8) % 2) * (u > 0.4)) * v - 0.05 * u), 8, 3, 0.014)
+    # The wall goes on to both sides, lower than the tower.
+    for k in (-1, 1):
+        box("rampart", (0.52 * k, 0.06, -0.42), (0.46, 0.24, 0.6), bevel=0.012)
+        for i in range(2):
+            x = (0.44 + 0.22 * i) * k
+            box("rampart_pale", (x, 0.0, -0.06), (0.13, 0.12, 0.15), bevel=0.01)
+            ball("snow", (x, 0.0, 0.02), (0.085, 0.08, 0.035), n=8)
+        for x, long in ((0.42, 0.16), (0.52, 0.24), (0.63, 0.13), (0.71, 0.19)):
+            lathe("ice_pale", [(0.026, 0.02), (0.0005, -long)], (x * k, -0.07, -0.14), n=6)
+        box("snow", (0.53 * k, -0.01, -0.13), (0.47, 0.16, 0.03), bevel=0.012)
+    ball("snow", (0, -0.05, -0.74), (0.82, 0.5, 0.1), n=18)
+
+
 def frame(model, view):
     """Looks at the middle of the model, close enough to fill the picture."""
     scene = bpy.context.scene
@@ -432,7 +547,8 @@ for make, halo in (
     (mirror_shard, COLD), (forked_light, COLD), (ice_core, COLD), (ember_seed, WARM), (long_horizon, WARM), (ward_seal, WARM),
     (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
     (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (heart, (1.0, 0.25, 0.4)), (points, WARM),
-    (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM),
+    (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM), (daggers, COLD), (whip, COLD),
+    (fading_cathedral, WARM), (frozen_ramparts, COLD),
 ):
     if ONLY and make.__name__ not in ONLY:
         continue

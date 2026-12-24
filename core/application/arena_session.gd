@@ -6,6 +6,8 @@ const BRITTLE_FACTOR := 1.5
 const GREED_BONUS := 1.25
 ## A blow this many times stronger than what it strikes leaves nothing that could rise again.
 const OVERKILL_FACTOR := 3
+## Share of its health with which a boss gets up again.
+const RISEN_BOSS_HEALTH := 0.35
 ## Absorbs floating point drift when frame times are summed.
 const TIME_TOLERANCE := 0.0001
 
@@ -21,6 +23,8 @@ class Combatant:
 	## Null unless it is on fire.
 	var burn: Burn
 	var may_rise: bool
+	## Slain once, and not yet back on its feet.
+	var is_statue := false
 	## Null for everyone but a boss.
 	var stages: BossStages
 
@@ -43,7 +47,7 @@ class Combatant:
 		if kind.has_shield:
 			shield = Shield.new()
 		if kind.is_boss:
-			stages = BossStages.new()
+			stages = BossStages.new(kind.stage_thresholds)
 
 
 ## Where an enemy stands and looks on the ground plane at the moment of a strike.
@@ -178,6 +182,19 @@ func frozen_seconds_of(id: int) -> float:
 	return _enemies[id].frozen_seconds
 
 
+## Whoever stands as a statue is back at once, and may rise once more. Returns who that was.
+func wake_statues() -> Array[int]:
+	var ids: Array[int] = []
+	for id in _enemies:
+		var enemy := _enemies[id]
+		if enemy.is_statue:
+			enemy.is_statue = false
+			enemy.frozen_seconds = 0.0
+			enemy.may_rise = true
+			ids.append(id)
+	return ids
+
+
 ## Lets every fire go on for this long.
 func burn(delta: float, targets: Array[Target]) -> StrikeReport:
 	var report := StrikeReport.new()
@@ -211,6 +228,7 @@ func tick(delta: float, is_combo_running: bool) -> void:
 	for enemy: Combatant in _enemies.values():
 		enemy.slow_seconds = maxf(0.0, enemy.slow_seconds - delta)
 		enemy.frozen_seconds = maxf(0.0, enemy.frozen_seconds - delta)
+		enemy.is_statue = enemy.is_statue and enemy.is_frozen
 		if enemy.stages:
 			enemy.stages.tick(delta)
 	if is_combo_running:
@@ -275,7 +293,7 @@ func _hit_with_beams(
 	if broke_shield:
 		shield.shatter()
 		unblocked = beams
-	var damage := roundi(Swing.strongest(unblocked) * power)
+	var damage := roundi(Swing.strongest(unblocked, target.position, target.radius) * power)
 	var hit := _hit(target.id, damage, StrikeReport.Source.BEAM)
 	hit.broke_shield = broke_shield
 	if _inventory.chill and not hit.died and not hit.blocked:
@@ -368,9 +386,7 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	hit.shattered = enemy.is_frozen
 	hit.became_statue = becomes_statue
 	if becomes_statue:
-		enemy.may_rise = false
-		enemy.health = enemy.kind.health
-		enemy.frozen_seconds = Frost.STATUE_SECONDS
+		_become_statue(enemy)
 	if hit.died:
 		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
 		hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())
@@ -381,8 +397,22 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	return hit
 
 
-## Whether this blow would slay somebody who rises again. Fire and ice prevent it.
+func _become_statue(enemy: Combatant) -> void:
+	enemy.may_rise = false
+	if enemy.stages:
+		enemy.health = roundi(enemy.kind.health * RISEN_BOSS_HEALTH)
+		enemy.burn = null
+		enemy.stages.rise()
+		return
+	enemy.is_statue = true
+	enemy.health = enemy.kind.health
+	enemy.frozen_seconds = Frost.STATUE_SECONDS
+
+
+## Whether this blow would slay somebody who rises again. Fire and ice prevent it, except for a boss.
 func _turns_to_ice(enemy: Combatant, damage: int, source: StrikeReport.Source) -> bool:
+	if enemy.kind.is_boss:
+		return enemy.may_rise and damage >= enemy.health
 	return (
 		enemy.may_rise
 		and damage >= enemy.health

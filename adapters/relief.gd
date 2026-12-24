@@ -1,7 +1,7 @@
 class_name Relief
 extends RefCounted
 ## How high the ground is at every place of the plane. The rules never ask: height changes where one
-## can walk and what one sees, but not who is hit.
+## can walk and what one sees, but not who is hit. It also knows where the ground is frozen.
 
 
 ## A part of the ground that lies higher: a terrace, or stairs when it climbs.
@@ -30,10 +30,27 @@ var is_flat: bool:
 		return _rises.is_empty()
 
 var _rises: Array[Rise]
+## The frame around each oval sheet of ice.
+var _ice: Array[Rect2]
 
 
-func _init(rises: Array[Rise] = []) -> void:
+func _init(rises: Array[Rise] = [], ice: Array[Rect2] = []) -> void:
 	_rises = rises
+	_ice = ice
+
+
+func is_icy(place: Vector2) -> bool:
+	return _ice.any(func(frame: Rect2) -> bool:
+		return ((place - frame.get_center()) / (frame.size / 2.0)).length() <= 1.0)
+
+
+## Level ground that lies higher than the rest.
+func terraces() -> Array[Rect2]:
+	var areas: Array[Rect2] = []
+	for rise in _rises:
+		if rise.climb.is_zero_approx():
+			areas.append(rise.area)
+	return areas
 
 
 func height_at(place: Vector2) -> float:

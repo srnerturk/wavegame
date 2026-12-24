@@ -62,8 +62,8 @@ SWORD_HAMMER_SPECIAL,Güneş Düşüşü,Sunfall
 CHANGE_SWORD,Kılıç değiştir,Change sword
 SPECIAL_READY,Özel saldırı hazır: sağ tık,Special ready: right click
 ENEMY_EMBER_GOLEM,Kor Golemi,Ember Golem
-RUN_BOSS_REACHED,Kor Golemi'ne ulaştın,You reached the Ember Golem
-RUN_BOSS_SLAIN,Kor Golemi yıkıldı,The Ember Golem has fallen
+RUN_REACHED_EMBER_GOLEM,Kor Golemi'ne ulaştın,You reached the Ember Golem
+RUN_SLAIN_EMBER_GOLEM,Kor Golemi yıkıldı,The Ember Golem has fallen
 SPELL_TITLE,Bir büyü öğren,Learn a spell
 SPELL_KEY,Q ile kullan,Press Q to cast
 SPELL_ICE_WAVE,Buz Dalgası,Ice Wave
@@ -178,3 +178,21 @@ STORY_DEFEAT_1,Işık sönmedi.,The light did not go out.
 STORY_DEFEAT_2,Kalk. Hâlâ yanıyor.,Rise. It still burns.
 STORY_DEFEAT_3,Karanlık bir kez daha kazandı. Bir kez daha dene.,The dark won once more. Try once more.
 STORY_DEFEAT_4,Güneş seni bekliyor.,The sun is waiting for you.
+ENEMY_DAWNLESS_COMMANDER,Şafaksız Komutan,The Dawnless Commander
+RUN_REACHED_DAWNLESS_COMMANDER,Şafaksız Komutan'a ulaştın,You reached the Dawnless Commander
+RUN_SLAIN_DAWNLESS_COMMANDER,Şafaksız Komutan yenildi,The Dawnless Commander has fallen
+GOAL_RAMPARTS_ENTERED,Donmuş Surlar'a ayak bas,Set foot on the Frozen Ramparts
+GOAL_COMMANDER_SLAIN,Şafaksız Komutan'ı yen,Defeat the Dawnless Commander
+SWORD_DAGGERS,İkiz Hançer,Twin Daggers
+SWORD_DAGGERS_STYLE,Kısa ama çok hızlı. İki dar ışık birden,Short but very fast. Two narrow lights at once
+SWORD_DAGGERS_SPECIAL,Bin Kesik,Thousand Cuts
+SWORD_WHIP,Işık Kamçısı,Lightwhip
+SWORD_WHIP_STYLE,Uzun ve ince. Ucu iki kat sert vurur,Long and slender. The tip strikes twice as hard
+SWORD_WHIP_SPECIAL,Kuyruklu Yıldız,Comet Tail
+CHAPTER_TITLE,Bölümünü seç,Choose your chapter
+CHAPTER_FADING_CATHEDRAL,Sönen Katedral,The Fading Cathedral
+CHAPTER_FADING_CATHEDRAL_STORY,Son mumlar sönmeden Kor Golemi'ni yen,Defeat the Ember Golem before the last candles die
+CHAPTER_FROZEN_RAMPARTS,Donmuş Surlar,The Frozen Ramparts
+CHAPTER_FROZEN_RAMPARTS_STORY,Sabahı bekleyen orduyu uyandır. Daha zor,Wake the army that waits for morning. Harder
+CHAPTER_NUMBER,Bölüm %d,Chapter %d
+CHAPTER_OPENED,Yeni bölüm açıldı: %s,New chapter opened: %s

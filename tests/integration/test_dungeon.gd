@@ -88,7 +88,7 @@ func test_walls_near_the_camera_stay_low() -> void:
 
 
 func test_only_danger_glows_red_or_orange(
-	model: String = use_parameters(["walls", "floor", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "frozen_guard"])
+	model: String = use_parameters(["walls", "floor", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "stairs_walls", "stairs_ground", "yard_walls", "yard_ground", "dais", "falling_icicle", "frozen_guard"])
 ) -> void:
 	for mesh: MeshInstance3D in _meshes(_add(SCENERY % model)):
 		for i in mesh.mesh.get_surface_count():

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundEntry" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/golem_roar_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/golem_roar_02.wav" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"commander_call"
+pitch = 1.4
+recordings = Array[AudioStream]([ExtResource("2"), ExtResource("3")])
+bus = &"Effects"
+volume_db = -1.0
+pitch_share = 0.0
+max_voices = 2
+gap_msec = 50
+priority = 3

@@ -151,3 +151,35 @@ func test_a_run_that_beats_nothing_is_not_the_best() -> void:
 	for i in RunSession.HEARTS:
 		run.player_was_hit()
 	assert_false(tracker.is_best_score)
+
+
+func _enter_ramparts() -> void:
+	run = RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(),
+		ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS))
+	tracker = ProgressTracker.new(run, store.load_progress(), store)
+	watch_signals(tracker)
+	tracker.run_began()
+
+
+func test_setting_foot_on_the_ramparts_opens_the_daggers() -> void:
+	tracker.run_began()
+	assert_false(store.progress.is_unlocked(&"daggers"))
+	_enter_ramparts()
+	assert_true(store.progress.is_unlocked(&"daggers"))
+	assert_signal_emitted(tracker, "goal_reached")
+	assert_eq(store.saves, 1)
+
+
+func test_each_boss_counts_for_itself() -> void:
+	_enter_ramparts()
+	run.skip_to_boss()
+	run.tick(0.15)
+	run.add_enemy(999, EnemyCatalog.DAWNLESS_COMMANDER)
+	run.fight.boss.stages = null
+	run.fight.boss.may_rise = false
+	run.fight.boss.health = 1
+	run.hazard_struck([999])
+	assert_true(store.progress.is_unlocked(&"whip"))
+	assert_eq(_tally(GoalCatalog.BOSS_SLAIN), 0)
+	assert_eq(_tally(GoalCatalog.BOSS_MET), 0)

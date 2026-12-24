@@ -27,3 +27,7 @@ func _init(p_beam: Beam, p_origin: Vector2, p_direction: Vector2) -> void:
 
 func covers(target: Vector2, target_radius: float) -> bool:
 	return _beam.covers(_origin, _direction, target, target_radius)
+
+
+func damage_to(target: Vector2, target_radius: float) -> int:
+	return _beam.damage_to(_origin, target, target_radius)

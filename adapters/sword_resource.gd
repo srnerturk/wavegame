@@ -2,7 +2,7 @@ class_name SwordResource
 extends Resource
 ## Editable sword values, translated into the domain's Sword.
 
-enum Shape { ARC, LINE, BURST }
+enum Shape { ARC, LINE, BURST, TWIN, WHIP }
 
 @export var id: StringName
 @export var swings_per_second := 2.5
@@ -10,9 +10,9 @@ enum Shape { ARC, LINE, BURST }
 @export_group("Swing")
 @export var shape := Shape.ARC
 @export var reach := 4.0
-## Only for arcs.
+## For arcs and whips. For twin blades the angle between them.
 @export var arc_degrees := 120.0
-## Only for lines.
+## For lines and twin blades.
 @export var width := 1.0
 @export var damage := 10
 
@@ -25,6 +25,8 @@ enum Shape { ARC, LINE, BURST }
 
 @export_group("Looks")
 @export var model: PackedScene
+## Carried in the other hand, by those who come in pairs.
+@export var second_model: PackedScene
 
 
 func to_sword() -> Sword:
@@ -41,5 +43,9 @@ func _create_beam(kind: Shape, beam_reach: float, beam_width: float, beam_damage
 			return LineBeam.new(beam_reach, beam_width, beam_damage)
 		Shape.BURST:
 			return BurstBeam.new(beam_reach, beam_damage)
+		Shape.TWIN:
+			return TwinBeam.new(beam_reach, beam_width, arc_degrees, beam_damage)
+		Shape.WHIP:
+			return WhipBeam.new(beam_reach, arc_degrees, beam_damage)
 		_:
 			return ArcBeam.new(beam_reach, arc_degrees, beam_damage)

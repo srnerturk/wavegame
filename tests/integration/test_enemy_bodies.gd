@@ -1,7 +1,7 @@
 extends GutTest
 ## Every enemy scene shows what its behaviour is doing.
 
-const KINDS := ["runner", "swarmling", "archer", "bomber", "shieldbearer", "ember_mage", "frostling", "emberling", "frozen_soldier", "snow_wolf"]
+const KINDS := ["runner", "swarmling", "archer", "bomber", "shieldbearer", "ember_mage", "frostling", "emberling", "frozen_soldier", "snow_wolf", "rampart_archer", "bell_ringer"]
 
 var prey: Node3D
 

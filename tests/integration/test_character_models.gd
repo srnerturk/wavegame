@@ -10,6 +10,10 @@ const GOLEM := "golem"
 const GOLEM_ACTIONS: Array[StringName] = [
 	&"attack", &"charge", &"slam", &"roar", &"stunned", &"death"
 ]
+const COMMANDER := "dawnless_commander"
+const COMMANDER_ACTIONS: Array[StringName] = [
+	&"cut_right", &"cut_left", &"lunge", &"crescent", &"roar", &"kneel", &"rise", &"death"
+]
 const ENEMY_ACTIONS: Array[StringName] = [&"attack", &"hurt"]
 ## Name, height, most triangles, running speed. No speed means its feet are hidden or paws.
 const MODELS := [
@@ -23,8 +27,11 @@ const MODELS := [
 	["orc", 1.75, 5000, 3.0],
 	["frozen_soldier", 1.75, 6000, 3.6],
 	["snow_wolf", 0.95, 3000, 0.0],
+	["rampart_archer", 1.65, 5000, 3.5],
+	["bell_ringer", 1.9, 5000, 0.0],
 	["mage", 2.0, 5000, 0.0],
 	[GOLEM, 3.3, 9000, 2.5],
+	[COMMANDER, 2.77, 9000, 4.2],
 ]
 ## Name, scene and the bone that lands the blow.
 const STRIKERS := [
@@ -42,7 +49,7 @@ func test_has_every_movement(params: Array = use_parameters(MODELS)) -> void:
 	_open(params[0])
 	for clip in LOOPS:
 		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
-	for clip: StringName in {KNIGHT: KNIGHT_ACTIONS, GOLEM: GOLEM_ACTIONS}.get(params[0], ENEMY_ACTIONS):
+	for clip: StringName in {KNIGHT: KNIGHT_ACTIONS, GOLEM: GOLEM_ACTIONS, COMMANDER: COMMANDER_ACTIONS}.get(params[0], ENEMY_ACTIONS):
 		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip)
 
 
@@ -99,6 +106,17 @@ func test_the_giant_fist_lands_in_its_circle() -> void:
 	var fist := _bone("hand.R")
 	assert_lt(fist.y, 0.8)
 	assert_almost_eq(Ground.to_plane(fist), Vector2(FistAttack.AHEAD, 0.0), Vector2(0.5, 0.5))
+
+
+## His blade comes down when the circle under it is full.
+func test_the_commander_cuts_when_the_warning_ends() -> void:
+	_open(COMMANDER)
+	for i in DuelAttack.CLIPS.size():
+		var lands := DuelAttack.LANDS_AT[i]
+		_pose(DuelAttack.CLIPS[i], lands - 0.12)
+		var before := _bone("hand.R")
+		_pose(DuelAttack.CLIPS[i], lands)
+		assert_gt(before.distance_to(_bone("hand.R")), 0.2, DuelAttack.CLIPS[i])
 
 
 ## The rules release the beam at once, so the blade has to cross the front within its flash.
