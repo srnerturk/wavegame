@@ -2,6 +2,7 @@ class_name LungeAttack
 extends BossAttack
 ## A thrust that carries him along a narrow lane. In the storm he turns and thrusts again.
 
+const BLOW := &"lunge"
 const LENGTH := 9.0
 const WIDTH := 1.5
 const WINDUP_SECONDS := 0.6
@@ -66,6 +67,7 @@ func _proceed(delta: float) -> bool:
 			_warning.progress = _seconds / WINDUP_SECONDS
 			if _seconds >= WINDUP_SECONDS:
 				_phase = Phase.THRUSTING
+				_boss.blow_fell.emit(BLOW)
 				# Not even his own soldiers stop him.
 				_boss.collision_mask = Boss.WALL_LAYER
 		Phase.THRUSTING:

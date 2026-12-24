@@ -2,6 +2,9 @@ class_name DawnlessCommander
 extends Boss
 ## The boss of the ramparts: a duellist. Slain once, he kneels as a statue and rises into a storm.
 
+signal knelt
+signal storm_rose(storm: Snowstorm)
+
 const KNEEL := &"kneel"
 const RISE := &"rise"
 ## Just before the end of the clip, so that the ice holds the last pose.
@@ -27,6 +30,7 @@ func _change_stage() -> void:
 	_fall = Fall.KNEELING
 	_kneeling_seconds = 0.0
 	perform(KNEEL)
+	knelt.emit()
 
 
 func _act(delta: float) -> void:
@@ -42,6 +46,8 @@ func _act(delta: float) -> void:
 			_roar_seconds = STANDING_UP_SECONDS
 			perform(RISE)
 			roared.emit()
-			add_child(Snowstorm.new())
+			var storm := Snowstorm.new()
+			add_child(storm)
+			storm_rose.emit(storm)
 		_:
 			super(delta)

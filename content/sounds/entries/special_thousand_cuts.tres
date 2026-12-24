@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="SoundEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SoundEntry" format=3]
 
 [ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
-[ext_resource type="AudioStream" path="res://content/sounds/specials/special_sunrise_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/specials/special_thousand_cuts_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/specials/special_thousand_cuts_02.wav" id="3"]
 
 [resource]
 script = ExtResource("1")
 id = &"special_thousand_cuts"
-pitch = 1.3
-recordings = Array[AudioStream]([ExtResource("2")])
+recordings = Array[AudioStream]([ExtResource("2"), ExtResource("3")])
 bus = &"Effects"
 volume_db = 0.0
 pitch_share = 0.0

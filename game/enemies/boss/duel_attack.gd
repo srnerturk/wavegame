@@ -2,6 +2,7 @@ class_name DuelAttack
 extends BossAttack
 ## A string of cuts. He steps after his prey, and each cut shows where it lands before it does.
 
+const BLOW := &"cut"
 const RADIUS := 1.6
 const AHEAD := 1.3
 const FIRST_WINDUP := 0.55
@@ -78,6 +79,7 @@ func _aim() -> void:
 
 func _land() -> void:
 	_warning.hide()
+	_boss.blow_fell.emit(BLOW)
 	if _reaches_prey():
 		_boss.struck_prey.emit()
 	_cut += 1

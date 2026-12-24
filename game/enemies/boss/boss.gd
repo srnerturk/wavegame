@@ -10,6 +10,8 @@ signal ground_shaken(place: Vector3, radius: float)
 signal wall_struck(place: Vector3)
 signal guards_called
 signal roared
+## The very moment a blow comes down, whether it strikes or not.
+signal blow_fell(blow: StringName)
 
 const ROAR := &"roar"
 const DEATH := &"death"

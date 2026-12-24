@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="StoryReel" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/story_reel.gd" id="reel"]
+[ext_resource type="Script" path="res://game/cinematics/story_shot.gd" id="shot"]
+[ext_resource type="Script" path="res://game/cinematics/story_line.gd" id="line"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_ramparts_opening_01.ogg" id="music"]
+[ext_resource type="Texture2D" path="res://content/story/army_waits.jpg" id="army_waits"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_ramparts_1.wav" id="tr_1"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_ramparts_1.wav" id="en_1"]
+[ext_resource type="Texture2D" path="res://content/story/no_morning.jpg" id="no_morning"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_ramparts_2.wav" id="tr_2"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_ramparts_2.wav" id="en_2"]
+[ext_resource type="Texture2D" path="res://content/story/frozen_gate.jpg" id="frozen_gate"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_ramparts_3.wav" id="tr_3"]
+[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_ramparts_3.wav" id="en_3"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("line")
+text = "STORY_RAMPARTS_1"
+voices = Dictionary[String, AudioStream]({
+"en": ExtResource("en_1"),
+"tr": ExtResource("tr_1")
+})
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("shot")
+picture = ExtResource("army_waits")
+line = SubResource("line_1")
+line_delay = 1.6
+seconds = 6.0
+zoom_from = 1.0
+zoom_to = 1.14
+focus = Vector2(0.7, 0.35)
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("line")
+text = "STORY_RAMPARTS_2"
+voices = Dictionary[String, AudioStream]({
+"en": ExtResource("en_2"),
+"tr": ExtResource("tr_2")
+})
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("shot")
+picture = ExtResource("no_morning")
+line = SubResource("line_2")
+line_delay = 1.0
+seconds = 3.6
+fade_seconds = 0.15
+zoom_from = 1.14
+zoom_to = 1.0
+focus = Vector2(0.5, 0.35)
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("line")
+text = "STORY_RAMPARTS_3"
+voices = Dictionary[String, AudioStream]({
+"en": ExtResource("en_3"),
+"tr": ExtResource("tr_3")
+})
+
+[sub_resource type="Resource" id="shot_3"]
+script = ExtResource("shot")
+picture = ExtResource("frozen_gate")
+line = SubResource("line_3")
+line_delay = 0.7
+seconds = 3.9
+zoom_from = 1.0
+zoom_to = 1.12
+focus = Vector2(0.5, 0.75)
+
+[resource]
+script = ExtResource("reel")
+shots = Array[ExtResource("shot")]([SubResource("shot_1"), SubResource("shot_2"), SubResource("shot_3")])
+music = ExtResource("music")

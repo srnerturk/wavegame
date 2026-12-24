@@ -1,6 +1,6 @@
 class_name ShardRise
 extends Node3D
-## The first piece of the sun rises from what is left of the golem and flies into the sword.
+## A piece of the sun rises from what is left of a boss and flies into the sword.
 
 signal over
 signal heard(sound: StringName)

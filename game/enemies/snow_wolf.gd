@@ -3,6 +3,8 @@ extends Enemy
 ## Crouches, then leaps along a marked lane and bites whoever is still in it.
 ## From higher ground it does not look for the stairs: it jumps down.
 
+signal leapt
+
 enum State { CHASING, CROUCHING, LEAPING, RECOVERING, JUMPING_DOWN }
 
 const LEAP_FROM := 3.2
@@ -108,6 +110,7 @@ func _take_off(state: State, length: float) -> void:
 	_takeoff_height = global_position.y
 	_landing_height = _height_ahead(length)
 	_enter(state)
+	leapt.emit()
 
 
 ## The body follows a curve of its own, whatever the ground below it does.

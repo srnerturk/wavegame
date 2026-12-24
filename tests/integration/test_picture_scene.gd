@@ -3,6 +3,11 @@ extends GutTest
 
 const SCREEN := Vector2(1920, 1080)
 const SHOT_SECONDS := 0.6
+const OPENING := preload("res://content/story/opening.tres")
+const FIRST_LIGHT := preload("res://content/story/first_light.tres")
+const RAMPARTS := preload("res://content/story/ramparts_opening.tres")
+const AWAKENING := preload("res://content/story/awakening.tres")
+const REELS: Array[StoryReel] = [OPENING, FIRST_LIGHT, RAMPARTS, AWAKENING]
 
 var scene: PictureScene
 
@@ -54,9 +59,9 @@ func test_every_picture_fills_the_whole_screen() -> void:
 	var screen := SubViewport.new()
 	screen.size = SCREEN
 	add_child_autofree(screen)
-	scene.reel = StoryStage.OPENING_REEL
+	scene.reel = OPENING
 	screen.add_child(scene)
-	await wait_seconds(StoryStage.OPENING_REEL.shots[0].fade_seconds + 0.3)
+	await wait_seconds(OPENING.shots[0].fade_seconds + 0.3)
 	var picture: TextureRect = scene.get_node("%Pictures").get_child(0)
 	assert_eq(picture.size, SCREEN)
 	assert_true(picture.get_global_rect().grow(1.0).encloses(Rect2(Vector2.ZERO, SCREEN)))
@@ -101,10 +106,11 @@ func test_every_line_of_the_story_fits_under_the_picture() -> void:
 	var subtitle: StorySubtitle = load("res://game/cinematics/story_subtitle.tscn").instantiate()
 	picture.add_child(subtitle)
 	var label: Label = subtitle.get_node("%Text")
-	for reel: StoryReel in [StoryStage.OPENING_REEL, StoryStage.FIRST_LIGHT_REEL]:
+	for reel: StoryReel in REELS:
 		for shot in reel.shots:
 			await _assert_fits(label, shot.line.text)
-	await _assert_fits(label, GolemRising.LINE.text)
+	for line: StoryLine in [GolemRising.LINE, CommanderRising.LINE]:
+		await _assert_fits(label, line.text)
 
 
 func _assert_fits(label: Label, key: String) -> void:
@@ -129,18 +135,23 @@ func test_the_narrator_may_wait_before_speaking() -> void:
 
 ## The great blow of each music falls on a new picture.
 func test_the_pictures_change_with_the_music() -> void:
-	assert_almost_eq(StoryStage.OPENING_REEL.shots[0].seconds, 6.65, 0.01)
-	assert_almost_eq(StoryStage.OPENING_REEL.seconds(), 16.25, 0.01)
-	assert_almost_eq(StoryStage.FIRST_LIGHT_REEL.shots[0].seconds, 6.25, 0.01)
-	assert_almost_eq(StoryStage.FIRST_LIGHT_REEL.seconds(), 10.75, 0.01)
-	for reel: StoryReel in [StoryStage.OPENING_REEL, StoryStage.FIRST_LIGHT_REEL]:
+	assert_almost_eq(OPENING.shots[0].seconds, 6.65, 0.01)
+	assert_almost_eq(OPENING.seconds(), 16.25, 0.01)
+	assert_almost_eq(FIRST_LIGHT.shots[0].seconds, 6.25, 0.01)
+	assert_almost_eq(FIRST_LIGHT.seconds(), 10.75, 0.01)
+	assert_almost_eq(RAMPARTS.shots[0].seconds, 6.0, 0.01)
+	assert_almost_eq(AWAKENING.shots[0].seconds, 7.0, 0.01)
+	for reel: StoryReel in REELS:
 		assert_gte(reel.music.get_length(), reel.seconds())
 
 
 func test_the_narrator_finishes_before_the_next_picture() -> void:
-	for reel: StoryReel in [StoryStage.OPENING_REEL, StoryStage.FIRST_LIGHT_REEL]:
+	for reel: StoryReel in REELS:
 		for shot in reel.shots:
 			for language in Settings.LANGUAGES:
 				assert_lt(shot.line_delay + shot.line.voices[language].get_length(), shot.seconds, shot.line.text)
 	for language in Settings.LANGUAGES:
 		assert_lt(GolemRising.LINE.voices[language].get_length(), GolemRising.CRACK_SECONDS + 0.5)
+		assert_lt(
+			CommanderRising.GATE_SECONDS + CommanderRising.LINE.voices[language].get_length(),
+			CommanderRising.SECONDS_UNTIL_RISE)

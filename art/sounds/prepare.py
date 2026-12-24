@@ -30,7 +30,8 @@ AUDIBLE = 10 ** (-34 / 20)
 STRUCK = 10 ** (-18 / 20)
 BLOWS = {"hit_beam", "hit_finisher", "enemy_death", "enemy_death_crowd", "player_hurt",
          "player_ward_block", "shield_block", "shield_break", "mirror_flash", "chain_spark",
-         "arrow_release", "bomber_blast", "spikes_rise", "ui_move", "ui_confirm"}
+         "arrow_release", "bomber_blast", "spikes_rise", "ui_move", "ui_confirm",
+         "statue_break", "icicle_fall", "bell_toll", "swing_daggers"}
 # These fade away slowly, and even the quiet end belongs to them.
 FADING = 10 ** (-50 / 20)
 SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_ready",
@@ -38,12 +39,18 @@ SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_rea
                "door_open", "heart_buy", "low_heart", "run_won",
                "candles_out", "floor_cracks", "golem_roar", "golem_burst", "sun_shard",
                "sword_awakening", "sun_breaks",
-               "gate_slam", "narrator"}
+               "gate_slam", "narrator",
+               "bell_toll", "commander_roar", "commander_freeze", "commander_rise",
+               "commander_fall", "special_thousand_cuts", "special_comet_tail",
+               "rampart_gate", "frost_spread", "army_wakes"}
 # One sharp peak would keep all the rest too quiet, so it is pressed down by this much.
 PRESSED_DB = {"shieldbearer_windup": 5, "ember_warning": 3, "spikes_warning": 6,
               "bomber_blast": 5, "special_sunfall": 9, "special_horizon": 4,
               "narrator": 5, "candles_out": 4, "floor_cracks": 8, "gate_slam": 8, "sun_shard": 5,
-              "sword_awakening": 5}
+              "sword_awakening": 5,
+              "army_wakes": 9, "frost_spread": 9, "commander_rise": 5, "icicle_warning": 7,
+              "icicle_fall": 5, "statue_break": 5, "soldier_freeze": 4, "soldier_rise": 5,
+              "special_comet_tail": 3, "rampart_aim": 6}
 LEAD_IN = int(RATE * 0.002)
 LONGEST = {
     "swing_dawn": 0.35, "swing_spear": 0.4, "swing_hammer": 0.7, "swing_finisher": 0.6,
@@ -62,6 +69,14 @@ LONGEST = {
     "candles_out": 2.0, "floor_cracks": 3.0, "golem_roar": 2.5, "golem_burst": 3.5, "sun_shard": 3.0,
     "sword_awakening": 3.0,
     "sun_breaks": 3.5, "gate_slam": 2.5, "narrator": 5.0,
+    "swing_daggers": 0.35, "swing_whip": 0.5,
+    "special_thousand_cuts": 1.5, "special_comet_tail": 1.6,
+    "soldier_freeze": 0.6, "statue_break": 0.7, "soldier_rise": 0.8,
+    "wolf_growl": 0.5, "wolf_leap": 0.5, "rampart_aim": 1.0, "bell_toll": 2.3,
+    "icicle_warning": 0.9, "icicle_fall": 0.7,
+    "commander_roar": 2.5, "commander_cut": 0.8, "commander_lunge": 1.0, "ice_crescent": 1.1,
+    "commander_freeze": 1.8, "commander_rise": 2.5, "commander_fall": 3.5,
+    "rampart_gate": 2.5, "frost_spread": 3.0, "army_wakes": 3.0,
 }
 # The encoder garbles an incomplete last block, which would click at every turn of a loop.
 BLOCK = 1024
@@ -81,10 +96,18 @@ LOOPS = {
     "dungeon_ambience": Loop(2, -30.0, 1.0),
     "music_fight": Loop(2, -20.0, 2.0),
     "music_shop": Loop(2, -20.0, 2.0),
+    "music_ramparts_fight": Loop(2, -20.0, 2.0),
+    "music_ramparts_calm": Loop(2, -20.0, 2.0),
+    # The storm surrounds the whole yard, but it comes from one place like every other danger.
+    "snowstorm": Loop(1, -24.0, 1.0),
 }
 # By average level.
-SCORES = {"music_opening": -20.0, "music_first_light": -20.0}
+SCORES = {"music_opening": -20.0, "music_first_light": -20.0,
+          "music_ramparts_opening": -20.0, "music_awakening": -20.0}
 SCORE_FADE_SECONDS = 1.5
+# Where the scene begins, when the recording takes longer to get going than the story may.
+SCORE_STARTS = {"music_awakening": 3.5}
+SCORE_RISE_SECONDS = 0.3
 
 
 def read(raw):
@@ -171,6 +194,15 @@ def write_loop(samples, path):
         str(path), RATE, channels, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 160000)
 
 
+def begin_at(samples, seconds):
+    if seconds == 0.0:
+        return samples
+    samples = samples[int(seconds * RATE):].copy()
+    length = int(SCORE_RISE_SECONDS * RATE)
+    samples[:length] *= numpy.linspace(0.0, 1.0, length, dtype=numpy.float32)[:, None]
+    return samples
+
+
 def fade_out(samples, seconds):
     length = int(seconds * RATE)
     samples[-length:] *= numpy.linspace(1.0, 0.0, length, dtype=numpy.float32)[:, None]
@@ -179,7 +211,8 @@ def fade_out(samples, seconds):
 
 def prepare(raw, sound_id, path):
     if sound_id in SCORES:
-        write_loop(level(fade_out(read_loop(raw, 2), SCORE_FADE_SECONDS), SCORES[sound_id]), path)
+        score = begin_at(read_loop(raw, 2), SCORE_STARTS.get(sound_id, 0.0))
+        write_loop(level(fade_out(score, SCORE_FADE_SECONDS), SCORES[sound_id]), path)
     elif sound_id in LOOPS:
         loop = LOOPS[sound_id]
         samples = blend_ends(cut_outro(read_loop(raw, loop.channels)), loop.blend_seconds)

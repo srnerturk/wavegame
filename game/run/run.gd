@@ -143,7 +143,7 @@ func _ready() -> void:
 		_start_run()
 	else:
 		_hold_still()
-		_story.tell_opening(_wait_for_sword)
+		_story.tell_opening(_choose_chapter().id, _wait_for_sword)
 
 
 ## Only the game itself, started as such, touches the player's own progress.
@@ -169,7 +169,7 @@ func _go_on() -> void:
 
 
 func _wait_for_sword() -> void:
-	Music.play(MusicPlayer.Mood.CALM)
+	Music.play(MusicPlayer.Mood.CALM, _choose_chapter().id)
 	_sword_screen.open(SWORDS, _progress)
 
 
@@ -288,11 +288,9 @@ func _enter_room() -> void:
 		_meet_boss()
 
 
-## Only the golem has scenes of its own so far.
 func _meet_boss() -> void:
-	if _session.chapter.boss == EnemyCatalog.EMBER_GOLEM:
-		_hold_still()
-		_story.tell_golem_rising(_room, _go_on, _begin_boss_fight)
+	_hold_still()
+	_story.tell_entrance(_session.chapter.id, _room, _go_on, _begin_boss_fight)
 
 
 func _begin_boss_fight() -> void:
@@ -375,7 +373,7 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 		_boss.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
 		_boss_stage.enter(_boss, kind)
 		if _story.is_telling:
-			_boss.stay(GolemRising.ROAR_SECONDS)
+			_boss.stay(BossEntrance.ROAR_SECONDS)
 
 
 func _on_threat_released(threat: Threat) -> void:
@@ -659,11 +657,7 @@ func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 
 func _on_boss_gone(place: Vector3) -> void:
 	_hold_still()
-	if _session.chapter.boss != EnemyCatalog.EMBER_GOLEM:
-		_go_on()
-		_show_result()
-		return
-	_story.tell_first_light(place, func() -> void:
+	_story.tell_ending(_session.chapter.id, place, func() -> void:
 		_go_on()
 		_show_result())
 

@@ -36,6 +36,7 @@ func test_his_cuts_strike_whoever_stays() -> void:
 	assert_signal_not_emitted(commander, "struck_prey")
 	await wait_seconds(DuelAttack.FIRST_WINDUP + 0.1)
 	assert_signal_emit_count(commander, "struck_prey", 1)
+	assert_signal_emitted_with_parameters(commander, "blow_fell", [DuelAttack.BLOW])
 
 
 func test_a_cut_is_escaped_by_leaving_its_circle() -> void:
@@ -63,8 +64,10 @@ func test_the_lunge_crosses_its_lane_and_misses_beside_it() -> void:
 
 func test_the_lunge_strikes_whoever_stands_in_its_way() -> void:
 	await _enter(6.0, ["Lunge"])
+	assert_signal_not_emitted(commander, "blow_fell")
 	await wait_seconds(LungeAttack.WINDUP_SECONDS + 0.5)
 	assert_signal_emitted(commander, "struck_prey")
+	assert_signal_emitted_with_parameters(commander, "blow_fell", [LungeAttack.BLOW])
 
 
 func test_in_the_storm_he_lunges_three_times() -> void:
@@ -111,6 +114,9 @@ func test_he_kneels_as_ice_and_rises_into_a_storm() -> void:
 		func(shell: Node) -> bool: return shell == commander._ice).size(), 0)
 	assert_eq(commander.find_children("*", "Snowstorm", true, false).size(), 1)
 	assert_signal_emitted(commander, "roared")
+	assert_signal_emitted(commander, "knelt")
+	assert_signal_emitted(commander, "ice_broken")
+	assert_signal_emitted(commander, "storm_rose")
 
 
 func test_nothing_moves_or_freezes_him() -> void:

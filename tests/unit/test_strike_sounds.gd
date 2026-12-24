@@ -113,6 +113,12 @@ func test_items_are_heard_when_they_strike() -> void:
 	assert_eq(StrikeSounds.aftermath(report), [&"light_trail", &"chain_spark", &"ember_seed_blast"])
 
 
+func test_whoever_becomes_a_statue_is_heard_freezing() -> void:
+	var report := _report(0, 1)
+	report.hits[0].became_statue = true
+	assert_eq(StrikeSounds.aftermath(report), [&"soldier_freeze"])
+
+
 func test_shattered_ice_rings() -> void:
 	var report := StrikeReport.new()
 	report.hits.append(StrikeReport.Hit.new())

@@ -9,6 +9,8 @@ signal struck_prey
 signal attack_started
 ## Something dangerous that now lives on its own, like an arrow.
 signal threat_released(threat: Threat)
+## It is free again.
+signal ice_broken
 
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
@@ -52,7 +54,6 @@ var _drift := Vector2.ZERO
 var _has_walked := false
 ## Which way this enemy steps around others, so that a crowd surrounds its prey.
 var _detour_side := 1.0 if randf() < 0.5 else -1.0
-var _tint := StandardMaterial3D.new()
 
 @onready var _body: CharacterModel = $Body
 @onready var _portal: Node3D = $Portal
@@ -68,8 +69,6 @@ func _ready() -> void:
 	_navigation.target_position = prey.global_position
 	_body.scale = Vector3.ONE * 0.01
 	facing = _offset_to_prey().normalized()
-	_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 
 func _physics_process(delta: float) -> void:
@@ -197,6 +196,7 @@ func _update_frost(delta: float) -> void:
 		_ice = null
 		_clear_tint()
 		_body.hold_still(false)
+		ice_broken.emit()
 
 
 func _update_slow(delta: float) -> void:
@@ -266,14 +266,8 @@ func _offset_to_prey() -> Vector2:
 
 
 func _set_tint(color: Color) -> void:
-	_tint.albedo_color = color
-	_overlay(_tint)
+	BodyTint.lay_over(_body, color)
 
 
 func _clear_tint() -> void:
-	_overlay(null)
-
-
-func _overlay(material: Material) -> void:
-	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_overlay = material
+	BodyTint.clear(_body)

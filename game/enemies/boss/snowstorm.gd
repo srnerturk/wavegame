@@ -2,6 +2,8 @@ class_name Snowstorm
 extends CPUParticles3D
 ## Snow driven across the whole room. Streaks as pale and thin as these hide no warning.
 
+signal calmed
+
 const AREA := Vector2(34.0, 24.0)
 const HEIGHT := 3.5
 const FLAKES := 420
@@ -35,4 +37,5 @@ func _ready() -> void:
 
 func calm() -> void:
 	emitting = false
+	calmed.emit()
 	create_tween().tween_callback(queue_free).set_delay(CALM_SECONDS + SECONDS)
