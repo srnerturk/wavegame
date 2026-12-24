@@ -13,11 +13,13 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.EMBER_MAGE: preload("res://game/enemies/ember_mage.tscn"),
 	EnemyCatalog.FROSTLING: preload("res://game/enemies/frostling.tscn"),
 	EnemyCatalog.EMBERLING: preload("res://game/enemies/emberling.tscn"),
+	EnemyCatalog.FROZEN_SOLDIER: preload("res://game/enemies/frozen_soldier.tscn"),
+	EnemyCatalog.SNOW_WOLF: preload("res://game/enemies/snow_wolf.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 }
 const ATTEMPTS := 16
-## Enemies appear along the edge of this area, just inside the walls.
-const HALF_EXTENTS := Vector2(9.2, 6.2)
+## Enemies appear this far inside the walls.
+const WALL_DISTANCE := 0.8
 ## Wide enough that nobody in a pack touches another. Bodies on one spot are thrown out of the room.
 const PACK_RADIUS := 0.65
 ## The boss rises in front of the closed door.
@@ -26,8 +28,15 @@ const BOSS_PLACE := Vector2(0.0, -3.0)
 @export var prey: Node3D
 @export var safe_distance := 6.0
 
+var _half_extents := Room.USUAL_SIZE / 2.0 - Vector2.ONE * WALL_DISTANCE
+var _relief := Relief.new()
 var _pack_place := Vector2.ZERO
 var _pack_members_left := 0
+
+
+func move_into(room: Room) -> void:
+	_half_extents = room.size / 2.0 - Vector2.ONE * WALL_DISTANCE
+	_relief = room.relief
 
 
 func spawn(kinds: Array[StringName]) -> void:
@@ -35,6 +44,7 @@ func spawn(kinds: Array[StringName]) -> void:
 		var kind := EnemyCatalog.find(id)
 		var enemy: Enemy = SCENES[kind.body].instantiate()
 		enemy.prey = prey
+		enemy.relief = _relief
 		enemy.position = Ground.to_world(_pick_place(kind))
 		add_child(enemy)
 		if kind.is_elite:
@@ -54,7 +64,7 @@ func _pick_place(kind: EnemyKind) -> Vector2:
 		return _pick_edge_point()
 	if _pack_members_left == 0:
 		_pack_members_left = kind.pack_size
-		var room_for_all := HALF_EXTENTS - Vector2.ONE * PACK_RADIUS
+		var room_for_all := _half_extents - Vector2.ONE * PACK_RADIUS
 		_pack_place = _pick_edge_point().clamp(-room_for_all, room_for_all)
 	_pack_members_left -= 1
 	return _pack_place + Vector2.from_angle(TAU * _pack_members_left / kind.pack_size) * PACK_RADIUS
@@ -76,4 +86,4 @@ func _pick_edge_point() -> Vector2:
 func _random_edge_point() -> Vector2:
 	var side := 1.0 if randf() < 0.5 else -1.0
 	var along := randf_range(-1.0, 1.0)
-	return HALF_EXTENTS * (Vector2(side, along) if randf() < 0.5 else Vector2(along, side))
+	return _half_extents * (Vector2(side, along) if randf() < 0.5 else Vector2(along, side))

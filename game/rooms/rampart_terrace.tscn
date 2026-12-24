@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/door.gd" id="1"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/portal.glb" id="portal"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/hard_portal.glb" id="hard_portal"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/gate.glb" id="gate"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/passage.glb" id="passage"]
+[ext_resource type="Script" path="res://game/rooms/candle_light.gd" id="candle_light"]
+[ext_resource type="Shader" path="res://game/rooms/mist.gdshader" id="mist"]
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://game/rooms/raised_ground.gd" id="raised_ground"]
+[ext_resource type="Script" path="res://game/rooms/snowfall.gd" id="snowfall"]
+[ext_resource type="Shader" path="res://game/rooms/snow_cover.gdshader" id="snow_cover"]
+[ext_resource type="PackedScene" path="res://game/rooms/frozen_guard.tscn" id="guard"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/ramparts_ground.glb" id="ground"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/ramparts_walls.glb" id="walls"]
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(30, 0.2, 20)
+
+[sub_resource type="BoxShape3D" id="long_wall_shape"]
+size = Vector3(31, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="short_wall_shape"]
+size = Vector3(0.5, 1, 20)
+
+[sub_resource type="BoxShape3D" id="terrace_edge"]
+size = Vector3(22, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="stairs_edge"]
+size = Vector3(0.3, 1, 4)
+
+[sub_resource type="BoxShape3D" id="door_zone"]
+size = Vector3(2.4, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="mist_material"]
+render_priority = -1
+shader = ExtResource("mist")
+shader_parameter/mist_color = Color(0.5, 0.62, 0.86, 1)
+shader_parameter/drift = 0.7
+
+[sub_resource type="ShaderMaterial" id="yard_snow"]
+render_priority = -2
+shader = ExtResource("snow_cover")
+shader_parameter/size = Vector2(30, 13)
+
+[sub_resource type="PlaneMesh" id="yard_plane"]
+material = SubResource("yard_snow")
+size = Vector2(30, 13)
+
+[sub_resource type="ShaderMaterial" id="terrace_snow"]
+render_priority = -2
+shader = ExtResource("snow_cover")
+shader_parameter/size = Vector2(30, 7)
+
+[sub_resource type="PlaneMesh" id="terrace_plane"]
+material = SubResource("terrace_snow")
+size = Vector2(30, 7)
+
+[sub_resource type="PlaneMesh" id="mist_plane"]
+material = SubResource("mist_material")
+size = Vector2(30, 20)
+
+[node name="RampartTerrace" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(30, 20)
+
+[node name="Terrace" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.5)
+script = ExtResource("raised_ground")
+size = Vector2(30, 7)
+
+[node name="WestStairs" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -1)
+script = ExtResource("raised_ground")
+climb = Vector2(0, -1)
+
+[node name="EastStairs" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -1)
+script = ExtResource("raised_ground")
+climb = Vector2(0, -1)
+
+[node name="FrozenGuard1" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
+
+[node name="FrozenGuard2" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.5)
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Shell"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" parent="Shell/Floor" instance=ExtResource("ground")]
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="Shell/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("floor_shape")
+
+[node name="Walls" type="StaticBody3D" parent="Shell"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" parent="Shell/Walls" instance=ExtResource("walls")]
+script = ExtResource("scenery")
+
+[node name="NorthShape" type="CollisionShape3D" parent="Shell/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10.25)
+shape = SubResource("long_wall_shape")
+
+[node name="SouthShape" type="CollisionShape3D" parent="Shell/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 10.25)
+shape = SubResource("long_wall_shape")
+
+[node name="WestShape" type="CollisionShape3D" parent="Shell/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.25, 0.5, 0)
+shape = SubResource("short_wall_shape")
+
+[node name="EastShape" type="CollisionShape3D" parent="Shell/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 0.5, 0)
+shape = SubResource("short_wall_shape")
+
+[node name="Edges" type="StaticBody3D" parent="Shell"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Terrace" type="CollisionShape3D" parent="Shell/Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -3)
+shape = SubResource("terrace_edge")
+
+[node name="WestStairs" type="CollisionShape3D" parent="Shell/Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, -1)
+shape = SubResource("stairs_edge")
+
+[node name="EastStairs" type="CollisionShape3D" parent="Shell/Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.5, -1)
+shape = SubResource("stairs_edge")
+
+[node name="Entrance" type="Marker3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="ChestPlace" type="Marker3D" parent="Shell"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -12, 0, 6)
+
+[node name="Door" type="Area3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -10.2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+
+[node name="Portal" parent="Shell/Door" instance=ExtResource("portal")]
+script = ExtResource("scenery")
+
+[node name="Gate" parent="Shell/Door" instance=ExtResource("gate")]
+script = ExtResource("scenery")
+
+[node name="Passage" parent="Shell/Door" instance=ExtResource("passage")]
+visible = false
+
+[node name="Zone" type="CollisionShape3D" parent="Shell/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1, 0.5)
+shape = SubResource("door_zone")
+
+[node name="Light" type="OmniLight3D" parent="Shell/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.2)
+light_color = Color(0.75, 1, 1, 1)
+omni_range = 7.0
+
+[node name="HardDoor" type="Area3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.6, -10.2)
+visible = false
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+open_color = Color(0.75, 0.35, 1, 1)
+
+[node name="Portal" parent="Shell/HardDoor" instance=ExtResource("hard_portal")]
+script = ExtResource("scenery")
+
+[node name="Gate" parent="Shell/HardDoor" instance=ExtResource("gate")]
+script = ExtResource("scenery")
+
+[node name="Passage" parent="Shell/HardDoor" instance=ExtResource("passage")]
+visible = false
+
+[node name="Zone" type="CollisionShape3D" parent="Shell/HardDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1, 0.5)
+shape = SubResource("door_zone")
+
+[node name="Light" type="OmniLight3D" parent="Shell/HardDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.2)
+light_color = Color(0.75, 0.35, 1, 1)
+omni_range = 7.0
+
+[node name="Sign" type="Label3D" parent="Shell/HardDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.008
+font_size = 56
+outline_size = 18
+text = "HARD_DOOR"
+
+[node name="Decoration" type="Node3D" parent="Shell"]
+
+[node name="NorthWestLantern" type="OmniLight3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 3.3, -9.1)
+light_color = Color(1, 0.76, 0.46, 1)
+light_energy = 4.0
+omni_range = 7.5
+script = ExtResource("candle_light")
+
+[node name="NorthEastLantern" type="OmniLight3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 3.3, -9.1)
+light_color = Color(1, 0.76, 0.46, 1)
+light_energy = 4.0
+omni_range = 7.5
+script = ExtResource("candle_light")
+
+[node name="WestLantern" type="OmniLight3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 1.7, 7.2)
+light_color = Color(1, 0.76, 0.46, 1)
+light_energy = 4.0
+omni_range = 7.5
+script = ExtResource("candle_light")
+
+[node name="TerraceLantern" type="OmniLight3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 2.9, -6.2)
+light_color = Color(1, 0.76, 0.46, 1)
+light_energy = 4.0
+omni_range = 7.5
+script = ExtResource("candle_light")
+
+[node name="Mist" type="MeshInstance3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("mist_plane")
+
+[node name="YardSnow" type="MeshInstance3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 3.5)
+cast_shadow = 0
+mesh = SubResource("yard_plane")
+
+[node name="TerraceSnow" type="MeshInstance3D" parent="Shell/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.612, -6.5)
+cast_shadow = 0
+mesh = SubResource("terrace_plane")
+
+[node name="Snowfall" type="CPUParticles3D" parent="Shell/Decoration"]
+script = ExtResource("snowfall")

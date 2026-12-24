@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 	elif _meets_wall(step):
 		queue_free()
 	else:
-		position += step
+		position = relief.on_ground(Ground.to_plane(position + step))
 
 
 func is_about_to_strike(seconds: float) -> bool:
@@ -35,6 +35,6 @@ func is_about_to_strike(seconds: float) -> bool:
 
 
 func _meets_wall(step: Vector3) -> bool:
-	var from := global_position + Vector3.UP * HEIGHT
+	var from := Ground.to_world(Ground.to_plane(global_position), HEIGHT)
 	var query := PhysicsRayQueryParameters3D.create(from, from + step, WALL_LAYER)
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()

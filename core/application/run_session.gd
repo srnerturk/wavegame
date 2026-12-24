@@ -119,6 +119,7 @@ var spell_options: Array[Spell]:
 	get:
 		return Spell.all()
 
+var chapter: Chapter
 var hearts := Hearts.new(HEARTS)
 var wallet := Wallet.new()
 var inventory := Inventory.new()
@@ -150,13 +151,15 @@ var _did_win := false
 
 
 func _init(
-	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all()
+	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all(),
+	p_chapter: Chapter = ChapterCatalog.first()
 ) -> void:
+	chapter = p_chapter
 	_items = items
 	_sword = sword
 	_random = random
 	inventory.item_added.connect(_on_item_added)
-	_route = RunRoute.new(random)
+	_route = RunRoute.new(random, chapter)
 	fight = ArenaSession.new(sword, inventory, walls)
 	_advance()
 
@@ -247,12 +250,12 @@ func enemy_expired(id: int) -> void:
 		_count_deaths(1)
 
 
-## The runners a boss brings to its side now.
+## Those a boss brings to its side now.
 func call_guards() -> Array[StringName]:
-	var alive: int = fight.count_alive().get(EnemyCatalog.RUNNER, 0)
+	var alive: int = fight.count_alive().get(chapter.crowd, 0)
 	var guards: Array[StringName] = []
 	guards.resize(clampi(MOST_GUARDS - alive, 0, GUARDS))
-	guards.fill(EnemyCatalog.RUNNER)
+	guards.fill(chapter.crowd)
 	return guards
 
 
@@ -365,14 +368,15 @@ func _advance() -> void:
 		RunRoute.Kind.SPELL:
 			_state = State.LEARNING
 		RunRoute.Kind.BOSS:
-			_enter(step, [[EnemyCatalog.EMBER_GOLEM]])
+			_enter(step, [[chapter.boss]])
 			boss_met.emit()
 		RunRoute.Kind.ROOM:
 			_enter_room(step)
 
 
 func _open_shop(step: RunRoute.Step) -> void:
-	shop = Shop.new(wallet, hearts, inventory, _random, SHOP_PRICE_FACTORS[step.number - 1], _items)
+	var price_factor := SHOP_PRICE_FACTORS[step.number - 1] * chapter.price_factor
+	shop = Shop.new(wallet, hearts, inventory, _random, price_factor, _items)
 	_state = State.SHOPPING
 
 
@@ -384,7 +388,7 @@ func _enter_room(step: RunRoute.Step) -> void:
 	if _is_room_cursed:
 		factor += CURSE_BUDGET_SHARE
 	_room_budget = roundi(step.budget * factor)
-	_enter(step, WavePlanner.plan(_room_budget, step.wave_count, step.number, _random))
+	_enter(step, WavePlanner.plan(_room_budget, step.wave_count, step.number, _random, chapter))
 
 
 func _enter(step: RunRoute.Step, waves: Array[Array]) -> void:

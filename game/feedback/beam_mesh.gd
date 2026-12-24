@@ -3,6 +3,7 @@ class_name BeamMesh
 ## UV.x runs along the sweep, UV.y from the faint inside to the bright rim.
 
 const SEGMENTS := 48
+const RINGS := 14
 const INNER_RADIUS := 0.5
 
 
@@ -27,30 +28,39 @@ static func size_of(beam: Beam) -> Vector2:
 
 static func _build_band(degrees: float, inner: float, outer: float, direction: Vector2) -> ArrayMesh:
 	var half := deg_to_rad(degrees) / 2.0
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in SEGMENTS + 1:
-		var along := float(i) / SEGMENTS
-		var ray := direction.rotated(lerpf(-half, half, along))
-		_add(surface, ray * inner, Vector2(along, 0.0))
-		_add(surface, ray * outer, Vector2(along, 1.0))
-	return surface.commit()
+	return _build_grid(SEGMENTS, RINGS, func(along: float, out: float) -> Vector2:
+		return direction.rotated(lerpf(-half, half, along)) * lerpf(inner, outer, out))
 
 
-## Two strips that share the faint middle, so both edges shine.
+## Two halves that share the faint middle, so both edges shine.
 static func _build_line(beam: LineBeam, direction: Vector2) -> ArrayMesh:
-	var end := direction * beam.reach
 	var side := direction.orthogonal() * beam.width / 2.0
+	var mesh := ArrayMesh.new()
+	for edge: Vector2 in [side, -side]:
+		_build_grid(SEGMENTS, 2, func(along: float, out: float) -> Vector2:
+			return direction * beam.reach * along + edge * out, mesh)
+	return mesh
+
+
+## Many small faces, so that a beam bends over stairs and edges.
+static func _build_grid(
+	segments: int, rings: int, place_at: Callable, mesh: ArrayMesh = null
+) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for edge: Vector2 in [side, -side]:
-		var corners := [
-			[Vector2.ZERO, Vector2(0, 0)], [edge, Vector2(0, 1)], [end, Vector2(1, 0)],
-			[end, Vector2(1, 0)], [edge, Vector2(0, 1)], [end + edge, Vector2(1, 1)],
-		]
-		for corner: Array in corners:
-			_add(surface, corner[0], corner[1])
-	return surface.commit()
+	for i in segments + 1:
+		for j in rings + 1:
+			var uv := Vector2(float(i) / segments, float(j) / rings)
+			_add(surface, place_at.call(uv.x, uv.y), uv)
+	for i in segments:
+		for j in rings:
+			var corner := i * (rings + 1) + j
+			for index: int in [
+				corner, corner + 1, corner + rings + 1,
+				corner + 1, corner + rings + 2, corner + rings + 1,
+			]:
+				surface.add_index(index)
+	return surface.commit(mesh)
 
 
 static func _add(surface: SurfaceTool, place: Vector2, uv: Vector2) -> void:

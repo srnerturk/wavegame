@@ -13,6 +13,11 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"flame_corridor": preload("res://game/rooms/flame_corridor.tscn"),
 	&"fire_wheel": preload("res://game/rooms/fire_wheel.tscn"),
 	&"twin_wheels": preload("res://game/rooms/twin_wheels.tscn"),
+	&"rampart_terrace": preload("res://game/rooms/rampart_terrace.tscn"),
+}
+const LOOKS: Dictionary[StringName, ChapterLook] = {
+	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/chapters/fading_cathedral.tres"),
+	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/chapters/frozen_ramparts.tres"),
 }
 const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/safak.tres"),
@@ -58,6 +63,8 @@ const TRIAL_ITEMS := 6
 static var _sword: SwordResource
 ## For trying out the boss without the rooms before it. Only in debug builds.
 static var _is_boss_trial := false
+## For trying out the second chapter while it is being built. Only in debug builds.
+static var _is_chapter_trial := false
 ## For trying out every sword and item without touching the player's progress. Only in debug builds.
 static var _is_everything_open := false
 
@@ -129,7 +136,7 @@ func _ready() -> void:
 
 ## Only the game itself, started as such, touches the player's own progress.
 func _choose_store() -> ProgressStore:
-	if _is_boss_trial or _is_everything_open:
+	if _is_boss_trial or _is_chapter_trial or _is_everything_open:
 		return MemoryProgressStore.new()
 	if progress_store:
 		return progress_store
@@ -163,14 +170,21 @@ func _on_sword_chosen(sword: SwordResource) -> void:
 func _start_run() -> void:
 	_session = RunSession.new(
 		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi()),
-		_progress.unlocked_items()
+		_progress.unlocked_items(), _choose_chapter()
 	)
+	_special_stage.wear(LOOKS[_session.chapter.id])
 	_tracker = ProgressTracker.new(_session, _progress, progress_store)
 	_tracker.goal_reached.connect(_on_goal_reached)
 	_player.equip(_sword)
 	if _is_boss_trial:
 		_prepare_boss_trial()
 	_enter_room()
+
+
+func _choose_chapter() -> Chapter:
+	if _is_chapter_trial:
+		return ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)
+	return ChapterCatalog.first()
 
 
 func _prepare_boss_trial() -> void:
@@ -204,6 +218,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("boss_trial") and OS.is_debug_build():
 		_is_boss_trial = not _is_boss_trial
 		_restart()
+	elif event.is_action_pressed("chapter_trial") and OS.is_debug_build():
+		_is_chapter_trial = not _is_chapter_trial
+		_restart()
 	elif event.is_action_pressed("open_everything") and OS.is_debug_build():
 		_is_everything_open = not _is_everything_open
 		_change_sword()
@@ -223,6 +240,7 @@ func _pause() -> void:
 func _go_to_menu() -> void:
 	_sword = null
 	_is_boss_trial = false
+	_is_chapter_trial = false
 	get_tree().change_scene_to_file(MainMenu.PATH)
 
 
@@ -245,6 +263,9 @@ func _enter_room() -> void:
 	_room.enemies_struck.connect(_on_enemies_struck)
 	_are_doors_open = false
 	add_child(_room)
+	ReliefMap.publish(_room.relief, _room.size)
+	_spawner.move_into(_room)
+	_player.relief = _room.relief
 	_sounds.follow_hazards(_room.hazards)
 	_player.place_at(_room.entrance())
 	_player.set_dash_cooldown(_session.dash_cooldown_seconds)
@@ -340,6 +361,7 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 
 func _on_threat_released(threat: Threat) -> void:
 	threat.add_to_group(THREAT_GROUP)
+	threat.relief = _room.relief
 	threat.struck_prey.connect(_hurt_player)
 	_room.add_child(threat)
 	_sounds.follow_threat(threat)
@@ -353,7 +375,7 @@ func _on_bomber_exploded(bomber: Enemy) -> void:
 	var center := Ground.to_plane(bomber.global_position)
 	_add_effect(
 		BlastEffect.create(Bomber.BLAST_RADIUS, BlastEffect.DANGER_COLOR),
-		Ground.to_world(center, BEAM_HEIGHT)
+		_room.relief.on_ground(center, BEAM_HEIGHT)
 	)
 	_camera_shake.shake(FINISHER_SHAKE)
 	var id := bomber.get_instance_id()
@@ -446,7 +468,7 @@ func _release_special() -> void:
 	var tier := BeamEffect.CORE_COLORS.size() - 1
 	_player.play_swing(true)
 	_add_effect(
-		BeamEffect.create(swing.main, tier, 1.0).as_special(), Ground.to_world(origin)
+		BeamEffect.create(swing.main, tier, 1.0).as_special(), _room.relief.on_ground(origin)
 	)
 	_special_effect.release(swing.main)
 	_sounds.special_released(_sword.id)
@@ -471,7 +493,7 @@ func _on_spell_requested() -> void:
 	_player.play_swing(true)
 	_sounds.spell_cast(cast.spell.id)
 	_camera_shake.shake(FINISHER_SHAKE)
-	_add_effect(SpellEffect.create(cast), Ground.to_world(origin))
+	_add_effect(SpellEffect.create(cast), _room.relief.on_ground(origin))
 	for id in cast.enemy_ids:
 		match cast.spell.id:
 			Spell.ICE_WAVE:
@@ -518,7 +540,7 @@ func _on_player_dashed(from: Vector2, to: Vector2) -> void:
 	if not _session.has_light_trail or from.is_equal_approx(to):
 		return
 	_add_effect(
-		TrailEffect.create(to - from, _session.is_trail_burning), Ground.to_world((from + to) / 2.0, 0.04))
+		TrailEffect.create(to - from, _session.is_trail_burning), _room.relief.on_ground((from + to) / 2.0, 0.04))
 	var ids: Array[int] = []
 	for id in _find_enemies_within(to, TRAIL_REACH):
 		if not _struck_by_dash.has(id):
@@ -542,7 +564,7 @@ func _show_swing(swing: Swing, tier: int) -> void:
 	for placed in swing.beams:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
-		var place := Ground.to_world(placed.origin)
+		var place := _room.relief.on_ground(placed.origin)
 		_add_effect(BeamEffect.create(placed, tier, sweep_sign, delay), place)
 		if is_reflected:
 			_add_effect(
@@ -563,12 +585,12 @@ func _show_report(report: StrikeReport, tier: int) -> void:
 func _show_strike(report: StrikeReport, tier: int) -> void:
 	for link in report.chain_links:
 		_add_effect(
-			LightningEffect.create(link.to - link.from), Ground.to_world(link.from, BEAM_HEIGHT)
+			LightningEffect.create(link.to - link.from), _room.relief.on_ground(link.from, BEAM_HEIGHT)
 		)
 	for blast in report.blasts:
 		_add_effect(
 			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.ELEMENT_COLORS[blast.element]),
-			Ground.to_world(blast.center, BEAM_HEIGHT)
+			_room.relief.on_ground(blast.center, BEAM_HEIGHT)
 		)
 	_show_hits(report, tier)
 
@@ -651,6 +673,8 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	enemy.knock_back(away)
 	if hit.slow_seconds > 0.0:
 		enemy.slow(hit.slow_seconds)
+	if hit.became_statue:
+		enemy.freeze(Frost.STATUE_SECONDS)
 
 
 func _color_of_death(hit: StrikeReport.Hit, tier: int) -> Color:

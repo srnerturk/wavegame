@@ -8,7 +8,7 @@ const ELITES: Array[StringName] = [
 
 func _count_elites(room: int, run_seed: int) -> int:
 	var count := 0
-	for wave in WavePlanner.plan(RunRoute.BUDGETS[room - 1], 3, room, EngineRandomSource.new(run_seed)):
+	for wave in WavePlanner.plan(ChapterCatalog.first().budgets[room - 1], 3, room, EngineRandomSource.new(run_seed)):
 		for id: StringName in wave:
 			count += int(id in ELITES)
 	return count

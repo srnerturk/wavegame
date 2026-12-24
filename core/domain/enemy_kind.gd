@@ -21,13 +21,13 @@ var body: StringName
 var resists := Element.NONE
 ## Share of a room's budget taken by one of them.
 var cost := 1.0
-## The room that introduces this kind.
-var first_room := 1
 var max_alive := UNLIMITED
 var pack_size := 1
 ## Horde kinds make up the crowd, the others are spread among them.
 var is_horde := false
 var has_shield := false
+## Its first death only turns it to ice for a while.
+var rises_again := false
 var is_boss := false
 var is_elite := false
 
@@ -47,9 +47,8 @@ func as_horde(p_cost: float, p_pack_size: int) -> EnemyKind:
 	return self
 
 
-func as_special(p_cost: float, p_first_room: int, p_max_alive: int) -> EnemyKind:
+func as_special(p_cost: float, p_max_alive: int) -> EnemyKind:
 	cost = p_cost
-	first_room = p_first_room
 	max_alive = p_max_alive
 	return self
 
@@ -70,6 +69,7 @@ func to_elite(elite_id: StringName, elite_health: int, elite_cost: float) -> Ene
 	elite.gold = gold * ELITE_GOLD
 	elite.body = id
 	elite.has_shield = has_shield
+	elite.rises_again = rises_again
 	elite.is_elite = true
 	elite.cost = elite_cost
 	elite.max_alive = 1
@@ -81,6 +81,11 @@ func share_of(element: Element) -> int:
 	if resists == Element.NONE:
 		return 1
 	return 0 if resists == element else WEAKNESS
+
+
+func rising_again() -> EnemyKind:
+	rises_again = true
+	return self
 
 
 func with_shield() -> EnemyKind:

@@ -31,6 +31,8 @@ const HURT := &"hurt"
 @export var turn_degrees_per_second := INSTANT_TURN
 
 var prey: Node3D
+## The ground it walks on. Set it before the enemy enters the tree.
+var relief := Relief.new()
 var facing := Vector2.RIGHT
 
 ## Of the body one sees. The body others bump into stays the same, or it could get stuck.
@@ -50,11 +52,14 @@ var _tint := StandardMaterial3D.new()
 @onready var _body: CharacterModel = $Body
 @onready var _portal: Node3D = $Portal
 @onready var _navigation: NavigationAgent3D = $Navigation
+@onready var _footing := Footing.new(self, $Shape)
 
 
 func _ready() -> void:
 	# Bodies that overlap push each other apart, and must not do it through the floor.
 	axis_lock_linear_y = true
+	_footing.relief = relief
+	_stand()
 	_navigation.target_position = prey.global_position
 	_body.scale = Vector3.ONE * 0.01
 	facing = _offset_to_prey().normalized()
@@ -63,6 +68,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_stand()
 	_update_frost(delta)
 	if _emerging_seconds < EMERGE_SECONDS:
 		_emerge(delta)
@@ -151,6 +157,12 @@ func _strikes_within(_seconds: float) -> bool:
 func _start_attack() -> void:
 	_body.play(ATTACK)
 	attack_started.emit()
+
+
+## Paths lie on the plane, below a body that stands on a terrace.
+func _stand() -> void:
+	_footing.stand()
+	_navigation.path_height_offset = -global_position.y
 
 
 func _emerge(delta: float) -> void:

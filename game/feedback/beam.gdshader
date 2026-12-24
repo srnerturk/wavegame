@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 // sweep began to its tip, while the rim shows to the last how far the blow reached.
 
 #include "res://game/feedback/noise.gdshaderinc"
+#include "res://game/feedback/ground.gdshaderinc"
 
 // UV.x runs along the sweep, UV.y from the player to the rim.
 uniform vec4 core_color : source_color = vec4(0.2, 0.9, 1.0, 1.0);
@@ -15,6 +16,10 @@ uniform float fade : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 size = vec2(6.0, 3.5);
 // A blow all around has neither beginning nor tip.
 uniform float has_tip : hint_range(0.0, 1.0) = 1.0;
+
+void vertex() {
+	VERTEX = follow_ground(VERTEX, MODEL_MATRIX);
+}
 
 void fragment() {
 	vec2 at = UV * size;

@@ -43,11 +43,14 @@ Ayrıntı: `2026-12-24-faz-4d-menuler.md`. Kodlandı, oyun sahibinin denemesini 
 Ayrıntı: `2026-12-24-faz-4e-hikaye-ve-sinematik.md`, çizgi roman tarzı seçildi, sahneler, sesler ve müzik bağlandı; oyun sahibinin izlemesi bekleniyor. Oyunun tamamı 4 ya da 5 bölüm olacak.
 
 ## Aşama 4: Bölüm 2
+Ayrıntı: `2026-12-24-faz-5a-bolum-2.md`. Deneme odası kodlandı, oynanmayı bekliyor.
+
 - [ ] Deneme odası: büyük, merdivenli, iki katlı tek oda. Beğenilirse kalanı yapılır
 - [ ] Menüde bölüm seçimi; Bölüm 2 kilitliyken nasıl açılacağı görünür
 - [ ] Bölüm kavramı: her bölümün kendi odaları, düşmanları, bütçeleri, boss'u, görünümü ve müziği
 - [ ] Yeni harita görünümü ve 8 oda
 - [ ] Yeni düşmanlar; en az biri yükseklik farkını kullanır
+- [ ] Yeni silahlar
 - [ ] Yeni boss
 - [ ] Bölüm 2'nin sesleri ve müziği (ücretli, önce fiyat)
 
@@ -68,6 +71,4 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 
 ## Kararlar
 - Bölüm 2 ayrı başlanır: Kor Golemi yenilince açılır ve menüden seçilir. Bir koşu yaklaşık 10 dakika kalır.
-
-## Açık kararlar
-- Merdivenler isabeti de değiştirsin mi? Öneri: hayır. Deneme odasından önce kararlaştırılır.
+- Merdivenler yalnızca yolu değiştirir, isabeti değiştirmez.

@@ -6,6 +6,7 @@ extends Node3D
 signal struck_prey
 
 var prey: Node3D
+var relief := Relief.new()
 
 
 ## Whether it harms the prey within this time, if the prey stays where it is. What burns already

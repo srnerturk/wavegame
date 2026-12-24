@@ -9,9 +9,16 @@ signal enemies_struck(ids: Array[int])
 
 const WALL_LAYER := 1
 const FLOOR_LAYER := 8
+## Stops whoever walks, but neither light nor arrows.
+const EDGE_LAYER := 16
+const USUAL_SIZE := Vector2(20.0, 14.0)
 const AGENT_RADIUS := 0.5
 const CHEST_SCENE := preload("res://game/rooms/cursed_chest.tscn")
 
+## From wall to wall.
+@export var size := USUAL_SIZE
+
+var relief: Relief
 var hazards: Array[Hazard]:
 	get:
 		return _hazards
@@ -27,9 +34,13 @@ var _hazards: Array[Hazard] = []
 func _ready() -> void:
 	_door.entered.connect(left.emit.bind(false))
 	_hard_door.entered.connect(left.emit.bind(true))
+	var rises: Array[Relief.Rise] = []
 	for child in get_children():
 		if child is Hazard:
 			_adopt(child)
+		elif child is RaisedGround:
+			rises.append(child.to_rise())
+	relief = Relief.new(rises)
 	_bake_paths()
 
 
@@ -70,7 +81,7 @@ func _adopt(hazard: Hazard) -> void:
 func _bake_paths() -> void:
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	mesh.geometry_collision_mask = WALL_LAYER | FLOOR_LAYER
+	mesh.geometry_collision_mask = WALL_LAYER | FLOOR_LAYER | EDGE_LAYER
 	mesh.agent_radius = AGENT_RADIUS
 	mesh.agent_height = 1.5
 	mesh.agent_max_climb = 0.25

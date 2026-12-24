@@ -23,6 +23,12 @@ const KNIGHT_LAYER := 2
 var aim := Vector2.RIGHT
 ## True while a special attack plays out.
 var is_protected := false
+## The ground it walks on.
+var relief: Relief:
+	get:
+		return _footing.relief
+	set(value):
+		_footing.relief = value
 ## The sword shines while a mighty blow waits in it.
 var is_charged := false:
 	set(value):
@@ -43,6 +49,7 @@ var _aims_with_mouse := true
 var _is_backhand_next := false
 
 @onready var _body: CharacterModel = $Body
+@onready var _footing := Footing.new(self, $Shape)
 @onready var _sword_light: OmniLight3D = $SwordLight
 @onready var _calm_light := _sword_light.light_color
 @onready var _calm_energy := _sword_light.light_energy
@@ -107,6 +114,7 @@ func set_dash_cooldown(seconds: float) -> void:
 func place_at(place: Vector3) -> void:
 	global_position = place
 	velocity = Vector3.ZERO
+	_footing.stand()
 
 
 ## Returns whether the blow got through.
@@ -152,7 +160,7 @@ func _stick_direction(movement: Vector2) -> Vector2:
 func _mouse_offset() -> Vector2:
 	var camera := get_viewport().get_camera_3d()
 	var mouse := get_viewport().get_mouse_position()
-	var hit: Variant = Plane(Vector3.UP).intersects_ray(
+	var hit: Variant = Plane(Vector3.UP, global_position.y).intersects_ray(
 		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
 	)
 	return Vector2.ZERO if hit == null else Ground.to_plane(hit - global_position)
@@ -171,6 +179,7 @@ func _move(movement: Vector2) -> void:
 	_body.move(movement.rotated(-aim.angle()))
 	var from := Ground.to_plane(global_position)
 	move_and_slide()
+	_footing.stand()
 	if _dash.is_active:
 		dashed.emit(from, Ground.to_plane(global_position))
 

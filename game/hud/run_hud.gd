@@ -36,7 +36,7 @@ func _ready() -> void:
 func show_run(run: RunSession, combo_color: Color) -> void:
 	_score.text = str(run.total_score)
 	_wallet.text = str(run.wallet.balance)
-	_room.text = "" if run.is_boss_fight else tr("ROOM_NUMBER") % [run.room_number, RunRoute.BUDGETS.size()]
+	_room.text = "" if run.is_boss_fight else tr("ROOM_NUMBER") % [run.room_number, run.chapter.budgets.size()]
 	if run.is_room_cursed and not run.is_boss_fight:
 		_room.text += " · " + tr("CURSED")
 	_boss.show_boss(run.fight.boss)

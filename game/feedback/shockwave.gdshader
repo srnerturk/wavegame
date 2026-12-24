@@ -3,9 +3,14 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 // A wave of light with a sharp front and flames trailing behind it. The front is the true reach.
 
 #include "res://game/feedback/noise.gdshaderinc"
+#include "res://game/feedback/ground.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(0.55, 1.0, 0.75);
 uniform float fade : hint_range(0.0, 1.0) = 0.0;
+
+void vertex() {
+	VERTEX = follow_ground(VERTEX, MODEL_MATRIX);
+}
 
 void fragment() {
 	vec2 at = UV * 2.0 - 1.0;

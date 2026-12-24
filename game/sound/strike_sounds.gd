@@ -52,8 +52,8 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(BLOCK)
 	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.broke_shield):
 		sounds.append(BROKEN_SHIELD)
-	if report.hits.any(
-		func(blow: StrikeReport.Hit) -> bool: return blow.slow_seconds > 0.0 and not blow.died):
+	if report.hits.any(func(blow: StrikeReport.Hit) -> bool:
+		return blow.became_statue or (blow.slow_seconds > 0.0 and not blow.died)):
 		sounds.append(CHILL)
 	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.shattered):
 		sounds.append(SHATTER)

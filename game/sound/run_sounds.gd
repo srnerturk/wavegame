@@ -8,6 +8,8 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.FROSTLING: &"runner_windup",
 	EnemyCatalog.EMBERLING: &"runner_windup",
 	EnemyCatalog.SWARMLING: &"swarm_windup",
+	EnemyCatalog.FROZEN_SOLDIER: &"runner_windup",
+	EnemyCatalog.SNOW_WOLF: &"swarm_windup",
 	EnemyCatalog.SHIELDBEARER: &"shieldbearer_windup",
 	EnemyCatalog.ARCHER: &"archer_aim",
 	EnemyCatalog.BOMBER: &"bomber_fuse",

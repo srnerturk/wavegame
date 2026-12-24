@@ -34,8 +34,8 @@ func _ready() -> void:
 
 ## Something that runs over the floor to the edge of the spell, then fades.
 func _cover_floor(shader: Shader, color: Color) -> ShaderMaterial:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * _area.reach * 2.0
+	var plane := GroundPlane.new()
+	plane.cover(Vector2.ONE * _area.reach * 2.0)
 	var ground := MeshInstance3D.new()
 	ground.mesh = plane
 	ground.material_override = SpecialEffect.shader_material(shader, color)

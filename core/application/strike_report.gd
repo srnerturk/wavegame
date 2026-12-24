@@ -19,6 +19,8 @@ class Hit:
 	var broke_shield := false
 	## It was frozen, and the blow broke it to pieces.
 	var shattered := false
+	## It would have died, but turned to ice and will rise again.
+	var became_statue := false
 	## Zero unless the enemy was slowed.
 	var slow_seconds := 0.0
 
