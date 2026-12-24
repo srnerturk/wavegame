@@ -103,15 +103,16 @@ func test_losing_every_heart_ends_the_run_in_defeat() -> void:
 	assert_eq(run.tick(1.0).size(), 0)
 
 
-func test_leaving_the_last_room_wins() -> void:
+func test_the_last_door_leads_to_the_boss() -> void:
 	for i in ROOMS:
+		assert_false(run.is_boss_fight)
 		_clear_room()
 		run.enter_door()
 		if run.state == State.SHOPPING:
 			run.leave_shop()
-	assert_eq(run.state, State.ENDED)
-	assert_true(run.did_win)
-	assert_eq(run.room_number, ROOMS)
+	assert_eq(run.state, State.FIGHTING)
+	assert_true(run.is_boss_fight)
+	assert_false(run.did_win)
 
 
 func test_a_wound_breaks_the_combo() -> void:

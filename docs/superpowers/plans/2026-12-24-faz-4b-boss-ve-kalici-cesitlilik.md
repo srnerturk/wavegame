@@ -1,6 +1,6 @@
 # Faz 4B Uygulama Planı: Boss ve Kalıcı Çeşitlilik
 
-Durum: onay bekliyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
+Durum: onaylandı, Görev 1 kodlandı ve oyun sahibinin denemesini bekliyor · Tasarım: `docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`
 
 **Amaç:** Koşunun bir finali olsun ve her koşu bir sonrakine yeni bir şey bıraksın.
 
@@ -98,11 +98,11 @@ art/characters/golem.py
 
 ### Görev 1: Kor Golemi oyunun içinde
 En riskli iş önce yapılır ve sonunda **durulur**.
-- [ ] Kurallar (önce test): 900 can, aşamalar, çarpansız puan, ölünce koşu kazanılır, ağır vuruş 2 kalp
-- [ ] Golem modeli: bekleme, yürüme, yumruk, koşu, sersemleme, kükreme
-- [ ] Yumruk, koşu ve sersemleme; ardından çağırma, şeritler ve ateş çubukları
-- [ ] Can çubuğu, giriş ve ölüm gösterisi
-- [ ] Doğrudan boss'a girmek için geliştirme kısayolu, yalnızca hata ayıklama sürümünde
+- [x] Kurallar (önce test): 900 can, aşamalar, çarpansız puan, ölünce koşu kazanılır, ağır vuruş 2 kalp
+- [x] Golem modeli: bekleme, yürüme, yumruk, koşu, sersemleme, kükreme
+- [x] Yumruk, koşu ve sersemleme; ardından çağırma, şeritler ve ateş çubukları
+- [x] Can çubuğu, giriş ve ölüm gösterisi
+- [x] Doğrudan boss'a girmek için geliştirme kısayolu (B tuşu, rastgele 6 eşyayla), yalnızca hata ayıklama sürümünde
 - [ ] Oyun sahibi boss'u oynar: adil mi, kaç denemede yendi, ne kadar sürdü?
 
 ### Görev 2: Hedefler ve ilerleme (önce test)

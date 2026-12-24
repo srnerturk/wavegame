@@ -24,10 +24,16 @@ func _ready() -> void:
 func show_result(run: RunSession) -> void:
 	_title.text = "RUN_WON" if run.did_win else "RUN_LOST"
 	_score.text = tr("RUN_SCORE") % run.total_score
-	_room.text = tr("RUN_ROOM") % run.room_number
+	_room.text = _describe_end(run)
 	_show_items(run.inventory.items)
 	show()
 	_retry.grab_focus()
+
+
+func _describe_end(run: RunSession) -> String:
+	if run.did_win:
+		return tr("RUN_BOSS_SLAIN")
+	return tr("RUN_BOSS_REACHED") if run.is_boss_fight else tr("RUN_ROOM") % run.room_number
 
 
 func _show_items(items: Array[Item]) -> void:

@@ -11,12 +11,15 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.BOMBER: preload("res://game/enemies/bomber.tscn"),
 	EnemyCatalog.SHIELDBEARER: preload("res://game/enemies/shieldbearer.tscn"),
 	EnemyCatalog.EMBER_MAGE: preload("res://game/enemies/ember_mage.tscn"),
+	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 }
 const SAFE_DISTANCE := 6.0
 const ATTEMPTS := 16
 ## Enemies appear along the edge of this area, just inside the walls.
 const HALF_EXTENTS := Vector2(9.2, 6.2)
 const PACK_SPREAD := 0.8
+## The boss rises in front of the closed door.
+const BOSS_PLACE := Vector2(0.0, -3.0)
 
 @export var prey: Node3D
 
@@ -39,6 +42,8 @@ func freeze_all() -> void:
 
 ## Members of a pack come out side by side.
 func _pick_place(kind: EnemyKind) -> Vector2:
+	if kind.is_boss:
+		return BOSS_PLACE
 	if kind.pack_size == 1:
 		return _pick_edge_point()
 	if _pack_members_left == 0:

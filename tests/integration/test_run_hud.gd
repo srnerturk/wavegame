@@ -61,6 +61,30 @@ func test_the_key_is_shown_only_when_the_special_is_ready() -> void:
 	assert_true(hint.visible)
 
 
+func test_the_boss_shows_its_name_and_its_health_instead_of_the_room() -> void:
+	var bar: BossBar = hud.get_node("Boss")
+	assert_false(bar.visible)
+	run.skip_to_boss()
+	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
+	run.tick(BossStages.CHANGE_SECONDS)
+	run.hazard_struck([1])
+	_show()
+	assert_true(bar.visible)
+	assert_almost_eq(bar.health.value, 895.0 / 900.0, 0.001)
+	assert_eq((hud.get_node("Room") as Label).text, "")
+
+
+func test_the_boss_bar_is_marked_where_the_stages_begin() -> void:
+	var bar: BossBar = hud.get_node("Boss")
+	await wait_process_frames(2)
+	var marks := bar.health.get_children()
+	assert_eq(marks.size(), 2)
+	for i in 2:
+		var mark: Control = marks[i]
+		assert_almost_eq(
+			(mark.position.x + mark.size.x / 2.0) / bar.health.size.x, BossStages.THRESHOLDS[i], 0.01)
+
+
 func test_controls_are_explained_only_in_the_first_room() -> void:
 	var help: Label = hud.get_node("Help")
 	assert_true(help.visible)

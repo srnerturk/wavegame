@@ -16,6 +16,7 @@ var pack_size := 1
 ## Horde kinds make up the crowd, the others are spread among them.
 var is_horde := false
 var has_shield := false
+var is_boss := false
 
 
 func _init(p_id: StringName, p_health: int, p_points: int) -> void:
@@ -35,6 +36,11 @@ func as_special(p_cost: float, p_first_room: int, p_max_alive: int) -> EnemyKind
 	cost = p_cost
 	first_room = p_first_room
 	max_alive = p_max_alive
+	return self
+
+
+func as_boss() -> EnemyKind:
+	is_boss = true
 	return self
 
 

@@ -7,6 +7,7 @@ const SHADERS := [
 	"res://game/feedback/beam.gdshader",
 	"res://game/feedback/danger_mark.gdshader",
 	"res://game/feedback/star.gdshader",
+	"res://game/feedback/boss_light.gdshader",
 	"res://game/feedback/shockwave.gdshader",
 	"res://game/feedback/strike_light.gdshader",
 	"res://game/feedback/specials/ripple.gdshader",

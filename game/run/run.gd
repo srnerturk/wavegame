@@ -45,13 +45,18 @@ const PULL_REACH := 8.0
 const PULL_NEAREST := 2.0
 ## In game time, which runs slow during a special attack.
 const PULL_SPEED := 60.0
+## About what a run has collected by the time it meets the boss.
+const TRIAL_ITEMS := 6
 
 ## Survives reloading the scene, so a new run starts with the same sword.
 static var _sword: SwordResource
+## For trying out the boss without the rooms before it. Only in debug builds.
+static var _is_boss_trial := false
 
 var _session: RunSession
 var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
+var _golem: EmberGolem
 var _are_doors_open := false
 var _is_pulling := false
 var _special_effect: SpecialEffect
@@ -63,6 +68,7 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 @onready var _camera_shake: CameraShake = $IsoCamera/CameraShake
 @onready var _time: TimeControl = $TimeControl
 @onready var _special_stage: SpecialStage = $SpecialStage
+@onready var _boss_stage: BossStage = $BossStage
 @onready var _sword_screen: SwordSelectScreen = $SwordSelectScreen
 @onready var _hud: RunHud = $RunHud
 @onready var _shop_screen: ShopScreen = $ShopScreen
@@ -83,6 +89,7 @@ func _ready() -> void:
 	_reward_screen.chosen.connect(_on_reward_chosen)
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
+	_boss_stage.over.connect(func() -> void: _end_screen.show_result(_session))
 	_player.dash_started.connect(_sounds.dash)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen)
 	if _sword:
@@ -110,7 +117,17 @@ func _start_run() -> void:
 		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi())
 	)
 	_player.equip(_sword)
+	if _is_boss_trial:
+		_prepare_boss_trial()
 	_enter_room()
+
+
+func _prepare_boss_trial() -> void:
+	var items := ItemCatalog.all()
+	items.shuffle()
+	for item: Item in items.slice(0, TRIAL_ITEMS):
+		_session.inventory.add(item)
+	_session.skip_to_boss()
 
 
 func _physics_process(delta: float) -> void:
@@ -126,6 +143,9 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
+		_restart()
+	elif event.is_action_pressed("boss_trial") and OS.is_debug_build():
+		_is_boss_trial = not _is_boss_trial
 		_restart()
 
 
@@ -194,6 +214,11 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 	enemy.threat_released.connect(_on_threat_released)
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(_on_bomber_exploded.bind(enemy))
+	elif enemy is EmberGolem:
+		_golem = enemy
+		_golem.prey_crushed.connect(_hurt_player.bind(true))
+		_golem.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
+		_boss_stage.enter(_golem)
 
 
 func _on_threat_released(threat: Threat) -> void:
@@ -234,10 +259,10 @@ func _find_enemies_within(center: Vector2, radius: float) -> Array[int]:
 	return ids
 
 
-func _hurt_player() -> void:
+func _hurt_player(is_heavy: bool = false) -> void:
 	if _session.state != RunSession.State.FIGHTING or not _player.try_hurt():
 		return
-	var outcome := _session.player_was_hit()
+	var outcome := _session.player_was_hit(is_heavy)
 	_hud.show_hit(outcome)
 	_sounds.player_struck(outcome)
 	_camera_shake.shake(HURT_SHAKE)
@@ -385,7 +410,30 @@ func _show_hits(report: StrikeReport, tier: int) -> void:
 	_sounds.strike_spread(report)
 	for hit in report.hits:
 		_show_hit(hit, tier, report.is_finisher)
+	if _golem:
+		_follow_boss(report, tier)
 	_open_doors_if_cleared()
+
+
+func _follow_boss(report: StrikeReport, tier: int) -> void:
+	if _session.did_win:
+		_end_boss_fight(report, tier)
+	else:
+		_golem.enter_stage(_session.fight.boss.stages.current)
+
+
+func _end_boss_fight(report: StrikeReport, tier: int) -> void:
+	_player.set_active(false)
+	get_tree().call_group(THREAT_GROUP, "queue_free")
+	for enemy: Enemy in _enemies.values():
+		if enemy != _golem:
+			_show_remains(enemy, _away_from_player(enemy), BeamEffect.core_color(tier))
+	_enemies.clear()
+	for hit in report.hits:
+		if hit.enemy_id == _golem.get_instance_id():
+			_show_points(hit, _golem.global_position, tier)
+	_boss_stage.fall(_golem)
+	_golem = null
 
 
 func _open_doors_if_cleared() -> void:
@@ -400,7 +448,7 @@ func _open_doors_if_cleared() -> void:
 func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	var enemy := _enemies[hit.enemy_id]
 	var place := enemy.global_position
-	var away := Ground.to_plane(place - _player.global_position).normalized()
+	var away := _away_from_player(enemy)
 	if hit.blocked:
 		_shatter(place, -away, STEEL_COLOR, SPARKS)
 		return
@@ -410,25 +458,33 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
 	if hit.broke_shield:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)
-	if hit.died:
-		_show_death(hit, enemy, away, tier)
+	if hit.died and enemy != _golem:
+		_show_points(hit, place, tier)
+		_show_remains(enemy, away, BeamEffect.core_color(tier))
 		_enemies.erase(hit.enemy_id)
-		enemy.queue_free()
 		return
 	enemy.knock_back(away)
 	if hit.slow_seconds > 0.0:
 		enemy.slow(hit.slow_seconds)
 
 
-func _show_death(hit: StrikeReport.Hit, enemy: Enemy, away: Vector2, tier: int) -> void:
-	var place := enemy.global_position
-	var color := BeamEffect.core_color(tier)
-	_shatter(place, away, color)
-	_add_effect(RemainsEffect.create(enemy.give_up_body(), away, color), place)
+func _away_from_player(enemy: Enemy) -> Vector2:
+	return Ground.to_plane(enemy.global_position - _player.global_position).normalized()
+
+
+func _show_points(hit: StrikeReport.Hit, place: Vector3, tier: int) -> void:
 	_add_effect(
 		FloatingScore.create(hit.points_awarded, hit.multiplier, BeamEffect.rim_color(tier)),
 		place + Vector3.UP * SCORE_HEIGHT
 	)
+
+
+## The enemy is gone, its body falls apart in light.
+func _show_remains(enemy: Enemy, away: Vector2, color: Color) -> void:
+	var place := enemy.global_position
+	_shatter(place, away, color)
+	_add_effect(RemainsEffect.create(enemy.give_up_body(), away, color), place)
+	enemy.queue_free()
 
 
 func _shatter(

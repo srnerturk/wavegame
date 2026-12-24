@@ -1,0 +1,95 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://game/feedback/summoning_seal.gd" id="summoning_seal"]
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/enemies/boss/ember_golem.gd" id="1"]
+[ext_resource type="Script" path="res://game/characters/character_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://content/models/golem.glb" id="3"]
+[ext_resource type="Script" path="res://game/enemies/boss/fist_attack.gd" id="fist"]
+[ext_resource type="Script" path="res://game/enemies/boss/charge_attack.gd" id="charge"]
+[ext_resource type="Script" path="res://game/enemies/boss/fire_lanes_attack.gd" id="lanes"]
+[ext_resource type="Script" path="res://game/enemies/boss/guards_attack.gd" id="guards"]
+[ext_resource type="Script" path="res://game/enemies/boss/golem_fire_bar.gd" id="bar"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/fire_bar.glb" id="fire_bar"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 3.0
+radius = 1.0
+
+[node name="EmberGolem" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1")
+body_radius = 1.0
+speed = 2.5
+turn_degrees_per_second = 140.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("3")
+whole_body_actions = Array[StringName]([&"attack", &"charge", &"slam", &"roar", &"stunned", &"death"])
+
+[node name="Embers" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_color = Color(1, 0.4, 0.1, 1)
+light_energy = 1.6
+omni_range = 5.0
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("summoning_seal")
+size = Vector2(5, 5)
+
+[node name="Navigation" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.0
+target_desired_distance = 1.0
+radius = 1.0
+
+[node name="Fist" type="Node3D" parent="."]
+script = ExtResource("fist")
+cooldown_seconds = 1.5
+
+[node name="Warning" type="MeshInstance3D" parent="Fist"]
+script = ExtResource("danger_mark")
+
+[node name="Charge" type="Node3D" parent="."]
+script = ExtResource("charge")
+cooldown_seconds = 5.0
+
+[node name="Warning" type="MeshInstance3D" parent="Charge"]
+script = ExtResource("danger_mark")
+
+[node name="FireLanes" type="Node3D" parent="."]
+script = ExtResource("lanes")
+first_stage = 2
+cooldown_seconds = 8.0
+
+[node name="Guards" type="Node3D" parent="."]
+script = ExtResource("guards")
+first_stage = 2
+cooldown_seconds = 14.0
+
+[node name="FireBar" type="Node3D" parent="."]
+script = ExtResource("bar")
+
+[node name="Warning" type="MeshInstance3D" parent="FireBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+script = ExtResource("danger_mark")
+
+[node name="Arm" type="Node3D" parent="FireBar"]
+
+[node name="Wheel" parent="FireBar/Arm" instance=ExtResource("fire_bar")]
+transform = Transform3D(1.3125, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("scenery")
+
+[node name="Light" type="OmniLight3D" parent="FireBar/Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(1, 0.45, 0.08, 1)
+light_energy = 2.0
+omni_range = 6.0

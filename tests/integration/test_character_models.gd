@@ -6,6 +6,10 @@ const KNIGHT := "knight"
 const KNIGHT_ACTIONS: Array[StringName] = [
 	&"dash", &"slash_left", &"slash_right", &"finisher", &"hurt"
 ]
+const GOLEM := "golem"
+const GOLEM_ACTIONS: Array[StringName] = [
+	&"attack", &"charge", &"slam", &"roar", &"stunned", &"death"
+]
 const ENEMY_ACTIONS: Array[StringName] = [&"attack", &"hurt"]
 ## Name, height, most triangles, running speed. No speed means its feet are hidden or paws.
 const MODELS := [
@@ -16,6 +20,7 @@ const MODELS := [
 	["powder_goblin", 1.4, 5000, 3.6],
 	["orc", 1.75, 5000, 3.0],
 	["mage", 2.0, 5000, 0.0],
+	[GOLEM, 3.3, 9000, 2.5],
 ]
 ## Name, scene and the bone that lands the blow.
 const STRIKERS := [
@@ -31,7 +36,7 @@ func test_has_every_movement(params: Array = use_parameters(MODELS)) -> void:
 	_open(params[0])
 	for clip in LOOPS:
 		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
-	for clip in KNIGHT_ACTIONS if params[0] == KNIGHT else ENEMY_ACTIONS:
+	for clip: StringName in {KNIGHT: KNIGHT_ACTIONS, GOLEM: GOLEM_ACTIONS}.get(params[0], ENEMY_ACTIONS):
 		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip)
 
 
@@ -79,6 +84,15 @@ func test_the_blow_lands_when_its_warning_ends(params: Array = use_parameters(ST
 	var landed := _reach_at(params[2], windup)
 	assert_gt(landed, before + 0.1, "it lunges at the end of the warning")
 	assert_gt(landed, _reach_at(params[2], _player.get_animation(&"attack").length) + 0.05)
+
+
+## The giant's fist comes down in the middle of its circle.
+func test_the_giant_fist_lands_in_its_circle() -> void:
+	_open(GOLEM)
+	_pose(&"attack", FistAttack.WINDUP_SECONDS)
+	var fist := _bone("hand.R")
+	assert_lt(fist.y, 0.8)
+	assert_almost_eq(Ground.to_plane(fist), Vector2(FistAttack.AHEAD, 0.0), Vector2(0.5, 0.5))
 
 
 ## The rules release the beam at once, so the blade has to cross the front within its flash.

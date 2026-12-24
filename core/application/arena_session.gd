@@ -15,12 +15,24 @@ class Combatant:
 	var health: int
 	var shield: Shield
 	var slow_seconds := 0.0
+	## Null for everyone but a boss.
+	var stages: BossStages
+
+	var health_ratio: float:
+		get:
+			return maxf(0.0, float(health) / kind.health)
+
+	var is_untouchable: bool:
+		get:
+			return stages != null and stages.is_changing
 
 	func _init(p_kind: EnemyKind) -> void:
 		kind = p_kind
 		health = kind.health
 		if kind.has_shield:
 			shield = Shield.new()
+		if kind.is_boss:
+			stages = BossStages.new()
 
 
 ## Where an enemy stands and looks on the ground plane at the moment of a strike.
@@ -57,12 +69,18 @@ var total_score: int:
 	get:
 		return _score.total
 
+## Null until a boss has come out. Stays after its death.
+var boss: Combatant:
+	get:
+		return _boss
+
 var _series: SwingSeries
 var _inventory: Inventory
 var _walls: WallProbe
 var _combo := Combo.new()
 var _score := Score.new()
 var _enemies: Dictionary[int, Combatant] = {}
+var _boss: Combatant
 
 
 func _init(sword: Sword, inventory: Inventory, walls: WallProbe) -> void:
@@ -73,6 +91,8 @@ func _init(sword: Sword, inventory: Inventory, walls: WallProbe) -> void:
 
 func add_enemy(id: int, kind: EnemyKind) -> void:
 	_enemies[id] = Combatant.new(kind)
+	if kind.is_boss:
+		_boss = _enemies[id]
 
 
 ## For enemies that leave the fight without being slain.
@@ -133,6 +153,8 @@ func tick(delta: float, is_combo_running: bool) -> void:
 	_series.tick(delta)
 	for enemy: Combatant in _enemies.values():
 		enemy.slow_seconds = maxf(0.0, enemy.slow_seconds - delta)
+		if enemy.stages:
+			enemy.stages.tick(delta)
 	if is_combo_running:
 		_combo.tick(delta)
 
@@ -152,7 +174,7 @@ func _hit_with_beams(
 	var damage := roundi(Swing.strongest(unblocked) * power)
 	var hit := _hit(target.id, damage, StrikeReport.Source.BEAM)
 	hit.broke_shield = broke_shield
-	if _inventory.chill and not hit.died:
+	if _inventory.chill and not hit.died and not hit.blocked:
 		hit.slow_seconds = Chill.SECONDS
 		_enemies[target.id].slow_seconds = Chill.SECONDS
 	return hit
@@ -198,17 +220,21 @@ func _nearest_first(targets: Array[Target], from: Vector2) -> Array[Target]:
 
 func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit:
 	var enemy := _enemies[id]
+	if enemy.is_untouchable:
+		return _block(id)
 	if enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE):
 		damage = roundi(damage * BRITTLE_FACTOR)
 	enemy.health -= damage
+	if enemy.stages:
+		enemy.stages.weakened_to(enemy.health_ratio)
 	var hit := StrikeReport.Hit.new()
 	hit.enemy_id = id
 	hit.damage = damage
 	hit.source = source
-	hit.multiplier = _combo.multiplier
+	hit.multiplier = 1 if enemy.kind.is_boss else _combo.multiplier
 	hit.died = enemy.health <= 0
 	if hit.died:
-		hit.points_awarded = _score.add(enemy.kind.points, _combo.multiplier, _score_bonus())
+		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _score_bonus())
 		_enemies.erase(id)
 		_combo.register_kill()
 	else:
