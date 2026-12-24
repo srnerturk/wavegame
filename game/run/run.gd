@@ -84,7 +84,7 @@ func _ready() -> void:
 	_player.slash_requested.connect(_on_slash_requested)
 	_player.special_requested.connect(_on_special_requested)
 	_player.spell_requested.connect(_on_spell_requested)
-	_player.dash_started.connect(func() -> void: _struck_by_dash.clear())
+	_player.dash_started.connect(_on_dash_started)
 	_player.dashed.connect(_on_player_dashed)
 	_spawner.spawned.connect(_on_enemy_spawned)
 	_sword_screen.chosen.connect(_on_sword_chosen)
@@ -94,7 +94,6 @@ func _ready() -> void:
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
 	_boss_stage.over.connect(func() -> void: _end_screen.show_result(_session))
-	_player.dash_started.connect(_sounds.dash)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	if _sword:
 		_start_run()
@@ -144,6 +143,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	_hud.show_run(_session, BeamEffect.rim_color(_session.fight.tier))
+	_hud.show_dash(_player.dash_ratio)
 	_sounds.watch(_session)
 
 
@@ -387,6 +387,12 @@ func _pull_enemies(delta: float) -> void:
 	var center := Ground.to_plane(_player.global_position)
 	for id in _find_enemies_within(center, PULL_REACH):
 		_enemies[id].pull_towards(center, PULL_NEAREST, PULL_SPEED * delta)
+
+
+func _on_dash_started(direction: Vector2) -> void:
+	_struck_by_dash.clear()
+	_sounds.dash()
+	add_child(DashEffect.create(_player, direction))
 
 
 func _on_player_dashed(from: Vector2, to: Vector2) -> void:

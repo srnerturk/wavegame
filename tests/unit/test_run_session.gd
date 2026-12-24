@@ -321,9 +321,9 @@ func test_light_trail_hurts_only_for_its_owner() -> void:
 
 
 func test_wind_boots_shorten_the_dash_cooldown() -> void:
-	assert_eq(run.dash_cooldown_seconds, 1.0)
+	assert_eq(run.dash_cooldown_seconds, 2.5)
 	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
-	assert_eq(run.dash_cooldown_seconds, 0.6)
+	assert_eq(run.dash_cooldown_seconds, 1.5)
 
 
 func test_a_free_spell_follows_the_second_room() -> void:

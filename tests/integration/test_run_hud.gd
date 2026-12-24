@@ -96,3 +96,13 @@ func test_controls_are_explained_only_in_the_first_room() -> void:
 	_show()
 	assert_eq(run.room_number, 2)
 	assert_false(help.visible)
+
+
+func test_the_dash_shows_when_it_is_back() -> void:
+	var seal: CooldownSeal = hud.get_node("Dash")
+	hud.show_dash(0.0)
+	assert_eq(seal.value, 0.0)
+	assert_eq(seal.scale, Vector2.ONE)
+	hud.show_dash(1.0)
+	assert_eq(seal.value, 1.0)
+	assert_gt(seal.scale.x, 1.0, "it gives a start")

@@ -7,7 +7,7 @@ signal special_requested
 signal spell_requested
 ## One step of a dash, on the ground plane.
 signal dashed(from: Vector2, to: Vector2)
-signal dash_started
+signal dash_started(direction: Vector2)
 
 const SPEED := 6.0
 const DASH_SPEED := 20.0
@@ -21,6 +21,11 @@ const KNIGHT_LAYER := 2
 var aim := Vector2.RIGHT
 ## True while a special attack plays out.
 var is_protected := false
+
+## How far the dash has returned.
+var dash_ratio: float:
+	get:
+		return _dash.ratio
 
 var _dash := Dash.new()
 var _dash_direction := Vector2.ZERO
@@ -70,6 +75,14 @@ func set_active(is_active: bool) -> void:
 
 func equip(sword: SwordResource) -> void:
 	_body.hold(sword.model)
+
+
+func copy_pose() -> Skeleton3D:
+	return _body.copy_pose()
+
+
+func pose_transform() -> Transform3D:
+	return _body.pose_transform()
 
 
 func set_dash_cooldown(seconds: float) -> void:
@@ -134,7 +147,7 @@ func _update_dash(movement: Vector2) -> void:
 	if Input.is_action_just_pressed("dash") and _dash.try_start():
 		_dash_direction = aim if movement.is_zero_approx() else movement.normalized()
 		_body.play(&"dash")
-		dash_started.emit()
+		dash_started.emit(_dash_direction)
 
 
 func _move(movement: Vector2) -> void:

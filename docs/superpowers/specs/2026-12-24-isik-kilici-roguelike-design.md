@@ -72,7 +72,7 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
-- **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 1 sn'dir.
+- **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 2,5 sn'dir ve ekranda gösterilir.
 - **Özel saldırı [T]:** 25 öldürmede dolar. Zaman 0,8 sn boyunca %30 hıza iner ve kılıca
   özgü büyük bir hüzme atılır. Bu sırada oyuncu hasar almaz.
 
@@ -102,7 +102,7 @@ Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 | 3 | Buz Özü | Vurulan düşman 2 sn %50 yavaşlar | 1.500 | Baştan |
 | 4 | Kor Tohumu | Ölen düşman patlar, 2 m çevreye 10 hasar verir | 3.000 | Baştan |
 | 5 | Uzun Ufuk | Hüzme menzili %30 artar | 1.500 | Baştan |
-| 6 | Rüzgâr Çizmesi | Atılma bekleme süresi 0,6 sn'ye iner | 1.500 | Baştan |
+| 6 | Rüzgâr Çizmesi | Atılma bekleme süresi 1,5 sn'ye iner | 1.500 | Baştan |
 | 7 | Işık İzi | Atılma, geçtiği yerde 8 hasarlık iz bırakır | 3.000 | Baştan |
 | 8 | Kalkan Mührü | Her odada ilk hasar engellenir | 5.000 | Baştan |
 | 9 | Zincir Kıvılcım | Vuruş en yakın 2 düşmana 5 hasarla sıçrar | 5.000 | x10 komboya ulaş |
