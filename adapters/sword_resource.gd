@@ -27,6 +27,12 @@ enum Shape { ARC, LINE, BURST, TWIN, WHIP }
 @export var model: PackedScene
 ## Carried in the other hand, by those who come in pairs.
 @export var second_model: PackedScene
+## For a weapon with a life of its own in the hand. Without it the model itself is carried.
+@export var living_model: PackedScene
+
+
+func carried_model() -> PackedScene:
+	return living_model if living_model else model
 
 
 func to_sword() -> Sword:

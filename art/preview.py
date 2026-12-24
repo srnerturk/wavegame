@@ -1,7 +1,7 @@
 """Draws frames of an exported character, to check what the game will get.
 
 blender --background --python art/preview.py -- OUT.png MODEL HELD VIEW CLIP:SECONDS ...
-VIEW is front, side, back or game; game*0.6 comes closer. HELD is like hand.R=swords/dawn, or "-".
+VIEW is front, side, back or game; game*0.6 comes closer. HELD is like hand.R=swords/dawn, two with a comma, or "-".
 """
 import os
 import sys
@@ -38,13 +38,13 @@ def main():
     scene.render.fps = FPS
     rig = next(o for o in load(model) if o.type == "ARMATURE")
     if held != "-":
-        bone, path = held.split("=")
-        thing = next(o for o in load(path) if o.type == "MESH")
-        thing.parent, thing.parent_type, thing.parent_bone = rig, "BONE", bone
-        thing.matrix_parent_inverse.identity()
-        # A hand points along its own Y, and children hang from its tail.
-        grip = 0.035 - rig.data.bones[bone].length
-        thing.matrix_basis = Matrix.Translation((0, grip, 0)) @ Matrix.Rotation(-PI / 2, 4, "X")
+        for bone, path in (pair.split("=") for pair in held.split(",")):
+            thing = next(o for o in load(path) if o.type == "MESH")
+            thing.parent, thing.parent_type, thing.parent_bone = rig, "BONE", bone
+            thing.matrix_parent_inverse.identity()
+            # A hand points along its own Y, and children hang from its tail.
+            grip = 0.035 - rig.data.bones[bone].length
+            thing.matrix_basis = Matrix.Translation((0, grip, 0)) @ Matrix.Rotation(-PI / 2, 4, "X")
     dress()
     bpy.ops.mesh.primitive_plane_add(size=60)
     floor = bpy.data.materials.new("floor")

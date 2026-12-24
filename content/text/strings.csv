@@ -14,10 +14,7 @@ HEART_EFFECT,Bir kalbini yeniler,Restores one heart
 SHOP_TITLE,Dükkân,Shop
 SHOP_LEAVE,Yola devam,Move on
 SHOP_SOLD,Alındı,Sold
-SHOP_BALANCE,Altın: %d,Gold: %d
 SHOP_REROLL,Yenile (%d altın),Refresh (%d gold)
-ROOM_NUMBER,Oda %d / %d,Room %d / %d
-CONTROLS,WASD hareket   Fare nişan   Sol tık kes   Sağ tık özel   Boşluk atıl   Esc duraklat,WASD move   Mouse aim   Left click slash   Right click special   Space dash   Esc pause
 DOOR_OPEN,Kapı açıldı!,The door is open!
 RUN_WON,Koşu tamamlandı!,Run complete!
 RUN_LOST,Yenildin,You have fallen
@@ -60,7 +57,6 @@ SWORD_HAMMER,Güneş Çekici,Sunhammer
 SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur,Slow and heavy. Strike when surrounded
 SWORD_HAMMER_SPECIAL,Güneş Düşüşü,Sunfall
 CHANGE_SWORD,Kılıç değiştir,Change sword
-SPECIAL_READY,Özel saldırı hazır: sağ tık,Special ready: right click
 ENEMY_EMBER_GOLEM,Kor Golemi,Ember Golem
 RUN_REACHED_EMBER_GOLEM,Kor Golemi'ne ulaştın,You reached the Ember Golem
 RUN_SLAIN_EMBER_GOLEM,Kor Golemi yıkıldı,The Ember Golem has fallen
@@ -202,3 +198,5 @@ CHAPTER_FROZEN_RAMPARTS,Donmuş Surlar,The Frozen Ramparts
 CHAPTER_FROZEN_RAMPARTS_STORY,Sabahı bekleyen orduyu uyandır. Daha zor,Wake the army that waits for morning. Harder
 CHAPTER_NUMBER,Bölüm %d,Chapter %d
 CHAPTER_OPENED,Yeni bölüm açıldı: %s,New chapter opened: %s
+HUD_SCORE,Skor,Score
+HUD_COMBO,Kombo,Combo

@@ -43,3 +43,11 @@ func test_whip() -> void:
 	assert_true(sword.beam is WhipBeam)
 	assert_between(sword.beam.reach, 6.0, 8.0)
 	assert_true(sword.special is BurstBeam)
+
+
+func test_the_whip_is_carried_as_a_living_chain() -> void:
+	var whip: SwordResource = load("res://content/swords/isik_kamcisi.tres")
+	var held: Node = autofree(whip.carried_model().instantiate())
+	assert_not_null(held.get_node_or_null("Lash") as ChainLash)
+	var dawn: SwordResource = load("res://content/swords/safak.tres")
+	assert_eq(dawn.carried_model(), dawn.model)

@@ -2,6 +2,8 @@ extends GutTest
 ## Every card shows what it offers, and all of it fits on the card.
 
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
+## The frame stands on this.
+const SILL := 44.0
 const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici", "ikiz_hancer", "isik_kamcisi"]
 
 
@@ -31,7 +33,7 @@ func _assert_fits(card: ItemCard, what: String) -> void:
 		for child: Control in column.get_children():
 			if child.visible:
 				bottom = maxf(bottom, column.position.y + child.position.y + child.size.y)
-		assert_lte(bottom, card.size.y - 10.0, "%s in %s" % [what, language])
+		assert_lte(bottom, card.size.y - SILL, "%s in %s" % [what, language])
 
 
 func test_every_item_has_its_own_picture() -> void:
@@ -94,3 +96,27 @@ func test_an_item_that_does_not_react_reads_as_always() -> void:
 	var card := _add_card()
 	card.show_reward(ItemCatalog.find(ItemCatalog.ECHO), Spell.find(Spell.ICE_WAVE))
 	assert_eq(card.get_node("%Effect").text, "ITEM_ECHO_EFFECT")
+
+
+func test_a_chosen_card_turns_to_gold() -> void:
+	var card := _add_card()
+	card.show_heart(true)
+	var frame: TextureRect = card.get_node("Frame")
+	assert_eq(frame.texture, ItemCard.FRAME)
+	card.grab_focus()
+	assert_eq(frame.texture, ItemCard.FRAME_LIT)
+	card.release_focus()
+	assert_eq(frame.texture, ItemCard.FRAME)
+
+
+func test_every_glass_that_is_asked_for_exists() -> void:
+	for hue: StringName in ItemCard.HUES.values():
+		assert_true(ResourceLoader.exists(ItemCard.GLASS_PATH % hue), hue)
+
+
+func test_only_prices_show_the_purse() -> void:
+	var card := _add_card()
+	card.show_heart(true)
+	assert_true((card.get_node("%Purse") as Control).visible)
+	card.show_reward(ItemCatalog.find(ItemCatalog.ECHO))
+	assert_false((card.get_node("%Purse") as Control).visible)

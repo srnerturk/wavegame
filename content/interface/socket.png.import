@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rfhhra56bjjm"
-path="res://.godot/imported/button.png-5dfcc05956ac5b00e200ae2798ad2904.ctex"
+uid="uid://bktbo70w8x03w"
+path="res://.godot/imported/socket.png-067c5ee81abc9c01369fbf2e75e4847f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://content/interface/button.png"
-dest_files=["res://.godot/imported/button.png-5dfcc05956ac5b00e200ae2798ad2904.ctex"]
+source_file="res://content/interface/socket.png"
+dest_files=["res://.godot/imported/socket.png-067c5ee81abc9c01369fbf2e75e4847f.ctex"]
 
 [params]
 

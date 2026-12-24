@@ -17,7 +17,7 @@ var _offer_cards: Dictionary[Shop.Offer, ItemCard] = {}
 var _heart_card: ItemCard
 
 @onready var _cards: HBoxContainer = %Cards
-@onready var _balance: Label = %Balance
+@onready var _balance: CountLabel = $Dim/Purse/Balance
 @onready var _reroll: Button = %Reroll
 @onready var _leave: Button = %Leave
 @onready var _leave_hard: Button = %LeaveHard
@@ -73,7 +73,7 @@ func _on_card_pressed(purchase: Callable, bought: Signal) -> void:
 
 
 func _refresh() -> void:
-	_balance.text = tr("SHOP_BALANCE") % _wallet.balance
+	_balance.show_count(_wallet.balance)
 	for offer in _offer_cards:
 		_offer_cards[offer].show_offer(offer, _shop.can_buy(offer), _spell)
 	_reroll.text = tr("SHOP_REROLL") % _shop.reroll_price

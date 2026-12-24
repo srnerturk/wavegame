@@ -3,9 +3,9 @@ extends HBoxContainer
 ## A goal still to be reached, and how far it has come.
 
 const NAME_WIDTH := 640.0
-const BAR_SIZE := Vector2(300, 22)
+const BAR_SIZE := Vector2(300, 14)
 const COUNT_WIDTH := 240.0
-const FONT_SIZE := 30
+const FONT_SIZE := 24
 
 
 static func create(goal: Goal, tally: int) -> GoalRow:

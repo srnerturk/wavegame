@@ -27,6 +27,7 @@ tools/test.sh shop screens    # test files by name, without "test_"
 tools/test.sh all             # once, at the end of a task
 tools/bot.sh normal:1:0       # a bot plays a whole run in seconds; see the file for modes
 art/build.sh items/icons.py   # rebuild models or pictures
+tools/look.sh COMMIT          # the owner runs it: real pictures of that commit and of now
 ```
 
 ## Load a skill before working on

@@ -99,3 +99,18 @@ func test_a_slow_sword_allows_a_longer_pause() -> void:
 		series.tick(1.0)
 	series.tick(0.4)
 	assert_false(series.try_swing(LOWEST_TIER).is_finisher)
+
+
+func test_tells_which_blow_of_the_series_fell_last() -> void:
+	var steps: Array[int] = []
+	for i in 4:
+		_swing()
+		steps.append(series.last_step)
+	assert_eq(steps, [0, 1, 2, 0] as Array[int])
+
+
+func test_a_pause_begins_the_series_again() -> void:
+	_swing()
+	series.tick(SwingSeries.PATIENCE_SECONDS)
+	_swing()
+	assert_eq(series.last_step, 0)

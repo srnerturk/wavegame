@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="SwordResource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SwordResource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://adapters/sword_resource.gd" id="1"]
 [ext_resource type="PackedScene" path="res://content/models/swords/whip.glb" id="2"]
+[ext_resource type="PackedScene" path="res://game/swords/light_chain.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -15,3 +16,4 @@ special_shape = 2
 special_reach = 8.0
 special_damage = 40
 model = ExtResource("2")
+living_model = ExtResource("3")

@@ -62,6 +62,9 @@ düşmanları dar geçitlere toplasın. Yüksekliğin isabeti de değiştirmesi 
 büyüleri ve dengeyi yeniden ele almayı gerektirir.
 
 ## Aşama 5: Son cila ve yayın
+- [x] Yumuşak ve pürüzsüz görüntü: kenarlar, gölgeler, ışık geçişleri, köşe gölgeleri, renk ayarı; modeller değişmedi
+- [ ] Akıcı şövalye ve yeni arayüz: `2026-12-25-faz-5c-animasyon-ve-arayuz.md` (sürüyor)
+- [ ] Çevre sanatı, önce tek oda: `2026-12-25-faz-5d-cevre-sanati.md` (onaylandı; yeni arayüzden sonra)
 - [ ] Boss ve büyülere özel sesler (ücretli, önce fiyat)
 - [ ] 10-15 saniyelik sinematikler: açılış, boss girişleri, Bölüm 2 açılışı, son. Oyunun kendi modelleriyle, geçilebilir
 - [ ] Zorluk seviyeleri ve iki bölümün son dengesi

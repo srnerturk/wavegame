@@ -4,7 +4,7 @@ extends HBoxContainer
 
 const RUBY := preload("res://content/interface/ruby.png")
 const LOST := preload("res://content/interface/ruby_lost.png")
-const SIZE := 68.0
+const SIZE := 74.0
 const POP_SCALE := 1.6
 const POP_SECONDS := 0.35
 

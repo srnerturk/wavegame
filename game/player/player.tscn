@@ -20,6 +20,7 @@ shape = SubResource("shape")
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("2")
+is_fluid = true
 model = ExtResource("3")
 
 [node name="SwordLight" type="OmniLight3D" parent="."]

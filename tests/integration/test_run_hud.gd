@@ -53,12 +53,12 @@ func test_the_seal_lights_up_as_enemies_fall() -> void:
 	assert_gt(seal.value, 0.0)
 
 
-func test_the_key_is_shown_only_when_the_special_is_ready() -> void:
-	var hint: Label = hud.get_node("SpecialHint")
-	assert_false(hint.visible)
+func test_the_special_seal_shines_only_when_it_is_ready() -> void:
+	var halo: Control = hud.get_node("Special/Halo")
+	assert_false(halo.visible)
 	_slay(SpecialCharge.KILLS_NEEDED)
 	_show()
-	assert_true(hint.visible)
+	assert_true(halo.visible)
 
 
 func test_the_boss_shows_its_name_and_its_health_instead_of_the_room() -> void:
@@ -71,7 +71,8 @@ func test_the_boss_shows_its_name_and_its_health_instead_of_the_room() -> void:
 	_show()
 	assert_true(bar.visible)
 	assert_almost_eq(bar.health.value, 895.0 / 900.0, 0.001)
-	assert_eq((hud.get_node("Room") as Label).text, "")
+	assert_eq(_windows(RouteRow.WON), 8)
+	assert_eq(_boss_window(), RouteRow.BOSS_HERE)
 
 
 func test_the_boss_bar_is_marked_where_the_stages_begin() -> void:
@@ -88,17 +89,81 @@ func test_the_boss_bar_is_marked_where_the_stages_begin() -> void:
 			(mark.position.x + mark.size.x / 2.0) / bar.health.size.x, BossStages.THRESHOLDS[i], 0.01)
 
 
-func test_controls_are_explained_only_in_the_first_room() -> void:
-	var help: Label = hud.get_node("Help")
-	assert_true(help.visible)
+func _windows(picture: Texture2D) -> int:
+	return hud.get_node("%Route").get_children().filter(
+		func(window: TextureRect) -> bool: return window.texture == picture).size()
+
+
+func _boss_window() -> Texture2D:
+	return (hud.get_node("%Route").get_child(-1) as TextureRect).texture
+
+
+func _finish_room() -> void:
 	_slay(200)
 	while run.state == RunSession.State.FIGHTING:
 		run.tick(30.0)
 		_slay(100)
 	run.enter_door()
+
+
+func test_a_window_lights_up_for_every_room_that_is_won() -> void:
+	assert_eq(_windows(RouteRow.WON), 0)
+	assert_eq(_windows(RouteRow.HERE), 1)
+	assert_eq(_windows(RouteRow.AHEAD), 7)
+	assert_eq(_boss_window(), RouteRow.BOSS_AHEAD)
+	_finish_room()
 	_show()
-	assert_eq(run.room_number, 2)
-	assert_false(help.visible)
+	assert_eq(_windows(RouteRow.WON), 1)
+	assert_eq(_windows(RouteRow.HERE), 1)
+
+
+func test_the_combo_is_shown_only_when_there_is_one() -> void:
+	var rose: ComboRose = hud.get_node("Combo")
+	assert_false(rose.visible)
+	_slay(30)
+	_show()
+	assert_gt(run.fight.multiplier, 1)
+	assert_true(rose.visible)
+	assert_eq((rose.get_node("%Number") as Label).text, "×%d" % run.fight.multiplier)
+
+
+func test_the_petals_go_out_as_the_combo_runs_out() -> void:
+	var rose: ComboRose = hud.get_node("Combo")
+	rose.show_combo(3, 1.0, Color.CYAN)
+	assert_eq(rose.lit_petals, ComboRose.PETALS)
+	rose.show_combo(3, 0.5, Color.CYAN)
+	assert_eq(rose.lit_petals, ComboRose.PETALS / 2)
+	rose.show_combo(3, 0.01, Color.CYAN)
+	assert_eq(rose.lit_petals, 1, "the last one stays until the end")
+
+
+func test_what_the_boss_loses_stays_pale_for_a_moment() -> void:
+	var bar: BossBar = hud.get_node("Boss")
+	run.skip_to_boss()
+	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
+	run.tick(BossStages.CHANGE_SECONDS)
+	_show()
+	run.fight.damage_enemies([1], 200)
+	_show()
+	var trail: ProgressBar = bar.get_node("Trail")
+	assert_gt(trail.value, bar.health.value)
+	await wait_seconds(BossBar.TRAIL_DELAY + BossBar.TRAIL_SECONDS + 0.1)
+	assert_almost_eq(trail.value, bar.health.value, 0.001)
+
+
+func test_large_numbers_are_easy_to_read() -> void:
+	var language := TranslationServer.get_locale()
+	var label := CountLabel.new()
+	add_child_autofree(label)
+	TranslationServer.set_locale("tr")
+	label.show_count(1234567)
+	assert_eq(label.text, "1.234.567")
+	TranslationServer.set_locale("en")
+	await wait_process_frames(1)
+	assert_eq(label.text, "1,234,567")
+	label.show_count(40)
+	assert_eq(label.text, "40")
+	TranslationServer.set_locale(language)
 
 
 func test_the_dash_shows_when_it_is_back() -> void:
@@ -123,12 +188,11 @@ func test_what_a_goal_opens_is_shown_for_a_moment() -> void:
 
 
 func test_a_cursed_room_is_called_so_the_whole_time() -> void:
-	var label: Label = hud.get_node("Room")
-	var plain := label.text
+	var label: Label = hud.get_node("Curse")
+	assert_false(label.visible)
 	run._is_room_cursed = true
 	_show()
-	assert_ne(label.text, plain)
-	assert_string_contains(label.text, tr("CURSED"))
+	assert_true(label.visible)
 
 
 func test_what_a_chest_held_is_shown(item: Item = use_parameters([ItemCatalog.find(ItemCatalog.ECHO), null])) -> void:

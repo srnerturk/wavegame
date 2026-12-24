@@ -4,7 +4,10 @@ extends GutTest
 const LOOPS: Array[StringName] = [&"idle", &"run"]
 const KNIGHT := "knight"
 const KNIGHT_ACTIONS: Array[StringName] = [
-	&"dash", &"slash_left", &"slash_right", &"finisher", &"hurt"
+	&"dash", &"hurt",
+	&"dawn_1", &"dawn_2", &"dawn_3", &"spear_1", &"spear_2", &"spear_3",
+	&"hammer_1", &"hammer_2", &"hammer_3", &"daggers_1", &"daggers_2", &"daggers_3",
+	&"whip_1", &"whip_2", &"whip_3",
 ]
 const GOLEM := "golem"
 const GOLEM_ACTIONS: Array[StringName] = [
@@ -122,12 +125,64 @@ func test_the_commander_cuts_when_the_warning_ends() -> void:
 ## The rules release the beam at once, so the blade has to cross the front within its flash.
 func test_the_blade_sweeps_as_fast_as_the_beam() -> void:
 	_open(KNIGHT)
-	for clip: StringName in [&"slash_left", &"slash_right", &"finisher"]:
+	for clip: StringName in [&"dawn_1", &"dawn_2", &"dawn_3"]:
 		var from := _blade_angle(clip, 0.0)
 		var to := _blade_angle(clip, BeamEffect.SWEEP_SECONDS + 0.01)
 		assert_lt(from * to, 0.0, "%s crosses the front" % clip)
 		assert_gt(absf(from) + absf(to), deg_to_rad(110), clip)
-		assert_eq(signf(to), 1.0 if clip == &"slash_right" else -1.0, clip)
+		assert_eq(signf(to), 1.0 if clip == &"dawn_2" else -1.0, clip)
+
+
+## The rules strike the moment the button is pressed, so no weapon may wind up first.
+func test_every_weapon_strikes_at_once() -> void:
+	_open(KNIGHT)
+	for sword in Run.SWORDS:
+		for step in SwingSeries.LENGTH:
+			var clip := Player.swing_clip(sword.id, step)
+			var hand := "hand.L" if clip == &"daggers_2" else "hand.R"
+			var from := _tip(clip, 0.0, hand)
+			var to := _tip(clip, BeamEffect.SWEEP_SECONDS + 0.02, hand)
+			assert_gt(from.distance_to(to), 0.45, clip)
+
+
+## Coming back from one blow is winding up for the next: nothing jumps in between.
+func test_each_blow_begins_where_the_last_one_ended() -> void:
+	_open(KNIGHT)
+	for sword in Run.SWORDS:
+		for step in SwingSeries.LENGTH:
+			var clip := Player.swing_clip(sword.id, step)
+			var next := Player.swing_clip(sword.id, (step + 1) % SwingSeries.LENGTH)
+			for hand: String in ["hand.R", "hand.L"]:
+				var end := _tip(clip, 1.0 / sword.swings_per_second, hand)
+				assert_lt(end.distance_to(_tip(next, 0.0, hand)), 0.2, "%s %s" % [clip, hand])
+
+
+## Backwards it steps back, instead of playing its run in reverse.
+func test_the_knight_steps_backwards_without_sliding() -> void:
+	_open(KNIGHT)
+	assert_eq(_player.get_animation(&"run_back").loop_mode, Animation.LOOP_LINEAR)
+	assert_eq(_player.get_animation(&"run_back").length, _player.get_animation(&"run").length, "they blend in step")
+	var fastest := 0.0
+	var step := 1.0 / 60.0
+	for i in 23:
+		_pose(&"run_back", step * i)
+		var foot := _bone("foot.L")
+		_pose(&"run_back", step * (i + 1))
+		if foot.y < 0.13:
+			fastest = maxf(fastest, (_bone("foot.L").x - foot.x) / step)
+	assert_almost_eq(fastest, 6.0, 1.2)
+
+
+## Without another blow the knight goes back to resting.
+func test_a_swing_ends_at_rest() -> void:
+	_open(KNIGHT)
+	_pose(&"idle", 0.0)
+	var rest := _bone("hand.R")
+	for sword in Run.SWORDS:
+		for step in SwingSeries.LENGTH:
+			var clip := Player.swing_clip(sword.id, step)
+			_pose(clip, _player.get_animation(clip).length)
+			assert_lt(_bone("hand.R").distance_to(rest), 0.05, clip)
 
 
 func _open(model: String) -> void:
@@ -148,10 +203,13 @@ func _foot_at(seconds: float) -> float:
 
 
 func _blade_angle(clip: StringName, seconds: float) -> float:
+	return Ground.to_plane(_tip(clip, seconds, "hand.R")).angle()
+
+
+## The end of a blade one long.
+func _tip(clip: StringName, seconds: float, hand: String) -> Vector3:
 	_pose(clip, seconds)
-	var pose := _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone("hand.R"))
-	var tip := pose * Vector3(0, 1, 0)
-	return Ground.to_plane(tip).angle()
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone(hand)) * Vector3.UP
 
 
 func _pose(clip: StringName, seconds: float) -> void:

@@ -1,0 +1,59 @@
+extends SceneTree
+## Takes the pictures for tools/look.sh and measures how long a frame takes.
+
+const RUN := "res://game/run/run.tscn"
+const FRAMES := 120
+
+var _folder := OS.get_environment("LOOK_FOLDER")
+
+
+func _initialize() -> void:
+	await process_frame
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	process_frame.connect(_protect_player)
+	await _show("res://game/menu/main_menu.tscn")
+	await _shoot("menu")
+	var run_script: GDScript = load("res://game/run/run.gd")
+	run_script._sword = run_script.SWORDS[0]
+	# Keeps the pictures away from the player's own progress.
+	run_script._is_everything_open = true
+	for chapter: StringName in [&"fading_cathedral", &"frozen_ramparts"]:
+		run_script._chapter = chapter
+		seed(7)
+		await _show(RUN)
+		await _wait(3.0)
+		await _shoot(chapter + "_fight")
+		current_scene._player.slash_requested.emit()
+		await _wait(0.06)
+		await _shoot(chapter + "_blow", 1)
+		current_scene._session.skip_to_boss()
+		current_scene._enter_room()
+		await _wait(2.5)
+		await _shoot(chapter + "_boss")
+	quit()
+
+
+## Nobody dies or turns red in a picture.
+func _protect_player() -> void:
+	if current_scene and current_scene.scene_file_path == RUN and current_scene._session:
+		current_scene._session.hearts.raise_shield()
+
+
+func _show(path: String) -> void:
+	change_scene_to_file(path)
+	await _wait(1.2)
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shoot(title: String, frames := FRAMES) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(_folder.path_join(title + ".png"))
+	# Saving the picture took long; that frame does not count.
+	await process_frame
+	var began := Time.get_ticks_usec()
+	for i in frames:
+		await process_frame
+	print("LOOK %-24s %.2f ms, %s" % [title, (Time.get_ticks_usec() - began) / 1000.0 / frames, root.size])

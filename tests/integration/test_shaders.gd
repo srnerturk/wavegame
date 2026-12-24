@@ -22,6 +22,7 @@ const SHADERS := [
 	"res://game/feedback/spells/flame_fan.gdshader",
 	"res://game/feedback/spells/ice.gdshader",
 	"res://game/hud/edge_flash.gdshader",
+	"res://game/hud/gilded_text.gdshader",
 	"res://game/rooms/ice_sheet.gdshader",
 	"res://game/rooms/mist.gdshader",
 	"res://game/rooms/snow_cover.gdshader",

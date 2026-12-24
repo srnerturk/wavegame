@@ -15,6 +15,8 @@ const INVULNERABLE_SECONDS := 1.0
 ## A click this long before the sword recovers still counts.
 const SLASH_BUFFER_SECONDS := 0.15
 const BLINK_SECONDS := 0.1
+## The second blow comes back from the other side.
+const BACKHAND_STEP := 1
 const CHARGED_LIGHT := SpecialEffect.GOLD
 const CHARGED_ENERGY := 4.0
 ## The second render layer. The sword's own light leaves it out, or the armour would burn white.
@@ -29,6 +31,8 @@ var relief: Relief:
 		return _footing.relief
 	set(value):
 		_footing.relief = value
+		if _lash:
+			_lash.relief = value
 ## The sword shines while a mighty blow waits in it.
 var is_charged := false:
 	set(value):
@@ -48,7 +52,10 @@ var _dash_direction := Vector2.ZERO
 var _invulnerable_seconds := 0.0
 var _slash_buffer_seconds := 0.0
 var _aims_with_mouse := true
-var _is_backhand_next := false
+var _sword: SwordResource
+## Only the whip has one.
+var _lash: ChainLash
+var _sway := BodySway.new()
 
 @onready var _body: CharacterModel = $Body
 @onready var _footing := Footing.new(self, $Shape)
@@ -76,12 +83,13 @@ func _physics_process(delta: float) -> void:
 	_update_aim(movement)
 	_update_dash(movement)
 	_move(movement, delta)
+	_sway.tick(delta, Ground.to_plane(velocity), aim.angle())
 	_update_slash(delta)
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
 	if Input.is_action_just_pressed("spell"):
 		spell_requested.emit()
-	_body.rotation.y = -aim.angle()
+	_body.basis = _sway.basis()
 	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
 
 
@@ -94,7 +102,10 @@ func set_active(is_active: bool) -> void:
 
 
 func equip(sword: SwordResource) -> void:
-	_body.hold(sword.model)
+	_sword = sword
+	_lash = _body.hold(sword.carried_model()).get_node_or_null("Lash")
+	if _lash:
+		_lash.relief = relief
 	if sword.second_model:
 		_body.hold(sword.second_model, CharacterModel.LEFT_HAND)
 	else:
@@ -133,16 +144,23 @@ func try_hurt() -> bool:
 	return true
 
 
-## Swings from side to side, and all the way around for a finisher.
+## Every weapon has its own series of blows. Step 0 is the first of them.
 ## Returns the sweep's sign so the beam can follow the blade: positive goes to the right.
-func play_swing(is_finisher: bool) -> float:
-	var is_backhand := _is_backhand_next and not is_finisher
-	_is_backhand_next = not is_backhand and not is_finisher
-	if is_finisher:
-		_body.play(&"finisher")
-	else:
-		_body.play(&"slash_right" if is_backhand else &"slash_left")
-	return 1.0 if is_backhand else -1.0
+func play_swing(step: int, reach: float) -> float:
+	var sweep_sign := 1.0 if step == BACKHAND_STEP else -1.0
+	_body.play(swing_clip(_sword.id, step))
+	_sway.hurry()
+	if _lash:
+		_lash.strike(aim, reach, sweep_sign)
+	return sweep_sign
+
+
+func play_finisher() -> void:
+	play_swing(SwingSeries.LENGTH - 1, _sword.reach)
+
+
+static func swing_clip(sword: StringName, step: int) -> StringName:
+	return "%s_%d" % [sword, step + 1]
 
 
 func _read_movement() -> Vector2:
@@ -188,7 +206,7 @@ func _move(movement: Vector2, delta: float) -> void:
 	else:
 		_drift = Slide.towards(_drift, movement * SPEED, delta) if is_gliding else movement * SPEED
 		velocity = Ground.to_world(_drift)
-	_body.move(movement.rotated(-aim.angle()))
+	_body.move(movement.rotated(-_sway.facing))
 	var from := Ground.to_plane(global_position)
 	move_and_slide()
 	_footing.stand()

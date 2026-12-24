@@ -5,6 +5,8 @@ extends Node3D
 
 const IDLE := &"idle"
 const RUN := &"run"
+## Not every body has one. The others run in reverse.
+const RUN_BACK := &"run_back"
 const ACTION_FADE_IN_SECONDS := 0.02
 const ACTION_FADE_OUT_SECONDS := 0.1
 ## How quickly the body falls in and out of a run.
@@ -19,16 +21,25 @@ const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
 @export var model: PackedScene
 ## These actions take over the whole body. The others leave the legs and the cape running.
 @export var whole_body_actions: Array[StringName] = [&"dash"]
+## Flows from one action into the next, and steps into its actions while it stands.
+@export var is_fluid := false
 ## Carried from the start, like a shield.
 @export var in_left_hand: PackedScene
 
 var _skeleton: Skeleton3D
 var _tree := AnimationTree.new()
 var _hips := HipsTurn.new()
+var _carry := PoseCarry.new()
 var _hands: Dictionary[String, BoneAttachment3D] = {}
 var _actions: Array[StringName] = []
 var _wanted_gait := 0.0
 var _gait := 0.0
+var _wanted_retreat := 0.0
+var _retreat := 0.0
+var _has_back_steps := false
+## The actions that leave the legs alone while it runs.
+var _upper_body_actions: Array[AnimationNodeOneShot] = []
+var _is_running := true
 
 
 func _ready() -> void:
@@ -36,7 +47,10 @@ func _ready() -> void:
 	add_child(body)
 	_skeleton = body.find_child("Skeleton3D", true, false)
 	ToonLook.dress(body)
+	_skeleton.add_child(_carry)
 	_skeleton.add_child(_hips)
+	if is_fluid:
+		_skeleton.add_child(LooseParts.new())
 	for hand: String in [LEFT_HAND, RIGHT_HAND]:
 		_hands[hand] = BoneAttachment3D.new()
 		_hands[hand].bone_name = hand
@@ -49,6 +63,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_gait = move_toward(_gait, _wanted_gait, GAIT_CHANGES_PER_SECOND * delta)
 	_tree.set("parameters/gait/blend_amount", _gait)
+	if _has_back_steps:
+		_retreat = move_toward(_retreat, _wanted_retreat, GAIT_CHANGES_PER_SECOND * delta)
+		_tree.set("parameters/retreat/blend_amount", _retreat)
 
 
 ## The movement as the body sees it: x is ahead, y is to its right, full speed is 1 long.
@@ -57,11 +74,17 @@ func move(movement: Vector2) -> void:
 	_hips.wanted = stride.turn
 	_wanted_gait = minf(1.0, absf(stride.pace))
 	if stride.pace != 0.0:
-		_tree.set("parameters/pace/scale", stride.pace)
+		_wanted_retreat = 1.0 if stride.pace < 0.0 else 0.0
+		_tree.set("parameters/pace/scale", absf(stride.pace) if _has_back_steps else stride.pace)
+	if is_fluid:
+		_give_legs_to_run(stride.pace != 0.0)
 
 
 ## Plays an action from its first frame, cutting off the one before.
 func play(action: StringName) -> void:
+	if is_fluid:
+		_carry.begin()
+		_give_legs_to_run(_wanted_gait > 0.0)
 	for other in _actions:
 		var request := AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
 		if other == action:
@@ -83,6 +106,9 @@ func copy_pose() -> Skeleton3D:
 	var copy: Skeleton3D = _skeleton.duplicate(0)
 	for modifier in copy.find_children("*", "SkeletonModifier3D", true, false):
 		modifier.free()
+	# A chain hangs in the world and not from the pose.
+	for chain in copy.find_children("*", "MultiMeshInstance3D", true, false):
+		chain.free()
 	return copy
 
 
@@ -108,17 +134,27 @@ func flash() -> void:
 
 
 ## Puts something in a hand, instead of what was there.
-func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> void:
+func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> Node3D:
 	drop(hand)
 	var held: Node3D = thing.instantiate()
 	ToonLook.dress(held)
 	held.transform = GRIP
 	_hands[hand].add_child(held)
+	return held
 
 
 func drop(hand: String) -> void:
 	for held in _hands[hand].get_children():
 		held.queue_free()
+
+
+func _give_legs_to_run(is_running: bool) -> void:
+	if is_running == _is_running:
+		return
+	_is_running = is_running
+	_carry.begin()
+	for action in _upper_body_actions:
+		action.filter_enabled = is_running
 
 
 func _set_flash(brightness: float) -> void:
@@ -137,7 +173,13 @@ func _build_tree(body: Node, player: AnimationPlayer) -> void:
 	blend.add_node(RUN, _clip(RUN))
 	blend.add_node(&"pace", AnimationNodeTimeScale.new())
 	blend.add_node(&"gait", AnimationNodeBlend2.new())
-	blend.connect_node(&"pace", 0, RUN)
+	_has_back_steps = player.has_animation(RUN_BACK)
+	if _has_back_steps:
+		blend.add_node(RUN_BACK, _clip(RUN_BACK))
+		blend.add_node(&"retreat", AnimationNodeBlend2.new())
+		blend.connect_node(&"retreat", 0, RUN)
+		blend.connect_node(&"retreat", 1, RUN_BACK)
+	blend.connect_node(&"pace", 0, &"retreat" if _has_back_steps else RUN)
 	blend.connect_node(&"gait", 0, IDLE)
 	blend.connect_node(&"gait", 1, &"pace")
 	var last := &"gait"
@@ -170,6 +212,7 @@ func _overlay(action: StringName, player: AnimationPlayer) -> AnimationNodeOneSh
 	if whole_body_actions.has(action):
 		return node
 	node.filter_enabled = true
+	_upper_body_actions.append(node)
 	var animation := player.get_animation(action)
 	for track in animation.get_track_count():
 		var path := animation.track_get_path(track)

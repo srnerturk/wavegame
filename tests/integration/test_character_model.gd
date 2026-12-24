@@ -5,9 +5,11 @@ const KNIGHT := preload("res://content/models/knight.glb")
 const DAWN := preload("res://content/models/swords/dawn.glb")
 
 var body: CharacterModel
+var _arm: Node3D
 
 
 func before_each() -> void:
+	_arm = null
 	body = CharacterModel.new()
 	body.model = KNIGHT
 	add_child_autofree(body)
@@ -25,29 +27,43 @@ func test_runs_when_it_moves_and_rests_when_it_stops() -> void:
 
 
 func test_an_action_ends_by_itself() -> void:
-	body.play(&"slash_left")
+	body.play(&"dawn_1")
 	await wait_process_frames(3)
-	assert_true(body.is_playing(&"slash_left"))
-	await wait_seconds(0.6)
-	assert_false(body.is_playing(&"slash_left"))
+	assert_true(body.is_playing(&"dawn_1"))
+	await wait_seconds(1.2)
+	assert_false(body.is_playing(&"dawn_1"))
 
 
 func test_a_new_action_cuts_off_the_last_one() -> void:
-	body.play(&"slash_left")
+	body.play(&"dawn_1")
 	await wait_process_frames(3)
 	body.play(&"dash")
 	await wait_process_frames(3)
-	assert_false(body.is_playing(&"slash_left"))
+	assert_false(body.is_playing(&"dawn_1"))
 	assert_true(body.is_playing(&"dash"))
 
 
-func test_swinging_moves_the_sword_arm_but_not_the_legs() -> void:
-	var arm := _pose("upper_arm.R")
+func test_running_goes_on_under_a_swing() -> void:
+	body.move(Vector2.RIGHT)
+	await wait_seconds(0.3)
+	body.play(&"spear_3")
+	await wait_seconds(0.1)
+	assert_gt(_most_change(_pose("thigh.L"), await _poses("thigh.L")), 0.3)
+
+
+func test_a_standing_body_steps_into_its_swing() -> void:
+	body.is_fluid = true
 	var leg := _pose("thigh.L")
-	body.play(&"slash_left")
-	await wait_seconds(0.08)
-	assert_gt(_pose("upper_arm.R").angle_to(arm), 0.3)
-	assert_lt(_pose("thigh.L").angle_to(leg), 0.1)
+	body.play(&"spear_3")
+	await wait_seconds(0.12)
+	assert_gt(_pose("thigh.L").angle_to(leg), 0.3)
+
+
+func test_a_fluid_body_flows_into_its_actions() -> void:
+	var stiff := await _largest_jump()
+	body.is_fluid = true
+	await wait_seconds(1.5)
+	assert_lt(await _largest_jump(), stiff * 0.6)
 
 
 func test_strafing_turns_the_legs_and_not_the_chest() -> void:
@@ -99,6 +115,26 @@ func _poses(bone: String) -> Array[Quaternion]:
 	return poses
 
 
+## The most the sword arm turns within one frame when a blow cuts off another.
+func _largest_jump() -> float:
+	body.play(&"dawn_1")
+	await wait_seconds(0.2)
+	var last := _shown_arm()
+	var most := 0.0
+	body.play(&"dawn_1")
+	for i in 8:
+		await wait_process_frames(1)
+		most = maxf(most, _shown_arm().angle_to(last))
+		last = _shown_arm()
+	return most
+
+
+func _shown_arm() -> Quaternion:
+	if not _arm:
+		_arm = _marker("upper_arm.R")
+	return _arm.global_basis.get_rotation_quaternion()
+
+
 func _most_change(from: Quaternion, poses: Array[Quaternion]) -> float:
 	var most := 0.0
 	for pose in poses:
@@ -116,3 +152,32 @@ func test_a_struck_body_lights_up_for_an_instant() -> void:
 func _brightness() -> float:
 	var mesh: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
 	return mesh.get_instance_shader_parameter("flash")
+
+
+## The cape is cloth: it comes after the body and swings out again.
+func test_what_hangs_from_a_fluid_body_comes_after_it() -> void:
+	var fluid := CharacterModel.new()
+	fluid.model = KNIGHT
+	fluid.is_fluid = true
+	add_child_autofree(fluid)
+	await wait_seconds(0.5)
+	var skeleton: Skeleton3D = fluid.find_child("Skeleton3D", true, false)
+	for bone: String in ["cape3", "plume3"]:
+		var end := BoneAttachment3D.new()
+		end.bone_name = bone
+		skeleton.add_child(end)
+		await wait_process_frames(2)
+		var before := end.global_position
+		for i in 6:
+			fluid.position.z += 0.1
+			await wait_process_frames(1)
+		var behind := before.z + 0.6 - end.global_position.z
+		assert_gt(behind, 0.04, bone)
+		await wait_seconds(1.2)
+		assert_almost_eq(end.global_position.z, before.z + 0.6, 0.05, "%s hangs again" % bone)
+
+
+func test_the_echo_of_a_body_has_no_chain_of_its_own() -> void:
+	body.hold(preload("res://game/swords/light_chain.tscn"))
+	await wait_process_frames(2)
+	assert_eq(body.copy_pose().find_children("*", "MultiMeshInstance3D", true, false).size(), 0)
