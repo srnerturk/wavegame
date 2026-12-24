@@ -82,6 +82,7 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 @onready var _time: TimeControl = $TimeControl
 @onready var _special_stage: SpecialStage = $SpecialStage
 @onready var _boss_stage: BossStage = $BossStage
+@onready var _story: StoryStage = $StoryStage
 @onready var _sword_screen: SwordSelectScreen = $SwordSelectScreen
 @onready var _hud: RunHud = $RunHud
 @onready var _shop_screen: ShopScreen = $ShopScreen
@@ -112,12 +113,18 @@ func _ready() -> void:
 	_sword_screen.cancelled.connect(_go_to_menu)
 	_pause_screen.restart_requested.connect(_restart)
 	_pause_screen.menu_requested.connect(_go_to_menu)
-	_boss_stage.over.connect(_show_result)
+	_boss_stage.over.connect(_on_boss_gone)
+	_boss_stage.burst.connect(_sounds.golem_burst)
+	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
+	_story.prepare(_progress, progress_store)
+	# Whoever tries out the boss in the game itself wants to see its scenes too.
+	_story.repeats = _is_boss_trial and get_tree().current_scene == self
 	if _sword:
 		_start_run()
 	else:
-		_wait_for_sword()
+		_hold_still()
+		_story.tell_opening(_wait_for_sword)
 
 
 ## Only the game itself, started as such, touches the player's own progress.
@@ -131,17 +138,25 @@ func _choose_store() -> ProgressStore:
 	return MemoryProgressStore.new()
 
 
-func _wait_for_sword() -> void:
+func _hold_still() -> void:
 	set_process(false)
 	set_physics_process(false)
 	_player.set_active(false)
+
+
+func _go_on() -> void:
+	set_process(true)
+	set_physics_process(true)
+
+
+func _wait_for_sword() -> void:
+	Music.play(MusicPlayer.Mood.CALM)
 	_sword_screen.open(SWORDS, _progress)
 
 
 func _on_sword_chosen(sword: SwordResource) -> void:
 	_sword = sword
-	set_process(true)
-	set_physics_process(true)
+	_go_on()
 	_start_run()
 
 
@@ -199,9 +214,9 @@ func _notification(what: int) -> void:
 		_pause()
 
 
-## There is nothing to hold still before the first room and after the last one.
+## There is nothing to hold still while a sword is chosen and after the last room.
 func _pause() -> void:
-	if _session and not _end_screen.visible and not _pause_screen.visible:
+	if (_session or _story.is_telling) and not _end_screen.visible and not _pause_screen.visible:
 		_pause_screen.open()
 
 
@@ -237,6 +252,15 @@ func _enter_room() -> void:
 	_camera.snap()
 	if _session.is_room_cursed:
 		_hud.announce("CURSED_ROOM")
+	if _session.is_boss_fight:
+		_hold_still()
+		_story.tell_golem_rising(_room, _go_on, _begin_boss_fight)
+
+
+func _begin_boss_fight() -> void:
+	_player.set_active(true)
+	if _golem:
+		_golem.stay(BossStages.CHANGE_SECONDS - Enemy.EMERGE_SECONDS)
 
 
 func _on_chest_opened() -> void:
@@ -310,6 +334,8 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 		_golem.prey_crushed.connect(_hurt_player.bind(true))
 		_golem.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
 		_boss_stage.enter(_golem)
+		if _story.is_telling:
+			_golem.stay(GolemRising.ROAR_SECONDS)
 
 
 func _on_threat_released(threat: Threat) -> void:
@@ -579,6 +605,13 @@ func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 			_show_points(hit, _golem.global_position, tier)
 	_boss_stage.fall(_golem)
 	_golem = null
+
+
+func _on_boss_gone(place: Vector3) -> void:
+	_hold_still()
+	_story.tell_first_light(place, func() -> void:
+		_go_on()
+		_show_result())
 
 
 func _open_doors_if_cleared() -> void:

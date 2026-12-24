@@ -88,6 +88,10 @@ func equip(sword: SwordResource) -> void:
 	_body.hold(sword.model)
 
 
+func sword_place() -> Vector3:
+	return _sword_light.global_position
+
+
 func copy_pose() -> Skeleton3D:
 	return _body.copy_pose()
 

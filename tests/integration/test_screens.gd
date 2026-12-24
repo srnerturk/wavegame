@@ -155,3 +155,25 @@ func test_the_shop_fits_with_two_ways_out() -> void:
 	assert_signal_emitted_with_parameters(screen, "left", [true])
 	screen.open(Shop.new(run.wallet, run.hearts, run.inventory, ScriptedRandom.new([2, 7]), 1.5), run.wallet)
 	assert_false(hard_way.visible)
+
+
+func test_a_defeat_ends_with_a_line_of_the_story() -> void:
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	var line: Label = screen.get_node("%Line")
+	assert_has(RunEndScreen.DEFEAT_LINES, line.text)
+	assert_true(line.visible)
+	for key in RunEndScreen.DEFEAT_LINES:
+		assert_ne(tr(key), key)
+
+
+func test_a_victory_needs_no_consolation() -> void:
+	run.skip_to_boss()
+	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
+	run.tick(BossStages.CHANGE_SECONDS + 0.1)
+	while not run.did_win:
+		run._settle(run.fight.damage_enemies([1], 5000))
+		run.tick(BossStages.CHANGE_SECONDS + 0.1)
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_false((screen.get_node("%Line") as Label).visible)

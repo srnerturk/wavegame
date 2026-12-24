@@ -37,6 +37,8 @@ const CONFIRM := &"ui_confirm"
 const MOVE := &"ui_move"
 const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
+const GOLEM_ROAR := &"golem_roar"
+const GOLEM_BURST := &"golem_burst"
 const DEATH_INTERVAL := 0.04
 const DEFEAT_FADE_SECONDS := 0.3
 
@@ -116,6 +118,15 @@ func chest_opened() -> void:
 	_board.play(EMERGE)
 
 
+func golem_burst() -> void:
+	_board.play(GOLEM_BURST)
+
+
+## What belongs to a scene of the story.
+func scene_heard(sound: StringName) -> void:
+	_board.play(sound)
+
+
 func special_ended() -> void:
 	_ducker.restore()
 
@@ -138,6 +149,9 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 	var body := EnemyCatalog.find(kind).body
 	if WINDUPS.has(body):
 		enemy.attack_started.connect(_warn.bind(WINDUPS[body], enemy))
+	if enemy is EmberGolem:
+		_warn(GOLEM_ROAR, enemy)
+		(enemy as EmberGolem).roared.connect(_warn.bind(GOLEM_ROAR, enemy))
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(
 			func() -> void: _board.play_at(BLAST, enemy.global_position))

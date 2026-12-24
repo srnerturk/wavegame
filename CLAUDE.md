@@ -50,6 +50,7 @@ art/build.sh items/icons.py   # rebuild models or pictures
 | `model-artist` | Blender models, clips, pictures |
 | `sound-designer` | sounds, music, sources |
 | `cinematic-director` | 10-15 s cinematics |
+| `storyteller` | story, subtitles, narration texts |
 | `playtester` | finds bugs, measures balance, changes nothing |
 
 - Small or connected work: do it yourself. Delegate large, separate pieces, and give the plan's path, the

@@ -67,3 +67,17 @@ func test_the_best_score_only_rises() -> void:
 	assert_false(progress.offer_score(400))
 	assert_false(progress.offer_score(500))
 	assert_eq(progress.best_score, 500)
+
+
+func test_a_scene_of_the_story_is_new_until_it_was_seen() -> void:
+	assert_false(progress.has_seen(Story.OPENING))
+	progress.remember_seen(Story.OPENING)
+	progress.remember_seen(Story.OPENING)
+	assert_true(progress.has_seen(Story.OPENING))
+	assert_false(progress.has_seen(Story.GOLEM_RISES))
+	assert_eq(progress.seen_scenes, [Story.OPENING] as Array[StringName])
+
+
+func test_nothing_is_new_when_everything_is_open() -> void:
+	for scene in Story.SCENES:
+		assert_true(Progress.complete().has_seen(scene), scene)

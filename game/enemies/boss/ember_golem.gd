@@ -50,6 +50,11 @@ func enter_stage(new_stage: int) -> void:
 		_fire_bar.light_up()
 
 
+## Stands where it is and lets the time pass before it fights.
+func stay(seconds: float) -> void:
+	_roar_seconds = seconds
+
+
 ## Too heavy to be pushed.
 func knock_back(_direction: Vector2) -> void:
 	_body.flash()

@@ -184,6 +184,21 @@ func test_the_main_menu_starts_with_start() -> void:
 	assert_eq(_focus(), menu.get_node("%Settings"))
 
 
+func test_the_opening_can_be_watched_again_from_the_main_menu() -> void:
+	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	var watch: Button = menu.get_node("%WatchOpening")
+	for time in 2:
+		watch.pressed.emit()
+		assert_eq(menu.find_children("*", "PictureScene", true, false).size(), 1)
+		var prompt: SkipPrompt = menu.find_children("*", "SkipPrompt", true, false)[0]
+		prompt.skipped.emit()
+		await wait_seconds(PictureScene.LEAVE_SECONDS + 0.2)
+		assert_eq(menu.find_children("*", "PictureScene", true, false).size(), 0)
+		assert_eq(menu.find_children("*", "SkipPrompt", true, false).size(), 0)
+		assert_eq(_focus(), watch)
+
+
 func test_slow_motion_goes_on_where_the_pause_cut_it() -> void:
 	var time := TimeControl.new()
 	add_child_autofree(time)
