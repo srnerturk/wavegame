@@ -9,12 +9,19 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBERLING: &"runner_windup",
 	EnemyCatalog.SWARMLING: &"swarm_windup",
 	EnemyCatalog.FROZEN_SOLDIER: &"runner_windup",
-	EnemyCatalog.SNOW_WOLF: &"swarm_windup",
+	EnemyCatalog.SNOW_WOLF: &"wolf_growl",
 	EnemyCatalog.SHIELDBEARER: &"shieldbearer_windup",
 	EnemyCatalog.ARCHER: &"archer_aim",
-	EnemyCatalog.RAMPART_ARCHER: &"archer_aim",
+	EnemyCatalog.RAMPART_ARCHER: &"rampart_aim",
 	EnemyCatalog.BOMBER: &"bomber_fuse",
 	EnemyCatalog.DAWNLESS_COMMANDER: &"shieldbearer_windup",
+}
+## For those whose own ice breaks, and not the player's.
+const ICE_BREAKS: Dictionary[StringName, StringName] = {
+	EnemyCatalog.FROZEN_SOLDIER: &"soldier_rise", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_rise"
+}
+const BOSS_BLOWS: Dictionary[StringName, StringName] = {
+	DuelAttack.BLOW: &"commander_cut", LungeAttack.BLOW: &"commander_lunge"
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
@@ -36,7 +43,12 @@ const FIRE := &"fire_burn"
 const SPIKES_WARNING := &"spikes_warning"
 const SPIKES := &"spikes_rise"
 const FLAME_WARNING := &"flame_warning"
-const ICICLE := &"mirror_flash"
+const ICICLE_WARNING := &"icicle_warning"
+const ICICLE := &"icicle_fall"
+const LEAP := &"wolf_leap"
+const CRESCENT := &"ice_crescent"
+const KNEELING := &"commander_freeze"
+const STORM := &"snowstorm"
 const FIRE_BAR := &"fire_bar_loop"
 const SPECIAL_WINDUP := &"special_windup"
 const PULL := &"black_hole_pull"
@@ -45,7 +57,7 @@ const MOVE := &"ui_move"
 const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
 const ROARS: Dictionary[StringName, StringName] = {
-	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_call"
+	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar"
 }
 const BURSTS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall"
@@ -62,7 +74,6 @@ var _focused: Control
 
 
 func _ready() -> void:
-	Music.play(MusicPlayer.Mood.CALM)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 
 
@@ -72,7 +83,8 @@ func watch(session: RunSession) -> void:
 		session.fight.tier, session.is_special_ready, session.hearts.current, session.state):
 		_board.play(sound)
 	var is_in_room := session.state in [RunSession.State.FIGHTING, RunSession.State.DOOR_OPEN]
-	Music.play(MusicPlayer.Mood.FIGHT if is_in_room else MusicPlayer.Mood.CALM)
+	Music.play(
+		MusicPlayer.Mood.FIGHT if is_in_room else MusicPlayer.Mood.CALM, session.chapter.id)
 
 
 func dash() -> void:
@@ -160,9 +172,12 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 	var body := EnemyCatalog.find(kind).body
 	if WINDUPS.has(body):
 		enemy.attack_started.connect(_warn.bind(WINDUPS[body], enemy))
+	if ICE_BREAKS.has(body):
+		enemy.ice_broken.connect(_warn.bind(ICE_BREAKS[body], enemy))
 	if enemy is Boss:
-		_warn(ROARS[kind], enemy)
-		(enemy as Boss).roared.connect(_warn.bind(ROARS[kind], enemy))
+		_follow_boss(enemy, ROARS[kind])
+	if enemy is SnowWolf:
+		(enemy as SnowWolf).leapt.connect(_warn.bind(LEAP, enemy))
 	if enemy is BellRinger:
 		(enemy as BellRinger).bell_rung.connect(_warn.bind(BELL, enemy))
 	if enemy is Bomber:
@@ -170,8 +185,26 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 			func() -> void: _board.play_at(BLAST, enemy.global_position))
 
 
+func _follow_boss(boss: Boss, roar: StringName) -> void:
+	_warn(roar, boss)
+	boss.roared.connect(_warn.bind(roar, boss))
+	boss.blow_fell.connect(func(blow: StringName) -> void: _warn(BOSS_BLOWS[blow], boss))
+	if boss is DawnlessCommander:
+		var commander := boss as DawnlessCommander
+		commander.knelt.connect(_warn.bind(KNEELING, boss))
+		commander.storm_rose.connect(_follow_storm)
+
+
+func _follow_storm(storm: Snowstorm) -> void:
+	_warn(STORM, storm)
+	storm.calmed.connect(_board.hush.bind(storm))
+
+
 func follow_threat(threat: Threat) -> void:
-	if threat is Arrow:
+	# A crescent flies like an arrow, but does not sound like one.
+	if threat is IceCrescent:
+		_board.play_at(CRESCENT, threat.global_position)
+	elif threat is Arrow:
 		_board.play_at(ARROW, threat.global_position)
 	elif threat is BurningGround:
 		_warn(EMBERS, threat)
@@ -211,12 +244,18 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 	_board.hush(trap)
 	match phase:
 		HazardCycle.Phase.WARNING:
-			_warn(FLAME_WARNING if trap is FlameJet else SPIKES_WARNING, trap)
+			_warn(_warning_of(trap), trap)
 		HazardCycle.Phase.OPEN:
 			if trap is FallingIcicle:
 				_board.play_at(ICICLE, trap.global_position)
 			else:
 				_warn(SPIKES if trap is Spikes else FIRE, trap)
+
+
+func _warning_of(trap: TimedHazard) -> StringName:
+	if trap is FlameJet:
+		return FLAME_WARNING
+	return ICICLE_WARNING if trap is FallingIcicle else SPIKES_WARNING
 
 
 ## A screen that opens puts the focus somewhere itself. That is not the player's move.

@@ -5,10 +5,12 @@ extends Node3D
 
 signal heard(sound: StringName)
 
-const OPENING_REEL := preload("res://content/story/opening.tres")
-const FIRST_LIGHT_REEL := preload("res://content/story/first_light.tres")
+## By chapter.
+const TALES: Dictionary[StringName, ChapterTale] = {
+	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/story/fading_cathedral.tres"),
+	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/story/frozen_ramparts.tres"),
+}
 const PICTURES := preload("res://game/cinematics/picture_scene.tscn")
-const RISING := preload("res://game/cinematics/golem_rising.tscn")
 const PROMPT := preload("res://game/cinematics/skip_prompt.tscn")
 
 @export var camera: IsoCamera
@@ -36,19 +38,21 @@ func prepare(progress: Progress, store: ProgressStore) -> void:
 	_store = store
 
 
-func tell_opening(then: Callable) -> void:
-	if _begin(Story.OPENING, then):
-		_show_pictures(OPENING_REEL)
+func tell_opening(chapter: StringName, then: Callable) -> void:
+	var tale := TALES[chapter]
+	if _begin(tale.opening_id, then):
+		_show_pictures(tale.opening)
 
 
-## The golem may enter when it rises, and fight afterwards.
-func tell_golem_rising(room: Room, rise: Callable, then: Callable) -> void:
-	if not _is_new(Story.GOLEM_RISES):
+## The boss may enter when it rises, and fight afterwards.
+func tell_entrance(chapter: StringName, room: Room, rise: Callable, then: Callable) -> void:
+	var tale := TALES[chapter]
+	if not _is_new(tale.entrance_id):
 		rise.call()
 		then.call()
 		return
-	_begin(Story.GOLEM_RISES, then)
-	var scene: GolemRising = RISING.instantiate()
+	_begin(tale.entrance_id, then)
+	var scene: BossEntrance = tale.entrance.instantiate()
 	scene.prepare(room, camera_shake, special_stage)
 	scene.rising.connect(hud.show)
 	scene.rising.connect(rise)
@@ -59,9 +63,10 @@ func tell_golem_rising(room: Room, rise: Callable, then: Callable) -> void:
 	camera.target = scene.focus
 
 
-## The shard rises where the golem fell.
-func tell_first_light(place: Vector3, then: Callable) -> void:
-	if not _begin(Story.GOLEM_FALLS, then):
+## The shard rises where the boss fell.
+func tell_ending(chapter: StringName, place: Vector3, then: Callable) -> void:
+	var tale := TALES[chapter]
+	if not _begin(tale.ending_id, then):
 		return
 	var scene := ShardRise.create(player.sword_place())
 	scene.position = place
@@ -69,7 +74,7 @@ func tell_first_light(place: Vector3, then: Callable) -> void:
 	scene.over.connect(func() -> void:
 		camera.target = player
 		scene.leave()
-		_show_pictures(FIRST_LIGHT_REEL))
+		_show_pictures(tale.ending))
 	_leave = scene.leave
 	add_child(scene)
 	camera.target = scene.focus

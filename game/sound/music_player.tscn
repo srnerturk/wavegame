@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/sound/music_player.gd" id="1"]
 [ext_resource type="AudioStream" path="res://content/sounds/ambience/dungeon_ambience_01.ogg" id="2"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_shop_01.ogg" id="3"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_fight_01.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_ramparts_calm_01.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_ramparts_fight_01.ogg" id="6"]
 
 [node name="Music" type="Node"]
 process_mode = 3
@@ -20,4 +22,12 @@ bus = &"Music"
 
 [node name="Fight" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4")
+bus = &"Music"
+
+[node name="RampartsCalm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+bus = &"Music"
+
+[node name="RampartsFight" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
 bus = &"Music"

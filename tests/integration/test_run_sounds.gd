@@ -75,12 +75,12 @@ func test_the_bell_is_heard_when_it_rings() -> void:
 	assert_true(RunSounds.BELL in _played())
 
 
-func test_only_the_fire_bar_goes_round() -> void:
+func test_only_the_fire_bar_and_the_storm_go_round() -> void:
 	for entry in board.library.entries:
 		for recording in entry.recordings:
 			assert_eq(
 				recording is AudioStreamOggVorbis and (recording as AudioStreamOggVorbis).loop,
-				entry.id == &"fire_bar_loop", entry.id)
+				entry.id in [RunSounds.FIRE_BAR, RunSounds.STORM], entry.id)
 			if recording is AudioStreamWAV:
 				assert_eq((recording as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_DISABLED, entry.id)
 
@@ -216,6 +216,18 @@ func test_a_trap_is_heard_warning_and_striking(params: Array = use_parameters([
 	assert_eq(board.get_child_count(), 0)
 
 
+## It lies there in pieces long after the danger is over.
+func test_an_icicle_goes_on_shattering_when_it_has_become_harmless() -> void:
+	var icicle: TimedHazard = _enter_trap("res://game/hazards/falling_icicle.tscn")
+	sounds.follow_hazards([icicle])
+	for phase: HazardCycle.Phase in [
+		HazardCycle.Phase.WARNING, HazardCycle.Phase.OPEN, HazardCycle.Phase.CLOSED]:
+		icicle.phase_changed.emit(phase)
+	assert_eq(_played(), [&"icicle_warning", &"icicle_fall"])
+	await wait_seconds(0.1)
+	assert_eq(board.get_child_count(), 1)
+
+
 func test_a_trap_that_is_already_warning_is_heard_at_once() -> void:
 	var spikes: Spikes = load("res://game/hazards/spikes.tscn").instantiate()
 	spikes.head_start_seconds = spikes.closed_seconds + 0.01
@@ -330,6 +342,84 @@ func test_the_golem_is_heard_whenever_it_roars() -> void:
 	await wait_seconds(0.2)
 	golem.enter_stage(2)
 	assert_eq(_played().count(&"golem_roar"), 2)
+
+
+func _enter_follower(path: String, kind: StringName) -> Enemy:
+	var enemy: Enemy = load(path).instantiate()
+	enemy.prey = run.get_node("Player")
+	enemy.position = Vector3(2.0, 0.0, 0.0)
+	run.add_child(enemy)
+	sounds.follow(enemy, kind)
+	return enemy
+
+
+func test_a_wolf_growls_and_then_leaps() -> void:
+	var wolf: SnowWolf = _enter_follower("res://game/enemies/snow_wolf.tscn", EnemyCatalog.SNOW_WOLF)
+	await wait_for_signal(wolf.leapt, 3.0)
+	assert_eq(_played().slice(0, 3), [&"enemy_emerge", &"wolf_growl", &"wolf_leap"])
+
+
+func test_the_archer_of_the_ramparts_draws_a_bow_of_his_own() -> void:
+	var archer := _enter_follower("res://game/enemies/rampart_archer.tscn", EnemyCatalog.RAMPART_ARCHER)
+	archer.attack_started.emit()
+	assert_has(_played(), &"rampart_aim")
+
+
+func test_a_soldier_is_heard_breaking_out_of_the_ice() -> void:
+	var soldier := _enter_follower("res://game/enemies/frozen_soldier.tscn", EnemyCatalog.FROZEN_SOLDIER)
+	soldier.freeze(0.1)
+	await wait_seconds(0.2)
+	assert_has(_played(), &"soldier_rise")
+
+
+func test_a_goblin_leaves_the_ice_in_silence() -> void:
+	var goblin := _enter_runner()
+	sounds.follow(goblin, EnemyCatalog.RUNNER)
+	goblin.freeze(0.1)
+	await wait_seconds(0.2)
+	assert_does_not_have(_played(), &"soldier_rise")
+
+
+func test_the_commander_is_heard_in_all_he_does() -> void:
+	var commander: DawnlessCommander = _enter_follower(
+		"res://game/enemies/boss/dawnless_commander.tscn", EnemyCatalog.DAWNLESS_COMMANDER)
+	assert_has(_played(), &"commander_roar")
+	commander.blow_fell.emit(DuelAttack.BLOW)
+	commander.blow_fell.emit(LungeAttack.BLOW)
+	commander.knelt.emit()
+	commander.ice_broken.emit()
+	for sound: StringName in [&"commander_cut", &"commander_lunge", &"commander_freeze", &"commander_rise"]:
+		assert_has(_played(), sound)
+
+
+func test_his_crescents_are_heard_flying() -> void:
+	var crescent: IceCrescent = CrescentAttack.CRESCENT.instantiate()
+	crescent.prey = run.get_node("Player")
+	run.add_child(crescent)
+	sounds.follow_threat(crescent)
+	assert_eq(_played(), [&"ice_crescent"])
+
+
+func test_the_storm_howls_until_it_calms_down() -> void:
+	var commander: DawnlessCommander = _enter_follower(
+		"res://game/enemies/boss/dawnless_commander.tscn", EnemyCatalog.DAWNLESS_COMMANDER)
+	var storm := Snowstorm.new()
+	commander.add_child(storm)
+	commander.storm_rose.emit(storm)
+	assert_has(_played(), RunSounds.STORM)
+	var voices := board.get_child_count()
+	storm.calm()
+	await wait_seconds(0.1)
+	assert_lt(board.get_child_count(), voices)
+
+
+func test_the_music_of_the_ramparts_follows_a_run_there() -> void:
+	var session := RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), [],
+		ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS))
+	sounds.watch(session)
+	assert_true((Music.get_node("RampartsFight") as AudioStreamPlayer).playing)
+	Music.play(MusicPlayer.Mood.CALM)
 
 
 func test_the_golem_bursts_loudly() -> void:

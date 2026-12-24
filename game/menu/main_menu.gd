@@ -40,7 +40,7 @@ func _ready() -> void:
 func _show_opening() -> void:
 	var scene: PictureScene = StoryStage.PICTURES.instantiate()
 	var prompt: SkipPrompt = StoryStage.PROMPT.instantiate()
-	scene.reel = StoryStage.OPENING_REEL
+	scene.reel = StoryStage.TALES[ChapterCatalog.first().id].opening
 	var end := func() -> void:
 		prompt.queue_free()
 		scene.leave()

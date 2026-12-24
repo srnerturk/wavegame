@@ -26,7 +26,7 @@ func test_the_dungeon_is_always_there() -> void:
 
 
 func test_every_track_goes_round() -> void:
-	for track: String in ["Ambience", "Calm", "Fight"]:
+	for track: String in ["Ambience", "Calm", "Fight", "RampartsCalm", "RampartsFight"]:
 		assert_true((_voice(track).stream as AudioStreamOggVorbis).loop, track)
 
 
@@ -37,6 +37,23 @@ func test_one_track_makes_way_for_the_other() -> void:
 	assert_true(_voice("Fight").playing)
 	assert_almost_eq(_voice("Fight").volume_db, 0.0, 0.01)
 	assert_false(_voice("Calm").playing)
+
+
+func test_the_ramparts_have_music_of_their_own() -> void:
+	music.play(MusicPlayer.Mood.FIGHT)
+	music.play(MusicPlayer.Mood.FIGHT, ChapterCatalog.FROZEN_RAMPARTS)
+	await wait_seconds(0.2)
+	assert_true(_voice("RampartsFight").playing)
+	assert_false(_voice("Fight").playing)
+	music.play(MusicPlayer.Mood.CALM, ChapterCatalog.FROZEN_RAMPARTS)
+	await wait_seconds(0.2)
+	assert_true(_voice("RampartsCalm").playing)
+	assert_false(_voice("RampartsFight").playing)
+
+
+func test_every_chapter_has_its_music() -> void:
+	for chapter in ChapterCatalog.all():
+		assert_true(MusicPlayer.TRACKS.has(chapter.id), chapter.id)
 
 
 func test_the_same_mood_does_not_start_over() -> void:

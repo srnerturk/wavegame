@@ -8,28 +8,34 @@ enum Mood { SILENT, CALM, FIGHT }
 
 const SILENT_DB := -60.0
 
-@export var fade_seconds := 1.5
-
-var _mood := Mood.SILENT
-var _tween: Tween
-
-@onready var _tracks: Dictionary[Mood, AudioStreamPlayer] = {
-	Mood.CALM: $Calm, Mood.FIGHT: $Fight
+## The names of the players below, by chapter.
+const TRACKS: Dictionary[StringName, Dictionary] = {
+	ChapterCatalog.FADING_CATHEDRAL: {Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight"},
+	ChapterCatalog.FROZEN_RAMPARTS: {Mood.CALM: ^"RampartsCalm", Mood.FIGHT: ^"RampartsFight"},
 }
 
+@export var fade_seconds := 1.5
 
-func play(mood: Mood) -> void:
-	if mood == _mood:
+## Null while no music plays.
+var _track: AudioStreamPlayer
+var _tween: Tween
+
+
+func play(mood: Mood, chapter := ChapterCatalog.FADING_CATHEDRAL) -> void:
+	var wanted: AudioStreamPlayer = null if mood == Mood.SILENT else get_node(TRACKS[chapter][mood])
+	if wanted == _track:
 		return
-	_mood = mood
+	_track = wanted
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel().set_ignore_time_scale(true)
-	for track_mood in _tracks:
-		if track_mood == mood:
-			_fade_in(_tracks[track_mood])
-		else:
-			_fade_out(_tracks[track_mood])
+	for tracks: Dictionary in TRACKS.values():
+		for path: NodePath in tracks.values():
+			var track: AudioStreamPlayer = get_node(path)
+			if track == wanted:
+				_fade_in(track)
+			else:
+				_fade_out(track)
 	mood_changed.emit(mood)
 
 

@@ -13,7 +13,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Run._sword = null
+	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
 	Engine.time_scale = 1.0
+	ReliefMap.publish(Relief.new(), Vector2.ONE)
 
 
 func _start(sword: SwordResource = null) -> void:
@@ -26,7 +28,8 @@ func _start(sword: SwordResource = null) -> void:
 	watch_signals(board)
 
 
-func _meet_boss() -> void:
+func _meet_boss(chapter := ChapterCatalog.FADING_CATHEDRAL) -> void:
+	Run._chapter = chapter
 	_start(Run.SWORDS[0])
 	run._session.skip_to_boss()
 	run._show_next_step()
@@ -128,7 +131,7 @@ func _assert_fight_goes_on() -> void:
 func test_nothing_of_a_scene_stays_behind() -> void:
 	_meet_boss()
 	await _skip()
-	await wait_seconds(GolemRising.LEAVE_SECONDS + 0.3)
+	await wait_seconds(BossEntrance.LEAVE_SECONDS + 0.3)
 	assert_eq(story.get_child_count(), 0)
 
 
@@ -159,4 +162,62 @@ func test_a_second_victory_shows_the_result_at_once() -> void:
 	store.progress.remember_seen(Story.GOLEM_FALLS)
 	_start(Run.SWORDS[0])
 	run._on_boss_gone(Vector3.ZERO)
+	assert_true((run.get_node("RunEndScreen") as CanvasLayer).visible)
+
+
+func test_the_ramparts_have_an_opening_of_their_own() -> void:
+	store.progress.remember_seen(Story.OPENING)
+	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
+	_start()
+	assert_true(story.is_telling)
+	assert_true(store.progress.has_seen(Story.RAMPARTS_OPENING))
+	await _skip()
+	assert_true(_is_choosing_sword())
+
+
+func test_the_opening_of_the_ramparts_is_told_only_once() -> void:
+	store.progress.remember_seen(Story.RAMPARTS_OPENING)
+	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
+	_start()
+	assert_false(story.is_telling)
+	assert_true(_is_choosing_sword())
+
+
+func test_the_commander_breaks_out_of_his_statue() -> void:
+	_meet_boss(ChapterCatalog.FROZEN_RAMPARTS)
+	assert_true(story.is_telling)
+	assert_true(store.progress.has_seen(Story.COMMANDER_RISES))
+	await wait_seconds(CommanderRising.SECONDS_UNTIL_RISE - 0.5)
+	_assert_heard([CommanderRising.GATE, CommanderRising.FROST, CommanderRising.CRACKING])
+	assert_null(run._boss, "the rules wait")
+	var scene: CommanderRising = story.find_children("*", "CommanderRising", false, false)[0]
+	assert_true((scene.get_node("Statue") as Node3D).visible)
+	await wait_seconds(1.0)
+	assert_not_null(run._boss)
+	assert_false((scene.get_node("Statue") as Node3D).visible, "there is only one of him")
+	await wait_seconds(BossEntrance.ROAR_SECONDS)
+	assert_false(story.is_telling)
+	_assert_fight_goes_on()
+	assert_eq(run._session.hearts.current, run._session.hearts.maximum)
+
+
+func test_skipping_the_statue_leads_into_the_fight() -> void:
+	_meet_boss(ChapterCatalog.FROZEN_RAMPARTS)
+	await _skip()
+	assert_false(story.is_telling)
+	await wait_seconds(BossEntrance.LEAVE_SECONDS + 1.0)
+	assert_not_null(run._boss)
+	assert_eq(story.get_child_count(), 0)
+	_assert_fight_goes_on()
+
+
+func test_the_awakening_comes_before_the_result() -> void:
+	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
+	_start(Run.SWORDS[0])
+	run._on_boss_gone(Vector3.ZERO)
+	assert_true(story.is_telling)
+	assert_true(store.progress.has_seen(Story.COMMANDER_FALLS))
+	await wait_seconds(ShardRise.SECONDS + 0.5)
+	assert_true(story.is_telling, "the pictures follow the shard")
+	await _press_key()
 	assert_true((run.get_node("RunEndScreen") as CanvasLayer).visible)

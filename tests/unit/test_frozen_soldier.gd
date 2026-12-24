@@ -85,7 +85,7 @@ func test_its_elite_rises_too() -> void:
 
 func test_turning_to_ice_is_heard() -> void:
 	var report := fight.damage_enemies([1], _health())
-	assert_true(StrikeSounds.CHILL in StrikeSounds.aftermath(report))
+	assert_true(StrikeSounds.FREEZE in StrikeSounds.aftermath(report))
 
 
 func test_the_bell_wakes_every_statue() -> void:
