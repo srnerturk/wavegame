@@ -67,6 +67,7 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 | Nişan | Fare | Sağ çubuk, boştaysa hareket yönü |
 | Kesme | Sol tık (basılı tutulabilir) | X / Kare |
 | Özel saldırı | Sağ tık | Y / Üçgen |
+| Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
@@ -86,10 +87,10 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 |---|---|---|---|---|---|
 | Şafak | 120° yay | 4 m | 10 | 2,5 | Baştan açık |
 | Mızrak Işığı | 1 m enli çizgi | 9 m | 14 | 1,8 | İlk kez boss'a ulaş |
-| Güneş Çekici | 360° patlama | 3,5 m | 24 | 1,0 | Tek koşuda 150 düşman öldür |
+| Güneş Çekici | 360° patlama | 3,2 m | 20 | 0,9 | Tek koşuda 150 düşman öldür |
 
 Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
-yayda açı, çizgide en, patlamada yarıçaptır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
+yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
 Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 
 ### Eşyalar (15) [T]
@@ -131,20 +132,29 @@ Eşyalar birlikte çalışır ve etkileri şu sırayla uygulanır: şekil (1, 2,
 (3, 9, 12, 14) → ölüm (4) → tekrar (10). Sıçrama, patlama ve yankı başka bir sıçrama,
 patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 
+### Büyüler
+
+2. odadan sonra biri bedava seçilir. Q ile kullanılır, 12 saniyede dolar.
+
+| Büyü | Alan | Etki |
+|---|---|---|
+| Buz Dalgası | 5 m çevre | 3 sn dondurur. Donmuş düşman ilk vuruşta kırılıp ölür, kalkanı da korumaz. Boss donmaz |
+| Alev Dalgası | Önde 90°, 6,5 m | 4 sn boyunca yarım saniyede 2 hasar. 1,2 m yakındakine bir kez sıçrar. Boss dört kat yanar |
+
 ## 6. Skor, kombo ve ekonomi
 
-- **Skor:** Düşmanın taban puanı x kombo çarpanı. Kazanılan puan hem toplam skora hem cüzdana
-  yazılır; alışveriş yalnızca cüzdanı azaltır [Ö].
+- **Skor:** Düşmanın taban puanı x kombo çarpanı. Harcanmaz.
+- **Altın:** Düşmanın taban puanı x kombo payı. Pay x1 komboda 1, x10 komboda 2'dir. Skor aynı
+  zamanda para olduğunda uzun bir kombo bütün dükkânı satın alıyordu.
 - **Kombo [T]:** x1 ile başlar, her 5 öldürmede 1 artar, en fazla x10 olur. Hasar alınca x1'e
   döner. 4 sn isabet yoksa bir kademe düşer. Bu sayaç dükkânda ve odalar arasında durur.
-- **Beklenen gelir:** Toplam 320 oda bütçesi yaklaşık 200 düşman eder; bütçe başına ~32 taban
-  puan ve ortalama x3 çarpanla odalardan ~30.000 skor gelir. İlk dükkâna ~6.000, ikinciye
-  ~17.000 yeni puanla varılır.
+- **Beklenen gelir:** İlk dükkâna 2.500-5.000, ikinciye 5.300-10.700 yeni altınla varılır.
+- **Yenileme:** Satılmamış eşyalar 500 altına değişir; aynı dükkânda her yenileme iki kat pahalıdır.
 - **Fiyatlar:** Eşya tablosundaki fiyatlar ilk dükkân içindir, ikinci dükkânda 1,5 katıdır.
-  Zor odaların bedava eşyalarıyla birlikte koşu başına 4-7 eşya hedeflenir.
-- Son dükkândan sonra kazanılan puan yalnızca toplam skora yarar. Boss puanı çarpanla artmaz.
-- **Can yenileme:** 1 kalp, 1.000 puan. Her dükkânda en fazla 2 kez alınır.
-- İkinci bir para birimi yoktur. İçerik yalnızca hedeflerle açılır [Ö].
+  Zor odaların bedava eşyalarıyla birlikte koşu başına 3-5 eşya hedeflenir.
+- Son dükkândan sonra kazanılan altın kullanılmaz. Boss puanı çarpanla artmaz.
+- **Can yenileme:** 1 kalp, 1.000 altın. Her dükkânda en fazla 2 kez alınır.
+- İçerik yalnızca hedeflerle açılır, altınla değil [Ö].
 
 ## 7. Düşmanlar ve engeller [T]
 

@@ -2,12 +2,14 @@ class_name RunRoute
 extends RefCounted
 ## The rooms and shops of one run, from its entrance to the boss.
 
-enum Kind { ROOM, SHOP, BOSS }
+enum Kind { ROOM, SHOP, BOSS, SPELL }
 
 const BUDGETS: Array[int] = [24, 28, 32, 36, 42, 48, 52, 58]
 const ROOMS_WITH_TWO_WAVES := 2
 ## A shop follows these rooms.
 const ROOMS_BEFORE_SHOPS: Array[int] = [3, 7]
+## A spell is learned after this room.
+const ROOM_BEFORE_SPELL := 2
 const BOSS_LAYOUT := &"open_hall"
 const ROOMS_WITH_HARD_VERSION: Array[int] = [5]
 
@@ -41,6 +43,8 @@ func _init(random: RandomSource) -> void:
 		_steps.append(_room(room_number, previous_layout))
 		if room_number in ROOMS_BEFORE_SHOPS:
 			_steps.append(_shop(ROOMS_BEFORE_SHOPS.find(room_number) + 1))
+		if room_number == ROOM_BEFORE_SPELL:
+			_steps.append(_spell())
 	_steps.append(_boss())
 
 
@@ -59,6 +63,12 @@ func _shop(number: int) -> Step:
 	var step := Step.new()
 	step.kind = Kind.SHOP
 	step.number = number
+	return step
+
+
+func _spell() -> Step:
+	var step := Step.new()
+	step.kind = Kind.SPELL
 	return step
 
 

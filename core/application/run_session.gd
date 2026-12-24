@@ -2,7 +2,7 @@ class_name RunSession
 extends RefCounted
 ## One run, from the first room to death or the fall of the boss.
 
-enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, ENDED }
+enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED }
 
 const HEARTS := 5
 const SHOP_PRICE_FACTORS: Array[float] = [1.0, 1.5]
@@ -78,9 +78,14 @@ var dash_cooldown_seconds: float:
 			return WIND_BOOTS_COOLDOWN_SECONDS
 		return Dash.DEFAULT_COOLDOWN_SECONDS
 
+var spell_options: Array[Spell]:
+	get:
+		return Spell.all()
+
 var hearts := Hearts.new(HEARTS)
 var wallet := Wallet.new()
 var inventory := Inventory.new()
+var spells := SpellSlot.new()
 var fight: ArenaSession
 ## The shop being visited. Null until the first visit.
 var shop: Shop
@@ -113,6 +118,7 @@ func _init(sword: Sword, walls: WallProbe, random: RandomSource) -> void:
 func tick(delta: float) -> Array[StringName]:
 	var is_fighting := _state == State.FIGHTING
 	fight.tick(delta, is_fighting)
+	spells.tick(delta)
 	if not is_fighting:
 		return []
 	return _waves.tick(delta, fight.count_alive())
@@ -132,6 +138,24 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 ## Returns null until enough enemies have been slain.
 func try_special(origin: Vector2, direction: Vector2) -> Swing:
 	return Swing.special(_sword.special, origin, direction) if _charge.try_spend() else null
+
+
+## Returns null when there is no spell, or it has not returned yet.
+func try_cast(
+	origin: Vector2, direction: Vector2, targets: Array[ArenaSession.Target]
+) -> SpellCast:
+	if _state != State.FIGHTING or not spells.try_spend():
+		return null
+	var enemy_ids := fight.cast(spells.spell, origin, direction, targets)
+	return SpellCast.new(
+		spells.spell, PlacedBeam.new(spells.spell.area, origin, direction), enemy_ids)
+
+
+## What the fires of a spell do in this time.
+func burn(delta: float, targets: Array[ArenaSession.Target]) -> StrikeReport:
+	if _state != State.FIGHTING:
+		return StrikeReport.new()
+	return _settle_with_charge(fight.burn(delta, targets))
 
 
 ## The repetition a finisher leaves behind. Null when there is none.
@@ -198,6 +222,12 @@ func choose_reward(index: int) -> void:
 		_advance()
 
 
+func choose_spell(index: int) -> void:
+	if _state == State.LEARNING:
+		spells.learn(spell_options[index])
+		_advance()
+
+
 func leave_shop() -> void:
 	if _state == State.SHOPPING:
 		_advance()
@@ -212,9 +242,12 @@ func skip_to_boss() -> void:
 func _strike_without_sword(
 	enemy_ids: Array[int], damage: int, source := StrikeReport.Source.HAZARD
 ) -> StrikeReport:
-	var report := _settle(fight.damage_enemies(enemy_ids, damage, source))
+	return _settle_with_charge(fight.damage_enemies(enemy_ids, damage, source))
+
+
+func _settle_with_charge(report: StrikeReport) -> StrikeReport:
 	_charge.add_kills(report.kill_count)
-	return report
+	return _settle(report)
 
 
 func _beam_power() -> float:
@@ -228,7 +261,7 @@ func _on_item_added(item: Item) -> void:
 
 
 func _settle(report: StrikeReport) -> StrikeReport:
-	wallet.earn(report.points_awarded)
+	wallet.earn(report.gold)
 	_count_deaths(report.kill_count)
 	return report
 
@@ -252,6 +285,8 @@ func _advance() -> void:
 	match step.kind:
 		RunRoute.Kind.SHOP:
 			_open_shop(step)
+		RunRoute.Kind.SPELL:
+			_state = State.LEARNING
 		RunRoute.Kind.BOSS:
 			_enter(step, [[EnemyCatalog.EMBER_GOLEM]])
 		RunRoute.Kind.ROOM:

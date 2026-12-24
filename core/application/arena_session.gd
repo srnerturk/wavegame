@@ -15,6 +15,9 @@ class Combatant:
 	var health: int
 	var shield: Shield
 	var slow_seconds := 0.0
+	var frozen_seconds := 0.0
+	## Null unless it is on fire.
+	var burn: Burn
 	## Null for everyone but a boss.
 	var stages: BossStages
 
@@ -25,6 +28,10 @@ class Combatant:
 	var is_untouchable: bool:
 		get:
 			return stages != null and stages.is_changing
+
+	var is_frozen: bool:
+		get:
+			return frozen_seconds > TIME_TOLERANCE
 
 	func _init(p_kind: EnemyKind) -> void:
 		kind = p_kind
@@ -145,6 +152,35 @@ func damage_enemies(
 	return report
 
 
+## Returns the enemies that froze or caught fire.
+func cast(
+	spell: Spell, origin: Vector2, direction: Vector2, targets: Array[Target]
+) -> Array[int]:
+	var ids: Array[int] = []
+	for target in targets:
+		var is_reached := spell.area.covers(origin, direction, target.position, target.radius)
+		if is_reached and _enemies.has(target.id) and _enchant(_enemies[target.id], spell):
+			ids.append(target.id)
+	return ids
+
+
+## Lets every fire go on for this long.
+func burn(delta: float, targets: Array[Target]) -> StrikeReport:
+	var report := StrikeReport.new()
+	for target in targets:
+		var enemy: Combatant = _enemies.get(target.id)
+		if enemy == null or enemy.burn == null or not enemy.burn.tick(delta):
+			continue
+		if enemy.burn.leaps:
+			report.caught_fire.append_array(_spread_fire(target, targets))
+		if enemy.burn.is_over:
+			enemy.burn = null
+		if not enemy.is_untouchable:
+			var damage := Burn.DAMAGE * (Burn.BOSS_FACTOR if enemy.kind.is_boss else 1)
+			report.hits.append(_hit(target.id, damage, StrikeReport.Source.BURN))
+	return report
+
+
 func break_combo() -> void:
 	_combo.break_combo()
 
@@ -153,16 +189,42 @@ func tick(delta: float, is_combo_running: bool) -> void:
 	_series.tick(delta)
 	for enemy: Combatant in _enemies.values():
 		enemy.slow_seconds = maxf(0.0, enemy.slow_seconds - delta)
+		enemy.frozen_seconds = maxf(0.0, enemy.frozen_seconds - delta)
 		if enemy.stages:
 			enemy.stages.tick(delta)
 	if is_combo_running:
 		_combo.tick(delta)
 
 
+## Returns whether the spell took hold.
+func _enchant(enemy: Combatant, spell: Spell) -> bool:
+	match spell.id:
+		Spell.ICE_WAVE:
+			if enemy.kind.is_boss:
+				return false
+			enemy.frozen_seconds = Frost.SECONDS
+		Spell.FLAME_WAVE:
+			enemy.burn = Burn.new(true)
+	return true
+
+
+func _spread_fire(from: Target, targets: Array[Target]) -> Array[int]:
+	var caught: Array[int] = []
+	for target in targets:
+		var gap := from.position.distance_to(target.position) - from.radius - target.radius
+		if gap > Burn.LEAP_DISTANCE or not _enemies.has(target.id):
+			continue
+		if _enemies[target.id].burn == null:
+			_enemies[target.id].burn = Burn.new(false)
+			caught.append(target.id)
+	return caught
+
+
 func _hit_with_beams(
 	target: Target, beams: Array[PlacedBeam], breaks_shields: bool, power: float
 ) -> StrikeReport.Hit:
-	var shield := _enemies[target.id].shield
+	var enemy := _enemies[target.id]
+	var shield: Shield = null if enemy.is_frozen else enemy.shield
 	var unblocked := beams.filter(func(placed: PlacedBeam) -> bool:
 		return shield == null or not shield.blocks(placed.origin - target.position, target.facing))
 	if unblocked.is_empty() and not breaks_shields:
@@ -224,6 +286,8 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		return _block(id)
 	if enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE):
 		damage = roundi(damage * BRITTLE_FACTOR)
+	if enemy.is_frozen:
+		damage = maxi(damage, enemy.health)
 	enemy.health -= damage
 	if enemy.stages:
 		enemy.stages.weakened_to(enemy.health_ratio)
@@ -233,8 +297,10 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	hit.source = source
 	hit.multiplier = 1 if enemy.kind.is_boss else _combo.multiplier
 	hit.died = enemy.health <= 0
+	hit.shattered = enemy.is_frozen
 	if hit.died:
-		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _score_bonus())
+		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
+		hit.gold = roundi(enemy.kind.points * _combo.gold_factor * _greed())
 		_enemies.erase(id)
 		_combo.register_kill()
 	else:
@@ -242,5 +308,6 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	return hit
 
 
-func _score_bonus() -> float:
+## Raises points and gold alike.
+func _greed() -> float:
 	return GREED_BONUS if _inventory.has(ItemCatalog.GREEDY_LIGHT) else 1.0

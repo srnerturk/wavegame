@@ -10,6 +10,7 @@ const FINISHER_HIT := &"hit_finisher"
 const BLOCK := &"shield_block"
 const BROKEN_SHIELD := &"shield_break"
 const CHILL := &"ice_chill"
+const SHATTER := &"mirror_flash"
 const TRAIL := &"light_trail"
 const CHAIN := &"chain_spark"
 const BLAST := &"ember_seed_blast"
@@ -54,6 +55,8 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 	if report.hits.any(
 		func(blow: StrikeReport.Hit) -> bool: return blow.slow_seconds > 0.0 and not blow.died):
 		sounds.append(CHILL)
+	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.shattered):
+		sounds.append(SHATTER)
 	if report.hits.any(
 		func(blow: StrikeReport.Hit) -> bool: return blow.source == StrikeReport.Source.TRAIL):
 		sounds.append(TRAIL)

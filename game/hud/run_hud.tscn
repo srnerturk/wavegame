@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://game/hud/run_hud.gd" id="1"]
 [ext_resource type="Script" path="res://game/hud/hearts_hud.gd" id="2"]
@@ -7,6 +7,7 @@
 
 [ext_resource type="Script" path="res://game/hud/boss_bar.gd" id="boss_bar"]
 [ext_resource type="Script" path="res://game/hud/special_seal.gd" id="seal_script"]
+[ext_resource type="Script" path="res://game/hud/spell_seal.gd" id="spell_script"]
 [ext_resource type="Texture2D" path="res://content/interface/sun_seal.png" id="seal"]
 [ext_resource type="Texture2D" path="res://content/interface/sun_seal_lit.png" id="seal_lit"]
 [ext_resource type="Texture2D" path="res://content/icons/points.png" id="purse"]
@@ -159,6 +160,40 @@ offset_right = 400.0
 offset_bottom = -194.0
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 30
+
+[node name="Spell" type="TextureProgressBar" parent="."]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 104.0
+offset_top = -150.0
+offset_right = 220.0
+offset_bottom = -34.0
+pivot_offset = Vector2(58, 58)
+nine_patch_stretch = true
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+fill_mode = 3
+tint_under = Color(0.2, 0.2, 0.28, 0.75)
+script = ExtResource("spell_script")
+
+[node name="Key" type="Label" parent="Spell"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -10.0
+offset_right = 40.0
+offset_bottom = 30.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+text = "Q"
 
 [node name="Title" type="Label" parent="."]
 theme_type_variation = &"Title"

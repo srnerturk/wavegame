@@ -5,10 +5,10 @@ const Hazard := LayoutCatalog.HazardKind
 
 func test_rooms_and_shops_come_in_the_designed_order() -> void:
 	var shape := ""
-	var letters := {RunRoute.Kind.ROOM: "R", RunRoute.Kind.SHOP: "S", RunRoute.Kind.BOSS: "B"}
+	var letters := {RunRoute.Kind.ROOM: "R", RunRoute.Kind.SHOP: "S", RunRoute.Kind.BOSS: "B", RunRoute.Kind.SPELL: "P"}
 	for step in RunRoute.new(ScriptedRandom.new()).steps:
 		shape += letters[step.kind]
-	assert_eq(shape, "RRRSRRRRSRB")
+	assert_eq(shape, "RRPRSRRRRSRB")
 
 
 func test_the_boss_waits_in_an_open_hall() -> void:

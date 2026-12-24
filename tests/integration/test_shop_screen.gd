@@ -43,3 +43,20 @@ func test_nothing_is_bought_without_points() -> void:
 	_press(-1)
 	assert_signal_not_emitted(screen, "item_bought")
 	assert_signal_not_emitted(screen, "heart_bought")
+
+
+func test_a_reroll_shows_new_cards_and_its_next_price() -> void:
+	_open(100000)
+	var before := (screen.get_node("%Cards").get_child(0) as ItemCard)._name.text
+	var reroll: Button = screen.get_node("%Reroll")
+	assert_string_contains(reroll.text, "500")
+	reroll.pressed.emit()
+	assert_ne((screen.get_node("%Cards").get_child(0) as ItemCard)._name.text, before)
+	assert_eq(screen.get_node("%Cards").get_child_count(), 5)
+	assert_string_contains(reroll.text, "1000")
+	assert_signal_emit_count(screen, "rerolled", 1)
+
+
+func test_a_reroll_needs_gold() -> void:
+	_open(0)
+	assert_true((screen.get_node("%Reroll") as Button).disabled)

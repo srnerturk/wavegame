@@ -8,6 +8,8 @@ from studio import blurred, light_up  # noqa: E402
 
 import numpy  # noqa: E402
 
+# Names after "--" draw only those cards.
+ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ICONS = os.path.join(ROOT, "content", "icons")
 SIZE = 256
 VIEW = Vector((0.9, -3.0, 1.25)).normalized()
@@ -325,6 +327,34 @@ def points():
         coin((x, y, z), (tx, ty, 0), 0.14)
 
 
+def ice_wave():
+    """Crystals that burst outwards."""
+    for i in range(9):
+        a = 2 * PI * i / 9
+        near = i % 2
+        r, tall = (0.36, 0.62) if near else (0.52, 0.82)
+        c, s = math.cos(a), math.sin(a)
+        crystal("ice_pale" if near else "ice", (r * c, r * s, -0.1), 0.12, tall, (-0.6 * s, 0.6 * c, 0))
+    crystal("ice_pale", (0, 0, 0.1), 0.2, 1.05)
+    ring("ice", (0, 0, -0.32), 0.62, 0.035, (0, 0, 0), n=30, sides=6)
+
+
+def flame_wave():
+    """Tongues of light fire in a fan."""
+    def tongue(colour, k, size, y, lean):
+        def skin(u, v):
+            a, r = u * 2 * PI, 0.17 * math.sin(PI * min(1, v ** 0.62)) * (1 - v * 0.35) + 0.004
+            sway = 0.1 * math.sin(v * 4.2 + k) * v
+            x, z = r * math.cos(a) + sway, v
+            return size * (x * math.cos(lean) + z * math.sin(lean)) + k * 0.2, y + size * r * math.sin(a) * 0.6, size * (z * math.cos(lean) - x * math.sin(lean)) - 0.6
+
+        sheet(colour, skin, 14, 14, 0.004)
+
+    for k, size in ((-2, 0.8), (2, 0.75), (-1, 1.1), (1, 1.05), (0, 1.4)):
+        tongue("candle", k, size, 0.05 * abs(k), k * 0.28)
+        tongue("sunlight", k, size * 0.55, -0.16 + 0.05 * abs(k), k * 0.28)
+
+
 # --- drawing -------------------------------------------------------------------------------------
 
 
@@ -384,7 +414,10 @@ for make, halo in (
     (mirror_shard, COLD), (forked_light, COLD), (ice_core, COLD), (ember_seed, WARM), (long_horizon, WARM), (ward_seal, WARM),
     (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
     (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (heart, (1.0, 0.25, 0.4)), (points, WARM),
+    (ice_wave, COLD), (flame_wave, WARM),
 ):
+    if ONLY and make.__name__ not in ONLY:
+        continue
     start()
     make()
     draw(make.__name__, halo, FROM_ABOVE if make is trap_master else VIEW)

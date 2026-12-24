@@ -39,6 +39,18 @@ func _go_to_hard_choice() -> void:
 func _go_to_first_shop() -> void:
 	for i in 3:
 		_clear_room()
+		_go_on()
+
+
+func _go_on() -> void:
+	run.enter_door()
+	if run.state == State.LEARNING:
+		run.choose_spell(0)
+
+
+func _go_to_spells() -> void:
+	for i in 2:
+		_clear_room()
 		run.enter_door()
 
 
@@ -81,10 +93,27 @@ func test_the_second_shop_is_pricier() -> void:
 	assert_eq(offer.price, roundi(offer.item.price * 1.5))
 
 
-func test_points_go_to_both_score_and_wallet() -> void:
+func test_a_kill_brings_points_and_gold() -> void:
 	_slay()
 	assert_eq(run.total_score, 30)
 	assert_eq(run.wallet.balance, 30)
+
+
+func test_the_combo_multiplies_gold_far_less_than_points() -> void:
+	for i in 45:
+		_slay()
+	assert_eq(run.fight.multiplier, 10)
+	var score := run.total_score
+	var gold := run.wallet.balance
+	_slay()
+	assert_eq(run.total_score - score, 300)
+	assert_eq(run.wallet.balance - gold, 60)
+
+
+func test_greedy_light_brings_more_gold_too() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.GREEDY_LIGHT))
+	_slay()
+	assert_eq(run.wallet.balance, 38)
 
 
 func test_shopping_does_not_lower_the_score() -> void:
@@ -107,7 +136,7 @@ func test_the_last_door_leads_to_the_boss() -> void:
 	for i in ROOMS:
 		assert_false(run.is_boss_fight)
 		_clear_room()
-		run.enter_door()
+		_go_on()
 		if run.state == State.SHOPPING:
 			run.leave_shop()
 	assert_eq(run.state, State.FIGHTING)
@@ -132,8 +161,7 @@ func test_ward_seal_blocks_the_first_hit_of_every_room() -> void:
 	assert_eq(run.fight.multiplier, multiplier)
 	assert_eq(run.player_was_hit(), Hearts.Outcome.HURT)
 	_clear_room()
-	run.enter_door()
-	run.leave_shop()
+	_go_on()
 	assert_eq(run.player_was_hit(), Hearts.Outcome.BLOCKED)
 
 
@@ -149,7 +177,7 @@ func test_only_the_door_after_the_fourth_room_offers_a_choice() -> void:
 	assert_false(run.offers_hard_door)
 	run.enter_door()
 	_clear_room()
-	run.enter_door()
+	_go_on()
 	_clear_room()
 	run.enter_door()
 	run.leave_shop()
@@ -201,7 +229,7 @@ func test_kills_without_the_sword_pay_and_clear_the_room() -> void:
 		for id in run.tick(0.15):
 			run.bomber_struck([_enter(id).id])
 	assert_eq(run.state, State.DOOR_OPEN)
-	assert_eq(run.wallet.balance, run.total_score)
+	assert_gt(run.wallet.balance, 0)
 	assert_gt(run.total_score, 0)
 
 
@@ -296,3 +324,47 @@ func test_wind_boots_shorten_the_dash_cooldown() -> void:
 	assert_eq(run.dash_cooldown_seconds, 1.0)
 	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
 	assert_eq(run.dash_cooldown_seconds, 0.6)
+
+
+func test_a_free_spell_follows_the_second_room() -> void:
+	_go_to_spells()
+	assert_eq(run.state, State.LEARNING)
+	assert_null(run.spells.spell)
+	assert_eq(run.spell_options.size(), 2)
+	run.choose_spell(1)
+	assert_eq(run.spells.spell, run.spell_options[1])
+	assert_eq(run.state, State.FIGHTING)
+	assert_eq(run.room_number, 3)
+
+
+func test_nothing_is_cast_without_a_spell() -> void:
+	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, [_enter(EnemyCatalog.RUNNER)]))
+
+
+func test_a_cast_tells_whom_it_reached() -> void:
+	run.spells.learn(Spell.find(Spell.ICE_WAVE))
+	var target := _enter(EnemyCatalog.RUNNER)
+	var cast := run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
+	assert_eq(cast.enemy_ids, [target.id] as Array[int])
+	assert_eq(cast.spell.id, Spell.ICE_WAVE)
+	assert_eq(cast.area.origin, Vector2.ZERO)
+	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target]), "it needs time to return")
+	run.tick(Spell.COOLDOWN_SECONDS)
+	assert_true(run.spells.is_ready)
+
+
+func test_nothing_is_cast_once_the_room_is_clear() -> void:
+	run.spells.learn(Spell.find(Spell.ICE_WAVE))
+	_clear_room()
+	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, []))
+	assert_true(run.spells.is_ready)
+
+
+func test_deaths_by_fire_pay_and_charge_the_special() -> void:
+	run.spells.learn(Spell.find(Spell.FLAME_WAVE))
+	var target := _enter(EnemyCatalog.RUNNER)
+	run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
+	for i in 300:
+		run.burn(1.0 / 60.0, [target])
+	assert_eq(run.wallet.balance, 30)
+	assert_gt(run.special_ratio, 0.0)

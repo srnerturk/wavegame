@@ -65,3 +65,9 @@ func test_a_ring_spares_its_middle() -> void:
 	assert_false(ring.covers(ORIGIN, FORWARD, Vector2(2, 0), RADIUS))
 	assert_true(ring.covers(ORIGIN, FORWARD, Vector2(0, 4), RADIUS))
 	assert_false(ring.covers(ORIGIN, FORWARD, Vector2(5.5, 0), RADIUS))
+
+
+func test_a_wider_burst_covers_that_much_more_ground() -> void:
+	var wider := BurstBeam.new(4.0, 10).widened(2.25)
+	assert_almost_eq(wider.reach, 6.0, 0.001)
+	assert_almost_eq(BurstBeam.new(4.0, 10).lengthened(1.5).reach, 6.0, 0.001)

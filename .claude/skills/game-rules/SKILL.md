@@ -1,0 +1,53 @@
+---
+name: game-rules
+description: How the rules of this game fit together and what to touch when adding or balancing items, enemies, spells, swords, rooms, prices or combo. Use before changing anything in core/ or in game/enemies.
+---
+
+# Rules
+
+Numbers live in the code and in the design document
+(`docs/superpowers/specs/2026-12-24-isik-kilici-roguelike-design.md`, sections 3-7). Change both.
+
+## Flow of a blow
+
+`Run._on_slash_requested` → `ArenaSession.try_swing` (`SwingSeries` → `Inventory.shape`) → `Swing` of
+`PlacedBeam`s → `RunSession.strike(swing, targets)` → `StrikeReport` → `Run._show_*`.
+The beam is the attack: `Beam.covers()` decides who is hit, and `BeamMesh` draws the same beam.
+Harm without a sword (traps, bombers, trail, fire) goes through `damage_enemies` or `burn`.
+
+## Run
+
+`RunRoute`: 8 rooms, a spell after room 2, shops after 3 and 7, a hard door before 5, then the boss.
+States: `FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED`. A new kind of step needs
+`RunRoute.Kind`, `RunSession._advance`, `Run._show_next_step`, and `tools/bot_player.gd`.
+
+## Economy
+
+- Score = base points × combo (up to 10). Gold = base points × 1 to 2. They were split because a long
+  combo bought the whole shop.
+- Base income is about 30 per budget unit: 2,520 before shop 1, 5,340 more before shop 2.
+- Goal: one or two items per shop, so that buying is a choice. Check with `tools/bot.sh`.
+
+## Balance of swords
+
+Compare area × damage × swings per second, averaged over the three-blow series. Hammer ≈ 1.4 × dawn on
+paper; it has to stand in the crowd. `widened()` grows an arc's angle, a line's width and a burst's
+*area*; widening a burst's radius made the hammer 2.8 × dawn.
+
+## Adding
+
+| Thing | Touch |
+|---|---|
+| Item | `ItemCatalog` (id, price, power), its rule (`Item.with_*`, or `inventory.has(ID)` where it acts), `ITEM_<ID>` and `ITEM_<ID>_EFFECT` texts, a picture function named after the id in `art/items/icons.py` |
+| Enemy | `EnemyCatalog`, a scene and script under `game/enemies` extending `Enemy` or `RangedEnemy`, `EnemySpawner`, a model, its warning sound in `RunSounds.WINDUPS` |
+| Spell | `Spell`, `ArenaSession._enchant`, `SpellEffect.create`, `Run._on_spell_requested`, `RunSounds.SPELLS`, `SPELL_<ID>` texts, a picture |
+| Sword | a `.tres` in `content/swords`, `Run.SWORDS`, model, `SpecialEffect.create`, swing and special sounds, `SWORD_<ID>` texts |
+| Room | a scene in `game/rooms`, `Run.LAYOUTS`, `LayoutCatalog` |
+
+## Rules that are easy to break
+
+- Every attack advances inside `Enemy._act()`. Freezing relies on that: never time an attack with a tween.
+- Every blow that can hurt the player shows a warning first, and it can be escaped.
+- Blasts, chains and echoes never start another one, so nothing loops forever.
+- The boss does not freeze, is slowed only a little, and burns four times as hot.
+- An enemy's `slow`, `freeze` and `burn` only show the state. The truth is in `ArenaSession.Combatant`.

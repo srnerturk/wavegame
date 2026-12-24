@@ -14,12 +14,13 @@ func covers(origin: Vector2, _direction: Vector2, target: Vector2, target_radius
 	return origin.distance_to(target) <= _reach + target_radius
 
 
+## Wider means that much more ground. The reach alone would grow the circle twice as fast.
 func widened(factor: float) -> Beam:
-	return BurstBeam.new(_reach * factor, _damage, _is_finisher)
+	return BurstBeam.new(_reach * sqrt(factor), _damage, _is_finisher)
 
 
 func lengthened(factor: float) -> Beam:
-	return widened(factor)
+	return BurstBeam.new(_reach * factor, _damage, _is_finisher)
 
 
 func forked(origin: Vector2, direction: Vector2) -> Array[PlacedBeam]:
