@@ -28,6 +28,8 @@ func open(shop: Shop, wallet: Wallet) -> void:
 	_wallet = wallet
 	_offer_cards.clear()
 	for card in _cards.get_children():
+		# Out at once: old and new cards side by side would stretch the screen for good.
+		_cards.remove_child(card)
 		card.queue_free()
 	for offer in shop.offers:
 		_offer_cards[offer] = _add_card(shop.buy.bind(offer), item_bought)
