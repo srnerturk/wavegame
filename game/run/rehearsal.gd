@@ -71,6 +71,7 @@ func _cues() -> Array[Callable]:
 	cues.append(func() -> void: add_child(SoulLight.create(global_position + Vector3.RIGHT, func() -> void: pass)))
 	cues.append(func() -> void: add_child(LightFlood.create(Room.USUAL_SIZE)))
 	cues.append(func() -> void: add_child(DangerMark.new()))
+	cues.append(_show_candle_maker)
 	return cues
 
 
@@ -113,6 +114,13 @@ func _show_numbers() -> void:
 	add_child(LeapingNumber.create("0123456789", HitNumbers.BLOW_SIZE, Color.WHITE, Vector2.RIGHT))
 	add_child(LeapingNumber.create_framed("+0123456789×!", HitNumbers.POINTS_SIZE, Color.WHITE, Vector2.RIGHT))
 	add_child(LeapingNumber.create_framed("0123456789!", HitNumbers.CRITICAL_SIZE, Color.WHITE, Vector2.RIGHT))
+
+
+## Close enough that he begins to talk.
+func _show_candle_maker() -> void:
+	var maker := CandleMaker.create(TalkCatalog.small_talk()[0], _player)
+	maker.position = Vector3.RIGHT * REACH
+	add_child(maker)
 
 
 func _placed(beam: Beam) -> PlacedBeam:

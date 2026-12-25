@@ -36,9 +36,10 @@ func _meet_boss(chapter := ChapterCatalog.FADING_CATHEDRAL) -> void:
 	run._show_next_step()
 
 
-func _press_key() -> void:
+func _press_key(key := KEY_G) -> void:
 	var event := InputEventKey.new()
-	event.keycode = KEY_G
+	event.keycode = key
+	event.physical_keycode = key
 	event.pressed = true
 	Input.parse_input_event(event)
 	await wait_process_frames(2)
@@ -46,7 +47,20 @@ func _press_key() -> void:
 
 func _skip() -> void:
 	await wait_seconds(SkipPrompt.GRACE_SECONDS + 0.1)
-	await _press_key()
+	await _press_key(KEY_ESCAPE)
+
+
+func _talk() -> Conversation:
+	var talks := story.find_children("*", "Conversation", true, false).filter(
+		func(talk: Node) -> bool: return not talk.is_queued_for_deletion())
+	return talks[0] if talks else null
+
+
+## Reads to the end of whatever is being said.
+func _read_on() -> void:
+	await wait_seconds(SkipPrompt.GRACE_SECONDS + 0.1)
+	while _talk():
+		await _press_key()
 
 
 func _assert_heard(expected: Array[StringName]) -> void:
@@ -106,21 +120,38 @@ func test_a_scene_can_be_paused_even_before_the_run_began() -> void:
 	assert_false(get_tree().paused)
 
 
-func test_the_golem_rises_in_a_scene_of_ten_seconds() -> void:
+func test_the_golem_rises_and_talks_before_it_fights() -> void:
 	_meet_boss()
 	assert_true(story.is_telling)
 	await wait_seconds(5.5)
 	_assert_heard([GolemRising.GATE, GolemRising.CANDLES, GolemRising.CRACKS])
 	assert_null(run._boss, "the rules wait")
-	assert_eq(run._player.is_physics_processing(), false)
 	await wait_seconds(1.5)
 	assert_not_null(run._boss)
-	assert_true(story.is_telling)
-	assert_false(run._player.is_physics_processing())
 	await wait_seconds(3.5)
+	assert_not_null(_talk())
+	assert_false(run._player.is_physics_processing())
+	await wait_seconds(3.0)
+	assert_eq(run._session.hearts.current, run._session.hearts.maximum, "it waits for the reader")
+	await _read_on()
 	assert_false(story.is_telling)
 	_assert_fight_goes_on()
-	assert_eq(run._session.hearts.current, run._session.hearts.maximum)
+
+
+func test_a_key_leads_on_to_the_talk_and_not_past_it() -> void:
+	_meet_boss()
+	await wait_seconds(SkipPrompt.GRACE_SECONDS + 0.1)
+	await _press_key()
+	assert_true(story.is_telling)
+	await _press_key()
+	assert_null(_talk(), "nobody is there yet")
+	assert_true(await wait_until(func() -> bool: return run._boss != null, 2.0))
+	await _press_key()
+	assert_not_null(_talk())
+	assert_eq(_talk()._bubble._line.speaker, EnemyCatalog.EMBER_GOLEM)
+	await _skip()
+	assert_false(story.is_telling)
+	assert_null(_talk())
 
 
 func test_skipping_before_the_golem_rises_leads_into_the_fight() -> void:
@@ -154,22 +185,27 @@ func test_a_golem_met_before_rises_at_once() -> void:
 	_meet_boss()
 	assert_false(story.is_telling)
 	assert_true(run._player.is_physics_processing())
+	assert_true(await wait_until(func() -> bool: return _talk() != null, 2.0))
+	assert_eq(_talk()._bubble._line.speaker, EnemyCatalog.EMBER_GOLEM, "it calls out while the fight goes on")
 
 
-func test_the_first_light_comes_before_the_result() -> void:
+func test_the_fallen_golem_talks_before_its_light_goes_into_the_sword() -> void:
 	_start(Run.SWORDS[0])
 	var result: CanvasLayer = run.get_node("RunEndScreen")
 	run._on_boss_gone(Vector3(2.0, 0.0, -1.0))
 	assert_true(story.is_telling)
-	assert_true(run._camera.target.global_position.is_equal_approx(Vector3(2.0, 0.0, -1.0)))
-	await wait_seconds(ShardRise.SECONDS + 0.5)
-	assert_true(story.is_telling, "the pictures follow the shard")
-	_assert_heard([ShardRise.CHIMES, ShardRise.AWAKENING])
+	await wait_seconds(ShardRise.RISE_SECONDS + 0.2)
+	_assert_heard([ShardRise.CHIMES])
+	assert_not_null(_talk())
+	await _read_on()
+	assert_true(story.is_telling)
+	await wait_seconds(ShardRise.FLIGHT_SECONDS + ShardRise.REST_SECONDS + 0.3)
+	_assert_heard([ShardRise.AWAKENING])
+	assert_eq(story.find_children("*", "PictureScene", true, false).size(), 1)
 	assert_same(run._camera.target, run._player)
 	assert_false(result.visible)
-	await _press_key()
+	await _press_key(KEY_ESCAPE)
 	assert_true(result.visible)
-	assert_same(run._camera.target, run._player)
 
 
 func test_a_second_victory_shows_the_result_at_once() -> void:
@@ -200,6 +236,8 @@ func test_the_commander_breaks_out_of_his_statue() -> void:
 	assert_not_null(run._boss)
 	assert_false((scene.get_node("Statue") as Node3D).visible, "there is only one of him")
 	await wait_seconds(BossEntrance.ROAR_SECONDS)
+	assert_eq(_talk()._bubble._line.speaker, EnemyCatalog.DAWNLESS_COMMANDER)
+	await _read_on()
 	assert_false(story.is_telling)
 	_assert_fight_goes_on()
 	assert_eq(run._session.hearts.current, run._session.hearts.maximum)
@@ -221,7 +259,5 @@ func test_the_awakening_comes_before_the_result() -> void:
 	run._on_boss_gone(Vector3.ZERO)
 	assert_true(story.is_telling)
 	assert_true(store.progress.has_seen(Story.COMMANDER_FALLS))
-	await wait_seconds(ShardRise.SECONDS + 0.5)
-	assert_true(story.is_telling, "the pictures follow the shard")
-	await _press_key()
+	await _skip()
 	assert_true((run.get_node("RunEndScreen") as CanvasLayer).visible)

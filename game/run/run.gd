@@ -402,7 +402,8 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 		_boss.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
 		_boss_stage.enter(_boss, kind)
 		if _story.is_telling:
-			_boss.stay(BossEntrance.ROAR_SECONDS)
+			_boss.stay(INF)
+		_story.boss_arrived(_boss, kind)
 
 
 func _on_threat_released(threat: Threat, kind: StringName) -> void:
@@ -704,7 +705,7 @@ func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 
 func _on_boss_gone(place: Vector3) -> void:
 	_hold_still()
-	_story.tell_ending(_session.chapter.id, place, func() -> void:
+	_story.tell_ending(_session.chapter, place, func() -> void:
 		_go_on()
 		_show_result())
 
@@ -719,6 +720,20 @@ func _open_doors_if_cleared() -> void:
 		_room.offer_chest()
 	_hud.announce("DOOR_OPEN")
 	_celebrate_room()
+	if CandleMakerVisits.waits_in(_session.room_number):
+		_welcome_candle_maker()
+
+
+func _welcome_candle_maker() -> void:
+	var talk := CandleMakerVisits.next_talk(
+		_session.chapter.id, _session.room_number, _progress, EngineRandomSource.new(randi()))
+	var maker := CandleMaker.create(talk, _player)
+	maker.told.connect(func() -> void:
+		if talk.is_story:
+			_progress.remember_seen(talk.id)
+			progress_store.save_progress(_progress))
+	_room.add_child(maker)
+	maker.global_position = _room.guest_place()
 
 
 func _celebrate_room() -> void:

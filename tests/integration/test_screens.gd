@@ -167,7 +167,7 @@ func test_a_defeat_ends_with_a_line_of_the_story() -> void:
 		assert_ne(tr(key), key)
 
 
-func test_a_victory_needs_no_consolation() -> void:
+func test_a_victory_counts_the_pieces_of_the_sun() -> void:
 	run.skip_to_boss()
 	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
 	run.tick(BossStages.CHANGE_SECONDS + 0.1)
@@ -176,7 +176,7 @@ func test_a_victory_needs_no_consolation() -> void:
 		run.tick(BossStages.CHANGE_SECONDS + 0.1)
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
-	assert_false((screen.get_node("%Line") as Label).visible)
+	assert_eq((screen.get_node("%Line") as Label).text, tr("SUN_PIECES") % [1, Story.SUN_PIECES])
 
 
 func test_the_first_victory_tells_of_the_new_chapter() -> void:

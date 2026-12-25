@@ -4,6 +4,7 @@ extends GutTest
 
 func after_each() -> void:
 	Demo.goes_to_boss = false
+	Demo.store = null
 	Run._sword = null
 	Run._level = 1
 	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
@@ -52,3 +53,11 @@ func test_the_levels_go_round_and_other_keys_do_nothing() -> void:
 
 func test_the_real_progress_stays_untouched() -> void:
 	assert_true(_open().progress_store is MemoryProgressStore)
+
+
+func test_the_story_is_told_and_goes_on_with_the_next_run() -> void:
+	var first := _open().progress_store.load_progress()
+	assert_false(first.has_seen(Story.GOLEM_RISES))
+	assert_true(first.is_open(ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)))
+	first.remember_seen(Story.GOLEM_RISES)
+	assert_true(_open().progress_store.load_progress().has_seen(Story.GOLEM_RISES))

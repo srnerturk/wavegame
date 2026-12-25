@@ -2,7 +2,6 @@ class_name CommanderRising
 extends BossEntrance
 ## The gate falls shut, frost creeps to a kneeling statue, and the Commander breaks out of it.
 
-const LINE := preload("res://content/story/commander_line.tres")
 const GATE := &"rampart_gate"
 const FROST := &"frost_spread"
 const CRACKING := &"commander_rise"
@@ -35,7 +34,7 @@ func _lead_up(tween: Tween) -> void:
 	for candle in _room.candles():
 		tween.tween_callback(candle.go_out)
 	tween.tween_interval(GATE_SECONDS - DawnlessCommander.KNEEL_SECONDS)
-	_cross_floor(tween, FROST, LINE, FROST_SECONDS)
+	_cross_floor(tween, FROST, FROST_SECONDS)
 	tween.tween_callback(heard.emit.bind(CRACKING))
 	var place := _statue.position
 	for i in TREMBLES:

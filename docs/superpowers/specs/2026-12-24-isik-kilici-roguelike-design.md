@@ -20,7 +20,7 @@ eşya alınır, ölünce koşu biter, ama yeni kılıçlar ve eşyalar kalıcı 
 - Eşya birleşimleri her koşunun görüntüsünü ve oynanışını değiştirsin [Ö].
 
 ### İlk sürümde olmayanlar [T]
-Çok oyunculu, mobil, diyalog ve seçimli hikâye (kısa hikâye: `2026-12-24-hikaye.md`), birden fazla kat, kalıcı güçlenme, koşu ortasında
+Çok oyunculu, mobil, seçimli hikâye (konuşmalar seçeneksizdir: `2026-12-24-hikaye.md`), birden fazla kat, kalıcı güçlenme, koşu ortasında
 kayıt, çevrimiçi skor tablosu, tamamen rastgele üretilen odalar.
 
 ### Olursa başarısız sayılacağımız şeyler

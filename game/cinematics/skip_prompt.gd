@@ -1,10 +1,11 @@
 class_name SkipPrompt
 extends CanvasLayer
-## Offers to skip a scene and listens for it. Keys pressed meanwhile reach nothing else.
+## Leads through a scene: any key goes on, Esc or Start skips the rest. Keys pressed meanwhile reach nothing else.
 
+signal advanced
 signal skipped
 
-## Whoever is still hitting keys when the scene begins does not mean to skip it.
+## Whoever is still hitting keys when something new begins does not mean it.
 const GRACE_SECONDS := 0.8
 const FADE_SECONDS := 0.6
 const MODIFIERS: Array[Key] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
@@ -19,6 +20,11 @@ func _ready() -> void:
 	create_tween().tween_property(_hint, "modulate:a", 1.0, FADE_SECONDS).set_delay(GRACE_SECONDS)
 
 
+## Something new begins that nobody should miss.
+func wait_again() -> void:
+	_seconds = 0.0
+
+
 func _process(delta: float) -> void:
 	_seconds += delta
 
@@ -27,8 +33,12 @@ func _input(event: InputEvent) -> void:
 	if not _is_press(event):
 		return
 	get_viewport().set_input_as_handled()
-	if _seconds >= GRACE_SECONDS:
+	if _seconds < GRACE_SECONDS:
+		return
+	if event.is_action("pause"):
 		skipped.emit()
+	else:
+		advanced.emit()
 
 
 func _is_press(event: InputEvent) -> bool:

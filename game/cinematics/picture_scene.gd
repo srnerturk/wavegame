@@ -9,6 +9,7 @@ const LEAVE_SECONDS := 0.5
 ## Set it before the scene enters the tree.
 var reel: StoryReel
 
+var _next := 0
 var _picture: TextureRect
 var _tween: Tween
 
@@ -21,14 +22,26 @@ var _tween: Tween
 
 func _ready() -> void:
 	_music.stream = reel.music
+	_music.finished.connect(_music.play)
 	_music.play()
+	advance()
+
+
+## The next picture, or the end after the last one.
+func advance() -> void:
+	if _tween:
+		_tween.kill()
+	if _next == reel.shots.size():
+		over.emit()
+		return
+	var shot := reel.shots[_next]
+	_next += 1
+	_show_shot(shot)
 	_tween = create_tween()
-	for shot in reel.shots:
-		_tween.tween_callback(_show_shot.bind(shot))
-		_tween.tween_interval(shot.line_delay)
-		_tween.tween_callback(_subtitle.say.bind(shot.line))
-		_tween.tween_interval(shot.seconds - shot.line_delay)
-	_tween.tween_callback(over.emit)
+	_tween.tween_interval(shot.line_delay)
+	_tween.tween_callback(_subtitle.say.bind(shot.text))
+	_tween.tween_interval(shot.seconds - shot.line_delay)
+	_tween.tween_callback(advance)
 
 
 ## Whatever comes next already stands behind it and shines through as it fades.

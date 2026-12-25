@@ -1,0 +1,12 @@
+class_name Story
+extends RefCounted
+## The scenes that are told in full only the first time, each named after its talk.
+## The opening is not one of them: every run begins with it.
+
+const GOLEM_RISES := &"ember_golem_meeting"
+const GOLEM_FALLS := &"ember_golem_farewell"
+const COMMANDER_RISES := &"dawnless_commander_meeting"
+const COMMANDER_FALLS := &"dawnless_commander_farewell"
+const SCENES: Array[StringName] = [GOLEM_RISES, GOLEM_FALLS, COMMANDER_RISES, COMMANDER_FALLS]
+## One in every chapter of the whole story.
+const SUN_PIECES := 4

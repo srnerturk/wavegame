@@ -89,3 +89,11 @@ func test_the_ramparts_open_when_the_golem_has_fallen() -> void:
 	assert_false(progress.is_open(ramparts))
 	progress.advance(GoalCatalog.find(GoalCatalog.BOSS_SLAIN), 1)
 	assert_true(progress.is_open(ramparts))
+
+
+func test_every_chapter_that_was_won_brought_a_piece_of_the_sun() -> void:
+	assert_eq(progress.sun_pieces, 0)
+	progress.beat_level(ChapterCatalog.first(), 1)
+	progress.beat_level(ChapterCatalog.first(), 2)
+	assert_eq(progress.sun_pieces, 1)
+	assert_eq(Progress.complete().sun_pieces, ChapterCatalog.all().size())

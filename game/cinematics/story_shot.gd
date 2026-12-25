@@ -1,9 +1,10 @@
 class_name StoryShot
 extends Resource
-## One picture of the story and what is said and heard with it.
+## One picture of the story and what is written and heard with it.
 
 @export var picture: Texture2D
-@export var line: StoryLine
+## A key in strings.csv.
+@export var text: String
 ## How long the picture speaks for itself first.
 @export var line_delay := 0.0
 @export var sound: AudioStream

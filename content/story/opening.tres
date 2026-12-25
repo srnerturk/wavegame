@@ -2,92 +2,51 @@
 
 [ext_resource type="Script" path="res://game/cinematics/story_reel.gd" id="reel"]
 [ext_resource type="Script" path="res://game/cinematics/story_shot.gd" id="shot"]
-[ext_resource type="Script" path="res://game/cinematics/story_line.gd" id="line"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_opening_01.ogg" id="music"]
 [ext_resource type="Texture2D" path="res://content/story/king.jpg" id="king"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_opening_1.wav" id="tr_1"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_opening_1.wav" id="en_1"]
 [ext_resource type="Texture2D" path="res://content/story/sun_breaks.jpg" id="sun_breaks"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_opening_2.wav" id="tr_2"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_opening_2.wav" id="en_2"]
 [ext_resource type="AudioStream" path="res://content/sounds/story/sun_breaks_01.wav" id="crash"]
 [ext_resource type="Texture2D" path="res://content/story/dark_world.jpg" id="dark_world"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_opening_3.wav" id="tr_3"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_opening_3.wav" id="en_3"]
 [ext_resource type="Texture2D" path="res://content/story/one_light.jpg" id="one_light"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_tr_opening_4.wav" id="tr_4"]
-[ext_resource type="AudioStream" path="res://content/sounds/story/narrator_en_opening_4.wav" id="en_4"]
-
-[sub_resource type="Resource" id="line_1"]
-script = ExtResource("line")
-text = "STORY_OPENING_1"
-voices = Dictionary[String, AudioStream]({
-"en": ExtResource("en_1"),
-"tr": ExtResource("tr_1")
-})
 
 [sub_resource type="Resource" id="shot_1"]
 script = ExtResource("shot")
 picture = ExtResource("king")
-line = SubResource("line_1")
+text = "STORY_OPENING_1"
 line_delay = 1.0
 seconds = 6.65
 zoom_from = 1.0
 zoom_to = 1.18
 focus = Vector2(0.5, 0.35)
 
-[sub_resource type="Resource" id="line_2"]
-script = ExtResource("line")
-text = "STORY_OPENING_2"
-voices = Dictionary[String, AudioStream]({
-"en": ExtResource("en_2"),
-"tr": ExtResource("tr_2")
-})
-
 [sub_resource type="Resource" id="shot_2"]
 script = ExtResource("shot")
 picture = ExtResource("sun_breaks")
-line = SubResource("line_2")
+text = "STORY_OPENING_2"
 line_delay = 1.1
-seconds = 3.3
+seconds = 5.9
 fade_seconds = 0.08
 sound = ExtResource("crash")
 zoom_from = 1.2
 zoom_to = 1.0
 focus = Vector2(0.5, 0.38)
 
-[sub_resource type="Resource" id="line_3"]
-script = ExtResource("line")
-text = "STORY_OPENING_3"
-voices = Dictionary[String, AudioStream]({
-"en": ExtResource("en_3"),
-"tr": ExtResource("tr_3")
-})
-
 [sub_resource type="Resource" id="shot_3"]
 script = ExtResource("shot")
 picture = ExtResource("dark_world")
-line = SubResource("line_3")
+text = "STORY_OPENING_3"
 line_delay = 0.5
-seconds = 3.0
+seconds = 6.63
 zoom_from = 1.0
 zoom_to = 1.1
 focus = Vector2(0.55, 0.6)
 
-[sub_resource type="Resource" id="line_4"]
-script = ExtResource("line")
-text = "STORY_OPENING_4"
-voices = Dictionary[String, AudioStream]({
-"en": ExtResource("en_4"),
-"tr": ExtResource("tr_4")
-})
-
 [sub_resource type="Resource" id="shot_4"]
 script = ExtResource("shot")
 picture = ExtResource("one_light")
-line = SubResource("line_4")
+text = "STORY_OPENING_4"
 line_delay = 0.6
-seconds = 3.3
+seconds = 9.93
 zoom_from = 1.0
 zoom_to = 1.14
 focus = Vector2(0.45, 0.5)
