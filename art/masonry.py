@@ -177,8 +177,8 @@ def pane(colour, wall, points, d, thick=0.02):
     return mesh(colour, [tuple(p) for p in back + front], faces)
 
 
-def candles(at, count, chance, spread=0.09):
-    """Half-burnt candles that stand together."""
+def candles(at, count, chance, spread=0.09, lit=True):
+    """Half-burnt candles that stand together. The game itself lights those that are not lit."""
     x, y, z = at
     for i in range(count):
         a = 2.4 * i + 0.5
@@ -186,7 +186,8 @@ def candles(at, count, chance, spread=0.09):
         tall = chance.uniform(0.10, 0.26)
         place = (x + r * math.cos(a), y + r * math.sin(a), z)
         lathe("wax", [(0.038, 0), (0.03, 0.02), (0.027, tall), (0.012, tall - 0.01)], place, n=6)
-        lathe("candle", [(0.0005, 0), (0.02, 0.03), (0.012, 0.065), (0.0005, 0.11)], (place[0], place[1], z + tall), n=5)
+        if lit:
+            lathe("candle", [(0.0005, 0), (0.02, 0.03), (0.012, 0.065), (0.0005, 0.11)], (place[0], place[1], z + tall), n=5)
 
 
 def chain(begin, end, size=0.05, colour="dark_steel", sag=0.0):

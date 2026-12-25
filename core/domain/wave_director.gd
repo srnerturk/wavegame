@@ -13,6 +13,12 @@ var is_cleared: bool:
 	get:
 		return _next_wave == _waves.size() and _deaths >= _enemies_in_started_waves
 
+## How much of everything that comes to this room is slain, from 0 to 1.
+var cleared_share: float:
+	get:
+		var all: int = _waves.reduce(func(sum: int, wave: Array) -> int: return sum + wave.size(), 0)
+		return minf(1.0, float(_deaths) / all)
+
 var _waves: Array[Array]
 var _next_wave := 0
 var _enemies_in_started_waves := 0

@@ -11,6 +11,7 @@ const BOSS_TITLE_SECONDS := 2.2
 @onready var _hearts: HeartsHud = $Hearts
 @onready var _balance: CountLabel = $Purse/Balance
 @onready var _route: RouteRow = %Route
+@onready var _level: Label = %Level
 @onready var _curse: Label = $Curse
 @onready var _boss: BossBar = $Boss
 @onready var _notice: Label = $Notice
@@ -31,6 +32,7 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_score.show_count(run.total_score)
 	_balance.show_count(run.wallet.balance)
 	_route.show_way(run.room_number, run.chapter.budgets.size(), run.is_boss_fight)
+	_level.text = tr("LEVEL_NUMBER") % run.difficulty.level
 	_curse.visible = run.is_room_cursed and not run.is_boss_fight
 	_boss.show_boss(run.fight.boss)
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)

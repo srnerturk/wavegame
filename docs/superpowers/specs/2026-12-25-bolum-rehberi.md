@@ -1,0 +1,61 @@
+# Bölüm Rehberi
+
+Yeni bir bölüm yaparken uyulacak kurallar. İlk iki bölümde alınan kararlardan çıktı. Her cila planı bitince burası
+güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kuralların tamamı tasarım belgesindedir.
+
+## 1. Her bölümde aynı kalanlar
+- 8 oda ve 1 boss, yaklaşık 10 dakika. 2. odadan sonra büyü, 3. ve 7. odadan sonra dükkân, 5. odadan önce zor kapı.
+- Bölüm menüden ayrı başlar; önceki bölümün boss'u herhangi bir seviyede yenilince açılır.
+- 5 zorluk seviyesi vardır ve kendiliğinden gelir (`Difficulty`). Uyarı süreleri hiçbir seviyede kısalmaz.
+- Bütün kılıçlar ve eşyalar bütün bölümlerde kullanılır.
+- Oyuncuya zarar veren her şey önce uyarır ve her vuruştan kaçılabilir.
+- Merdiven ve yükseklik yalnızca yolu değiştirir, isabeti değiştirmez.
+
+## 2. Her bölümde yeni olanlar
+- Yalnızca düşmanlar değil atmosfer de değişir: zemin, duvarlar, ışık, renk, hava, müzik.
+- Kendine ait bir oda kuralı: Bölüm 1'de ateş, Bölüm 2'de herkesi kaydıran buz ve düşen sarkıtlar.
+- Kendi kalabalığı, sürüsü, özel düşmanları ve en az üç seçkin düşmanı. Özelliği renginden değil biçiminden anlaşılır.
+- Can azaldıkça aşama değiştiren, kendi numarası olan bir boss: Kor Golemi, bir kez dirilen Şafaksız Komutan.
+- Üç hikâye anı: açılış, boss öncesi, kapanış. Kısa ve vurucu; çizgi roman resmi, anlatıcı ve altyazı.
+
+## 3. Zorluk
+- Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün katı planında kararlaştırılır.
+- Ölçüm: beş kılıç, kılıç başına en az dört oyun, iki tarafta aynı tohumlar.
+- Eşya fiyatı düşman bütçesiyle artar; dükkânda bir ya da iki eşya alınabilir, hepsi değil.
+- Botlar kaçmaz ve kamçının ucunu kullanmaz. Son sözü oyun günlüğü (`tools/diary.sh`) ve oyun sahibi söyler.
+
+## 4. Görünüş
+- Koyu gotik, ortaçağ, çizgi film oranları. Zengin ve dövülmüş demir; sade ya da deneme gibi duran çizim kabul edilmez.
+- Görüntü yumuşak ama asla bulanık değildir. Dövüş ekranında tuş bilgisi yoktur.
+- Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
+- Yeni görünüm önce tek odada denenir, öncesi ve sonrası resimlerle onaylanır, sonra yayılır.
+
+### Karanlığı sen aydınlatıyorsun (Faz 5G; iki bölümde de var)
+- Oda karanlık ve puslu başlar, düşmanlar öldükçe aydınlanır, oda bitince ışıkla dolar.
+- Her bölümün kendi ışığı ve pusu olur: Bölüm 1'de mum ve vitray, Bölüm 2'de donmuş fener ve kar dumanı.
+- Her oda kabuğunda (`*_shell.tscn`) üç düğüm bulunur: `Haze` (`PartingMist`, iki pus katmanı), `Awakening` (`RoomAwakening`,
+  en az altı `VotiveCandles` ve odanın ateşleri) ve oda dışını gösteren uzak model. `test_awakening.gd` hepsini denetler.
+- Oda dışı boşluk kalmaz: Bölüm 1'de sisli katedral (`art/dungeon/nave.py`), Bölüm 2'de surların dibindeki karlı kasaba
+  (`art/dungeon/far_town.py`). Uzak parçalar gölgesiz ve çarpışmasızdır, dövüşü örtmez, ondan koyu kalır.
+- Işığın başlangıç payı bölüme göre seçilir (`darkest`): katedral 0,26, surlar 0,42.
+- En parlak şey hep kılıçtır. Pus dizin altında kalır, uyarıları ve düşmanları örtmez.
+- Odanın dışı siyah boşluk değildir; bölümün dünyası orada devam eder.
+
+## 5. Yeni bölüm için yapılacaklar
+| Parça | Yer |
+|---|---|
+| Bütçeler, odalar, düşman sırası, boss, fiyat katı, hedefler | `ChapterCatalog`, `EnemyCatalog`, `LayoutCatalog`, `GoalCatalog` |
+| Gökyüzü ve güneş | `content/chapters/<bölüm>.tres`, `game/rooms/<bölüm>_environment.tres`, `Run.LOOKS` |
+| Oda sahneleri ve parçaları | `art/dungeon`, `game/rooms`, `Run.LAYOUTS` |
+| Düşmanlar ve boss | `art/characters`, `game/enemies`, `EnemySpawner` |
+| Hikâye sahneleri | `content/story`, `StoryStage` |
+| Müzik, uyarı ve boss sesleri | `MusicPlayer`, `RunSounds`, `content/sounds` |
+| Bölüm kartı ve metinler | `art/items/icons.py`, `ItemCard.HUES`, `strings.csv` |
+| Bot ve resim araçları | `tools/bot_player.gd`, `tools/look.gd` |
+
+## 6. Çalışma sırası
+1. Sorular sorulur, plan yazılır, oyun sahibi onaylar.
+2. Bir deneme odası yapılır ve onaylanır.
+3. Kurallar önce testle yazılır, sonra düşmanlar, odalar, boss, hikâye ve sesler gelir.
+4. Ücretli resim, ses ya da müzik için önce fiyat söylenir ve onay beklenir.
+5. Botlarla ölçüm, bütün testler, commit, oyun sahibinin oyunu.

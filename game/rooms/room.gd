@@ -25,6 +25,9 @@ var hazards: Array[Hazard]:
 
 var _hazards: Array[Hazard] = []
 
+## How the room lights up while the fight is won.
+@onready var awakening: RoomAwakening = $Shell/Awakening
+@onready var haze: PartingMist = $Shell/Haze
 @onready var _door: Door = $Shell/Door
 @onready var _hard_door: Door = $Shell/HardDoor
 @onready var _entrance: Marker3D = $Shell/Entrance

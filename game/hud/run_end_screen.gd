@@ -17,6 +17,7 @@ const DEFEAT_LINES: Array[String] = [
 @onready var _line: Label = %Line
 @onready var _score: Label = %Score
 @onready var _room: Label = %Room
+@onready var _opened: Label = %Opened
 @onready var _items: HFlowContainer = %Items
 @onready var _unlocked_title: Label = %UnlockedTitle
 @onready var _unlocked: HBoxContainer = %Unlocked
@@ -38,8 +39,9 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_line.visible = not run.did_win
 	_line.text = DEFEAT_LINES.pick_random()
 	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
-	_room.text = "%s     %s%s" % [
-		tr("LEVEL_NUMBER") % run.difficulty.level, _describe_end(run), _describe_opened(tracker)]
+	_room.text = "%s     %s" % [tr("LEVEL_NUMBER") % run.difficulty.level, _describe_end(run)]
+	_opened.text = _describe_opened(tracker)
+	_opened.visible = not _opened.text.is_empty()
 	_show_items(run.inventory.items)
 	_show_unlocked(tracker.reached)
 	_show_goals(tracker.progress)
@@ -56,13 +58,13 @@ func _describe_end(run: RunSession) -> String:
 
 ## The level and the chapter that this run has opened.
 func _describe_opened(tracker: ProgressTracker) -> String:
-	var opened := ""
+	var opened := PackedStringArray()
 	if tracker.opened_level > 0:
-		opened = "     " + tr("LEVEL_OPENED") % tracker.opened_level
+		opened.append(tr("LEVEL_OPENED") % tracker.opened_level)
 	for chapter in ChapterCatalog.all():
 		if GoalCatalog.find(chapter.opened_by) in tracker.reached:
-			opened += "     " + tr("CHAPTER_OPENED") % tr(ItemCard.chapter_key(chapter))
-	return opened
+			opened.append(tr("CHAPTER_OPENED") % tr(ItemCard.chapter_key(chapter)))
+	return "     ".join(opened)
 
 
 func _show_items(items: Array[Item]) -> void:

@@ -88,3 +88,19 @@ func test_is_cleared_only_after_every_wave_is_dead() -> void:
 	assert_false(director.is_cleared)
 	_kill(director, 1)
 	assert_true(director.is_cleared)
+
+
+func test_the_cleared_share_counts_waves_that_are_still_to_come() -> void:
+	var director := WaveDirector.new([_runners(2), _runners(6)])
+	assert_eq(director.cleared_share, 0.0)
+	_run(director, 1.0)
+	director.enemy_died()
+	director.enemy_died()
+	assert_almost_eq(director.cleared_share, 0.25, 0.001)
+
+
+func test_uninvited_guests_never_clear_more_than_everything() -> void:
+	var director := WaveDirector.new([_runners(1)])
+	for i in 3:
+		director.enemy_died()
+	assert_eq(director.cleared_share, 1.0)

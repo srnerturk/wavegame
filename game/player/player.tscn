@@ -31,6 +31,13 @@ light_cull_mask = 1048573
 light_energy = 1.1
 omni_range = 5.0
 
+[node name="Lantern" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+light_color = Color(0.8, 0.88, 1, 1)
+light_cull_mask = 1048573
+light_energy = 1.5
+omni_range = 6.5
+
 [node name="Ears" type="AudioListener3D" parent="."]
 transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 0, 1, 0)
 current = true

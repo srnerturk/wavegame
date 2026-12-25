@@ -10,7 +10,7 @@ take() { # project folder, name
 	mkdir -p "$folder"
 	(cd "$1" && timeout 120 "$GODOT" --headless --path . --import >/dev/null 2>&1)
 	echo "== $2"
-	LOOK_FOLDER="$folder" timeout 90 "$GODOT" --path "$1" \
+	LOOK_FOLDER="$folder" timeout 180 "$GODOT" --path "$1" \
 		-s "$PROJECT/tools/look.gd" 2>&1 | tee "$folder/log.txt" | grep -aE "^LOOK|SCRIPT ERROR|SHADER ERROR"
 }
 

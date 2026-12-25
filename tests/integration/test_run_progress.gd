@@ -100,3 +100,10 @@ func test_a_harder_level_is_announced(level: int = use_parameters([1, 3])) -> vo
 	_start(store)
 	var notice := run._hud._notice as Label
 	assert_eq(notice.text == tr("LEVEL_NUMBER") % level, level > 1)
+
+
+func test_the_pause_knows_the_run() -> void:
+	Run._level = 2
+	_start(store)
+	assert_string_contains(
+		(run._pause_screen.get_node("%Place") as Label).text, tr("LEVEL_NUMBER") % 2)

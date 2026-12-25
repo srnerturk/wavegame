@@ -1,8 +1,8 @@
 extends GutTest
 ## What a fight relies on in every room, however it is decorated.
 
-## In a room of the usual size. A larger one may have more.
-const MOST_TRIANGLES := 80000
+## In a room of the usual size, with the mist and the unlit shapes around it. A larger one may have more.
+const MOST_TRIANGLES := 110000
 const MOST_DECORATIVE_LIGHTS := 4
 const OBSTACLES := ["pillar", "post", "divider", "frozen_guard"]
 const SCENERY := "res://content/models/dungeon/%s.glb"
@@ -88,7 +88,7 @@ func test_walls_near_the_camera_stay_low() -> void:
 
 
 func test_only_danger_glows_red_or_orange(
-	model: String = use_parameters(["walls", "floor", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "stairs_walls", "stairs_ground", "yard_walls", "yard_ground", "dais", "falling_icicle", "frozen_guard", "fire_basket", "fire_bowl"])
+	model: String = use_parameters(["walls", "floor", "far_town", "frozen_lantern", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "stairs_walls", "stairs_ground", "yard_walls", "yard_ground", "dais", "falling_icicle", "frozen_guard", "fire_basket", "fire_bowl"])
 ) -> void:
 	for mesh: MeshInstance3D in _meshes(_add(SCENERY % model)):
 		for i in mesh.mesh.get_surface_count():

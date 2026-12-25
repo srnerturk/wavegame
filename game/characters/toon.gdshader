@@ -11,6 +11,8 @@ uniform float rim_strength = 0.35;
 instance uniform float flash = 0.0;
 // The golden edge of an elite.
 instance uniform float gilded = 0.0;
+// The knight stands out from the dark.
+instance uniform float presence = 0.0;
 
 void fragment() {
 	vec3 color = COLOR.rgb;
@@ -28,7 +30,8 @@ void fragment() {
 	rim *= rim * rim_strength * (0.4 + 0.6 * sky);
 	EMISSION = COLOR.rgb * glow * glow_strength + rim_color * rim * (1.0 - glow) * (0.25 + color)
 			+ vec3(0.85, 0.95, 1.0) * flash * (0.7 + 0.8 * (1.0 - facing))
-			+ vec3(1.0, 0.72, 0.3) * gilded * pow(1.0 - facing, 1.6) * 1.3;
+			+ vec3(1.0, 0.72, 0.3) * gilded * pow(1.0 - facing, 1.6) * 1.3
+			+ (vec3(0.18, 0.22, 0.26) + color) * presence * (0.12 + 0.9 * pow(1.0 - facing, 3.0));
 }
 
 void light() {

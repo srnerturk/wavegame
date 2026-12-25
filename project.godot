@@ -164,3 +164,7 @@ relief_size={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+room_size={
+"type": "vec2",
+"value": Vector2(20, 14)
+}

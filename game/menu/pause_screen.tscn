@@ -43,6 +43,13 @@ mouse_filter = 2
 texture = ExtResource("ornament")
 expand_mode = 1
 
+[node name="Place" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+visible = false
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
+theme_override_font_sizes/font_size = 30
+
 [node name="Choices" type="VBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
 theme_override_constants/separation = 12

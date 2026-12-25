@@ -7,7 +7,11 @@ signal menu_requested
 
 ## What a yes would do.
 var _asked_for: Signal
+## What is being played. There is none before a run begins.
+var _chapter: Chapter
+var _difficulty: Difficulty
 
+@onready var _place: Label = %Place
 @onready var _choices: VBoxContainer = %Choices
 @onready var _question: VBoxContainer = %Question
 @onready var _resume: Button = %Resume
@@ -32,6 +36,11 @@ func _ready() -> void:
 	tie_together([_no, _yes])
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_write_place()
+
+
 func _exit_tree() -> void:
 	if visible:
 		get_tree().paused = false
@@ -46,6 +55,19 @@ func open() -> void:
 func close() -> void:
 	get_tree().paused = false
 	super()
+
+
+func show_place(chapter: Chapter, difficulty: Difficulty) -> void:
+	_chapter = chapter
+	_difficulty = difficulty
+	_write_place()
+
+
+func _write_place() -> void:
+	_place.visible = _chapter != null
+	if _chapter:
+		_place.text = "%s     %s" % [
+			tr(ItemCard.chapter_key(_chapter)), tr("LEVEL_NUMBER") % _difficulty.level]
 
 
 func _is_way_back(event: InputEvent) -> bool:

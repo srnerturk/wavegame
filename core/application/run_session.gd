@@ -120,6 +120,15 @@ var spell_options: Array[Spell]:
 	get:
 		return Spell.all()
 
+## How far this room is won, from 0 to 1.
+var room_progress: float:
+	get:
+		if _state != State.FIGHTING:
+			return 1.0
+		if is_boss_fight:
+			return 1.0 - fight.boss.health_ratio if fight.boss else 0.0
+		return _waves.cleared_share
+
 ## How much more items cost than in the first chapter on its first level, before the second shop.
 var item_price_factor: float:
 	get:

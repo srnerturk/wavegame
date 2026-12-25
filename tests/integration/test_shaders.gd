@@ -27,10 +27,14 @@ const SHADERS := [
 	"res://game/rooms/flame.gdshader",
 	"res://game/rooms/fire_glow.gdshader",
 	"res://game/rooms/ice_sheet.gdshader",
-	"res://game/rooms/mist.gdshader",
+	"res://game/rooms/far_stone.gdshader",
+	"res://game/rooms/low_mist.gdshader",
+	"res://game/rooms/mist_sea.gdshader",
+	"res://game/rooms/stained_glass.gdshader",
+	"res://game/rooms/stained_light.gdshader",
+	"res://game/feedback/light_flood.gdshader",
 	"res://game/rooms/snow_cover.gdshader",
 	"res://game/rooms/stone.gdshader",
-	"res://game/rooms/window_light.gdshader",
 	"res://game/rooms/window_shaft.gdshader",
 ]
 

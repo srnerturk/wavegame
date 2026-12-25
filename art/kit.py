@@ -72,6 +72,12 @@ PALETTE = {
     "glass_violet": ("glow", (0.05, 0.013, 0.13)),
     "glass_blue": ("glow", (0.012, 0.034, 0.14)),
     "glass_pale": ("glow", (0.065, 0.072, 0.16)),
+    # Stained glass, drawn by a shader of its own. The ruby is for windows only: elsewhere red means danger.
+    "glass_amber": ("glow", (0.62, 0.21, 0.02)),
+    "glass_honey": ("glow", (0.78, 0.40, 0.07)),
+    "glass_ruby": ("glow", (0.36, 0.022, 0.075)),
+    "glass_plum": ("glow", (0.20, 0.035, 0.36)),
+    "glass_lilac": ("glow", (0.36, 0.17, 0.62)),
     "silver": ("metal", (0.62, 0.68, 0.80)),
     "ruby": ("metal", (0.55, 0.025, 0.09)),
     "ice": ("metal", (0.30, 0.62, 0.90)),

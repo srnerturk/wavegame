@@ -184,7 +184,7 @@ func test_the_first_victory_tells_of_the_new_chapter() -> void:
 	run._did_win = true
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
-	assert_string_contains((screen.get_node("%Room") as Label).text, tr("CHAPTER_FROZEN_RAMPARTS"))
+	assert_string_contains((screen.get_node("%Opened") as Label).text, tr("CHAPTER_FROZEN_RAMPARTS"))
 	await _assert_fits(screen)
 
 
@@ -194,7 +194,7 @@ func test_a_victory_tells_of_the_new_level() -> void:
 	run._did_win = true
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
-	assert_string_contains((screen.get_node("%Room") as Label).text, tr("LEVEL_OPENED") % 2)
+	assert_string_contains((screen.get_node("%Opened") as Label).text, tr("LEVEL_OPENED") % 2)
 	await _assert_fits(screen)
 
 
@@ -202,3 +202,4 @@ func test_the_result_names_the_level_that_was_played() -> void:
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
 	assert_string_contains((screen.get_node("%Room") as Label).text, tr("LEVEL_NUMBER") % 1)
+	assert_false((screen.get_node("%Opened") as Label).visible, "nothing was opened")

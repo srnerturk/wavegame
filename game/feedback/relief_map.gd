@@ -1,11 +1,12 @@
 class_name ReliefMap
-## Tells the shaders of everything that lies on the floor how high that floor is.
+## Tells the shaders how large the room is and how high its floor lies.
 ## See ground.gdshaderinc.
 
 const PIXELS_PER_METRE := 10.0
 
 
 static func publish(relief: Relief, size: Vector2) -> void:
+	RenderingServer.global_shader_parameter_set(&"room_size", size)
 	# Without a size the shaders leave everything where it is.
 	if relief.is_flat:
 		RenderingServer.global_shader_parameter_set(&"relief_size", Vector2.ZERO)
