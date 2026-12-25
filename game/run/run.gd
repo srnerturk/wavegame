@@ -45,7 +45,8 @@ const SHATTER_HEIGHT := 0.7
 const BEAM_HEIGHT := 0.6
 const REFLECTION_DELAY := 0.05
 const REFLECTION_FLASH_RADIUS := 0.8
-const DEFEAT_PAUSE_SECONDS := 0.6
+## Long enough to see the knight fall.
+const DEFEAT_PAUSE_SECONDS := 1.5
 const STEEL_COLOR := Color(0.8, 0.9, 1.0)
 const CURSE_COLOR := Color(0.6, 0.3, 1.0)
 const SPARKS := 5
@@ -437,10 +438,9 @@ func _hurt_player(is_heavy: bool = false) -> void:
 
 func _lose() -> void:
 	_time.freeze(DEATH_FREEZE)
-	_player.set_active(false)
+	_player.fall()
 	_spawner.freeze_all()
 	_shatter(_player.global_position, Vector2.ZERO, BeamEffect.core_color(0))
-	_player.hide()
 	create_tween().tween_callback(_show_result).set_delay(DEFEAT_PAUSE_SECONDS)
 
 
@@ -477,6 +477,7 @@ func _on_special_requested() -> void:
 	_player.is_protected = true
 	_is_pulling = _session.pulls_before_special
 	_time.slow(SPECIAL_SECONDS, SPECIAL_TIME_SCALE)
+	_player.play_gather()
 	_special_stage.dim()
 	_sounds.special_started(_is_pulling)
 	_special_effect = SpecialEffect.create(_sword.id, _sword.to_sword().special, _player)
@@ -516,7 +517,7 @@ func _on_spell_requested() -> void:
 	var cast := _session.try_cast(origin, _player.aim, _targets())
 	if cast == null:
 		return
-	_player.play_finisher()
+	_player.play_cast(cast.spell.id)
 	_sounds.spell_cast(cast.spell.id)
 	_camera_shake.shake(FINISHER_SHAKE)
 	_add_effect(SpellEffect.create(cast), _room.relief.on_ground(origin))

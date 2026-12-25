@@ -16,6 +16,10 @@ func before_each() -> void:
 	await wait_process_frames(2)
 
 
+func after_each() -> void:
+	Engine.time_scale = 1.0
+
+
 func test_runs_when_it_moves_and_rests_when_it_stops() -> void:
 	var still := _pose("thigh.L")
 	body.move(Vector2.RIGHT)
@@ -74,6 +78,37 @@ func test_strafing_turns_the_legs_and_not_the_chest() -> void:
 	var sideways := _side_of(legs[0], legs[1])
 	assert_almost_eq(-sideways, sin(Stride.MOST_TURN), 0.2, "legs")
 	assert_lt(absf(_side_of(arms[0], arms[1])), 0.35, "chest")
+
+
+## It would be odd to admire a sword in the middle of a fight.
+func test_only_a_long_rest_brings_a_look_at_the_sword() -> void:
+	body.is_fluid = true
+	body.play(&"dash")
+	var hand := _marker("hand.R")
+	Engine.time_scale = 6.0
+	await wait_seconds(1.5)
+	var rest := hand.global_position.y
+	await wait_seconds(3.5)
+	body.move(Vector2.RIGHT)
+	await wait_seconds(0.5)
+	body.move(Vector2.ZERO)
+	await wait_seconds(2.0)
+	assert_lt(hand.global_position.y, rest + 0.08, "it has only just stopped")
+	await wait_seconds(5.5)
+	assert_gt(hand.global_position.y, rest + 0.12)
+
+
+func test_a_last_action_stays_in_its_last_pose() -> void:
+	var beaten := CharacterModel.new()
+	beaten.model = KNIGHT
+	beaten.whole_body_actions = [&"defeat"]
+	add_child_autofree(beaten)
+	var skeleton: Skeleton3D = beaten.find_child("Skeleton3D", true, false)
+	var pelvis := skeleton.find_bone("pelvis")
+	beaten.play_last(&"defeat")
+	Engine.time_scale = 4.0
+	await wait_seconds(4.0)
+	assert_lt(skeleton.get_bone_pose_position(pelvis).y, 0.45)
 
 
 func test_holds_one_thing_at_a_time() -> void:

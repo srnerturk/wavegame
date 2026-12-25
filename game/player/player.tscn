@@ -20,6 +20,7 @@ shape = SubResource("shape")
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("2")
+whole_body_actions = Array[StringName]([&"dash", &"defeat"])
 is_fluid = true
 model = ExtResource("3")
 

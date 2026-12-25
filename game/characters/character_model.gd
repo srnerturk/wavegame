@@ -7,6 +7,7 @@ const IDLE := &"idle"
 const RUN := &"run"
 ## Not every body has one. The others run in reverse.
 const RUN_BACK := &"run_back"
+const REST := &"rest"
 const ACTION_FADE_IN_SECONDS := 0.02
 const ACTION_FADE_OUT_SECONDS := 0.1
 ## How quickly the body falls in and out of a run.
@@ -28,6 +29,7 @@ const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
 
 var _skeleton: Skeleton3D
 var _tree := AnimationTree.new()
+var _clips: AnimationPlayer
 var _hips := HipsTurn.new()
 var _carry := PoseCarry.new()
 var _hands: Dictionary[String, BoneAttachment3D] = {}
@@ -57,7 +59,8 @@ func _ready() -> void:
 		_skeleton.add_child(_hands[hand])
 	if in_left_hand:
 		hold(in_left_hand, LEFT_HAND)
-	_build_tree(body, body.find_child("AnimationPlayer", true, false))
+	_clips = body.find_child("AnimationPlayer", true, false)
+	_build_tree(body, _clips)
 
 
 func _process(delta: float) -> void:
@@ -84,12 +87,20 @@ func move(movement: Vector2) -> void:
 func play(action: StringName) -> void:
 	if is_fluid:
 		_carry.begin()
+		_begin_rest()
 		_give_legs_to_run(_wanted_gait > 0.0)
 	for other in _actions:
 		var request := AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
 		if other == action:
 			request = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 		_tree.set("parameters/%s/request" % other, request)
+
+
+## Nothing comes after it: the body stays the way it ends.
+func play_last(action: StringName) -> void:
+	play(action)
+	var seconds := _clips.get_animation(action).length - ACTION_FADE_OUT_SECONDS
+	create_tween().tween_callback(hold_still.bind(true)).set_delay(seconds)
 
 
 func is_playing(action: StringName) -> bool:
@@ -153,8 +164,15 @@ func _give_legs_to_run(is_running: bool) -> void:
 		return
 	_is_running = is_running
 	_carry.begin()
+	if not is_running:
+		_begin_rest()
 	for action in _upper_body_actions:
 		action.filter_enabled = is_running
+
+
+## What it does out of boredom waits until it has rested for a while.
+func _begin_rest() -> void:
+	_tree.set("parameters/%s/seek_request" % REST, 0.0)
 
 
 func _set_flash(brightness: float) -> void:
@@ -170,6 +188,7 @@ func _set_on_meshes(parameter: StringName, value: float) -> void:
 func _build_tree(body: Node, player: AnimationPlayer) -> void:
 	var blend := AnimationNodeBlendTree.new()
 	blend.add_node(IDLE, _clip(IDLE))
+	blend.add_node(REST, AnimationNodeTimeSeek.new())
 	blend.add_node(RUN, _clip(RUN))
 	blend.add_node(&"pace", AnimationNodeTimeScale.new())
 	blend.add_node(&"gait", AnimationNodeBlend2.new())
@@ -180,7 +199,8 @@ func _build_tree(body: Node, player: AnimationPlayer) -> void:
 		blend.connect_node(&"retreat", 0, RUN)
 		blend.connect_node(&"retreat", 1, RUN_BACK)
 	blend.connect_node(&"pace", 0, &"retreat" if _has_back_steps else RUN)
-	blend.connect_node(&"gait", 0, IDLE)
+	blend.connect_node(REST, 0, IDLE)
+	blend.connect_node(&"gait", 0, REST)
 	blend.connect_node(&"gait", 1, &"pace")
 	var last := &"gait"
 	for clip in player.get_animation_list():

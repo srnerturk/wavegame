@@ -21,6 +21,7 @@ const CHARGED_LIGHT := SpecialEffect.GOLD
 const CHARGED_ENERGY := 4.0
 ## The second render layer. The sword's own light leaves it out, or the armour would burn white.
 const KNIGHT_LAYER := 2
+const UPRIGHT_SECONDS := 0.2
 
 var aim := Vector2.RIGHT
 ## True while a special attack plays out.
@@ -77,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_dash.tick(delta)
+	_tick_dash(delta)
 	_invulnerable_seconds = maxf(0.0, _invulnerable_seconds - delta)
 	var movement := _read_movement()
 	_update_aim(movement)
@@ -89,7 +90,7 @@ func _physics_process(delta: float) -> void:
 		special_requested.emit()
 	if Input.is_action_just_pressed("spell"):
 		spell_requested.emit()
-	_body.basis = _sway.basis()
+	_body.transform = Transform3D(_sway.basis(), Ground.to_world(_sway.behind))
 	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
 
 
@@ -159,6 +160,29 @@ func play_finisher() -> void:
 	play_swing(SwingSeries.LENGTH - 1, _sword.reach)
 
 
+## Draws the light in, until the finisher lets it go.
+func play_gather() -> void:
+	_body.play(gather_clip(_sword.id))
+	_sway.hurry()
+
+
+func play_cast(spell: StringName) -> void:
+	_body.play(spell)
+	_sway.hurry()
+
+
+## Beaten, it falls on its knees and does not get up.
+func fall() -> void:
+	set_active(false)
+	_body.play_last(&"defeat")
+	var upright := Transform3D(Basis(Vector3.UP, -_sway.facing))
+	create_tween().tween_property(_body, "transform", upright, UPRIGHT_SECONDS)
+
+
+static func gather_clip(sword: StringName) -> StringName:
+	return "%s_gather" % sword
+
+
 static func swing_clip(sword: StringName, step: int) -> StringName:
 	return "%s_%d" % [sword, step + 1]
 
@@ -189,6 +213,14 @@ func _mouse_offset() -> Vector2:
 		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
 	)
 	return Vector2.ZERO if hit == null else Ground.to_plane(hit - global_position)
+
+
+## Whatever cut the dash off goes on.
+func _tick_dash(delta: float) -> void:
+	var was_dashing := _dash.is_active
+	_dash.tick(delta)
+	if was_dashing and not _dash.is_active and _body.is_playing(&"dash"):
+		_body.play(&"dash_end")
 
 
 func _update_dash(movement: Vector2) -> void:

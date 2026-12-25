@@ -56,3 +56,19 @@ func test_a_blow_turns_it_almost_at_once() -> void:
 	sway.hurry()
 	_move(Vector2.ZERO, 0.05, PI / 2.0)
 	assert_almost_eq(sway.facing, PI / 2.0, 0.15)
+
+
+## It slides to a halt while its place in the rules has already stopped.
+func test_glides_the_last_bit_of_a_dash() -> void:
+	_move(Vector2(Player.DASH_SPEED, 0.0), Dash.ACTIVE_SECONDS)
+	assert_between(sway.behind.x, -0.4, -0.15)
+	assert_eq(sway.behind.y, 0.0)
+	_move(Vector2.ZERO, 0.05)
+	assert_lt(sway.behind.x, -0.1, "still on its way")
+	_move(Vector2.ZERO, 0.4)
+	assert_almost_eq(sway.behind.x, 0.0, 0.02)
+
+
+func test_a_run_keeps_it_in_its_place() -> void:
+	_move(Vector2(Player.SPEED, 0.0), 1.0)
+	assert_eq(sway.behind, Vector2.ZERO)

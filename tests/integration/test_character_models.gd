@@ -8,6 +8,8 @@ const KNIGHT_ACTIONS: Array[StringName] = [
 	&"dawn_1", &"dawn_2", &"dawn_3", &"spear_1", &"spear_2", &"spear_3",
 	&"hammer_1", &"hammer_2", &"hammer_3", &"daggers_1", &"daggers_2", &"daggers_3",
 	&"whip_1", &"whip_2", &"whip_3",
+	&"dawn_gather", &"spear_gather", &"hammer_gather", &"daggers_gather", &"whip_gather",
+	&"ice_wave", &"flame_wave", &"dash_end", &"defeat",
 ]
 const GOLEM := "golem"
 const GOLEM_ACTIONS: Array[StringName] = [
@@ -183,6 +185,59 @@ func test_a_swing_ends_at_rest() -> void:
 			var clip := Player.swing_clip(sword.id, step)
 			_pose(clip, _player.get_animation(clip).length)
 			assert_lt(_bone("hand.R").distance_to(rest), 0.05, clip)
+
+
+## Time runs slow while a special gathers, so the knight has only a few frames of game time for it.
+func test_a_special_is_gathered_when_it_breaks_loose() -> void:
+	_open(KNIGHT)
+	var gathered := Run.SPECIAL_WINDUP_SECONDS * Run.SPECIAL_TIME_SCALE
+	for sword in Run.SWORDS:
+		var clip := Player.gather_clip(sword.id)
+		var last_blow := Player.swing_clip(sword.id, SwingSeries.LENGTH - 1)
+		for hand: String in ["hand.R", "hand.L"]:
+			assert_lt(_tip(clip, gathered, hand).distance_to(_tip(last_blow, 0.0, hand)), 0.3, "%s %s" % [clip, hand])
+		assert_gt(_tip(clip, 0.0, "hand.R").distance_to(_tip(clip, gathered, "hand.R")), 0.4, clip)
+
+
+## The spell leaves at once, so the free hand has to be out within a few frames.
+func test_the_free_hand_casts_at_once() -> void:
+	_open(KNIGHT)
+	_pose(Spell.FLAME_WAVE, 0.08)
+	assert_gt(_bone("hand.L").x, 0.45, "ahead of the body")
+	_pose(Spell.ICE_WAVE, 0.0)
+	var raised := _bone("hand.L").y
+	_pose(Spell.ICE_WAVE, 0.08)
+	assert_lt(_bone("hand.L").y, raised - 0.5, "down to the floor")
+
+
+func test_a_beaten_knight_ends_on_its_knees() -> void:
+	_open(KNIGHT)
+	_pose(&"defeat", _player.get_animation(&"defeat").length)
+	for knee: String in ["shin.L", "shin.R"]:
+		assert_between(_bone(knee).y, 0.05, 0.17, knee)
+	assert_lt(_bone("pelvis").y, 0.45)
+
+
+func test_a_dash_is_left_from_where_it_ended() -> void:
+	_open(KNIGHT)
+	_pose(&"dash", Dash.ACTIVE_SECONDS)
+	var low := _bone("head")
+	_pose(&"dash_end", 0.0)
+	assert_lt(_bone("head").distance_to(low), 0.05)
+
+
+func test_the_resting_knight_looks_at_its_sword_with_both_feet_planted() -> void:
+	_open(KNIGHT)
+	_pose(&"idle", 0.0)
+	var hand := _bone("hand.R")
+	var feet := {"foot.L": _bone("foot.L"), "foot.R": _bone("foot.R")}
+	var highest := 0.0
+	for tenth in int(_player.get_animation(&"idle").length * 10.0):
+		_pose(&"idle", tenth / 10.0)
+		highest = maxf(highest, _bone("hand.R").y - hand.y)
+		for foot: String in feet:
+			assert_lt(_bone(foot).distance_to(feet[foot]), 0.03, "%s at %.1f" % [foot, tenth / 10.0])
+	assert_gt(highest, 0.12)
 
 
 func _open(model: String) -> void:
