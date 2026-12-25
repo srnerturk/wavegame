@@ -65,7 +65,7 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 - [x] Yumuşak ve pürüzsüz görüntü: kenarlar, gölgeler, ışık geçişleri, köşe gölgeleri, renk ayarı; modeller değişmedi
 - [x] Akıcı şövalye ve yeni arayüz: `2026-12-25-faz-5c-animasyon-ve-arayuz.md`
 - [x] Çevre sanatı, bütün odalar: `2026-12-25-faz-5d-cevre-sanati.md` (oyun sahibinin son bakışı bekleniyor)
-- [ ] Boss ve büyülere özel sesler (ücretli, önce fiyat)
+- [ ] Boss ve büyülere özel sesler: `2026-12-25-faz-5e-boss-ve-buyu-sesleri.md` (bağlandı, dinlenmeyi bekliyor)
 - [ ] 10-15 saniyelik sinematikler: açılış, boss girişleri, Bölüm 2 açılışı, son. Oyunun kendi modelleriyle, geçilebilir
 - [ ] Zorluk seviyeleri ve iki bölümün son dengesi
 - [ ] Ses ve müzik servislerinin ticari koşulları

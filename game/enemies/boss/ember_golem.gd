@@ -2,6 +2,8 @@ class_name EmberGolem
 extends Boss
 ## The boss of the cathedral: slow and heavy, and wreathed in fire at the end.
 
+signal fire_bar_lit(bar: GolemFireBar)
+
 @onready var _fire_bar: GolemFireBar = $FireBar
 
 
@@ -20,3 +22,4 @@ func _change_stage() -> void:
 	super()
 	if stage == LAST_STAGE:
 		_fire_bar.light_up()
+		fire_bar_lit.emit(_fire_bar)

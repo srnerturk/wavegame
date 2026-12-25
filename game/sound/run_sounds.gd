@@ -14,21 +14,27 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.ARCHER: &"archer_aim",
 	EnemyCatalog.RAMPART_ARCHER: &"rampart_aim",
 	EnemyCatalog.BOMBER: &"bomber_fuse",
-	EnemyCatalog.DAWNLESS_COMMANDER: &"shieldbearer_windup",
+	EnemyCatalog.DAWNLESS_COMMANDER: &"commander_windup",
 }
 ## For those whose own ice breaks, and not the player's.
 const ICE_BREAKS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.FROZEN_SOLDIER: &"soldier_rise", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_rise"
 }
+const BOSS_WINDUPS: Dictionary[StringName, StringName] = {
+	FistAttack.BLOW: &"golem_windup", FireLanesAttack.BLOW: &"golem_windup",
+	ChargeAttack.BLOW: &"golem_charge",
+}
 const BOSS_BLOWS: Dictionary[StringName, StringName] = {
-	DuelAttack.BLOW: &"commander_cut", LungeAttack.BLOW: &"commander_lunge"
+	DuelAttack.BLOW: &"commander_cut", LungeAttack.BLOW: &"commander_lunge",
+	FistAttack.BLOW: &"golem_fist", FireLanesAttack.BLOW: &"golem_fist",
+	ChargeAttack.BLOW: &"golem_run",
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
 	&"daggers": &"special_thousand_cuts", &"whip": &"special_comet_tail"
 }
 const SPELLS: Dictionary[StringName, StringName] = {
-	Spell.ICE_WAVE: &"ice_chill", Spell.FLAME_WAVE: &"ember_seed_blast"
+	Spell.ICE_WAVE: &"spell_ice", Spell.FLAME_WAVE: &"spell_flame"
 }
 const DASH := &"dash"
 const WARD := &"player_ward_block"
@@ -47,6 +53,7 @@ const ICICLE_WARNING := &"icicle_warning"
 const ICICLE := &"icicle_fall"
 const LEAP := &"wolf_leap"
 const CRESCENT := &"ice_crescent"
+const CRASH := &"golem_crash"
 const KNEELING := &"commander_freeze"
 const STORM := &"snowstorm"
 const FIRE_BAR := &"fire_bar_loop"
@@ -83,8 +90,10 @@ func watch(session: RunSession) -> void:
 		session.fight.tier, session.is_special_ready, session.hearts.current, session.state):
 		_board.play(sound)
 	var is_in_room := session.state in [RunSession.State.FIGHTING, RunSession.State.DOOR_OPEN]
-	Music.play(
-		MusicPlayer.Mood.FIGHT if is_in_room else MusicPlayer.Mood.CALM, session.chapter.id)
+	var mood := MusicPlayer.Mood.CALM
+	if is_in_room:
+		mood = MusicPlayer.Mood.BOSS if session.is_boss_fight else MusicPlayer.Mood.FIGHT
+	Music.play(mood, session.chapter.id)
 
 
 func dash() -> void:
@@ -188,11 +197,28 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 func _follow_boss(boss: Boss, roar: StringName) -> void:
 	_warn(roar, boss)
 	boss.roared.connect(_warn.bind(roar, boss))
+	boss.blow_prepared.connect(func(blow: StringName) -> void: _warn(BOSS_WINDUPS[blow], boss))
 	boss.blow_fell.connect(func(blow: StringName) -> void: _warn(BOSS_BLOWS[blow], boss))
+	boss.attack_broken_off.connect(_board.hush.bind(boss))
+	boss.wall_struck.connect(_on_wall_struck.bind(boss).unbind(1))
+	if boss is EmberGolem:
+		(boss as EmberGolem).fire_bar_lit.connect(_follow_fire_bar)
 	if boss is DawnlessCommander:
 		var commander := boss as DawnlessCommander
 		commander.knelt.connect(_warn.bind(KNEELING, boss))
 		commander.storm_rose.connect(_follow_storm)
+
+
+func _follow_fire_bar(bar: GolemFireBar) -> void:
+	_warn(FLAME_WARNING, bar)
+	bar.ignited.connect(_warn.bind(FIRE_BAR, bar))
+	bar.died_down.connect(_board.hush.bind(bar))
+
+
+## The wall ends the run, and its sound with it.
+func _on_wall_struck(boss: Boss) -> void:
+	_board.hush(boss)
+	_warn(CRASH, boss)
 
 
 func _follow_storm(storm: Snowstorm) -> void:

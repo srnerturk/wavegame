@@ -3,6 +3,8 @@ extends Node3D
 ## Two arms of fire that turn around the golem for as long as it lives.
 
 signal struck_prey
+signal ignited
+signal died_down
 
 const REACH := 4.2
 const HALF_WIDTH := 0.4
@@ -35,6 +37,7 @@ func put_out() -> void:
 	_warning.hide()
 	_arm.hide()
 	set_physics_process(false)
+	died_down.emit()
 
 
 ## Takes a place on the ground plane as the turning bar sees it.
@@ -58,3 +61,4 @@ func _ignite() -> void:
 	is_burning = true
 	_warning.hide()
 	_arm.show()
+	ignited.emit()

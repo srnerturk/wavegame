@@ -16,7 +16,7 @@ from `content/sounds/library.tres`. Nothing in the game depends on what is heard
 
 ## Adding a sound
 
-1. First see whether an existing entry fits. The spells reuse `ice_chill`, `ember_seed_blast`, `mirror_flash`.
+1. First see whether an existing entry fits. Items reuse `ice_chill` and `ember_seed_blast`.
 2. Otherwise write the prompt, quote the price and wait for approval. Models used so far, both on fal:
    `elevenlabs/sound-effects/v3`, `sonilo/v1.1/text-to-music`. Never submit a job again to recover it.
 3. Downloads are blocked here: give the owner a ready `! curl` command into `art/sounds/raw/`.
@@ -27,7 +27,13 @@ from `content/sounds/library.tres`. Nothing in the game depends on what is heard
 
 Nobody has heard a sound until the owner has: choose by measurement and say so.
 
+## Bosses
+
+- An attack may emit `blow_prepared(BLOW)` with its warning and `blow_fell(BLOW)` when it comes down. Whatever it emits
+  needs its line in `RunSounds.BOSS_WINDUPS` or `BOSS_BLOWS`. The Commander has one windup for all (`WINDUPS`).
+  `attack_broken_off` silences the boss.
+- `MusicPlayer.Mood.BOSS` needs a track for every chapter. New `.ogg` loops need `loop=true` in their `.import`.
+
 ## Open
 
-- Boss sounds are not made; the list is in `docs/superpowers/plans/2026-12-24-ses.md`.
 - The commercial terms of fal, ElevenLabs and the music model are unchecked. Settle them before release.
