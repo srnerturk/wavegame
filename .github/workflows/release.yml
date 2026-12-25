@@ -65,6 +65,8 @@ jobs:
           "$GODOT" --headless --path . --export-release "macOS" build/macos/IsikKilici.zip
           "$GODOT" --headless --path . --export-release "Windows Desktop" build/windows/IsikKilici.exe
           test -s build/macos/IsikKilici.zip && test -s build/windows/IsikKilici.exe
+          # macOS calls an app damaged when a name in it has letters like "ş": its signature spells them differently.
+          if unzip -Z1 build/macos/IsikKilici.zip | LC_ALL=C grep "[^ -~]"; then exit 1; fi
           zip -j build/macos/IsikKilici.zip packaging/OKU-BENI.txt content/fonts/OFL*.txt
           mv build/macos/IsikKilici.zip "build/IsikKilici-$VERSION-macos.zip"
           zip -j "build/IsikKilici-$VERSION-windows.zip" build/windows/* packaging/OKU-BENI.txt content/fonts/OFL*.txt
