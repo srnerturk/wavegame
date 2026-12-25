@@ -212,8 +212,7 @@ func test_a_trap_is_heard_warning_and_striking(params: Array = use_parameters([
 	trap.phase_changed.emit(HazardCycle.Phase.OPEN)
 	assert_eq(_played(), [params[1], params[2]])
 	trap.phase_changed.emit(HazardCycle.Phase.CLOSED)
-	await wait_seconds(0.1)
-	assert_eq(board.get_child_count(), 0)
+	await _assert_soon(board.get_child_count, 0)
 
 
 ## It lies there in pieces long after the danger is over.
@@ -224,8 +223,7 @@ func test_an_icicle_goes_on_shattering_when_it_has_become_harmless() -> void:
 		HazardCycle.Phase.WARNING, HazardCycle.Phase.OPEN, HazardCycle.Phase.CLOSED]:
 		icicle.phase_changed.emit(phase)
 	assert_eq(_played(), [&"icicle_warning", &"icicle_fall"])
-	await wait_seconds(0.1)
-	assert_eq(board.get_child_count(), 1)
+	await _assert_soon(board.get_child_count, 1)
 
 
 func test_a_trap_that_is_already_warning_is_heard_at_once() -> void:
@@ -243,8 +241,7 @@ func test_a_fire_bar_is_heard_until_the_room_is_won() -> void:
 	await wait_seconds(0.1)
 	assert_eq(board.get_child_count(), 1)
 	bar.shut_down()
-	await wait_seconds(0.1)
-	assert_eq(board.get_child_count(), 0)
+	await _assert_soon(board.get_child_count, 0)
 
 
 func test_the_black_hole_is_heard_only_by_its_owner() -> void:
@@ -428,21 +425,25 @@ func _voices_of(source: Node3D) -> int:
 		return player.get_meta(Soundboard.SOURCE, 0) == source.get_instance_id()).size()
 
 
+## A slow computer may spend the whole wait in one frame, before the fading had its turn.
+func _assert_soon(count: Callable, wanted: int, why := "") -> void:
+	await wait_until(func() -> bool: return count.call() == wanted, 2.0)
+	assert_eq(count.call(), wanted, why)
+
+
 func test_the_wall_ends_the_run_with_a_crash() -> void:
 	var golem := _enter_golem()
 	golem.blow_fell.emit(ChargeAttack.BLOW)
 	golem.wall_struck.emit(Vector3.ZERO)
 	assert_eq(_played().back(), &"golem_crash")
-	await wait_seconds(0.1)
-	assert_eq(_voices_of(golem), 1, "only the crash is left of the run")
+	await _assert_soon(_voices_of.bind(golem), 1, "only the crash is left of the run")
 
 
 func test_an_attack_that_is_broken_off_falls_silent() -> void:
 	var golem := _enter_golem()
 	golem.blow_fell.emit(ChargeAttack.BLOW)
 	golem.attack_broken_off.emit()
-	await wait_seconds(0.1)
-	assert_eq(_voices_of(golem), 0)
+	await _assert_soon(_voices_of.bind(golem), 0)
 
 
 func test_the_arms_of_fire_are_heard_until_they_die_down() -> void:
@@ -453,8 +454,7 @@ func test_the_arms_of_fire_are_heard_until_they_die_down() -> void:
 	bar.ignited.emit()
 	assert_eq(_played().back(), &"fire_bar_loop")
 	bar.died_down.emit()
-	await wait_seconds(0.1)
-	assert_eq(_voices_of(bar), 0)
+	await _assert_soon(_voices_of.bind(bar), 0)
 
 
 func test_his_crescents_are_heard_flying() -> void:
@@ -474,8 +474,7 @@ func test_the_storm_howls_until_it_calms_down() -> void:
 	assert_has(_played(), RunSounds.STORM)
 	assert_eq(_voices_of(storm), 1)
 	storm.calm()
-	await wait_seconds(0.1)
-	assert_eq(_voices_of(storm), 0)
+	await _assert_soon(_voices_of.bind(storm), 0)
 
 
 func test_the_music_of_the_ramparts_follows_a_run_there() -> void:
