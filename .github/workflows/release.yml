@@ -1,0 +1,62 @@
+# A tag like v0.1.0 tests the game, packs it for macOS and Windows, and leaves a draft release.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.6.2
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Give the game the version of the tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          sed -i "s|^config/version=.*|config/version=\"$VERSION\"|" project.godot
+          grep -q "^config/version=\"$VERSION\"$" project.godot
+
+      - name: Fetch Godot and its export templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          gh release download "$GODOT_VERSION-stable" -R godotengine/godot \
+            -p "Godot_v$GODOT_VERSION-stable_linux.x86_64.zip" \
+            -p "Godot_v$GODOT_VERSION-stable_export_templates.tpz" -p SHA512-SUMS.txt
+          sha512sum --check --ignore-missing SHA512-SUMS.txt
+          unzip -q "Godot_v$GODOT_VERSION-stable_linux.x86_64.zip"
+          unzip -q "Godot_v$GODOT_VERSION-stable_export_templates.tpz"
+          TEMPLATES="$HOME/.local/share/godot/export_templates"
+          mkdir -p "$TEMPLATES" && mv templates "$TEMPLATES/$GODOT_VERSION.stable"
+          echo "GODOT=$PWD/Godot_v$GODOT_VERSION-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Import
+        run: |
+          "$GODOT" --headless --path . --import
+
+      - name: Test
+        run: AT_ONCE=$(nproc) tools/test.sh all
+
+      - name: Pack
+        run: |
+          mkdir -p build/macos build/windows
+          "$GODOT" --headless --path . --export-release "macOS" build/macos/IsikKilici.zip
+          "$GODOT" --headless --path . --export-release "Windows Desktop" build/windows/IsikKilici.exe
+          test -s build/macos/IsikKilici.zip && test -s build/windows/IsikKilici.exe
+          zip -j build/macos/IsikKilici.zip packaging/OKU-BENI.txt content/fonts/OFL*.txt
+          mv build/macos/IsikKilici.zip "build/IsikKilici-$VERSION-macos.zip"
+          zip -j "build/IsikKilici-$VERSION-windows.zip" build/windows/* packaging/OKU-BENI.txt content/fonts/OFL*.txt
+
+      - name: Leave a draft release
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --title "Işık Kılıcı $VERSION" \
+            --notes-file packaging/OKU-BENI.txt build/IsikKilici-*.zip

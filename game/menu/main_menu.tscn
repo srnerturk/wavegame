@@ -126,6 +126,22 @@ custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
 text = "MENU_QUIT"
 
+[node name="Version" type="Label" parent="Interface"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.55)
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -56.0
+offset_right = -28.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+
 [node name="SettingsScreen" parent="." instance=ExtResource("settings")]
 
 [node name="ChapterScreen" parent="." instance=ExtResource("chapters")]

@@ -172,6 +172,14 @@ func test_cancel_goes_back_one_step_at_a_time() -> void:
 	assert_false(screen.visible)
 
 
+func test_the_main_menu_tells_which_version_is_played() -> void:
+	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	assert_ne(version, "")
+	assert_eq((menu.get_node("%Version") as Label).text, "v" + version)
+
+
 func test_the_main_menu_starts_with_start() -> void:
 	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
 	add_child_autofree(menu)

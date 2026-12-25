@@ -7,3 +7,6 @@ __pycache__/
 
 # Large, and content/story holds what the game shows of them
 art/story/raw/
+
+# Packages for players
+build/

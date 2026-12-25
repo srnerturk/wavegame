@@ -1,0 +1,37 @@
+IŞIK KILICI
+
+Açılış
+- Önce zip'i bir klasöre çıkar.
+- Windows: IsikKilici.exe'yi aç. "Windows kişisel bilgisayarınızı korudu" derse
+  "Ek bilgi", sonra "Yine de çalıştır".
+- macOS: Uygulamaya çift tıkla, uyarıyı kapat. Sistem Ayarları > Gizlilik ve Güvenlik
+  bölümünün altında "Yine de Aç" düğmesine bas.
+Uyarı, oyun ücretli bir geliştirici imzası taşımadığı için çıkar.
+
+Oyun günlüğü
+Oyun, koşularını yalnızca senin bilgisayarında bir dosyaya yazar, hiçbir yere göndermez.
+Dengeyi düzeltmemize yardım etmek istersen diary.jsonl dosyasını bize yolla:
+- Windows: %APPDATA%\Godot\app_userdata\Işık Kılıcı\diary.jsonl
+- macOS: ~/Library/Application Support/Godot/app_userdata/Işık Kılıcı/diary.jsonl
+Bir hata görürsen ana menünün köşesindeki sürüm numarasını da yaz.
+
+----------------------------------------------------------------------
+
+BLADE OF LIGHT
+
+Opening the game
+- Extract the zip into a folder first.
+- Windows: open IsikKilici.exe. If "Windows protected your PC" appears, choose
+  "More info", then "Run anyway".
+- macOS: double-click the app and close the warning. Then press "Open Anyway" at the
+  bottom of System Settings > Privacy & Security.
+The warning appears because the game has no paid developer signature.
+
+Diary
+The game writes your runs into a file on your computer only and sends nothing.
+To help us balance it, send us diary.jsonl:
+- Windows: %APPDATA%\Godot\app_userdata\Işık Kılıcı\diary.jsonl
+- macOS: ~/Library/Application Support/Godot/app_userdata/Işık Kılıcı/diary.jsonl
+If you find a bug, tell us the version in the corner of the main menu too.
+
+Made with Godot Engine (MIT licence, godotengine.org/license). Fonts: SIL Open Font License, see OFL*.txt.
