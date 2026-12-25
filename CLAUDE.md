@@ -27,7 +27,6 @@ tools/test.sh shop screens    # test files by name, without "test_"
 tools/test.sh all             # once, at the end of a task
 tools/bot.sh normal:1:0       # a bot plays a whole run in seconds; see the file for modes
 tools/demo.sh                 # the owner tries chapters and bosses: 1, 2, B, L
-git tag v0.1.0 && git push origin v0.1.0   # only when the owner asks: tests, packs, drafts a release
 tools/diary.sh                # sums up the real runs written down on this computer
 art/build.sh items/icons.py   # rebuild models or pictures
 tools/look.sh COMMIT          # the owner runs it: real pictures of that commit and of now
@@ -72,8 +71,10 @@ Update it at the end of every polish phase.
 3. Say plainly what was not seen or heard: there is no window or speaker here.
 4. Every text exists in Turkish and English (`strings.csv`); "Blade of Light" is only a code name.
 5. Paid generation (fal, ElevenLabs) needs a quoted price and approval first. Never print keys.
-6. In the sandbox `.git` is read-only and downloads are blocked: hand the owner a ready `! command`.
-7. Never commit or change `mcp-1.0.3/`, `Pasted *.png*` or `.DS_Store`.
+6. A merge into `main` packs the game and drafts a release (`.github/workflows/release.yml`). Raise `config/version` in
+   `project.godot` once the last version is published.
+7. In the sandbox `.git` is read-only and downloads are blocked: hand the owner a ready `! command`.
+8. Never commit or change `mcp-1.0.3/`, `Pasted *.png*` or `.DS_Store`.
 
 ## Saving context
 
