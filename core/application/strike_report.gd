@@ -21,6 +21,8 @@ class Hit:
 	var broke_shield := false
 	## It was frozen, and the blow broke it to pieces.
 	var shattered := false
+	## It was slowed, and brittle ice made the blow harder.
+	var was_brittle := false
 	## It would have died, but turned to ice and will rise again.
 	var became_statue := false
 	## Down into the deep, with everything it had left.

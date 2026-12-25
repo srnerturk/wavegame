@@ -25,6 +25,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Music="*res://game/sound/music_player.tscn"
+ScreenBoard="*res://game/sound/screen_board.tscn"
 Preferences="*res://game/menu/preference_keeper.gd"
 Pointer="*res://game/menu/mouse_pointer.gd"
 

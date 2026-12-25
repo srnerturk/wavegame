@@ -329,3 +329,44 @@ func test_a_key_hangs_below_the_life_of_the_boss() -> void:
 	var bar: Control = hud.get_node("Boss")
 	# The first links of its chains are above it.
 	assert_gte(prompt.position.y - LessonPrompt.REST, bar.get_global_rect().end.y - 10.0)
+
+
+func _own(ids: Array[StringName]) -> void:
+	for id in ids:
+		run.inventory.add(ItemCatalog.find(id))
+
+
+func _powers() -> Array[Node]:
+	return hud.get_node("Powers").get_children()
+
+
+func test_owned_powers_stand_at_the_edge_in_the_order_they_came() -> void:
+	assert_eq(_powers().size(), 0)
+	_own([ItemCatalog.ECHO, ItemCatalog.WIND_BOOTS])
+	_show()
+	_show()
+	assert_eq(_powers().size(), 2)
+	assert_eq((_powers()[0].get_node("Icon") as TextureRect).texture, ItemCard.picture_of(ItemCatalog.ECHO))
+
+
+func test_a_power_flares_up_when_it_works_and_calms_down() -> void:
+	_own([ItemCatalog.ECHO, ItemCatalog.WIND_BOOTS])
+	_show()
+	hud.show_power_at_work(ItemCatalog.ECHO)
+	var glow: CanvasItem = _powers()[0].get_node("Glow")
+	assert_gt(glow.modulate.a, 0.5)
+	assert_eq((_powers()[1].get_node("Glow") as CanvasItem).modulate.a, 0.0, "the other one rests")
+	await wait_seconds(PowerSeal.FLARE_SECONDS + 0.1)
+	assert_almost_eq(glow.modulate.a, 0.0, 0.01)
+
+
+func test_even_all_powers_leave_the_middle_free() -> void:
+	for item in ItemCatalog.all():
+		run.inventory.add(item)
+	_show()
+	await wait_process_frames(2)
+	for power: Control in _powers():
+		var place := power.get_global_rect()
+		assert_lt(place.end.x, 480.0)
+		assert_lt(place.end.y, 700.0)
+		assert_false(place.intersects((hud.get_node("Curse") as Control).get_global_rect()))

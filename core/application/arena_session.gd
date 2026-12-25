@@ -516,7 +516,8 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		return _block(id)
 	if enemy.open_seconds > TIME_TOLERANCE:
 		damage *= OPEN_FACTOR
-	if enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE):
+	var is_brittle := enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE)
+	if is_brittle:
 		damage = roundi(damage * BRITTLE_FACTOR)
 	if enemy.is_frozen:
 		damage = maxi(damage, enemy.health)
@@ -528,6 +529,7 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		enemy.settle_shield()
 	var hit := _hit_of(enemy, id, damage, source)
 	hit.shattered = enemy.is_frozen
+	hit.was_brittle = is_brittle
 	hit.became_statue = becomes_statue
 	if becomes_statue:
 		_become_statue(enemy)

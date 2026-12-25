@@ -7,6 +7,8 @@ signal room_survived
 ## A critical swing has struck somebody.
 signal critical_landed
 signal boss_met
+## An owned item has just done what it was bought for.
+signal power_worked(item_id: StringName)
 ## Tells who or what did it. A blocked blow hurts nobody.
 signal player_hurt(source: StringName, hearts: int)
 ## By death or by victory.
@@ -243,6 +245,10 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 		_counter.spend()
 	if report.is_critical:
 		critical_landed.emit()
+	if not report.hits.is_empty() and _is_last_breath():
+		_tell_worked(ItemCatalog.LAST_BREATH)
+	if PowersAtWork.is_reflected(swing):
+		_tell_worked(ItemCatalog.MIRROR_SHARD)
 	if not is_special:
 		_fill_special(report)
 	if swing.is_finisher and swing.kind == Swing.Kind.SLASH:
@@ -255,6 +261,7 @@ func try_special(origin: Vector2, direction: Vector2) -> Swing:
 	if not _charge.try_spend():
 		return null
 	_tell(Lesson.Deed.SPECIAL)
+	_tell_worked(ItemCatalog.BLACK_HOLE)
 	return Swing.special(_sword.special, origin, direction)
 
 
@@ -287,7 +294,10 @@ func burn(delta: float, targets: Array[ArenaSession.Target]) -> StrikeReport:
 ## The repetition a finisher leaves behind. Null when there is none.
 func echo_of(swing: Swing) -> Swing:
 	var is_real_finisher := swing.is_finisher and swing.kind == Swing.Kind.SLASH
-	return swing.echoed() if is_real_finisher and inventory.has(ItemCatalog.ECHO) else null
+	if not is_real_finisher or not inventory.has(ItemCatalog.ECHO):
+		return null
+	_tell_worked(ItemCatalog.ECHO)
+	return swing.echoed()
 
 
 func hazard_struck(enemy_ids: Array[int]) -> StrikeReport:
@@ -391,7 +401,9 @@ func player_was_hit(is_heavy: bool = false, source := &"") -> Hearts.Outcome:
 	var harm := HEAVY_HIT_HEARTS if is_heavy or _is_blow_cursed else 1
 	var lost := mini(harm, hearts.current)
 	var outcome := hearts.take_hit(harm)
-	if outcome != Hearts.Outcome.BLOCKED:
+	if outcome == Hearts.Outcome.BLOCKED:
+		_tell_worked(ItemCatalog.WARD_SEAL)
+	else:
 		_is_blow_cursed = false
 		fight.break_combo()
 		player_hurt.emit(source, lost)
@@ -461,9 +473,17 @@ func _fill_special(report: StrikeReport) -> void:
 
 
 func _beam_power() -> float:
-	var is_last_breath := hearts.current == 1 and inventory.has(ItemCatalog.LAST_BREATH)
-	var power := LAST_BREATH_POWER if is_last_breath else 1.0
+	var power := LAST_BREATH_POWER if _is_last_breath() else 1.0
 	return power * CounterBlow.POWER if _counter.is_ready else power
+
+
+func _is_last_breath() -> bool:
+	return hearts.current == 1 and inventory.has(ItemCatalog.LAST_BREATH)
+
+
+func _tell_worked(item_id: StringName) -> void:
+	if inventory.has(item_id):
+		power_worked.emit(item_id)
 
 
 func _on_item_added(item: Item) -> void:
@@ -476,6 +496,8 @@ func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
 	if course == null:
 		wallet.earn(report.gold)
 	fight.settle_images(report)
+	for item_id in PowersAtWork.in_report(report, cause == Cause.TRAP):
+		_tell_worked(item_id)
 	_waves.enemies_joined(report.awakened.size())
 	if report.kill_count > 0:
 		enemies_slain.emit(report.kill_count, cause)

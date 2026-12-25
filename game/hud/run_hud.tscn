@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://game/hud/lesson_prompt.gd" id="lesson"]
 [ext_resource type="PackedScene" path="res://game/hud/purse.tscn" id="purse"]
 [ext_resource type="Texture2D" path="res://game/hud/halo.tres" id="halo"]
+[ext_resource type="Script" path="res://game/hud/power_row.gd" id="power_row"]
 [ext_resource type="Texture2D" path="res://content/interface/rose.png" id="rose"]
 [ext_resource type="Texture2D" path="res://content/interface/socket.png" id="socket"]
 [ext_resource type="Texture2D" path="res://content/interface/socket_crowned.png" id="socket_crowned"]
@@ -90,6 +91,16 @@ theme_type_variation = &"CardName"
 theme_override_colors/font_color = Color(0.86, 0.5, 1, 1)
 theme_override_font_sizes/font_size = 32
 text = "CURSED"
+
+[node name="Powers" type="HFlowContainer" parent="."]
+offset_left = 48
+offset_top = 222
+offset_right = 440
+offset_bottom = 222
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+script = ExtResource("power_row")
 
 [node name="Purse" parent="." instance=ExtResource("purse")]
 

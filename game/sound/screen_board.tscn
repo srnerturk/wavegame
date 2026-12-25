@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/sound/soundboard.gd" id="1"]
+[ext_resource type="Resource" path="res://content/sounds/library.tres" id="2"]
+
+[node name="ScreenBoard" type="Node"]
+process_mode = 3
+script = ExtResource("1")
+library = ExtResource("2")

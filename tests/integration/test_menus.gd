@@ -556,3 +556,51 @@ func test_the_prologue_has_no_level() -> void:
 	screen.offers_skip = true
 	screen.show_place(ChapterCatalog.prologue(), Difficulty.at(1))
 	assert_eq((screen.get_node("%Place") as Label).text, tr("CHAPTER_CRYPT"))
+
+
+func test_the_pause_explains_every_power_of_this_run() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	var powers: Control = screen.get_node("%Powers")
+	screen.open()
+	assert_false(powers.visible, "there is none yet")
+	screen.close()
+	screen.show_powers([ItemCatalog.find(ItemCatalog.ECHO), ItemCatalog.find(ItemCatalog.ICE_CORE)], null)
+	screen.open()
+	assert_true(powers.visible)
+	var texts := powers.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	for key: String in ["ITEM_ECHO", "ITEM_ECHO_EFFECT", "ITEM_ICE_CORE", "ITEM_ICE_CORE_EFFECT"]:
+		assert_has(texts, key)
+
+
+func test_even_all_powers_fit_beside_the_choices() -> void:
+	var window := SubViewport.new()
+	window.size = SCREEN
+	add_child_autofree(window)
+	var screen: PauseScreen = load(PAUSE).instantiate()
+	window.add_child(screen)
+	screen.show_powers(ItemCatalog.all(), null)
+	screen.open()
+	var choices: Control = screen.get_node("%Choices")
+	var powers: Control = screen.get_node("%Powers")
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		await wait_process_frames(3)
+		var place := powers.get_global_rect()
+		assert_gt(place.position.x, choices.get_global_rect().end.x, language)
+		assert_lte(place.end.x, SCREEN.x - 20.0, language)
+		assert_gte(place.position.y, 0.0, language)
+		assert_lte(place.end.y, SCREEN.y, language)
+
+
+## The button is heard although its screen has already made way for the next one.
+func test_a_choice_is_heard_even_if_the_screen_is_gone() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.open()
+	await wait_process_frames(2)
+	var button: Button = screen.get_node("%HowTo")
+	button.pressed.connect(func() -> void: screen.get_parent().remove_child(screen), CONNECT_ONE_SHOT)
+	watch_signals(ScreenBoard)
+	button.grab_focus()
+	button.pressed.emit()
+	assert_signal_emitted_with_parameters(ScreenBoard, "played", [RunSounds.CONFIRM])
+	screen.free()

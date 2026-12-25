@@ -8,8 +8,7 @@
 [ext_resource type="PackedScene" path="res://game/menu/settings_screen.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://game/menu/how_to_play_screen.tscn" id="how_to"]
 [ext_resource type="Script" path="res://game/menu/screen_sounds.gd" id="sounds"]
-[ext_resource type="Script" path="res://game/sound/soundboard.gd" id="board"]
-[ext_resource type="Resource" path="res://content/sounds/library.tres" id="library"]
+[ext_resource type="Script" path="res://game/menu/power_list.gd" id="powers"]
 
 [node name="PauseScreen" type="CanvasLayer"]
 process_mode = 3
@@ -121,6 +120,20 @@ custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
 text = "PAUSE_YES"
 
+[node name="Powers" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -640
+offset_right = -40
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 6
+script = ExtResource("powers")
+
 [node name="SettingsScreen" parent="." instance=ExtResource("settings")]
 
 [node name="HowToPlayScreen" parent="." instance=ExtResource("how_to")]
@@ -128,8 +141,3 @@ text = "PAUSE_YES"
 [node name="Sounds" type="Node" parent="."]
 process_mode = 2
 script = ExtResource("sounds")
-
-[node name="Board" type="Node" parent="Sounds"]
-process_mode = 3
-script = ExtResource("board")
-library = ExtResource("library")
