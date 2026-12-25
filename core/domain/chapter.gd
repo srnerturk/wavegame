@@ -13,6 +13,8 @@ var boss: StringName
 var boss_layout: StringName
 ## The goal that opens this chapter. Empty when it is there from the start.
 var opened_by := &""
+## Or the chapter whose first level has to be beaten before.
+var opened_after := &""
 ## The goals reached by setting foot in it, by meeting its boss and by slaying it, if there are any.
 var entry_goal := &""
 var meeting_goal := &""

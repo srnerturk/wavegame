@@ -7,11 +7,8 @@ const FROZEN_RAMPARTS := &"frozen_ramparts"
 const SUNKEN_LIBRARY := &"sunken_library"
 const BROKEN_PALACE := &"broken_palace"
 
-static var _chapters: Array[Chapter] = [_fading_cathedral(), _frozen_ramparts(), _sunken_library()]
-
-
-## Only a trial so far: it can be played, but the game does not lead there yet.
-static var _trial := _broken_palace()
+static var _chapters: Array[Chapter] = [
+	_fading_cathedral(), _frozen_ramparts(), _sunken_library(), _broken_palace()]
 
 
 static func all() -> Array[Chapter]:
@@ -22,9 +19,12 @@ static func first() -> Chapter:
 	return _chapters[0]
 
 
+## Its end is the end of the whole story.
+static func is_last(chapter: Chapter) -> bool:
+	return chapter == _chapters.back()
+
+
 static func find(id: StringName) -> Chapter:
-	if id == _trial.id:
-		return _trial
 	return _chapters[_chapters.find_custom(func(chapter: Chapter) -> bool: return chapter.id == id)]
 
 
@@ -111,13 +111,27 @@ static func _sunken_library() -> Chapter:
 static func _broken_palace() -> Chapter:
 	var chapter := Chapter.new(
 		BROKEN_PALACE,
-		[62, 72, 92, 106, 124, 140, 154, 170],
-		[&"marble_court"],
-		{EnemyCatalog.SHIELDBEARER: 1},
-		{LayoutCatalog.HazardKind.NONE: 1})
+		[68, 78, 100, 116, 134, 152, 168, 184],
+		[
+			&"marble_court", &"long_gallery", &"windy_passage", &"pennant_court", &"broken_bridge",
+			&"pendulum_yard", &"ring_terrace", &"throne_stairs",
+		],
+		{
+			EnemyCatalog.SHIELDBEARER: 1, EnemyCatalog.RAM_BEARER: 3, EnemyCatalog.CHAIN_WARDEN: 5,
+		},
+		{
+			LayoutCatalog.HazardKind.NONE: 1, LayoutCatalog.HazardKind.WIND: 3,
+			LayoutCatalog.HazardKind.BALLS: 5,
+		})
+	chapter.late_layouts = {&"broken_bridge": 4, &"ring_terrace": 7, &"throne_stairs": 7}
 	chapter.crowd = EnemyCatalog.HOLLOW_ARMOUR
-	chapter.pack = EnemyCatalog.HOLLOW_ARMOUR
-	chapter.elites = [EnemyCatalog.ELITE_SHIELDBEARER]
+	chapter.pack = EnemyCatalog.STONE_WHELP
+	chapter.elites = [
+		EnemyCatalog.ELITE_HOLLOW_ARMOUR, EnemyCatalog.ELITE_RAM_BEARER,
+		EnemyCatalog.ELITE_CHAIN_WARDEN,
+	]
+	chapter.special_share = 0.66
 	chapter.first_room_with_elites = 4
 	chapter.price_factor = 2.3
-	return chapter.ending_with(EnemyCatalog.EMBER_GOLEM, &"open_hall")
+	chapter.opened_after = SUNKEN_LIBRARY
+	return chapter.ending_with(EnemyCatalog.CROWNED_KING, &"throne_terrace")

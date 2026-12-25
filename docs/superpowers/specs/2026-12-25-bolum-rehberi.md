@@ -27,6 +27,9 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 ## 3. Zorluk
 - Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün hedefi
   Bölüm 2'nin 1,3 katı (bugün 1,05; botlar aldatılmadığı için son ayar oyun sahibinin denemesinden sonra).
+  Bölüm 4'ün hedefi Bölüm 3'ün 1,15 katıydı, botlarda 0,8 çıktı: düşman sayısını artırmak zorlaştırmadı, yalnızca koşuyu uzattı.
+  `tools/bot.sh` hangi düşmanın kaç kez vurduğunu yazar ("BOT blows"); vuramayan düşmanın hızı ve uyarısı ayarlanır.
+- Kırık kenarlı bölümde `PUSH=1` botları düşmanı kenara doğru vurur; iki türlü de ölçülür.
 - Ölçüm: beş kılıç, kılıç başına en az dört oyun, iki tarafta aynı tohumlar.
 - Eşya fiyatı düşman bütçesiyle artar; dükkânda bir ya da iki eşya alınabilir, hepsi değil.
 - Yeni bir güç eklenince `BUYS=nothing` ile eşyasız koşular ölçülür; oyunu en çok %10 kolaylaştırabilir.
@@ -43,6 +46,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Sayılar, yön yayı, imleçler ve çözünürlük bütün bölümlerde ortaktır; yeni bölümde ek iş istemez.
 - Yeni efekt, büyü ya da silah `game/run/rehearsal.gd` içinde de gösterilir; yoksa ilk kullanımda oyun bir an takılır.
   Düşmanlar `EnemySpawner.SCENES`, silahlar `Run.SWORDS` üzerinden kendiliğinden girer. Ölçüm: `tools/hitch.sh`.
+- Uyarı süresi değişen düşmanın vuruş animasyonu da `art/characters` içinde yeniden üretilir; `character_models` denetler.
 - Oyuna deneme tuşu konmaz. Bölüm `Run._chapter` ile, boss `tools/boss_trial.gd` ile oyunun dışından denenir.
 - Yeni görünüm önce tek odada denenir, öncesi ve sonrası resimlerle onaylanır, sonra yayılır.
 

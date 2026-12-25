@@ -9,8 +9,8 @@ from biped import *  # noqa: E402,F403
 HIP, KNEE, ANKLE = (0.12, 0.0, 0.70), (0.135, -0.02, 0.40), (0.14, 0.0, 0.085)
 SHOULDER, ELBOW, WRIST = (0.29, 0.0, 1.15), (0.37, 0.02, 0.92), (0.40, -0.05, 0.70)
 BUILD = Build(HIP, KNEE, ANKLE, 0.2, SHOULDER, ELBOW, WRIST, waist=0.77, chest=0.94, neck=1.27, crown=1.62)
-GAIT = Gait(speed=3.8, frames=26, stance=0.3, front=-0.21)
-WINDUP, LENGTH = 30, 58
+GAIT = Gait(speed=4.8, frames=21, stance=0.3, front=-0.21)
+WINDUP, LENGTH = 23, 51
 EXTRAS = {
     "sash": ("hips", (0, 0.15, 0.76), (0, 0.19, 0.46)),
 }

@@ -1,7 +1,9 @@
 extends GutTest
 ## Who says what, in which order, and how the candle maker's story goes on from run to run.
 
-const CHAPTERS := [ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS, ChapterCatalog.SUNKEN_LIBRARY]
+const CHAPTERS := [
+	ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS, ChapterCatalog.SUNKEN_LIBRARY,
+	ChapterCatalog.BROKEN_PALACE]
 const FIRST_ROOM := 1
 const LATER_ROOM := 4
 ## Longer ones do not fit into a bubble.
@@ -51,6 +53,20 @@ func test_every_boss_has_something_to_say() -> void:
 		assert_same(TalkCatalog.meeting(chapter.boss).lines[0].speaker, chapter.boss)
 		assert_gt(TalkCatalog.farewell(chapter.boss).lines.size(), 1)
 		assert_eq(TalkCatalog.greeting_again(chapter.boss, random).lines.size(), 1)
+
+
+## In the middle of the fight, and in every one of them.
+func test_the_king_and_the_knight_talk_while_they_fight() -> void:
+	for talk: Talk in [TalkCatalog.king_stands(), TalkCatalog.king_sees()]:
+		assert_eq(talk.lines.map(func(line: Talk.Line) -> StringName: return line.speaker),
+			[EnemyCatalog.CROWNED_KING, Talk.KNIGHT])
+		assert_false(talk.is_story)
+
+
+func test_the_candle_maker_has_the_last_word() -> void:
+	var talk := TalkCatalog.last_words()
+	assert_eq(talk.lines.size(), 5)
+	assert_eq(talk.lines.back().speaker, Talk.CANDLE_MAKER)
 
 
 func test_the_scenes_that_are_told_once_are_talks() -> void:

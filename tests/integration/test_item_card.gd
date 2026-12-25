@@ -62,6 +62,14 @@ func test_every_item_fits_on_its_card(item: Item = use_parameters(ItemCatalog.al
 	await _assert_fits(card, item.id)
 
 
+func test_every_chapter_fits_on_its_card(is_open: bool = use_parameters([true, false])) -> void:
+	for chapter in ChapterCatalog.all().slice(0 if is_open else 1):
+		var card := _add_card()
+		card.show_chapter(chapter, Story.SUN_PIECES, is_open)
+		assert_not_null(_picture(card), chapter.id)
+		await _assert_fits(card, chapter.id)
+
+
 func test_a_sword_card_shows_the_real_sword(file: String = use_parameters(SWORDS)) -> void:
 	var sword: SwordResource = load("res://content/swords/%s.tres" % file)
 	var model: Node = autofree(sword.model.instantiate())

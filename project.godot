@@ -15,11 +15,11 @@ config/name_localized={
 "en": "Blade of Light",
 "tr": "Işık Kılıcı"
 }
-config/version="0.1.6"
+config/version="0.2.0"
 run/main_scene="res://game/menu/main_menu.tscn"
-config/features=PackedStringArray("4.6", "Forward Plus")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Işık Kılıcı"
+config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -36,13 +36,13 @@ window/size/mode=2
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[gui]
-
-theme/custom="res://game/hud/gothic_theme.tres"
-
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[gui]
+
+theme/custom="res://game/hud/gothic_theme.tres"
 
 [input]
 
@@ -130,7 +130,6 @@ throw={
 [internationalization]
 
 locale/translations=PackedStringArray("res://content/text/strings.tr.translation", "res://content/text/strings.en.translation")
-locale/fallback="en"
 
 [physics]
 
@@ -138,9 +137,9 @@ locale/fallback="en"
 
 [rendering]
 
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
 rendering_device/driver.windows="d3d12"
 textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/use_debanding=true
 

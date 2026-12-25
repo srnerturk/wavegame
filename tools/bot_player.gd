@@ -5,6 +5,8 @@ extends Node
 const MOST_FRAMES := 60000
 const AIM := ["aim_left", "aim_right", "aim_up", "aim_down"]
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
+## From here it is worth walking round an enemy.
+const NEAR_GAP := 4.0
 const State := RunSession.State
 
 
@@ -21,6 +23,13 @@ var _session: RunSession
 var _is_hard: bool
 var _frames := 0
 var _room_began := 0
+var _pushes_out := not OS.get_environment("PUSH").is_empty()
+## How often each kind of enemy got through, and how many of it came.
+var _blows: Dictionary[StringName, int] = {}
+var _came: Dictionary[StringName, int] = {}
+var _known: Dictionary[int, bool] = {}
+var _fallen := 0
+var _slain := 0
 var _hearts_lost := 0
 var _hearts_lost_in_rooms := 0
 var _specials := 0
@@ -35,14 +44,15 @@ func _ready() -> void:
 		Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
 	if OS.get_environment("MODE") in ["library", "sage"]:
 		Run._chapter = ChapterCatalog.SUNKEN_LIBRARY
-	if OS.get_environment("MODE") == "palace":
+	if OS.get_environment("MODE") in ["palace", "king"]:
 		Run._chapter = ChapterCatalog.BROKEN_PALACE
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	if OS.get_environment("CRITICAL") == "never":
 		_run.fortune = NeverLucky.new()
+	_run.child_entered_tree.connect(_count_death)
 	add_child(_run)
-	if OS.get_environment("MODE") in ["boss", "commander", "sage"]:
+	if OS.get_environment("MODE") in ["boss", "commander", "sage", "king"]:
 		BossTrial.begin(_run)
 	_session = _run._session
 	_run._player._aims_with_mouse = false
@@ -56,7 +66,26 @@ func _ready() -> void:
 	print("BOT end: level %d, hearts lost %d in rooms and %d to the boss, won %s, score %d, %.0f s, %d specials, items %s" % [
 		Run._level, _hearts_lost_in_rooms, _hearts_lost, _session.did_win, _session.total_score, _frames / 60.0, _specials,
 		_session.inventory.items.map(func(item: Item) -> StringName: return item.id)])
+	print("BOT blows: ", _blows, " of ", _came)
+	if _fallen > 0:
+		print("BOT edges: %d fell, %d were slain on the floor" % [_fallen, _slain])
 	get_tree().quit()
+
+
+func _watch_enemies() -> void:
+	for id in _run._enemies:
+		if id in _known:
+			continue
+		_known[id] = true
+		var enemy: Enemy = _run._enemies[id]
+		var kind := enemy.scene_file_path.get_file().get_basename()
+		_came[kind] = _came.get(kind, 0) + 1
+		enemy.struck_prey.connect(func() -> void: _blows[kind] = _blows.get(kind, 0) + 1)
+
+
+func _count_death(effect: Node) -> void:
+	_fallen += int(effect is FallEffect)
+	_slain += int(effect is RemainsEffect)
 
 
 func _step() -> void:
@@ -98,6 +127,7 @@ func _step() -> void:
 
 
 func _fight() -> void:
+	_watch_enemies()
 	_hearts_lost += _session.hearts.maximum - _session.hearts.current
 	_session.hearts.heal(_session.hearts.maximum)
 	var prey := _nearest_dark_candle() if _is_light_swallowed() else _nearest_enemy()
@@ -105,6 +135,8 @@ func _fight() -> void:
 		_steer(MOVE, -Ground.to_plane(_run._player.global_position))
 		return
 	_steer(AIM, prey)
+	if _pushes_out and _take_side(prey):
+		return
 	_steer(MOVE, _way_around(prey) if prey.length() > 2.8 else -prey * 0.5)
 	if _session.is_special_ready and _run._enemies.size() > 4 or _session.is_boss_fight:
 		_run._on_special_requested()
@@ -112,6 +144,16 @@ func _fight() -> void:
 		_run._on_throw_requested()
 	if prey.length() < 4.0:
 		_run._on_spell_requested()
+
+
+## Walks round to the far side of an enemy near a gap, so that its blows send it over. Returns whether it does.
+func _take_side(prey: Vector2) -> bool:
+	var here := Ground.to_plane(_run._player.global_position)
+	var way := _run._room.broken_edges.nearest_way_out(here + prey)
+	if way == Vector2.ZERO or way.length() > NEAR_GAP:
+		return false
+	_steer(MOVE, _way_around(prey - way.normalized() * 1.5))
+	return true
 
 
 ## Follows the paths of the room, so that a pillar in between does not stop the bot for good.

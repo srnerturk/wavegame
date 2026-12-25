@@ -203,3 +203,39 @@ func test_the_result_names_the_level_that_was_played() -> void:
 	screen.show_result(run, tracker)
 	assert_string_contains((screen.get_node("%Room") as Label).text, tr("LEVEL_NUMBER") % 1)
 	assert_false((screen.get_node("%Opened") as Label).visible, "nothing was opened")
+
+
+func _win(chapter: StringName, progress: Progress) -> RunEndScreen:
+	run = RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(), ChapterCatalog.find(chapter))
+	tracker = ProgressTracker.new(run, progress, FakeProgressStore.new())
+	run._did_win = true
+	run.ended.emit()
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	return screen
+
+
+func test_the_end_of_the_story_has_a_screen_of_its_own() -> void:
+	var progress := Progress.new()
+	var screen := _win(ChapterCatalog.BROKEN_PALACE, progress)
+	assert_eq((screen.get_node("%Title") as Label).text, "GAME_WON")
+	var line := (screen.get_node("%Line") as Label).text
+	assert_string_contains(line, tr("GAME_WON_LINE"))
+	assert_string_contains(line, tr("SUN_PIECES") % [1, Story.SUN_PIECES])
+	assert_string_contains((screen.get_node("%Room") as Label).text, tr("RUN_SLAIN_CROWNED_KING"))
+	await _assert_fits(screen)
+	screen = _win(ChapterCatalog.BROKEN_PALACE, progress)
+	assert_eq((screen.get_node("%Title") as Label).text, "GAME_WON")
+	assert_string_contains((screen.get_node("%Line") as Label).text, tr("GAME_WON_AGAIN"))
+	await _assert_fits(screen)
+
+
+func test_beating_the_sage_tells_of_the_palace_only_once() -> void:
+	var progress := Progress.new()
+	var screen := _win(ChapterCatalog.SUNKEN_LIBRARY, progress)
+	assert_eq((screen.get_node("%Title") as Label).text, "RUN_WON")
+	assert_string_contains((screen.get_node("%Opened") as Label).text, tr("CHAPTER_BROKEN_PALACE"))
+	await _assert_fits(screen)
+	screen = _win(ChapterCatalog.SUNKEN_LIBRARY, progress)
+	assert_does_not_have(Array((screen.get_node("%Opened") as Label).text.split("     ")), tr("CHAPTER_OPENED") % tr("CHAPTER_BROKEN_PALACE"))

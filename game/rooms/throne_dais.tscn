@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/raised_ground.gd" id="raised_ground"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/palace_throne_dais.glb" id="dais"]
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(8, 1, 0.2)
+
+[node name="ThroneDais" type="Node3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("dais")]
+script = ExtResource("scenery")
+
+[node name="RaisedTop" type="Marker3D" parent="."]
+script = ExtResource("raised_ground")
+size = Vector2(5, 9)
+height = 1.2
+
+[node name="RaisedStairs" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+script = ExtResource("raised_ground")
+size = Vector2(3, 9)
+height = 1.2
+climb = Vector2(-1, 0)
+
+[node name="Edges" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="North" type="CollisionShape3D" parent="Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, -4.5)
+shape = SubResource("side")
+
+[node name="South" type="CollisionShape3D" parent="Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, 4.5)
+shape = SubResource("side")

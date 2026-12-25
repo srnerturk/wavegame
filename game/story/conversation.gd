@@ -4,7 +4,8 @@ extends CanvasLayer
 
 signal over
 
-const LAYER := 6
+## Over a picture that was there before.
+const LAYER := 7
 ## How long a sentence stays when it goes on by itself.
 const LEAST_SECONDS := 1.4
 const SECONDS_PER_LETTER := 0.055

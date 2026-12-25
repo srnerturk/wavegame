@@ -104,3 +104,12 @@ func test_a_chapter_without_a_goal_can_be_won_too() -> void:
 	assert_eq(progress.open_level(library), 1)
 	assert_true(progress.beat_level(library, 1))
 	assert_eq(progress.open_level(library), 2)
+
+
+## Whoever beat the library before the palace was there does not have to beat it again.
+func test_a_chapter_can_open_with_the_beaten_level_of_the_one_before() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	var palace := ChapterCatalog.find(ChapterCatalog.BROKEN_PALACE)
+	assert_false(progress.is_open(palace))
+	progress.beat_level(library, 1)
+	assert_true(progress.is_open(palace))

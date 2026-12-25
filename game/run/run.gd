@@ -32,6 +32,14 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"black_water": preload("res://game/rooms/black_water.tscn"),
 	&"sage_hall": preload("res://game/rooms/sage_hall.tscn"),
 	&"marble_court": preload("res://game/rooms/marble_court.tscn"),
+	&"long_gallery": preload("res://game/rooms/long_gallery.tscn"),
+	&"windy_passage": preload("res://game/rooms/windy_passage.tscn"),
+	&"pennant_court": preload("res://game/rooms/pennant_court.tscn"),
+	&"broken_bridge": preload("res://game/rooms/broken_bridge.tscn"),
+	&"pendulum_yard": preload("res://game/rooms/pendulum_yard.tscn"),
+	&"ring_terrace": preload("res://game/rooms/ring_terrace.tscn"),
+	&"throne_stairs": preload("res://game/rooms/throne_stairs.tscn"),
+	&"throne_terrace": preload("res://game/rooms/throne_terrace.tscn"),
 }
 const LOOKS: Dictionary[StringName, ChapterLook] = {
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/chapters/fading_cathedral.tres"),
@@ -121,6 +129,7 @@ var _is_pulling := false
 var _explained: Array[String] = []
 ## The shadow of the knight has taken the light of the room for good.
 var _is_light_gone := false
+var _is_terrace_breaking := false
 ## Stands among the candles of the boss and is none. Null without one.
 var _false_candle: VotiveCandles
 var _special_effect: SpecialEffect
@@ -176,6 +185,7 @@ func _ready() -> void:
 	_pause_screen.menu_requested.connect(_go_to_menu)
 	_boss_stage.over.connect(_on_boss_gone)
 	_boss_stage.burst.connect(_sounds.boss_burst)
+	_boss_stage.crown_fell.connect(_sounds.crown_fell)
 	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	_story.prepare(_progress, progress_store)
@@ -482,6 +492,8 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 		_boss.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
 		if _boss is ShadowSage:
 			_follow_sage(_boss as ShadowSage, id)
+		elif _boss is CrownedKing:
+			_follow_king(_boss as CrownedKing)
 		_boss_stage.enter(_boss, kind)
 		if _story.is_telling:
 			_boss.stay(INF)
@@ -513,6 +525,42 @@ func _follow_sage(sage: ShadowSage, id: int) -> void:
 		_spawner.spawn(snuffers))
 	sage.false_candle_set.connect(_set_false_candle.bind(sage))
 	sage.shape_taken.connect(_on_shape_taken.bind(sage))
+
+
+func _follow_king(king: CrownedKing) -> void:
+	king.left_open.connect(_session.open_boss)
+	king.terrace_struck.connect(_break_terrace)
+	king.light_pulled.connect(_on_light_pulled.bind(king))
+	king.light_flowed_back.connect(_on_light_flowed_back)
+
+
+## One strip after the other, and never two at once.
+func _break_terrace() -> void:
+	var ledges := _room.loose_ledges()
+	if ledges.is_empty() or _is_terrace_breaking:
+		return
+	_is_terrace_breaking = true
+	ledges[0].broke_away.connect(func() -> void: _is_terrace_breaking = false)
+	_sounds.ledge_loosened(ledges[0])
+	ledges[0].break_off()
+
+
+func _on_light_pulled(king: CrownedKing) -> void:
+	_explain("LIGHT_IS_PULLED")
+	var goal := king.global_position + Vector3.UP * BossFall.HEART_HEIGHT
+	var light := SoulLight.create(goal, func() -> void: pass)
+	light.position = _player.global_position + Vector3.UP * SHATTER_HEIGHT
+	_room.add_child(light)
+
+
+## The helmet cannot hold it any longer.
+func _on_light_flowed_back() -> void:
+	_session.light_flows_back()
+	_player.is_overflowing = true
+	_camera_shake.shake(FINISHER_SHAKE)
+	_add_effect(
+		BlastEffect.create(PULL_REACH, SpecialEffect.GOLD), _player.global_position + Vector3.UP * BEAM_HEIGHT)
+	_add_effect(LightFlood.create(_room.size), _player.global_position)
 
 
 func _on_light_drawn(sage: ShadowSage) -> void:
@@ -744,9 +792,9 @@ func _on_enemy_crashed(id: int) -> void:
 func _on_enemy_went_over(outward: Vector2, id: int) -> void:
 	if not _enemies.has(id):
 		return
-	var report := _session.fell(id)
+	var ram := _enemies[id] as RamBearer
+	var report := _session.ran_over(id) if ram and ram.has_run_over else _session.fell(id)
 	for clinging in report.clung:
-		_sounds.crashed()
 		_enemies[clinging].cling(outward, ArenaSession.CLINGING_SECONDS)
 	_show_hits(report, _session.fight.tier)
 
@@ -1008,6 +1056,14 @@ func _follow_boss(report: StrikeReport, tier: int) -> void:
 		_end_boss_fight(report, tier)
 	else:
 		_boss.enter_stage(_session.fight.boss.stages.current)
+		if _boss is CrownedKing:
+			_shield_king(_boss as CrownedKing)
+
+
+func _shield_king(king: CrownedKing) -> void:
+	king.light_shield = _session.fight.boss.light_shield
+	if king.light_shield:
+		_explain("GUARDS_BREAK_SHIELD")
 
 
 func _end_boss_fight(report: StrikeReport, tier: int) -> void:
@@ -1025,13 +1081,13 @@ func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 	for hit in report.hits:
 		if hit.enemy_id == _boss.get_instance_id():
 			_numbers.show_points(hit, _boss.global_position, _away_from_player(_boss), _is_critical(hit, report))
-	_boss_stage.fall(_boss)
+	_boss_stage.fall(_boss, _room.broken_edges.nearest_way_out(Ground.to_plane(_boss.global_position)))
 	_boss = null
 
 
 func _on_boss_gone(place: Vector3) -> void:
 	_hold_still()
-	_story.tell_ending(_session.chapter, place, func() -> void:
+	_story.tell_ending(_session.chapter, _room, place, func() -> void:
 		_go_on()
 		_show_result())
 
@@ -1090,6 +1146,8 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)
 	var way_over := enemy.edge if hit.fell else _way_over(hit, enemy, away, report)
+	if _boss and enemy != _boss and hit.source == StrikeReport.Source.BEAM:
+		_session.hurl_guard(Ground.to_plane(place), away, Ground.to_plane(_boss.global_position))
 	if hit.died and way_over != Vector2.ZERO and enemy != _boss:
 		var distance := _room.broken_edges.distance_from(Ground.to_plane(place), way_over)
 		_add_effect(FallEffect.create(enemy.give_up_body(), way_over, distance), place)

@@ -216,9 +216,11 @@ CHAPTER_FROZEN_RAMPARTS,Donmuş Surlar,The Frozen Ramparts
 CHAPTER_FROZEN_RAMPARTS_STORY,"Komutan'ı yen, güneşin ikinci parçasını al. Daha zor",Beat the Commander and take the second piece of the sun. Harder
 CHAPTER_SUNKEN_LIBRARY,Batık Kütüphane,The Sunken Library
 CANDLES_SHOW_IMAGES,Mumlara vur! Sahteler ışıkta belli olur.,Strike the candles! Their light reveals the fakes.
-CHAPTER_SUNKEN_LIBRARY_STORY,"Gölge Bilge'yi yen, güneşin üçüncü parçasını al. En zoru",Beat the Shadow Sage and take the third piece of the sun. The hardest
+CHAPTER_SUNKEN_LIBRARY_STORY,"Gölge Bilge'yi yen, güneşin üçüncü parçasını al. Daha da zor",Beat the Shadow Sage and take the third piece of the sun. Harder still
 ENEMY_SHADOW_SAGE,Gölge Bilge,The Shadow Sage
 EDGE_IS_BROKEN,"Düşmanları kırık kenara sıkıştır, vurunca aşağı düşerler!","Corner them at the broken edge. Your blows send them over!"
+GUARDS_BREAK_SHIELD,"Muhafızları Kral'ın üstüne savur, kalkanı kırılır!","Knock the guards into the King to break his shield!"
+LIGHT_IS_PULLED,"Işığını çekiyor, ondan uzaklaş!","He is pulling your light out. Get away from him!"
 SCRIBE_WRITES,Kâtip vuruşunu yazdı. Aynısıyla sana vuracak!,The Scribe wrote down your blow. It will strike you the same way!
 LIBRARIAN_HEARS,Seni duydu! Kör ama kulağı keskin. Sessiz ol.,It heard you! It is blind but has sharp ears. Stay quiet.
 LIGHT_SWALLOWED,Işıkları yutuyor! Mumlara vurup geri al.,He is swallowing the light! Strike the candles to take it back.
@@ -352,7 +354,7 @@ STORY_LIBRARY_1,Kralın büyüsünü bir bilge yazdı. Güneşin kırılacağın
 STORY_LIBRARY_2,O gece kütüphane sulara gömüldü. Bilge utancından karanlığa saklandı.,That night the library sank under water. The sage was ashamed and hid in the dark.
 STORY_LIBRARY_3,"Güneşin üçüncü parçası onda. Dikkat et, burada her gördüğüne inanma.",He has the third piece of the sun. Be careful: do not believe everything you see here.
 STORY_LIGHT_RETURNS_1,"Su çekildi, kütüphane yeniden aydınlandı. Artık üç parça sende.",The water is gone and the library is bright again. You have three pieces now.
-STORY_LIGHT_RETURNS_2,Kral tahtında seni bekliyor. Son parçanın yerini öğrenmek istiyor. Devamı yakında.,The king waits for you on his throne. He wants to know where the last piece is. To be continued.
+STORY_LIGHT_RETURNS_2,Kral tahtında seni bekliyor. Son parçanın yerini öğrenmek istiyor.,The king waits for you on his throne. He wants to know where the last piece is.
 TALK_LIBRARY_GREETING_1_1,Ayakların ıslandı mı?,Did you get your feet wet?
 TALK_LIBRARY_GREETING_1_2,Zırhımın içinde balık var.,There's a fish in my armour.
 TALK_LIBRARY_GREETING_1_3,Ona da mum satarım.,I'll sell it a candle too.
@@ -399,3 +401,75 @@ TALK_SHADOW_SAGE_FAREWELL_4,Şimdi bana söyle. Son parça nerede?,Then tell me 
 TALK_SHADOW_SAGE_FAREWELL_5,Kral onu yıllardır arıyor. Yanlış yerde arıyor.,The king has searched for years. In the wrong place.
 TALK_SHADOW_SAGE_FAREWELL_6,O gece ölen şövalyeye bak. Neden hep geri geliyor?,Look at the knight who died that night. Why does he keep coming back?
 SPEAKER_SHADOW_SAGE,Bilge,Sage
+CHAPTER_BROKEN_PALACE,Kopuk Saray,The Broken Palace
+CHAPTER_BROKEN_PALACE_STORY,"Taçlı Kral'ı yen, güneşi geri getir. Son bölüm",Beat the Crowned King and bring back the sun. The last chapter
+STORY_PALACE_1,"Kral ölmemek için güneşi çalmaya kalktı. Güneş dört parçaya ayrıldı, saray da göğe savruldu.","The king was afraid to die, so he tried to steal the sun. It broke into four, and his palace was thrown into the sky."
+STORY_PALACE_2,"Kral o günden beri tahtından hiç kalkmadı. Yanında kimse kalmadı, onu boş zırhlar koruyor.",The king has not left his throne since that day. Everyone is gone. Only empty armour guards him.
+STORY_PALACE_3,"Sen o gece ölen şövalyesin. Üç parçayı topladın, dördüncüyü kimse bulamadı. Şimdi sıra kralda.",You are the knight who died that night. You have three pieces. Nobody ever found the fourth. Now for the king.
+TALK_PALACE_GREETING_1_1,Sakın aşağı bakma.,Don't look down.
+TALK_PALACE_GREETING_1_2,Baktım. Zırhım korkudan takırdıyor.,I looked. My armour is rattling.
+TALK_PALACE_GREETING_1_3,O ses senden gelmiyor. Boş zırhlar geliyor.,That's not yours. That's the empty ones coming.
+TALK_PALACE_GREETING_2_1,Sen buraya nasıl çıktın?,How did you get up here?
+TALK_PALACE_GREETING_2_2,Merdivenle.,I took the stairs.
+TALK_PALACE_GREETING_2_3,Merdivenin yarısı yok.,Half the stairs are missing.
+TALK_PALACE_GREETING_3_1,Rüzgâr bir mumumu aşağı attı.,The wind blew one of my candles over the edge.
+TALK_PALACE_GREETING_3_2,Aşağıda birinin kafasına düşmüştür.,It must have hit someone on the head.
+TALK_PALACE_GREETING_3_3,"İyi. İlk mum bedava, ikincisini satarım.",Good. The first one's free. I'll sell him the second.
+TALK_PALACE_GREETING_4_1,Burada da hiç müşteri yok mu?,No customers here either?
+TALK_PALACE_GREETING_4_2,Vardı. Hepsini aşağı attın.,I had some. You threw them all off the edge.
+TALK_PALACE_GREETING_4_3,Pardon.,Sorry.
+TALK_PALACE_CHAT_1_1,Senin yüzünü hiç görmedim. Miğferini niye çıkarmıyorsun?,I've never seen your face. Why don't you take that helmet off?
+TALK_PALACE_CHAT_1_2,Çıkmıyor. O geceden beri sıkıştı.,It won't come off. It's been stuck since that night.
+TALK_PALACE_CHAT_1_3,Belki de içinde bir şey saklıyordur.,Maybe it's keeping something in.
+TALK_PALACE_CHAT_2_1,"Bilge bana ""Şövalye neden hep geri geliyor?"" diye sordu.","The sage asked me, ""Why does the knight keep coming back?"""
+TALK_PALACE_CHAT_2_2,Sen ne dedin?,What did you say?
+TALK_PALACE_CHAT_2_3,"Hiç. Yolu ezberledim, ondan geliyorum herhalde.",Nothing. I suppose it's because I know the way.
+TALK_PALACE_CHAT_2_4,Sen yine de bunu krala anlatma.,"All the same, don't tell the king."
+TALK_PALACE_CHAT_3_1,Kral tahtından niye hiç kalkmıyor?,Why does the king never get off his throne?
+TALK_PALACE_CHAT_3_2,Kalkarsa yerine başkası oturur diye korkuyor.,He's afraid someone else will sit in it.
+TALK_PALACE_CHAT_3_3,Ama burada başka kimse yok ki.,But there's nobody else here.
+TALK_PALACE_CHAT_3_4,Bunu ona kimse söyleyemedi.,Nobody dared to tell him.
+TALK_PALACE_CHAT_4_1,"Bu zırhların içi boş, biliyor musun?",You know there's nobody in that armour?
+TALK_PALACE_CHAT_4_2,Askerler nerede peki?,Then where are the soldiers?
+TALK_PALACE_CHAT_4_3,Çoktan kaçtılar. Zırhlar daha fark etmedi.,They ran off long ago. The armour hasn't noticed.
+TALK_PALACE_CHAT_5_1,Bilge beni bir kitaba yazmış. Kitabın sonunda ölüyormuşum.,The sage wrote me into a book. He says I die at the end.
+TALK_PALACE_CHAT_5_2,Sen bugüne kadar kaç kere öldün?,How many times have you died so far?
+TALK_PALACE_CHAT_5_3,Saymayı bıraktım.,I stopped counting.
+TALK_PALACE_CHAT_5_4,O zaman o kitap çoktan bitmiş.,Then that book ended long ago.
+TALK_CROWNED_KING_MEETING_1,Sonunda geldin. Üç parçayı da bana getirdin.,You came at last. And you brought me three pieces.
+TALK_CROWNED_KING_MEETING_2,Sana getirmedim. Güneşi geri almaya geldim.,They're not for you. I came to take the sun back.
+TALK_CROWNED_KING_MEETING_3,"O gece bana ""yapma"" diyen sendin.","You're the one who told me ""don't"" that night."
+TALK_CROWNED_KING_MEETING_4,Evet. Haklı çıktım ama hiç sevinemedim.,Yes. I was right. I didn't get to enjoy it.
+TALK_CROWNED_KING_MEETING_5,"Söyle, son parça nerede? Onu yıllardır arıyorum.","Tell me, where is the last piece? I've searched for years."
+TALK_CROWNED_KING_MEETING_6,Hiç kalkmadan mı aradın? Kalk da birlikte bakalım.,"Without getting up? Come on, let's look together."
+TALK_CROWNED_KING_AGAIN_1_1,Sen ölüyorsun ama geri geliyorsun. Bunu bana da öğret.,"You die, and you come back. Teach me how."
+TALK_CROWNED_KING_AGAIN_2_1,"Güneşin parçalarını bana ver, seni affedeyim.","Give me the pieces of the sun, and I'll forgive you."
+TALK_CROWNED_KING_AGAIN_3_1,Ben kralım. Kimse için ayağa kalkmam.,I am the king. I stand up for nobody.
+TALK_CROWNED_KING_STANDS_1,Tahtım! Beni kimse ayağa kaldıramazdı.,My throne! Nobody makes me stand.
+TALK_CROWNED_KING_STANDS_2,"Dikkat et, pelerinine basıyorsun.","Careful, you're standing on your cape."
+TALK_CROWNED_KING_SEES_1,İçindeki o ışık... Son parça senmişsin!,That light inside you... You are the last piece!
+TALK_CROWNED_KING_SEES_2,Ben mi? Ben de onu her yerde arıyordum.,Me? I've been looking for it everywhere.
+TALK_CROWNED_KING_FAREWELL_1,Ben yalnızca ölmekten korktum.,I was only afraid to die.
+TALK_CROWNED_KING_FAREWELL_2,Biliyorum. Ama senin yüzünden kimse sabahı göremedi.,"I know. But because of you, nobody saw the morning."
+TALK_CROWNED_KING_FAREWELL_3,Sen ölürken hiç korkmadın mı?,Weren't you ever afraid of dying?
+TALK_CROWNED_KING_FAREWELL_4,Her seferinde korktum. Ama yine geldim.,Every single time. I came back anyway.
+TALK_CROWNED_KING_FAREWELL_5,Işığını verirsen güneş doğar. Ama belki bir daha geri gelemezsin.,Give your light and the sun will rise. But you may not come back.
+TALK_CROWNED_KING_FAREWELL_6,"Olsun. Sabah olsun, bana yeter.",That's all right. Morning is enough for me.
+STORY_SUNRISE_1,"İçindeki ışığı verdin. Dört parça birleşti, güneş yeniden doğdu.","You gave the light inside you. The four pieces became one, and the sun rose again."
+STORY_SUNRISE_2,"Ama sen ölmedin, güneşin ışığı sana da yetti. Miğferini ilk kez çıkardın.",But you did not die. The sun had enough light for you too. You took off your helmet for the first time.
+TALK_SUNRISE_1,Demek yüzün buymuş.,So that's your face.
+TALK_SUNRISE_2,"Nasıl, kötü mü?",Is it that bad?
+TALK_SUNRISE_3,"Miğfer daha iyiydi. Güneş de çıktı, artık kim mum alır?",The helmet was better. And the sun's out. Who'll buy candles now?
+TALK_SUNRISE_4,Ben alırım. Akşam olunca lazım olur.,I will. I'll need one when it gets dark.
+TALK_SUNRISE_5,Sonunda bir müşterim oldu.,Finally. A customer.
+GAME_WON,Sabah oldu!,It's morning!
+GAME_WON_LINE,Oyunu bitirdin. Oynadığın için teşekkürler!,You finished the game. Thank you for playing!
+GAME_WON_AGAIN,Bir sabah daha senden. Mumcu şikâyetçi.,"Another morning, thanks to you. The candle maker is not happy."
+RUN_REACHED_CROWNED_KING,Taçlı Kral'a ulaştın,You reached the Crowned King
+RUN_SLAIN_CROWNED_KING,Taçlı Kral yenildi,The Crowned King has fallen
+ENEMY_CROWNED_KING,Taçlı Kral,The Crowned King
+SPEAKER_CROWNED_KING,Kral,King
+GOAL_KING_SLAIN,Taçlı Kral'ı yen,Defeat the Crowned King
+WIND_IS_COMING,Flamalar gerilince rüzgâr herkesi iter!,"When the banners pull tight, the wind pushes everyone!"
+RAM_CANNOT_STOP,"Koçbaşı duramaz. Kırık kenarda bekle, son anda kaç!","The Ram can't stop. Wait at a broken edge, then dodge!"
+BEAT_SHADOW_SAGE,Gölge Bilge'yi yen,Defeat the Shadow Sage

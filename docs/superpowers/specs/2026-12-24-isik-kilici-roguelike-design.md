@@ -233,12 +233,15 @@ kritiği %35 sınırına bağlı değildir.
 | Kâtip (Bölüm 3) | Son vuruşunun biçimiyle vurur, 0,95 sn uyarı | 40 | 120 | 4 | 4 |
 | Kör Kütüphaneci (Bölüm 3) | Atılma, üçüncü vuruş ve özel saldırıyı duyar; oraya 2 canlık vuruş, 0,9 sn uyarı | 70 | 180 | 6 | 6 |
 | Mimik (Bölüm 3) | Zor kapı odasında sandık gibi bekler, arada nefes alır | 60 | 300 | - | zor kapı |
-| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; 0,5 sn uyarı, savrulunca hemen düşer | 20 | 45 | 1,5 | 1 |
+| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; saniyede 4,8 m koşar, 0,38 sn uyarı, savrulunca hemen düşer | 20 | 45 | 1,5 | 1 |
+| Taş Yavru (Bölüm 4) | 3'lü gelir, 6 m yaklaşana, vurulana ya da en çok 5 sn geçene kadar heykel gibi durur; Kar Kurdu gibi sıçrar, kaçırırsa 1,6 sn başı yerde saplı kalır | 10 | 25 | 1 | 1 |
+| Koçbaşı (Bölüm 4) | 0,8 sn yeri eşeler, 14 m dümdüz koşar; duvarda 1,6 sn sersemler, kırık kenarda 0,55 sn sallanıp düşer ve tutunamaz | 60 | 150 | 5 | 3 |
+| Çapacı (Bölüm 4) | 0,9 sn çapa çevirir, 9 m atar; yakaladığını çeker (can almaz), sonra 0,6 sn uyarıyla vurur. Sütun keser, atılma kurtarır; çapası elindeyken savrulmaz | 60 | 140 | 4,5 | 5 |
 
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
 
-Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Bölüm 2: 40, 46, 60, 68, 80, 91, 99, 110; eşya fiyatları 1,5 kat. Bölüm 3: 54, 62, 80, 92, 108, 122, 134, 148; 2 kat. Ekranda aynı anda en fazla 40 düşman bulunur;
+Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Bölüm 2: 40, 46, 60, 68, 80, 91, 99, 110; eşya fiyatları 1,5 kat. Bölüm 3: 54, 62, 80, 92, 108, 122, 134, 148; 2 kat. Bölüm 4: 68, 78, 100, 116, 134, 152, 168, 184; 2,3 kat. Ekranda aynı anda en fazla 40 düşman bulunur;
 fazlası yer açıldıkça gelir.
 
 | Engel | Davranış | İlk oda |
@@ -250,6 +253,8 @@ fazlası yer açıldıkça gelir.
 | Düşen buz (Bölüm 2) | 1 sn uyarı, 1,3 m yarıçapa düşer, 2,2 sn ara | 5 |
 | Devrilen raf (Bölüm 3) | 1 sn uyarı, 1,6 × 5 m şeride düşer, 3,4 sn ara | 5 |
 | Kırık kenar (Bölüm 4) | Oyuncuyu düşürmez; kenara 1,5 m yakın düşmanı her vuruş, 2,8 m yakını savuran vuruş düşürür; düşen ölmüş sayılır. Kalkanlı ve seçkinler bir kez 1,5 sn tutunur, savunmasız kalır, ikincide düşer | 1 |
+| Rüzgâr (Bölüm 4) | Flamalar 1 sn gerilir, 1,6 sn saniyede 2,6 m iter; can almaz, düşmanı kırık kenardan düşürür, oyuncuyu düşürmez | 3 |
+| Sallanan gülle (Bölüm 4) | 3,4 saniyede bir gidip gelir, çarptığını savurur | 5 |
 
 Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyordu); böylece oyuncu onları silah gibi kullanabilir.
 İlk odadan sonra her oda bir ya da iki yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,
@@ -270,6 +275,12 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 **Bölüm 3'ün boss'u: Gölge Bilge, 2.000 can, 10.000 puan.** %65'e kadar üçe bölünür. %65-30 arasında altı mumun ışığını
 yutar ve hasar almaz; mumlar yakılınca 5 saniye açık kalır, 20 saniyede yakılmazsa fırsat kaçar. Sonra şövalyenin gölgesi
 olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-6a-bolum-3.md`.
+
+**Bölüm 4'ün boss'u: Taçlı Kral, 2.500 can, 15.000 puan.**
+1. %100-65: Yürüyen Taht'ın üstündedir. Pençe atar ve dümdüz koşar; kırık kenara koşarsa taht 3,5 sn boşluğa sarkar, Kral iki kat hasar alır.
+2. %65-30: Yayadır, ışıktan kalkanı 12 vuruş dayanır. Ona doğru (4,5 m içinden) vurulan muhafız kalkanı hemen kırar; kalkan 9 sn sonra
+   döner. Kılıcını yere indirince terasın gevşek bir parçası 1,5 sn uyarıyla kopar.
+3. %30-0: Şövalyenin ışığını 2,6 sn çeker. Uzak durulursa ışık geri döner: ulti dolar, Kral 3 sn açık kalır. Son vuruş onu aşağı uçurur.
 
 ## 8. Görsel şölen ve okunabilirlik
 

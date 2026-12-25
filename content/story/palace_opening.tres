@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="StoryReel" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/story_reel.gd" id="reel"]
+[ext_resource type="Script" path="res://game/cinematics/story_shot.gd" id="shot"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_palace_opening_01.ogg" id="music"]
+[ext_resource type="Texture2D" path="res://content/story/palace_torn.jpg" id="palace_torn"]
+[ext_resource type="Texture2D" path="res://content/story/empty_guards.jpg" id="empty_guards"]
+[ext_resource type="Texture2D" path="res://content/story/last_stairs.jpg" id="last_stairs"]
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("shot")
+picture = ExtResource("palace_torn")
+text = "STORY_PALACE_1"
+line_delay = 0.35
+seconds = 6.95
+zoom_from = 1.08
+zoom_to = 1.0
+focus = Vector2(0.55, 0.35)
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("shot")
+picture = ExtResource("empty_guards")
+text = "STORY_PALACE_2"
+line_delay = 0.6
+seconds = 6.0
+zoom_from = 1.0
+zoom_to = 1.14
+focus = Vector2(0.49, 0.4)
+
+[sub_resource type="Resource" id="shot_3"]
+script = ExtResource("shot")
+picture = ExtResource("last_stairs")
+text = "STORY_PALACE_3"
+line_delay = 0.8
+seconds = 7.0
+zoom_from = 1.0
+zoom_to = 1.06
+focus = Vector2(0.5, 0.45)
+
+[resource]
+script = ExtResource("reel")
+shots = Array[ExtResource("shot")]([SubResource("shot_1"), SubResource("shot_2"), SubResource("shot_3")])
+music = ExtResource("music")

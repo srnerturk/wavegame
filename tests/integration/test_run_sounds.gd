@@ -491,7 +491,7 @@ func test_the_music_of_the_ramparts_follows_a_run_there() -> void:
 
 func test_a_boss_has_music_of_its_own_until_it_is_over(params: Array = use_parameters([
 	[ChapterCatalog.FADING_CATHEDRAL, "Golem"], [ChapterCatalog.FROZEN_RAMPARTS, "Commander"],
-	[ChapterCatalog.SUNKEN_LIBRARY, "Sage"],
+	[ChapterCatalog.SUNKEN_LIBRARY, "Sage"], [ChapterCatalog.BROKEN_PALACE, "King"],
 ])) -> void:
 	var session := RunSession.new(
 		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), [], ChapterCatalog.find(params[0]))
@@ -566,6 +566,132 @@ func test_the_sage_is_heard_drinking_the_light_and_losing_it() -> void:
 	assert_has(_played(), &"light_bursts")
 	(run.get_node("BossStage") as BossStage).burst.emit(EnemyCatalog.SHADOW_SAGE)
 	assert_has(_played(), &"sage_fall")
+
+
+func test_the_king_is_heard_from_his_throne_to_his_fall() -> void:
+	var king: CrownedKing = _enter_kind(EnemyCatalog.CROWNED_KING)
+	assert_has(_played(), &"king_roar")
+	king.throne_fell.emit()
+	assert_has(_played(), &"throne_falls")
+	king.shield_broken.emit()
+	assert_has(_played(), &"light_bursts")
+	var stage: BossStage = run.get_node("BossStage")
+	stage.burst.emit(EnemyCatalog.CROWNED_KING)
+	assert_has(_played(), &"king_fall")
+	assert_does_not_have(_played(), &"crown_rolls")
+	stage.crown_fell.emit()
+	assert_has(_played(), &"crown_rolls")
+
+
+func test_the_king_is_heard_before_and_when_he_strikes(params: Array = use_parameters([
+	[ThroneCharge.BLOW, &"throne_windup", &"golem_run"], [&"throne_claw", &"throne_windup", &"golem_fist"],
+	[&"king_cut", &"king_windup", &"king_cut"], [SlamAttack.BLOW, &"king_windup", &"golem_fist"],
+])) -> void:
+	var king: CrownedKing = _enter_kind(EnemyCatalog.CROWNED_KING)
+	king.blow_prepared.emit(params[0])
+	assert_eq(_played().back(), params[1])
+	king.blow_fell.emit(params[0])
+	assert_eq(_played().back(), params[2])
+
+
+func test_only_the_throne_creaks_when_the_king_is_open() -> void:
+	var king: CrownedKing = _enter_kind(EnemyCatalog.CROWNED_KING)
+	king.left_open.emit(1.0)
+	assert_has(_played(), &"throne_teeter")
+	var creaks := _played().count(&"throne_teeter")
+	king.enter_stage(2)
+	await wait_seconds(0.15)
+	king.left_open.emit(1.0)
+	assert_eq(_played().count(&"throne_teeter"), creaks)
+
+
+## His attack breaks off at that moment, and with it everything one hears from him.
+func test_the_light_that_comes_home_outlasts_the_kings_attack() -> void:
+	var king: CrownedKing = _enter_kind(EnemyCatalog.CROWNED_KING)
+	king.blow_prepared.emit(DrainAttack.DRAIN)
+	assert_eq(_played().back(), &"light_swallowed")
+	king.light_flowed_back.emit()
+	assert_eq(_played().back(), &"sun_returns")
+	king.attack_broken_off.emit()
+	await _assert_soon(_voices_of.bind(king), 0)
+	assert_true(board.get_children().any(func(voice: Node) -> bool:
+		return voice.stream.resource_path.get_file().begins_with("sun_returns")))
+
+
+func test_a_piece_of_the_terrace_cracks_before_it_breaks_off() -> void:
+	var ledge := LooseLedge.new()
+	run.add_child(ledge)
+	sounds.ledge_loosened(ledge)
+	assert_eq(_played(), [&"terrace_cracks"])
+	ledge.broke_away.emit()
+	assert_eq(_played(), [&"terrace_cracks", &"golem_crash"])
+
+
+func test_the_enemies_of_the_palace_warn_in_voices_of_their_own(params: Array = use_parameters([
+	[EnemyCatalog.HOLLOW_ARMOUR, &"hollow_windup"], [EnemyCatalog.STONE_WHELP, &"whelp_windup"],
+	[EnemyCatalog.RAM_BEARER, &"golem_charge"], [EnemyCatalog.CHAIN_WARDEN, &"anchor_swing"],
+])) -> void:
+	_enter_kind(params[0]).attack_started.emit()
+	assert_has(_played(), params[1])
+
+
+func test_a_whelp_is_heard_leaping_and_getting_stuck() -> void:
+	var whelp: StoneWhelp = _enter_kind(EnemyCatalog.STONE_WHELP)
+	whelp.leapt.emit()
+	assert_has(_played(), &"wolf_leap")
+	whelp.head_stuck.emit()
+	assert_has(_played(), &"whelp_stuck")
+
+
+func test_the_anchor_is_heard_all_the_way() -> void:
+	var warden: ChainWarden = _enter_kind(EnemyCatalog.CHAIN_WARDEN)
+	warden.anchor_thrown.emit()
+	assert_eq(_played().back(), &"anchor_chain")
+	warden.anchor_stuck.emit()
+	assert_eq(_played().back(), &"anchor_hit")
+	# The frame that loads the scene is long enough to swallow the pause.
+	await wait_process_frames(3)
+	await wait_seconds(0.1)
+	warden.prey_caught.emit()
+	assert_eq(_played().back(), &"anchor_chain")
+	warden.fists_raised.emit()
+	assert_eq(_played().back(), &"shieldbearer_windup")
+
+
+func test_the_ram_is_heard_for_as_long_as_it_runs() -> void:
+	var ram: RamBearer = _enter_kind(EnemyCatalog.RAM_BEARER)
+	ram.run_started.emit()
+	assert_eq(_played().back(), &"golem_run")
+	ram.run_ended.emit()
+	await _assert_soon(_voices_of.bind(ram), 0)
+
+
+func test_the_banners_tighten_before_the_wind_howls() -> void:
+	var wind: Wind = load("res://game/hazards/wind.tscn").instantiate()
+	run.add_child(wind)
+	sounds.follow_hazards([wind])
+	wind.phase_changed.emit(HazardCycle.Phase.WARNING)
+	assert_eq(_played(), [&"banners_tighten"])
+	wind.phase_changed.emit(HazardCycle.Phase.OPEN)
+	assert_eq(_played(), [&"banners_tighten", RunSounds.STORM])
+
+
+func test_the_ball_is_heard_until_the_room_is_won() -> void:
+	var ball: SwingingBall = _enter_trap("res://game/hazards/swinging_ball.tscn")
+	sounds.follow_hazards([ball])
+	ball.swooped.emit()
+	assert_eq(_played(), [&"iron_ball_swing"])
+	ball.enemies_struck.emit([1] as Array[int])
+	assert_eq(_played(), [&"iron_ball_swing", &"shield_block"])
+	ball.shut_down()
+	await _assert_soon(_voices_of.bind(ball), 0)
+
+
+func test_nobody_falls_or_clings_in_silence() -> void:
+	var report := StrikeReport.new()
+	report.clung = [7]
+	sounds.strike_spread(report)
+	assert_eq(_played(), [&"edge_cling"])
 
 
 func test_ink_does_not_sound_like_fire() -> void:

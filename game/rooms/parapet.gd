@@ -5,6 +5,7 @@ extends Node3D
 
 const PIECE := 2.0
 const WHOLE := "="
+const GAP := "~"
 const HEIGHT := 1.0
 const THICKNESS := 0.5
 const RAIL := preload("res://content/models/dungeon/palace_rail.glb")
@@ -21,6 +22,8 @@ const DUST_COLOR := Color(0.78, 0.74, 0.9, 0.55)
 
 ## One sign for each piece along its X: "=" is whole and "~" is broken.
 @export var pieces := "===="
+
+var _has_let_go := false
 
 
 func _ready() -> void:
@@ -41,12 +44,21 @@ func _ready() -> void:
 
 func gaps() -> Array[BrokenEdges.Gap]:
 	var found: Array[BrokenEdges.Gap] = []
+	if _has_let_go:
+		return found
 	var outward := Ground.to_plane(-global_basis.z).normalized()
 	for i in pieces.length():
 		if not _is_whole(i):
 			found.append(BrokenEdges.Gap.new(
 				Ground.to_plane(to_global(Vector3.RIGHT * _middle_of(i, 1))), outward, PIECE))
 	return found
+
+
+## It falls with the floor it stood on. From now on it is only seen.
+func let_go() -> void:
+	_has_let_go = true
+	for body in find_children("*", "StaticBody3D", false, false):
+		body.free()
 
 
 ## Beyond both ends another wall goes on.
@@ -102,28 +114,29 @@ func _show_break(begin: int, count: int) -> void:
 	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rim.position = Vector3(x, RIM_HEIGHT, RIM_WIDTH / 2.0)
 	add_child(rim)
-	add_child(_dust(x, count))
+	var dust := create_dust(count * PIECE, DUST_COLOR)
+	dust.amount = DUST_PER_PIECE * count
+	dust.position = Vector3(x, -0.1, -THICKNESS / 2.0)
+	add_child(dust)
 
 
 ## Grains that keep trickling down from the torn stone.
-func _dust(x: float, count: int) -> CPUParticles3D:
+static func create_dust(length: float, color: Color) -> CPUParticles3D:
 	var grain := StandardMaterial3D.new()
 	grain.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	grain.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	grain.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	grain.albedo_color = DUST_COLOR
+	grain.albedo_color = color
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * 0.06
 	quad.material = grain
 	var dust := CPUParticles3D.new()
 	dust.mesh = quad
 	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	dust.amount = DUST_PER_PIECE * count
 	dust.lifetime = DUST_SECONDS
 	dust.preprocess = DUST_SECONDS
-	dust.position = Vector3(x, -0.1, -THICKNESS / 2.0)
 	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	dust.emission_box_extents = Vector3(count * PIECE / 2.0, 0.05, THICKNESS / 2.0)
+	dust.emission_box_extents = Vector3(length / 2.0, 0.05, THICKNESS / 2.0)
 	dust.direction = Vector3.DOWN
 	dust.spread = 12.0
 	dust.gravity = Vector3.DOWN * 2.2

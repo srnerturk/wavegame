@@ -11,7 +11,10 @@ const RAMPARTS := preload("res://content/story/ramparts_opening.tres")
 const AWAKENING := preload("res://content/story/awakening.tres")
 const LIBRARY := preload("res://content/story/library_opening.tres")
 const LIGHT_RETURNS := preload("res://content/story/light_returns.tres")
-const REELS: Array[StoryReel] = [OPENING, FIRST_LIGHT, RAMPARTS, AWAKENING, LIBRARY, LIGHT_RETURNS]
+const PALACE := preload("res://content/story/palace_opening.tres")
+const SUNRISE := preload("res://content/story/sunrise.tres")
+const REELS: Array[StoryReel] = [
+	OPENING, FIRST_LIGHT, RAMPARTS, AWAKENING, LIBRARY, LIGHT_RETURNS, PALACE, SUNRISE]
 
 var scene: PictureScene
 
@@ -142,14 +145,52 @@ func test_the_second_picture_comes_with_the_music() -> void:
 	assert_almost_eq(LIGHT_RETURNS.shots[0].seconds, 7.75, 0.01)
 
 
+func test_the_opening_of_the_palace_is_as_long_as_its_music() -> void:
+	var seconds := 0.0
+	for shot in PALACE.shots:
+		seconds += shot.seconds
+	assert_almost_eq(seconds, PALACE.music.get_length(), 0.1)
+
+
 func test_every_part_of_the_story_has_pictures_and_music_of_its_own() -> void:
 	var seen: Array[Resource] = []
 	for reel: StoryReel in REELS:
-		assert_does_not_have(seen, reel.music)
-		seen.append(reel.music)
+		# The music of the last scene goes on under the pictures of the sunrise.
+		assert_eq(reel.music == null, reel == SUNRISE)
+		if reel.music:
+			assert_does_not_have(seen, reel.music)
+			seen.append(reel.music)
 		for shot in reel.shots:
 			assert_does_not_have(seen, shot.picture, shot.text)
 			seen.append(shot.picture)
+
+
+## A mouth or a sun at the edge would be cut off when the camera comes closer. Measured in shares of the picture.
+func test_the_camera_never_cuts_off_what_matters() -> void:
+	var all_that_matters: Array = [
+		[PALACE.shots[0], Rect2(0.54, 0.04, 0.13, 0.22)],
+		[PALACE.shots[1], Rect2(0.41, 0.15, 0.17, 0.62)],
+		[PALACE.shots[2], Rect2(0.41, 0.03, 0.15, 0.9)],
+		[SUNRISE.shots[0], Rect2(0.52, 0.05, 0.14, 0.27)],
+		[SUNRISE.shots[0], Rect2(0.18, 0.74, 0.08, 0.1)],
+		[SUNRISE.shots[1], Rect2(0.39, 0.1, 0.1, 0.22)],
+		[SUNRISE.shots[1], Rect2(0.63, 0.35, 0.16, 0.3)],
+	]
+	for one: Array in all_that_matters:
+		var shot: StoryShot = one[0]
+		for zoom: float in [shot.zoom_from, shot.zoom_to]:
+			var from := shot.focus + ((one[1] as Rect2).position - shot.focus) * zoom
+			assert_true(Rect2(0, 0, 1, 1).encloses(Rect2(from, (one[1] as Rect2).size * zoom)), shot.text)
+
+
+func test_the_words_make_way_when_the_last_picture_is_over() -> void:
+	_tell(_reel(1))
+	await wait_process_frames(2)
+	scene.advance()
+	assert_signal_emit_count(scene, "over", 1)
+	await wait_seconds(StorySubtitle.FADE_SECONDS + 0.1)
+	assert_eq((scene.get_node("%Subtitle") as Control).modulate.a, 0.0)
+	assert_true((scene.get_node("%Pictures").get_child(-1) as Control).is_visible_in_tree(), "but it stays")
 
 
 func test_there_is_time_to_read_every_picture() -> void:

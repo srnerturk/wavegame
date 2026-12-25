@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/palace_bridge_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/parapet.gd" id="parapet"]
+[ext_resource type="PackedScene" path="res://game/rooms/fallen_column.tscn" id="fallen"]
+[ext_resource type="PackedScene" path="res://game/rooms/broken_column.tscn" id="stump"]
+
+[node name="BrokenBridge" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(28, 18)
+path_clearance = 0.75
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="South" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 9)
+script = ExtResource("parapet")
+pieces = "=============="
+
+[node name="East" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14, 0, 0)
+script = ExtResource("parapet")
+pieces = "========="
+
+[node name="WestPitNorth" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, -3)
+script = ExtResource("parapet")
+pieces = "===="
+
+[node name="WestPitSouth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 3)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="WestPitWest" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0.01, 0)
+script = ExtResource("parapet")
+pieces = "==="
+
+[node name="WestPitEast" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0.01, 0)
+script = ExtResource("parapet")
+pieces = "~~~"
+
+[node name="EastPitNorth" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -3)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="EastPitSouth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 3)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="EastPitWest" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0.01, 0)
+script = ExtResource("parapet")
+pieces = "~~~"
+
+[node name="EastPitEast" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0.01, 0)
+script = ExtResource("parapet")
+pieces = "==="
+
+[node name="FallenColumn" parent="." instance=ExtResource("fallen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -6)
+
+[node name="BrokenColumn" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 6.1)

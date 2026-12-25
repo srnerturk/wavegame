@@ -21,6 +21,9 @@ func _start() -> void:
 	Run._chapter = ChapterCatalog.BROKEN_PALACE
 	run = load("res://game/run/run.tscn").instantiate()
 	add_child_autofree(run)
+	# The first room may be another one.
+	run._session._room.layout = &"marble_court"
+	run._enter_room()
 	run._player.set_active(false)
 	await wait_physics_frames(2)
 
@@ -44,10 +47,10 @@ func _falling() -> Array[Node]:
 	return run.find_children("*", "FallEffect", true, false)
 
 
-func test_the_trial_is_played_in_the_court_and_not_in_the_menu() -> void:
+func test_the_court_belongs_to_the_last_chapter() -> void:
 	await _start()
-	assert_eq(run._session.layout, &"marble_court")
-	assert_false(ChapterCatalog.all().has(run._session.chapter))
+	assert_has(run._session.chapter.layouts, &"marble_court")
+	assert_true(ChapterCatalog.is_last(run._session.chapter))
 	assert_eq(run._session.chapter.crowd, EnemyCatalog.HOLLOW_ARMOUR)
 
 
@@ -162,3 +165,11 @@ func test_the_first_enemies_bring_the_hint_with_them() -> void:
 	await _start()
 	_enemy_at(BEFORE_RAIL)
 	assert_true(run._explained.has("EDGE_IS_BROKEN"))
+
+
+func test_a_ram_that_runs_over_the_edge_by_itself_holds_on_to_nothing() -> void:
+	await _start()
+	var ram: RamBearer = _enemy_at(BEFORE_GAP, EnemyCatalog.RAM_BEARER)
+	ram.facing = SOUTH
+	ram._enter(RamBearer.State.RUNNING)
+	assert_true(await wait_until(func() -> bool: return not _falling().is_empty(), 2.5))

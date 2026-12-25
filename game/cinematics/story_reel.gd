@@ -3,6 +3,7 @@ extends Resource
 ## Pictures that tell a part of the story, one after another.
 
 @export var shots: Array[StoryShot] = []
+## Empty while the music of the scene before goes on.
 @export var music: AudioStream
 
 

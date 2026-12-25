@@ -18,9 +18,9 @@ collision_mask = 53
 motion_mode = 1
 script = ExtResource("1")
 body_radius = 0.4
-speed = 3.8
+speed = 4.8
 attack_range = 1.4
-windup_seconds = 0.5
+windup_seconds = 0.38
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)

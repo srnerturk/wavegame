@@ -46,6 +46,8 @@ var lurks := false
 var is_boss := false
 ## Only for a boss: the shares of its health at which its next stages begin.
 var stage_thresholds: Array[float] = []
+## Only for a boss: the stage in which light shields it. None by default.
+var shielded_stage := 0
 var is_elite := false
 
 
@@ -73,6 +75,11 @@ func as_special(p_cost: float, p_max_alive: int) -> EnemyKind:
 func as_boss(thresholds: Array[float] = BossStages.THRESHOLDS) -> EnemyKind:
 	is_boss = true
 	stage_thresholds = thresholds
+	return self
+
+
+func shielded_in(stage: int) -> EnemyKind:
+	shielded_stage = stage
 	return self
 
 

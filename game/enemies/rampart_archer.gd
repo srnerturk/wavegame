@@ -15,7 +15,7 @@ func _take_position(delta: float) -> bool:
 		_walk(away)
 		if get_real_velocity().length() >= speed * BLOCKED_SPEED_SHARE:
 			return false
-	return _sees_prey()
+	return _is_way_clear()
 
 
 func _stays_up(heading: Vector2) -> bool:

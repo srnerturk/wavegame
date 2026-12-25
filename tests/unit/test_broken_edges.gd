@@ -33,3 +33,22 @@ func test_beside_the_gap_the_railing_holds() -> void:
 func test_a_floor_with_railings_all_around_has_none() -> void:
 	assert_true(BrokenEdges.new([] as Array[BrokenEdges.Gap]).is_empty())
 	assert_false(edges.is_empty())
+
+
+## An open pit has gaps on every side, and people walk behind each of them.
+func _pit() -> BrokenEdges:
+	return BrokenEdges.new([
+		BrokenEdges.Gap.new(Vector2(12, 0), Vector2.RIGHT, 6.0),
+		BrokenEdges.Gap.new(Vector2(-3, 0), Vector2.RIGHT, 6.0),
+		BrokenEdges.Gap.new(Vector2(3, 0), Vector2.LEFT, 6.0),
+	] as Array[BrokenEdges.Gap])
+
+
+func test_a_gap_is_no_way_out_for_whoever_stands_beyond_it() -> void:
+	assert_eq(_pit().way_over(Vector2(4, 0), Vector2.RIGHT, true), Vector2.ZERO)
+	assert_eq(_pit().way_over(Vector2(4, 0), Vector2.LEFT, true), Vector2.LEFT)
+
+
+func test_whoever_falls_falls_over_the_nearest_gap_ahead() -> void:
+	assert_almost_eq(_pit().distance_from(Vector2(-4, 0), Vector2.RIGHT), 1.0, 0.001)
+	assert_almost_eq(_pit().distance_from(Vector2(4, 0), Vector2.RIGHT), 8.0, 0.001)

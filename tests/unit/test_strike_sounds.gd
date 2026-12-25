@@ -40,6 +40,19 @@ func test_many_deaths_become_one_great_shatter() -> void:
 	assert_eq(StrikeSounds.deaths(_report(12)), [&"enemy_death_crowd"])
 
 
+func test_whoever_falls_over_the_edge_cries_instead_of_breaking() -> void:
+	var report := _report(2)
+	report.hits[0].fell = true
+	assert_eq(StrikeSounds.deaths(report), [&"edge_fall", &"enemy_death"])
+
+
+func test_whoever_holds_on_to_the_edge_is_heard() -> void:
+	var report := StrikeReport.new()
+	assert_does_not_have(StrikeSounds.aftermath(report), StrikeSounds.CLING)
+	report.clung = [7]
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.CLING)
+
+
 func test_a_bigger_crowd_is_louder_up_to_a_limit() -> void:
 	assert_eq(StrikeSounds.crowd_boost_db(4), 0.0)
 	assert_between(StrikeSounds.crowd_boost_db(8), 0.5, 3.5)

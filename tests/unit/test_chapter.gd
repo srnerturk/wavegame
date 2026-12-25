@@ -153,10 +153,18 @@ func test_a_mimic_waits_behind_the_hard_door_of_the_library() -> void:
 
 func test_the_library_is_part_of_the_game() -> void:
 	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
-	assert_eq(ChapterCatalog.all().back(), library)
+	assert_has(ChapterCatalog.all(), library)
 	assert_eq(library.opened_by, GoalCatalog.COMMANDER_SLAIN)
 	assert_eq(library.boss, EnemyCatalog.SHADOW_SAGE)
 	assert_gte(library.elites.size(), 3)
+
+
+func test_the_story_ends_in_the_palace() -> void:
+	var palace := ChapterCatalog.find(ChapterCatalog.BROKEN_PALACE)
+	assert_eq(ChapterCatalog.all().size(), Story.SUN_PIECES)
+	assert_eq(palace.boss, EnemyCatalog.CROWNED_KING)
+	for chapter in ChapterCatalog.all():
+		assert_eq(ChapterCatalog.is_last(chapter), chapter == palace, chapter.id)
 
 
 func test_the_dim_rooms_of_the_library_come_last() -> void:
