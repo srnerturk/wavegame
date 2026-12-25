@@ -40,6 +40,7 @@ func test_a_line_tells_all_of_the_run() -> void:
 	var line: Dictionary = JSON.parse_string(_lines()[0])
 	assert_eq(line["chapter"], "frozen_ramparts")
 	assert_eq(int(line["criticals"]), 7)
+	assert_eq(line["game"], ProjectSettings.get_setting("application/config/version"))
 	assert_eq(line["outcome"], "died")
 	assert_eq(line["slain_by"], "snow_wolf")
 	assert_eq(line["items"], ["echo"])

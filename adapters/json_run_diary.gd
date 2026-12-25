@@ -24,6 +24,7 @@ func write(record: RunRecord) -> void:
 func _describe(record: RunRecord) -> Dictionary:
 	return {
 		"version": VERSION, "date": Time.get_datetime_string_from_system(),
+		"game": ProjectSettings.get_setting("application/config/version"),
 		"chapter": record.chapter, "level": record.level, "sword": record.sword,
 		"outcome": (RunRecord.Outcome.find_key(record.outcome) as String).to_lower(),
 		"slain_by": record.slain_by, "score": record.score, "criticals": record.criticals, "items": record.items,

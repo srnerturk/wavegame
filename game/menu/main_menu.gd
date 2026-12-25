@@ -22,6 +22,7 @@ func _ready() -> void:
 		progress_store = JsonProgressStore.new(Run.SAVE_PATH)
 	elif progress_store == null:
 		progress_store = MemoryProgressStore.new()
+	(%Version as Label).text = "v" + str(ProjectSettings.get_setting("application/config/version"))
 	Music.play(MusicPlayer.Mood.CALM)
 	_start.pressed.connect(_choose_chapter)
 	_chapter_screen.chosen.connect(_begin)

@@ -5,7 +5,7 @@
 #   tools/test.sh all            everything, for the end of a task
 #   tools/test.sh import         after adding a class_name, scene, text or picture
 source "$(dirname "$0")/env.sh"
-AT_ONCE=8
+AT_ONCE="${AT_ONCE:-8}"
 
 import() {
 	timeout 120 "$GODOT" --headless --path . --log-file "$LOGS/import.log" --import 2>&1 |
