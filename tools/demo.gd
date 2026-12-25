@@ -4,6 +4,7 @@ extends Node
 ## and nothing that happens here is written into the player's progress or diary.
 ##   1, 2  chapter      3  the library
 ##      B  straight to the boss and back      L  next level
+## A chapter begins with its opening and the choice of a sword, and every key tells the story anew.
 
 const CHAPTERS: Dictionary[Key, StringName] = {
 	KEY_1: ChapterCatalog.FADING_CATHEDRAL,
@@ -13,7 +14,7 @@ const CHAPTERS: Dictionary[Key, StringName] = {
 
 ## Survives the reload that starts another run.
 static var goes_to_boss := false
-## Everything is open and the story is new. It goes on from run to run until the window closes.
+## Everything is open. The story goes on from run to run until a key is pressed.
 static var store: MemoryProgressStore
 
 var run: Run
@@ -31,9 +32,16 @@ func _ready() -> void:
 	if not goes_to_boss:
 		return
 	if Run._sword:
-		BossTrial.begin(run)
+		_go_to_boss()
 	else:
-		run._sword_screen.chosen.connect(func(_sword: SwordResource) -> void: BossTrial.begin(run))
+		run._sword_screen.chosen.connect(_go_to_boss.unbind(1))
+
+
+## The first run prepares its effects in the dark, and nobody would see the boss come.
+func _go_to_boss() -> void:
+	for rehearsal: Rehearsal in run.find_children("*", "Rehearsal", false, false):
+		await rehearsal.over
+	BossTrial.begin(run)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -52,6 +60,10 @@ static func choose(key: Key) -> bool:
 		Run._level = Run._level % Difficulty.HIGHEST + 1
 	else:
 		return false
-	if Run._sword == null:
+	if key in CHAPTERS and not goes_to_boss:
+		Run._sword = null
+	elif Run._sword == null:
 		Run._sword = Run.SWORDS[0]
+	if store:
+		store.load_progress().seen_scenes.clear()
 	return true
