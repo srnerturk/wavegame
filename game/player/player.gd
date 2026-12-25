@@ -23,11 +23,17 @@ const CHARGED_ENERGY := 4.0
 const KNIGHT_LAYER := 2
 const BODY_RADIUS := 0.4
 const UPRIGHT_SECONDS := 0.2
+## Who points at an enemy points at its body and not at the floor under it.
+const CHEST_HEIGHT := 0.7
+## After a blow it looks there this long before it turns back to where it runs.
+const TURNED_SECONDS := 0.4
 
 var aim := Vector2.RIGHT:
 	set(value):
 		aim = value
 		_aim_arc.point(value)
+## Where the body turns to.
+var look := Vector2.RIGHT
 ## True while a special attack plays out.
 var is_protected := false
 ## The ground it walks on.
@@ -63,6 +69,7 @@ var _drift := Vector2.ZERO
 var _dash_direction := Vector2.ZERO
 var _invulnerable_seconds := 0.0
 var _slash_buffer_seconds := 0.0
+var _turned_seconds := 0.0
 var _aims_with_mouse := true
 var _sword: SwordResource
 ## Only the whip has one.
@@ -103,9 +110,10 @@ func _physics_process(delta: float) -> void:
 	_invulnerable_seconds = maxf(0.0, _invulnerable_seconds - delta)
 	var movement := _read_movement()
 	_update_aim(movement)
+	_look(movement, delta)
 	_update_dash(movement)
 	_move(movement, delta)
-	_sway.tick(delta, Ground.to_plane(velocity), aim.angle())
+	_sway.tick(delta, Ground.to_plane(velocity), look.angle())
 	_update_slash(delta)
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
@@ -168,19 +176,25 @@ func try_hurt() -> bool:
 	return true
 
 
+## Where a blow goes when enemies stand there, as seen from the knight.
+func aim_blow(enemies: Array[Vector2]) -> Vector2:
+	return AimAssist.bend(aim, enemies, _sword.reach)
+
+
 ## Every weapon has its own series of blows. Step 0 is the first of them.
 ## Returns the sweep's sign so the beam can follow the blade: positive goes to the right.
-func play_swing(step: int, reach: float) -> float:
+func play_swing(step: int, reach: float, direction: Vector2) -> float:
+	_turn_to(direction)
 	var sweep_sign := 1.0 if step == BACKHAND_STEP else -1.0
 	_body.play(swing_clip(_sword.id, step))
 	_sway.hurry()
 	if _lash:
-		_lash.strike(aim, reach, sweep_sign)
+		_lash.strike(direction, reach, sweep_sign)
 	return sweep_sign
 
 
 func play_finisher() -> void:
-	play_swing(SwingSeries.LENGTH - 1, _sword.reach)
+	play_swing(SwingSeries.LENGTH - 1, _sword.reach, aim)
 
 
 ## Draws the light in, until the finisher lets it go.
@@ -190,6 +204,7 @@ func play_gather() -> void:
 
 
 func play_cast(spell: StringName) -> void:
+	_turn_to(aim)
 	_body.play(spell)
 	_sway.hurry()
 
@@ -224,15 +239,31 @@ func _update_aim(movement: Vector2) -> void:
 		aim = wanted.normalized()
 
 
+func _look(movement: Vector2, delta: float) -> void:
+	_turned_seconds = maxf(0.0, _turned_seconds - delta)
+	if is_protected:
+		look = aim
+	elif _turned_seconds == 0.0 and not movement.is_zero_approx():
+		look = movement.normalized()
+
+
+func _turn_to(direction: Vector2) -> void:
+	look = direction
+	_turned_seconds = TURNED_SECONDS
+
+
 func _stick_direction(movement: Vector2) -> Vector2:
 	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 	return movement if stick.is_zero_approx() else _screen_to_ground(stick)
 
 
 func _mouse_offset() -> Vector2:
+	return _offset_at(get_viewport().get_mouse_position())
+
+
+func _offset_at(mouse: Vector2) -> Vector2:
 	var camera := get_viewport().get_camera_3d()
-	var mouse := get_viewport().get_mouse_position()
-	var hit: Variant = Plane(Vector3.UP, global_position.y).intersects_ray(
+	var hit: Variant = Plane(Vector3.UP, global_position.y + CHEST_HEIGHT).intersects_ray(
 		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
 	)
 	return Vector2.ZERO if hit == null else Ground.to_plane(hit - global_position)
@@ -249,6 +280,7 @@ func _tick_dash(delta: float) -> void:
 func _update_dash(movement: Vector2) -> void:
 	if Input.is_action_just_pressed("dash") and _dash.try_start():
 		_dash_direction = aim if movement.is_zero_approx() else movement.normalized()
+		_turn_to(_dash_direction)
 		_body.play(&"dash")
 		dash_started.emit(_dash_direction)
 
