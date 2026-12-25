@@ -1,12 +1,16 @@
 """The icon of the application: our knight, his crimson plume and the sword that lights his face.
 
-blender -b --factory-startup -P art/items/app_icon.py -- [draft] [sheet] [vigil] [crossing] [oath]
-Without a name all three are drawn. "draft" is quick and coarse, "sheet" only lays out the pictures there are.
+blender -b --factory-startup -P art/items/app_icon.py -- [draft] [sheet] [again] [install] [vigil] [crossing] [oath]
+Without a name all three are drawn. "draft" is quick and coarse, "sheet" only lays out the pictures there are,
+"again" uses the last rendered light: only colours, crops and sizes are made anew.
+To change the icon of the game: `-- install vigil` (or crossing, oath) writes app_icon.png, .icns and .ico anew.
 Every option gives NAME.png, which fills the square (Windows), and NAME_macos.png, a rounded square with an
-empty border (macOS), both also at 256, 64, 32 and 16, into .godot/look/logo.
+empty border (macOS), both also in every smaller size, into .godot/look/logo.
 """
 import os
 import random
+import struct
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,7 +25,7 @@ WORDS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 DRAFT = "draft" in WORDS
 OUT = os.path.join(ROOT, ".godot", "look", "logo")
 SIZE = 1024
-SMALLER = (512, 256, 64, 32, 16)
+SMALLER = (512, 256, 128, 64, 48, 32, 16)
 FORWARD, UP = Vector((0, -1, 0)), Vector((0, 0, 1))
 
 
@@ -448,7 +452,7 @@ def crossing():
     knight.settle()
     sword.gauntlet(0, 1)
     plume(knight.head, game_plume(0.12, 1.55), 0.095, 54)
-    eye = Eye(-34, 4, (0.115, -0.05, 1.49), 1.28)
+    eye = Eye(-34, 4, (0.115, -0.05, 1.455), 1.33)
     arch(eye.behind(0.05, 0.8), 0.6, 1.4, 0.74)
     lamp(sword.along(0.6, -0.05), (0, 0, 1.45), 10, BEAM, 0.05, 0.8)
     return eye, eye.spot(-0.05, 0.2, -0.8)
@@ -472,7 +476,8 @@ def oath():
 
 OPTIONS = (vigil, crossing, oath)
 # What 32 and 16 pixels show: the middle of the crop, and how much of the picture it keeps.
-CLOSER = {"vigil": (0.54, 0.59, 0.80), "crossing": (0.54, 0.57, 0.84), "oath": (0.50, 0.55, 0.88)}
+CLOSER = {"vigil": (0.54, 0.59, 0.80), "crossing": (0.52, 0.58, 0.82), "oath": (0.50, 0.55, 0.88)}
+CLOSEST = {**CLOSER, "crossing": (0.53, 0.63, 0.74)}  # At 16 pixels only plume, visor and blade have room.
 
 
 # --- from light to picture ---------------------------------------------------------------------
@@ -551,9 +556,12 @@ def rounded(square):
 
 def reduced(picture, side):
     """Averages light, not colour codes, and gives the smallest ones their edges back."""
-    n = picture.shape[0] // side
+    n = SIZE // side
     if n == 1:
         return picture
+    if SIZE % side:
+        steps = (numpy.arange(n * side) + 0.5) / (n * side) * SIZE - 0.5
+        picture = resampled(picture, steps, steps)
     solid = picture[..., 3:4]
     boxes = numpy.concatenate([picture[..., :3] * solid, solid], axis=2).reshape(side, n, side, n, 4).mean(axis=(1, 3))
     colour = boxes[..., :3] / numpy.maximum(boxes[..., 3:4], 1e-4)
@@ -564,7 +572,11 @@ def reduced(picture, side):
     return numpy.concatenate([colour, boxes[..., 3:4]], axis=2)
 
 
-def draw(option):
+def light_of(option):
+    """Renders an option, and keeps its light for "again"."""
+    target = os.path.join(OUT, option.__name__ + ("_draft" if DRAFT else "") + ".exr")
+    if "again" in WORDS:
+        return pixels_of(target)[..., :3]
     start()
     eye, moon = option()
     surfaces(moon)
@@ -589,19 +601,25 @@ def draw(option):
     scene.render.resolution_x = scene.render.resolution_y = 512 if DRAFT else SIZE
     scene.render.image_settings.file_format = "OPEN_EXR"
     scene.view_settings.view_transform = "Standard"
-    scene.render.filepath = target = os.path.join(bpy.app.tempdir, option.__name__ + ".exr")
+    scene.render.filepath = target
     bpy.ops.render.render(write_still=True)
-    raw = pixels_of(target)[..., :3]
+    return pixels_of(target)[..., :3]
+
+
+def draw(option):
+    raw = light_of(option)
     light = developed(raw)
     name = option.__name__
     if DRAFT:
         save(numpy.concatenate([encoded(light), numpy.ones_like(light[..., :1])], axis=2), name + "_draft")
         return
-    small_light = closer(developed(raw, 0.25), *CLOSER[name])  # Less glow, or it fills the slit of the visor.
+    faint = developed(raw, 0.25)  # Less glow for the smallest, or it fills the slit of the visor.
+    stark = numpy.power(developed(raw, 0.0), 1.25) * 1.05  # Dimmer steel, so that the blade alone is white at 16.
     for ending, shape in (("", lambda view: numpy.concatenate([view, numpy.ones_like(view[..., :1])], axis=2)), ("_macos", rounded)):
-        whole_view, near_view = shape(light), shape(small_light)
+        views = {SIZE: shape(light)}
+        views[32], views[16] = shape(closer(faint, *CLOSER[name])), shape(closer(stark, *CLOSEST[name]))
         for side in (SIZE, *SMALLER):
-            small = reduced(near_view if side <= 32 else whole_view, side)
+            small = reduced(views.get(side, views[SIZE]), side)
             save(numpy.concatenate([encoded(small[..., :3]), small[..., 3:4]], axis=2), name + ending + ("" if side == SIZE else f"_{side}"))
     print(f"ICON {name}")
 
@@ -630,9 +648,42 @@ def contact_sheet():
     save(numpy.concatenate([encoded(whole), numpy.ones_like(whole[..., :1])], axis=2)[::-1], "contact_sheet")
 
 
+def install(name):
+    """Makes this option the icon of the game. project.godot and export_presets.cfg name the three files."""
+    target = os.path.join(ROOT, "content", "interface", "app_icon")
+
+    def picture(ending, side):
+        with open(os.path.join(OUT, f"{name}{ending}" + ("" if side == SIZE else f"_{side}") + ".png"), "rb") as file:
+            return file.read()
+
+    with open(target + ".png", "wb") as file:
+        file.write(picture("", 512))
+    sides = (16, 32, 48, 64, 128, 256)
+    images = [picture("", side) for side in sides]
+    begin = 6 + 16 * len(sides)
+    with open(target + ".ico", "wb") as file:
+        file.write(struct.pack("<3H", 0, 1, len(sides)))
+        for side, image in zip(sides, images):
+            file.write(struct.pack("<4B2H2I", side % 256, side % 256, 0, 0, 1, 32, len(image), begin))
+            begin += len(image)
+        file.write(b"".join(images))
+    folder = os.path.join(bpy.app.tempdir, "app_icon.iconset")
+    os.makedirs(folder)
+    for side in (16, 32, 128, 256, 512):
+        for scale, ending in ((1, ""), (2, "@2x")):
+            with open(os.path.join(folder, f"icon_{side}x{side}{ending}.png"), "wb") as file:
+                file.write(picture("_macos", side * scale))
+    subprocess.run(["iconutil", "-c", "icns", "-o", target + ".icns", folder], check=True)
+    print(f"ICON {name} is the icon of the game")
+
+
 os.makedirs(OUT, exist_ok=True)
 chosen = [option for option in OPTIONS if option.__name__ in WORDS] or ([] if "sheet" in WORDS else OPTIONS)
 for option in chosen:
     draw(option)
 if not DRAFT:
     contact_sheet()
+if "install" in WORDS:
+    if len(chosen) != 1 or DRAFT:
+        sys.exit("install needs exactly one option, and no draft")
+    install(chosen[0].__name__)

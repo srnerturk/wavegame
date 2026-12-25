@@ -20,7 +20,9 @@ run/main_scene="res://game/menu/main_menu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Işık Kılıcı"
 config/features=PackedStringArray("4.6", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://content/interface/app_icon.png"
+config/macos_native_icon="res://content/interface/app_icon.icns"
+config/windows_native_icon="res://content/interface/app_icon.ico"
 
 [autoload]
 
