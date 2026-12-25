@@ -1,0 +1,76 @@
+extends GutTest
+## Who says what, in which order, and how the candle maker's story goes on from run to run.
+
+const CHAPTERS := [ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS]
+const FIRST_ROOM := 1
+const LATER_ROOM := 4
+## Longer ones do not fit into a bubble.
+const LONGEST_LINE := 80
+
+var progress: Progress
+var random: ScriptedRandom
+
+
+func before_each() -> void:
+	progress = Progress.new()
+	random = ScriptedRandom.new([1])
+
+
+func _next(chapter: StringName, room: int) -> Talk:
+	return CandleMakerVisits.next_talk(chapter, room, progress, random)
+
+
+func test_he_waits_in_three_rooms() -> void:
+	var rooms := range(1, 9).filter(CandleMakerVisits.waits_in)
+	assert_eq(rooms, [1, 4, 6])
+
+
+func test_he_greets_in_the_first_room_and_chats_later(chapter: StringName = use_parameters(CHAPTERS)) -> void:
+	assert_same(_next(chapter, FIRST_ROOM), TalkCatalog.greetings(chapter)[0])
+	assert_same(_next(chapter, LATER_ROOM), TalkCatalog.chats(chapter)[0])
+
+
+func test_a_talk_comes_again_until_it_was_heard_to_the_end() -> void:
+	var first: Talk = _next(CHAPTERS[0], LATER_ROOM)
+	assert_same(_next(CHAPTERS[0], LATER_ROOM), first)
+	progress.remember_seen(first.id)
+	assert_same(_next(CHAPTERS[0], LATER_ROOM), TalkCatalog.chats(CHAPTERS[0])[1])
+
+
+func test_when_all_is_told_only_a_few_words_are_left(room: int = use_parameters([FIRST_ROOM, LATER_ROOM])) -> void:
+	for talk in TalkCatalog.greetings(CHAPTERS[0]) + TalkCatalog.chats(CHAPTERS[0]):
+		progress.remember_seen(talk.id)
+	var words := _next(CHAPTERS[0], room)
+	assert_same(words, TalkCatalog.small_talk()[1])
+	assert_eq(words.lines.size(), 1)
+	assert_false(words.is_story)
+
+
+func test_every_boss_has_something_to_say() -> void:
+	for chapter in ChapterCatalog.all():
+		assert_same(TalkCatalog.meeting(chapter.boss).lines[0].speaker, chapter.boss)
+		assert_gt(TalkCatalog.farewell(chapter.boss).lines.size(), 1)
+		assert_eq(TalkCatalog.greeting_again(chapter.boss, random).lines.size(), 1)
+
+
+func test_the_scenes_that_are_told_once_are_talks() -> void:
+	for scene in Story.SCENES:
+		assert_true(TalkCatalog.all().any(func(talk: Talk) -> bool: return talk.id == scene), scene)
+
+
+func test_no_talk_is_there_twice() -> void:
+	var ids := {}
+	for talk in TalkCatalog.all():
+		assert_false(ids.has(talk.id), talk.id)
+		ids[talk.id] = true
+
+
+func test_every_line_is_written_and_fits_into_a_bubble() -> void:
+	for language in Settings.LANGUAGES:
+		var texts := TranslationServer.get_translation_object(language)
+		for talk in TalkCatalog.all():
+			for line in talk.lines:
+				var text := String(texts.get_message(line.text))
+				assert_ne(text, "", line.text)
+				assert_lte(text.length(), LONGEST_LINE, text)
+				assert_ne(String(texts.get_message(line.speaker_name)), "", line.speaker_name)

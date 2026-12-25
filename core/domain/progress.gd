@@ -20,6 +20,11 @@ var open_levels: Dictionary[StringName, int]:
 	get:
 		return _open_levels
 
+## Every chapter that was won brought one.
+var sun_pieces: int:
+	get:
+		return _open_levels.size()
+
 var _best_score: int
 var _tallies: Dictionary[StringName, int]
 var _seen_scenes: Array[StringName]

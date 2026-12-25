@@ -44,7 +44,7 @@ func test_every_effect_of_a_fight_is_rehearsed() -> void:
 		"BeamEffect", "BlastEffect", "ShatterEffect", "SparkEffect", "DashEffect", "TrailEffect", "RemainsEffect",
 		"LightningEffect", "SoulLight", "LightFlood", "LeapingNumber", "DangerMark", "GroundScar", "ScreenRipple",
 		"SunriseEffect", "HorizonEffect", "SunfallEffect", "ThousandCutsEffect", "CometTailEffect",
-		"IceWaveEffect", "FlameWaveEffect", "FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm",
+		"IceWaveEffect", "FlameWaveEffect", "FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
 	]:
 		assert_has(seen, wanted)
 

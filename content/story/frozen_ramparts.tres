@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("tale")
 opening = ExtResource("opening")
-entrance_id = &"commander_rises"
+entrance_id = &"dawnless_commander_meeting"
 entrance = ExtResource("entrance")
-ending_id = &"commander_falls"
+ending_id = &"dawnless_commander_farewell"
 ending = ExtResource("ending")

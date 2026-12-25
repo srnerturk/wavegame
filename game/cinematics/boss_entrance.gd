@@ -17,10 +17,11 @@ const FLOOR_SHAKES := 6
 const BAR_HEIGHT := 110.0
 const BAR_SECONDS := 0.5
 
+var has_risen := false
+
 var _room: Room
 var _camera_shake: CameraShake
 var _special_stage: SpecialStage
-var _has_risen := false
 var _tween: Tween
 
 ## The camera follows it.
@@ -29,7 +30,6 @@ var _tween: Tween
 @onready var _floor: MeshInstance3D = $Floor
 @onready var _top: ColorRect = %Top
 @onready var _bottom: ColorRect = %Bottom
-@onready var _subtitle: StorySubtitle = %Subtitle
 
 
 ## Call it before the scene enters the tree.
@@ -45,15 +45,22 @@ func _ready() -> void:
 	_camera_shake.shake(GATE_SHAKE)
 	_tween = create_tween()
 	_lead_up(_tween)
-	_tween.tween_callback(_rise)
-	_tween.tween_interval(ROAR_SECONDS)
-	_tween.tween_callback(over.emit)
+	_tween.tween_callback(_rise_and_roar)
+
+
+## It rises at once, or it has roared enough.
+func advance() -> void:
+	_tween.kill()
+	if has_risen:
+		over.emit()
+	else:
+		_rise_and_roar()
 
 
 ## Skipped or not, the boss is there afterwards and the room is lit for the fight.
 func leave() -> void:
 	_tween.kill()
-	if not _has_risen:
+	if not has_risen:
 		_rise()
 	var farewell := create_tween()
 	SpecialEffect.tween_parameter(
@@ -65,11 +72,10 @@ func leave() -> void:
 @abstract func _lead_up(tween: Tween) -> void
 
 
-## It grows dark, the narrator speaks, and the camera follows what runs over the floor.
-func _cross_floor(tween: Tween, sound: StringName, line: StoryLine, seconds: float) -> void:
+## It grows dark, and the camera follows what runs over the floor.
+func _cross_floor(tween: Tween, sound: StringName, seconds: float) -> void:
 	tween.tween_callback(_special_stage.dim)
 	tween.tween_callback(heard.emit.bind(sound))
-	tween.tween_callback(_subtitle.say.bind(line))
 	SpecialEffect.tween_parameter(
 		tween, _floor.material_override, &"progress", 0.0, 1.0, seconds)
 	tween.parallel().tween_property(
@@ -80,12 +86,18 @@ func _cross_floor(tween: Tween, sound: StringName, line: StoryLine, seconds: flo
 			_camera_shake.shake.bind(FLOOR_SHAKE)).set_delay(seconds * i / FLOOR_SHAKES)
 
 
+func _rise_and_roar() -> void:
+	_rise()
+	_tween = create_tween()
+	_tween.tween_interval(ROAR_SECONDS)
+	_tween.tween_callback(over.emit)
+
+
 func _rise() -> void:
-	_has_risen = true
+	has_risen = true
 	_special_stage.restore()
 	for candle in _room.candles():
 		candle.light_up()
-	_subtitle.clear()
 	_move_bars(0.0)
 	rising.emit()
 
