@@ -80,4 +80,4 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 - Merdivenler yalnızca yolu değiştirir, isabeti değiştirmez.
 
 ## Aşama 6: Bölüm 3
-- [ ] Batık Kütüphane ve Gölge Bilge: `2026-12-25-faz-6a-bolum-3.md` (üç kısım da hazır, resim, müzik ve sesler bağlı; oyun sahibi deneyecek)
+- [x] Batık Kütüphane ve Gölge Bilge: `2026-12-25-faz-6a-bolum-3.md` (0.1.5; oyun sahibi oynadı ve onayladı)

@@ -62,3 +62,37 @@ func test_the_story_is_told_and_goes_on_with_the_next_run() -> void:
 	assert_true(first.is_open(ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)))
 	first.remember_seen(Story.GOLEM_RISES)
 	assert_true(_open().progress_store.load_progress().has_seen(Story.GOLEM_RISES))
+
+
+func test_a_chapter_begins_with_its_opening() -> void:
+	Run._sword = Run.SWORDS[1]
+	Demo.choose(KEY_3)
+	var run := _open()
+	assert_true(run._story.is_telling)
+	assert_null(run._session, "the sword is chosen afterwards")
+
+
+func test_on_the_way_to_a_boss_another_chapter_goes_straight_to_its_boss() -> void:
+	Demo.choose(KEY_B)
+	Demo.choose(KEY_3)
+	var run := _open()
+	assert_true(run._session.is_boss_fight)
+	assert_true(run._story.is_telling, "it is met for the first time")
+
+
+func test_every_key_tells_the_story_anew() -> void:
+	_open().progress_store.load_progress().remember_seen(Story.SAGE_RISES)
+	Demo.choose(KEY_3)
+	assert_false(Demo.store.load_progress().has_seen(Story.SAGE_RISES))
+
+
+func test_the_boss_waits_until_the_effects_are_prepared() -> void:
+	Demo.choose(KEY_B)
+	Run._sword = null
+	var run := _open()
+	var rehearsal := Rehearsal.create(run._player, Run.SWORDS)
+	run.add_child(rehearsal)
+	run._sword_screen.chosen.emit(Run.SWORDS[1])
+	assert_false(run._session.is_boss_fight, "nobody would see it come")
+	rehearsal.over.emit()
+	assert_true(run._session.is_boss_fight)
