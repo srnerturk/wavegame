@@ -23,6 +23,7 @@ const CURSE_BUDGET_SHARE := 0.5
 ## Low enough that traps alone do not empty a room.
 const HAZARD_DAMAGE := 5
 const BOMBER_DAMAGE := 10
+const LIBRARIAN_DAMAGE := 20
 const TRAP_MASTER_FACTOR := 3
 const TRAIL_DAMAGE := 8
 const LAST_BREATH_POWER := 2.0
@@ -208,6 +209,8 @@ func add_enemy(id: int, kind: StringName) -> void:
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 	var is_special := swing.kind == Swing.Kind.SPECIAL
+	if fight.boss and fight.boss.swallowed:
+		fight.boss.swallowed.strike(swing)
 	var report := _settle(
 		fight.strike(swing, targets, _beam_power()), Cause.SPECIAL if is_special else Cause.SWORD)
 	if not report.hits.is_empty():
@@ -258,6 +261,16 @@ func bomber_struck(enemy_ids: Array[int]) -> StrikeReport:
 	return _settle_with_charge(fight.damage_enemies(enemy_ids, BOMBER_DAMAGE))
 
 
+## The blind librarian strikes whatever stands where it heard something.
+func librarian_struck(enemy_ids: Array[int]) -> StrikeReport:
+	return _settle_with_charge(fight.damage_enemies(enemy_ids, LIBRARIAN_DAMAGE))
+
+
+## The boss drinks the light of these candles. From now on every blow may take some of it back.
+func swallow_light(candles: DarkCandles) -> void:
+	fight.boss.swallowed = SwallowedLight.new(candles)
+
+
 ## The path of a dash. Harmless without the light trail.
 func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
 	if not has_light_trail:
@@ -282,6 +295,15 @@ func dodge_perfectly() -> void:
 func enemy_expired(id: int) -> void:
 	if fight.remove_enemy(id):
 		_count_deaths(1)
+
+
+## The images that stand around it from now on. They are not part of a wave, so nobody has to dispel them.
+func split(enemy_id: int) -> Array[StringName]:
+	var kind := fight.kind_of(enemy_id)
+	var images: Array[StringName] = []
+	images.resize(kind.images)
+	images.fill(kind.image)
+	return images
 
 
 ## Those a boss brings to its side now.
@@ -374,6 +396,8 @@ func _on_item_added(item: Item) -> void:
 
 func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
 	wallet.earn(report.gold)
+	fight.settle_images(report)
+	_waves.enemies_joined(report.awakened.size())
 	if report.kill_count > 0:
 		enemies_slain.emit(report.kill_count, cause)
 	_count_deaths(report.kill_count)
@@ -425,8 +449,11 @@ func _enter_room(step: RunRoute.Step) -> void:
 	if _is_room_cursed:
 		factor += CURSE_BUDGET_SHARE
 	_room_budget = roundi(step.budget * factor * difficulty.budget_factor)
-	_enter(step, WavePlanner.plan(
-		_room_budget, step.wave_count, step.number, _random, chapter, difficulty))
+	var waves := WavePlanner.plan(
+		_room_budget, step.wave_count, step.number, _random, chapter, difficulty)
+	if _is_room_hard and chapter.lurker:
+		waves[0].push_front(chapter.lurker)
+	_enter(step, waves)
 
 
 func _enter(step: RunRoute.Step, waves: Array[Array]) -> void:

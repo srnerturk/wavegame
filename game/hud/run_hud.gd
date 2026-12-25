@@ -49,10 +49,10 @@ func show_hit(outcome: Hearts.Outcome) -> void:
 	_edge.flash(EdgeFlash.BLOCKED if outcome == Hearts.Outcome.BLOCKED else EdgeFlash.HURT)
 
 
-func announce(key: String) -> void:
+func announce(key: String, seconds := NOTICE_SECONDS) -> void:
 	_notice.text = key
 	_notice.modulate.a = 1.0
-	create_tween().tween_property(_notice, "modulate:a", 0.0, NOTICE_SECONDS).set_ease(Tween.EASE_IN)
+	create_tween().tween_property(_notice, "modulate:a", 0.0, seconds).set_ease(Tween.EASE_IN)
 
 
 func show_unlocked(goal: Goal) -> void:

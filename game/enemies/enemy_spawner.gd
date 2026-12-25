@@ -17,6 +17,14 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.SNOW_WOLF: preload("res://game/enemies/snow_wolf.tscn"),
 	EnemyCatalog.RAMPART_ARCHER: preload("res://game/enemies/rampart_archer.tscn"),
 	EnemyCatalog.BELL_RINGER: preload("res://game/enemies/bell_ringer.tscn"),
+	EnemyCatalog.MIRAGE: preload("res://game/enemies/mirage.tscn"),
+	EnemyCatalog.PAGE_CREATURE: preload("res://game/enemies/page_creature.tscn"),
+	EnemyCatalog.SCRIBE: preload("res://game/enemies/scribe.tscn"),
+	EnemyCatalog.BLIND_LIBRARIAN: preload("res://game/enemies/blind_librarian.tscn"),
+	EnemyCatalog.MIMIC: preload("res://game/enemies/mimic.tscn"),
+	EnemyCatalog.SNUFFER: preload("res://game/enemies/snuffer.tscn"),
+	EnemyCatalog.SAGE_IMAGE: preload("res://game/enemies/boss/sage_image.tscn"),
+	EnemyCatalog.SHADOW_SAGE: preload("res://game/enemies/boss/shadow_sage.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 	EnemyCatalog.DAWNLESS_COMMANDER: preload("res://game/enemies/boss/dawnless_commander.tscn"),
 }
@@ -36,6 +44,8 @@ var pace := 1.0
 
 var _half_extents := Room.USUAL_SIZE / 2.0 - Vector2.ONE * WALL_DISTANCE
 var _relief := Relief.new()
+## Where a chest would stand.
+var _lurking_place := Vector2.ZERO
 var _pack_place := Vector2.ZERO
 var _pack_members_left := 0
 
@@ -43,22 +53,30 @@ var _pack_members_left := 0
 func move_into(room: Room) -> void:
 	_half_extents = room.size / 2.0 - Vector2.ONE * WALL_DISTANCE
 	_relief = room.relief
+	_lurking_place = Ground.to_plane(room.chest_place())
 
 
 func spawn(kinds: Array[StringName]) -> void:
 	for id in kinds:
-		var kind := EnemyCatalog.find(id)
-		var enemy: Enemy = SCENES[kind.body].instantiate()
-		enemy.prey = prey
-		enemy.speed *= pace
-		enemy.relief = _relief
-		enemy.position = Ground.to_world(_pick_place(kind))
-		add_child(enemy)
-		if not kind.is_boss:
-			enemy.vary()
-		if kind.is_elite:
-			enemy.make_elite()
-		spawned.emit(enemy, id)
+		spawn_at(id, Ground.to_world(_pick_place(EnemyCatalog.find(id))))
+
+
+func spawn_at(id: StringName, place: Vector3) -> void:
+	var kind := EnemyCatalog.find(id)
+	var enemy: Enemy = SCENES[kind.body].instantiate()
+	enemy.prey = prey
+	enemy.speed *= pace
+	enemy.relief = _relief
+	enemy.position = place
+	add_child(enemy)
+	# Nobody could hide among images, or among chests, of another size.
+	if not (kind.is_boss or kind.is_image or kind.images > 0 or kind.lurks):
+		enemy.vary()
+	if kind.is_elite:
+		enemy.make_elite()
+	if kind.is_image:
+		enemy.become_image()
+	spawned.emit(enemy, id)
 
 
 func freeze_all() -> void:
@@ -69,6 +87,8 @@ func freeze_all() -> void:
 func _pick_place(kind: EnemyKind) -> Vector2:
 	if kind.is_boss:
 		return BOSS_PLACE
+	if kind.lurks:
+		return _lurking_place
 	if kind.holds_high_ground and not _relief.terraces().is_empty():
 		return _pick_far_point(_random_terrace_point)
 	if kind.pack_size == 1:

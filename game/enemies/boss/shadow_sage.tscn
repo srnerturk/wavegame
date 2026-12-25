@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/feedback/summoning_seal.gd" id="summoning_seal"]
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/feedback/blow_mark.gd" id="blow_mark"]
+[ext_resource type="Script" path="res://game/enemies/boss/shadow_sage.gd" id="1"]
+[ext_resource type="Script" path="res://game/characters/character_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://content/models/shadow_sage.glb" id="3"]
+[ext_resource type="Script" path="res://game/enemies/boss/duel_attack.gd" id="duel"]
+[ext_resource type="Script" path="res://game/enemies/boss/split_attack.gd" id="split"]
+[ext_resource type="Script" path="res://game/enemies/boss/ink_attack.gd" id="ink"]
+[ext_resource type="Script" path="res://game/enemies/boss/swallow_attack.gd" id="swallow"]
+[ext_resource type="Script" path="res://game/enemies/boss/shadow_series.gd" id="series"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 2.4
+radius = 0.5
+
+[node name="ShadowSage" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 21
+motion_mode = 1
+script = ExtResource("1")
+body_radius = 0.5
+paces = Array[float]([1.0, 1.1, 1.35])
+rest_seconds = Array[float]([0.7, 0.5, 0.35])
+light_color = Color(1, 0.86, 0.5, 1)
+chip_color = Color(0.05, 0.13, 0.12, 1)
+speed = 4.0
+turn_degrees_per_second = 360.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("3")
+whole_body_actions = Array[StringName]([&"attack", &"cast", &"burst", &"rise", &"roar", &"kneel", &"death", &"hurt"])
+
+[node name="ChestLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.84, 0.46, 1)
+light_energy = 0.0
+omni_range = 9.0
+
+[node name="Split" type="Node3D" parent="."]
+script = ExtResource("split")
+last_stage = 1
+cooldown_seconds = 9.0
+
+[node name="Claw" type="Node3D" parent="."]
+script = ExtResource("duel")
+last_stage = 2
+cooldown_seconds = 1.2
+cuts = Array[int]([1, 2, 2])
+first_windup = 0.75
+next_windup = 0.65
+clips = Array[StringName]([&"attack", &"attack"])
+lands_at = Array[float]([0.6, 0.6])
+
+[node name="Warning" type="MeshInstance3D" parent="Claw"]
+script = ExtResource("danger_mark")
+
+[node name="Ink" type="Node3D" parent="."]
+script = ExtResource("ink")
+cooldown_seconds = 5.0
+
+[node name="Swallow" type="Node3D" parent="."]
+script = ExtResource("swallow")
+first_stage = 2
+last_stage = 2
+cooldown_seconds = 11.0
+
+[node name="Series" type="Node3D" parent="."]
+script = ExtResource("series")
+first_stage = 3
+cooldown_seconds = 1.2
+
+[node name="Mark" type="MeshInstance3D" parent="Series"]
+script = ExtResource("blow_mark")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("summoning_seal")
+size = Vector2(1.90, 1.90)
+
+[node name="Navigation" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.7
+target_desired_distance = 0.7
+radius = 0.5

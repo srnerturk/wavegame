@@ -67,6 +67,8 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(TRAIL)
 	if not report.chain_links.is_empty():
 		sounds.append(CHAIN)
+	if report.exposed or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.was_image):
+		sounds.append(REFLECTION)
 	if report.is_critical:
 		sounds.append(CRITICAL)
 	if report.blasts.any(func(blast: StrikeReport.Blast) -> bool: return not blast.is_critical):

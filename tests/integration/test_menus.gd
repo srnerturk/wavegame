@@ -298,7 +298,7 @@ func test_the_chapters_can_be_left_again() -> void:
 	assert_false(screen.visible)
 	assert_eq(_focus(), screen.get_parent().get_node("%Start"))
 	screen.open_for(Progress.complete())
-	assert_eq(_chapter_cards(screen).size(), 2, "no card comes twice")
+	assert_eq(_chapter_cards(screen).size(), 3, "no card comes twice")
 
 
 func test_a_run_plays_the_chosen_chapter() -> void:
@@ -317,7 +317,7 @@ func test_a_run_plays_the_chosen_chapter() -> void:
 
 func test_the_chapters_tell_how_much_of_the_sun_is_found() -> void:
 	var screen := _open_chapters(Progress.complete())
-	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [2, 4])
+	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [3, 4])
 
 
 func _levels(screen: ChapterScreen) -> LevelRow:

@@ -14,7 +14,15 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.ARCHER: &"archer_aim",
 	EnemyCatalog.RAMPART_ARCHER: &"rampart_aim",
 	EnemyCatalog.BOMBER: &"bomber_fuse",
+	EnemyCatalog.MIRAGE: &"runner_windup",
 	EnemyCatalog.DAWNLESS_COMMANDER: &"commander_windup",
+	# Borrowed until the library has sounds of its own.
+	EnemyCatalog.PAGE_CREATURE: &"swarm_windup",
+	EnemyCatalog.SCRIBE: &"archer_aim",
+	EnemyCatalog.BLIND_LIBRARIAN: &"shieldbearer_windup",
+	EnemyCatalog.MIMIC: &"wolf_growl",
+	EnemyCatalog.SAGE_IMAGE: &"runner_windup",
+	EnemyCatalog.SHADOW_SAGE: &"commander_windup",
 }
 ## For those whose own ice breaks, and not the player's.
 const ICE_BREAKS: Dictionary[StringName, StringName] = {
@@ -27,7 +35,7 @@ const BOSS_WINDUPS: Dictionary[StringName, StringName] = {
 const BOSS_BLOWS: Dictionary[StringName, StringName] = {
 	DuelAttack.BLOW: &"commander_cut", LungeAttack.BLOW: &"commander_lunge",
 	FistAttack.BLOW: &"golem_fist", FireLanesAttack.BLOW: &"golem_fist",
-	ChargeAttack.BLOW: &"golem_run",
+	ChargeAttack.BLOW: &"golem_run", ShadowSeries.BLOW: &"commander_cut",
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
@@ -37,6 +45,7 @@ const SPELLS: Dictionary[StringName, StringName] = {
 	Spell.ICE_WAVE: &"spell_ice", Spell.FLAME_WAVE: &"spell_flame"
 }
 const DASH := &"dash"
+const CANDLES := &"light_trail"
 const WARD := &"player_ward_block"
 const HURT := &"player_hurt"
 const DEATH := &"player_death"
@@ -56,6 +65,7 @@ const CRESCENT := &"ice_crescent"
 const CRASH := &"golem_crash"
 const KNEELING := &"commander_freeze"
 const STORM := &"snowstorm"
+const SHELF := &"golem_crash"
 const FIRE_BAR := &"fire_bar_loop"
 const SPECIAL_WINDUP := &"special_windup"
 const PULL := &"black_hole_pull"
@@ -64,10 +74,12 @@ const MOVE := &"ui_move"
 const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
 const ROARS: Dictionary[StringName, StringName] = {
-	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar"
+	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar",
+	EnemyCatalog.SHADOW_SAGE: &"commander_roar"
 }
 const BURSTS: Dictionary[StringName, StringName] = {
-	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall"
+	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall",
+	EnemyCatalog.SHADOW_SAGE: &"commander_fall"
 }
 const DEATH_INTERVAL := 0.04
 const DEFEAT_FADE_SECONDS := 0.3
@@ -135,6 +147,10 @@ func special_released(sword_id: StringName) -> void:
 
 func spell_cast(spell_id: StringName) -> void:
 	_board.play(SPELLS[spell_id])
+
+
+func candles_lit() -> void:
+	_board.play(CANDLES)
 
 
 func perfect_dodge() -> void:
@@ -275,7 +291,7 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 			if trap is FallingIcicle:
 				_board.play_at(ICICLE, trap.global_position)
 			else:
-				_warn(SPIKES if trap is Spikes else FIRE, trap)
+				_warn(SHELF if trap is FallingShelf else SPIKES if trap is Spikes else FIRE, trap)
 
 
 func _warning_of(trap: TimedHazard) -> StringName:

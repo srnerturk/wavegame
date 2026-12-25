@@ -4,6 +4,7 @@ extends Node3D
 ## One thing a boss can do. The boss decides when, the attack knows how.
 
 @export var first_stage := 1
+@export var last_stage := Boss.LAST_STAGE
 @export var cooldown_seconds := 3.0
 
 var _seconds := 0.0
@@ -17,7 +18,8 @@ func cool_down(delta: float) -> void:
 
 
 func is_ready() -> bool:
-	return _boss.stage >= first_stage and _cooldown_left <= 0.0 and _is_in_place()
+	var is_its_time := _boss.stage >= first_stage and _boss.stage <= last_stage
+	return is_its_time and _cooldown_left <= 0.0 and _is_in_place()
 
 
 func start() -> void:

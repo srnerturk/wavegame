@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/hazards/falling_shelf.gd" id="1"]
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_standing_case.glb" id="case"]
+
+[sub_resource type="BoxShape3D" id="lane"]
+size = Vector3(1.6, 1, 5)
+
+[sub_resource type="BoxShape3D" id="foot"]
+size = Vector3(0.5, 1.6, 5)
+
+[node name="FallingShelf" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1")
+warning_seconds = 1.0
+open_seconds = 0.15
+closed_seconds = 3.4
+
+[node name="Zone" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.5, 0)
+shape = SubResource("lane")
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.08, 0)
+script = ExtResource("danger_mark")
+shape = 2
+size = Vector2(1.6, 5)
+
+[node name="Case" parent="." instance=ExtResource("case")]
+script = ExtResource("scenery")
+
+[node name="Foot" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Foot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.8, 0)
+shape = SubResource("foot")

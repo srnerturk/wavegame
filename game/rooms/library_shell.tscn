@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/door.gd" id="1"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_portal.glb" id="portal"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_hard_portal.glb" id="hard_portal"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_gate.glb" id="gate"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/passage.glb" id="passage"]
+[ext_resource type="PackedScene" path="res://game/rooms/golden_fire.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_lamp.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://game/rooms/library_haze.tscn" id="haze"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_deep.glb" id="deep"]
+[ext_resource type="PackedScene" path="res://game/rooms/votive_candles.tscn" id="votive"]
+[ext_resource type="Script" path="res://game/rooms/room_awakening.gd" id="awakening"]
+[ext_resource type="Script" path="res://game/rooms/drifting_pages.gd" id="pages"]
+[ext_resource type="Shader" path="res://game/rooms/mist_sea.gdshader" id="sea"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_floor.glb" id="ground"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_walls.glb" id="walls"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_bowl.glb" id="bowl"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_glass.glb" id="glass"]
+[ext_resource type="Script" path="res://game/rooms/shallow_water.gd" id="water"]
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(24, 0.2, 16)
+
+[sub_resource type="BoxShape3D" id="long_wall_shape"]
+size = Vector3(25, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="short_wall_shape"]
+size = Vector3(0.5, 1, 16)
+
+[sub_resource type="BoxShape3D" id="door_zone"]
+size = Vector3(2.4, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="deep_material"]
+render_priority = -7
+shader = ExtResource("sea")
+shader_parameter/crest = Color(0.07, 0.17, 0.16, 1)
+shader_parameter/trough = Color(0.015, 0.05, 0.05, 1)
+shader_parameter/seed = 0.0
+shader_parameter/thickness = 1.0
+
+[sub_resource type="PlaneMesh" id="deep_plane"]
+material = SubResource("deep_material")
+size = Vector2(130, 130)
+
+[node name="Shell" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" parent="Floor" instance=ExtResource("ground")]
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("floor_shape")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" parent="Walls" instance=ExtResource("walls")]
+script = ExtResource("scenery")
+
+[node name="NorthShape" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -8.25)
+shape = SubResource("long_wall_shape")
+
+[node name="SouthShape" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 8.25)
+shape = SubResource("long_wall_shape")
+
+[node name="WestShape" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 0.5, 0)
+shape = SubResource("short_wall_shape")
+
+[node name="EastShape" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0.5, 0)
+shape = SubResource("short_wall_shape")
+
+[node name="Entrance" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.2)
+
+[node name="ChestPlace" type="Marker3D" parent="."]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -8.6, 0, 5.2)
+
+[node name="Door" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+
+[node name="Portal" parent="Door" instance=ExtResource("portal")]
+script = ExtResource("scenery")
+
+[node name="Gate" parent="Door" instance=ExtResource("gate")]
+script = ExtResource("scenery")
+
+[node name="Passage" parent="Door" instance=ExtResource("passage")]
+visible = false
+
+[node name="Zone" type="CollisionShape3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.5)
+shape = SubResource("door_zone")
+
+[node name="Light" type="OmniLight3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.2)
+light_color = Color(0.75, 1, 1, 1)
+omni_range = 7.0
+
+[node name="HardDoor" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -8.2)
+visible = false
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+open_color = Color(0.75, 0.35, 1, 1)
+
+[node name="Portal" parent="HardDoor" instance=ExtResource("hard_portal")]
+script = ExtResource("scenery")
+
+[node name="Gate" parent="HardDoor" instance=ExtResource("gate")]
+script = ExtResource("scenery")
+
+[node name="Passage" parent="HardDoor" instance=ExtResource("passage")]
+visible = false
+
+[node name="Zone" type="CollisionShape3D" parent="HardDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.5)
+shape = SubResource("door_zone")
+
+[node name="Light" type="OmniLight3D" parent="HardDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.2)
+light_color = Color(0.75, 0.35, 1, 1)
+omni_range = 7.0
+
+[node name="Sign" type="Label3D" parent="HardDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.008
+font_size = 56
+outline_size = 18
+text = "HARD_DOOR"
+
+[node name="Decoration" type="Node3D" parent="."]
+
+[node name="NorthDoorFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.05, -7.2)
+shadow_enabled = true
+
+[node name="Stand" parent="Decoration/NorthDoorFire" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.05, -0.5)
+script = ExtResource("scenery")
+
+[node name="NorthEastFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.35, 2.05, -7.2)
+shadow_enabled = true
+
+[node name="Stand" parent="Decoration/NorthEastFire" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.05, -0.5)
+script = ExtResource("scenery")
+
+[node name="SouthFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.2, 1.8, 7.75)
+
+[node name="Stand" parent="Decoration/SouthFire" instance=ExtResource("bowl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.94, -0.5)
+script = ExtResource("scenery")
+
+[node name="EastFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.75, 1.8, 1.6)
+
+[node name="Stand" parent="Decoration/EastFire" instance=ExtResource("bowl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.94, -0.5)
+script = ExtResource("scenery")
+
+[node name="Glass" parent="Decoration" instance=ExtResource("glass")]
+
+[node name="Water" type="MeshInstance3D" parent="Decoration"]
+script = ExtResource("water")
+size = Vector2(24, 16)
+
+[node name="Pages" type="CPUParticles3D" parent="Decoration"]
+script = ExtResource("pages")
+
+[node name="Haze" parent="." instance=ExtResource("haze")]
+
+[node name="DrownedStacks" type="Node3D" parent="."]
+
+[node name="Stacks" parent="DrownedStacks" instance=ExtResource("deep")]
+
+[node name="Deep" type="MeshInstance3D" parent="DrownedStacks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 0)
+cast_shadow = 0
+mesh = SubResource("deep_plane")
+
+[node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("glass", "nave", "fires")]
+script = ExtResource("awakening")
+darkest = 0.34
+glass = NodePath("../Decoration/Glass")
+nave = NodePath("../DrownedStacks/Stacks")
+haze_color = Color(0.12, 0.27, 0.25, 1)
+haze_depth = Vector2(-6, 3)
+far_glow = 1.2
+near_shade = 0.24
+fires = [NodePath("../Decoration/NorthDoorFire"), NodePath("../Decoration/NorthEastFire"), NodePath("../Decoration/SouthFire"), NodePath("../Decoration/EastFire")]
+
+[node name="SouthMiddle" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.06, 8.25)
+
+[node name="NorthWest" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.2, -7.25)
+
+[node name="EastFront" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.06, 5.2)
+
+[node name="WestFront" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0.2, 6.3)
+
+[node name="SouthEast" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 1.06, 8.25)
+
+[node name="NorthEast" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.2, -7.7)
+
+[node name="SouthWest" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 1.06, 8.25)
+
+[node name="EastBack" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.06, -5.6)
+
+[node name="NorthDoor" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.2, -7.7)
+
+[node name="WestCorner" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0.2, -7.45)
+
+[node name="NorthCorner" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 0.2, -7.25)
+
+[node name="EastMiddle" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.06, -0.6)

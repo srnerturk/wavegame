@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/rooms/candle_circle.gdshader" id="circle"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/library_candelabrum.glb" id="stand"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="Script" path="res://game/rooms/votive_candles.gd" id="1"]
+[ext_resource type="Shader" path="res://game/rooms/flame.gdshader" id="flame"]
+[ext_resource type="Shader" path="res://game/rooms/fire_glow.gdshader" id="glow"]
+
+[sub_resource type="ShaderMaterial" id="flame_material"]
+render_priority = 1
+shader = ExtResource("flame")
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+material = SubResource("flame_material")
+size = Vector2(0.3, 0.42)
+
+[sub_resource type="ShaderMaterial" id="glow_material"]
+shader = ExtResource("glow")
+
+[sub_resource type="QuadMesh" id="glow_quad"]
+material = SubResource("glow_material")
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="ShaderMaterial" id="circle_material"]
+render_priority = -2
+shader = ExtResource("circle")
+shader_parameter/radius = 4.0
+
+[sub_resource type="PlaneMesh" id="circle_plane"]
+material = SubResource("circle_material")
+size = Vector2(8.4, 8.4)
+
+[sub_resource type="CylinderShape3D" id="foot"]
+height = 1.2
+radius = 0.3
+
+[node name="Candelabrum" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Stand" parent="." instance=ExtResource("stand")]
+script = ExtResource("scenery")
+
+[node name="Foot" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Foot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("foot")
+
+[node name="Fire" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Flame" type="MeshInstance3D" parent="Fire"]
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Glow" type="MeshInstance3D" parent="Fire"]
+cast_shadow = 0
+mesh = SubResource("glow_quad")
+
+[node name="Circle" type="MeshInstance3D" parent="Fire"]
+cast_shadow = 0
+mesh = SubResource("circle_plane")
+
+[node name="Light" type="OmniLight3D" parent="Fire"]
+light_color = Color(1, 0.74, 0.4, 1)
+light_energy = 4.2
+omni_range = 7.0
+omni_attenuation = 1.2

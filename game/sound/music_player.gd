@@ -14,6 +14,9 @@ const TRACKS: Dictionary[StringName, Dictionary] = {
 		Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight", Mood.BOSS: ^"Golem"},
 	ChapterCatalog.FROZEN_RAMPARTS: {
 		Mood.CALM: ^"RampartsCalm", Mood.FIGHT: ^"RampartsFight", Mood.BOSS: ^"Commander"},
+	# Borrowed until the library has music of its own.
+	ChapterCatalog.SUNKEN_LIBRARY: {
+		Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight", Mood.BOSS: ^"Golem"},
 }
 
 @export var fade_seconds := 1.5

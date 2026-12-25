@@ -138,3 +138,34 @@ func test_the_ramparts_introduce_their_traps_one_by_one() -> void:
 		assert_eq(hazards[2], Hazard.ICE)
 		assert_ne(hazards[3], Hazard.ICICLES)
 		assert_eq(hazards[4], Hazard.ICICLES)
+
+
+func test_a_mimic_waits_behind_the_hard_door_of_the_library() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	assert_eq(library.lurker, EnemyCatalog.MIMIC)
+	for is_hard: bool in [false, true]:
+		var run := RunSession.new(
+			TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(), library)
+		run._is_room_hard = is_hard
+		run._advance()
+		assert_eq(run.tick(1.0).has(EnemyCatalog.MIMIC), is_hard)
+
+
+func test_the_library_is_part_of_the_game() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	assert_eq(ChapterCatalog.all().back(), library)
+	assert_eq(library.opened_by, GoalCatalog.COMMANDER_SLAIN)
+	assert_eq(library.boss, EnemyCatalog.SHADOW_SAGE)
+	assert_gte(library.elites.size(), 3)
+
+
+func test_the_dim_rooms_of_the_library_come_last() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	for room in range(1, 7):
+		assert_false(library.layouts_suited_for(room).has(&"black_water"))
+		assert_false(library.layouts_suited_for(room).has(&"dark_archive"))
+	for pick in 5:
+		var layouts := RunRoute.new(ScriptedRandom.new([pick, 0, 1, pick, 0, 1, pick, 0]), library).steps.filter(
+			func(step: RunRoute.Step) -> bool: return step.kind == RunRoute.Kind.ROOM
+		).map(func(step: RunRoute.Step) -> StringName: return step.layout)
+		assert_true(layouts.slice(6).has(&"black_water") and layouts.slice(6).has(&"dark_archive"))

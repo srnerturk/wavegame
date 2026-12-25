@@ -72,8 +72,8 @@ func is_open(chapter: Chapter) -> bool:
 
 ## Whoever slew the boss before there were levels has beaten the first one.
 func open_level(chapter: Chapter) -> int:
-	var from_victory := 2 if is_reached(GoalCatalog.find(chapter.victory_goal)) else 1
-	return maxi(from_victory, _open_levels.get(chapter.id, 1))
+	var has_won := not chapter.victory_goal.is_empty() and is_reached(GoalCatalog.find(chapter.victory_goal))
+	return maxi(2 if has_won else 1, _open_levels.get(chapter.id, 1))
 
 
 ## Returns whether this opened another one.

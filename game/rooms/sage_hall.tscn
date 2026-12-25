@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/sage_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://game/rooms/candelabrum.tscn" id="candle"]
+
+[node name="SageHall" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(26, 18)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Candelabrum1" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 0)
+
+[node name="Candelabrum2" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, 5.629)
+
+[node name="Candelabrum3" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, 5.629)
+
+[node name="Candelabrum4" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 0)
+
+[node name="Candelabrum5" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, -5.629)
+
+[node name="Candelabrum6" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, -5.629)

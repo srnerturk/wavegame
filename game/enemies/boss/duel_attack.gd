@@ -10,11 +10,16 @@ const NEXT_WINDUP := 0.5
 const RECOVERY_SECONDS := 0.45
 const LONGEST_STEP := 2.6
 const FARTHEST_PREY := AHEAD + LONGEST_STEP
-## By stage.
-const CUTS: Array[int] = [2, 3, 3]
 ## The moment of the clip at which the blade lands, so that it begins just that long before.
 const CLIPS: Array[StringName] = [&"cut_right", &"cut_left"]
 const LANDS_AT: Array[float] = [0.55, 0.35]
+
+## By stage.
+@export var cuts: Array[int] = [2, 3, 3]
+@export var first_windup := FIRST_WINDUP
+@export var next_windup := NEXT_WINDUP
+@export var clips := CLIPS
+@export var lands_at := LANDS_AT
 
 var _center := Vector2.ZERO
 var _cut := 0
@@ -35,7 +40,7 @@ func cancel() -> void:
 
 
 func strikes_within(time: float) -> bool:
-	return _cut < CUTS[_boss.stage - 1] and _seconds + time >= _windup() and _reaches_prey()
+	return _cut < cuts[_boss.stage - 1] and _seconds + time >= _windup() and _reaches_prey()
 
 
 func _is_in_place() -> bool:
@@ -48,12 +53,12 @@ func _begin() -> void:
 
 
 func _proceed(delta: float) -> bool:
-	if _cut == CUTS[_boss.stage - 1]:
+	if _cut == cuts[_boss.stage - 1]:
 		return _seconds >= RECOVERY_SECONDS
 	_warning.progress = _seconds / _windup()
-	if not _has_swung and _seconds >= _windup() - LANDS_AT[_cut % 2]:
+	if not _has_swung and _seconds >= _windup() - lands_at[_cut % 2]:
 		_has_swung = true
-		_boss.perform(CLIPS[_cut % 2])
+		_boss.perform(clips[_cut % 2])
 	_boss.velocity = Ground.to_world(_way / _windup())
 	_boss.move_and_slide()
 	if _seconds >= _windup():
@@ -62,7 +67,7 @@ func _proceed(delta: float) -> bool:
 
 
 func _windup() -> float:
-	return FIRST_WINDUP if _cut == 0 else NEXT_WINDUP
+	return first_windup if _cut == 0 else next_windup
 
 
 func _aim() -> void:
@@ -84,7 +89,7 @@ func _land() -> void:
 		_boss.struck_prey.emit()
 	_cut += 1
 	_seconds = 0.0
-	if _cut < CUTS[_boss.stage - 1]:
+	if _cut < cuts[_boss.stage - 1]:
 		_aim()
 
 

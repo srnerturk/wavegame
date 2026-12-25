@@ -31,12 +31,14 @@ func _ready() -> void:
 	Run._sword = Run.SWORDS[int(OS.get_environment("SWORD"))]
 	if OS.get_environment("MODE") in ["ramparts", "commander"]:
 		Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
+	if OS.get_environment("MODE") in ["library", "sage"]:
+		Run._chapter = ChapterCatalog.SUNKEN_LIBRARY
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	if OS.get_environment("CRITICAL") == "never":
 		_run.fortune = NeverLucky.new()
 	add_child(_run)
-	if OS.get_environment("MODE") in ["boss", "commander"]:
+	if OS.get_environment("MODE") in ["boss", "commander", "sage"]:
 		BossTrial.begin(_run)
 	_session = _run._session
 	_run._player._aims_with_mouse = false
@@ -92,7 +94,7 @@ func _step() -> void:
 func _fight() -> void:
 	_hearts_lost += _session.hearts.maximum - _session.hearts.current
 	_session.hearts.heal(_session.hearts.maximum)
-	var prey := _nearest_enemy()
+	var prey := _nearest_dark_candle() if _is_light_swallowed() else _nearest_enemy()
 	if prey == Vector2.INF:
 		_steer(MOVE, -Ground.to_plane(_run._player.global_position))
 		return
@@ -135,6 +137,20 @@ func _leave_room() -> void:
 	if _session.state == State.DOOR_OPEN:
 		print("BOT is stuck at the door")
 		_frames = MOST_FRAMES
+
+
+func _is_light_swallowed() -> bool:
+	var boss := _session.fight.boss
+	return boss != null and boss.swallowed != null and boss.swallowed.protects
+
+
+func _nearest_dark_candle() -> Vector2:
+	var nearest := Vector2.INF
+	for stand in _run._room.candelabra():
+		var offset := Ground.to_plane(stand.global_position - _run._player.global_position)
+		if not stand.is_lit and offset.length() < nearest.length():
+			nearest = offset
+	return nearest
 
 
 func _nearest_enemy() -> Vector2:

@@ -133,3 +133,12 @@ func test_a_critical_blow_lands_like_a_finisher_and_rings_like_glass() -> void:
 	report.blasts = [StrikeReport.Blast.critical(Vector2.ZERO, 1.6, 1)]
 	assert_eq(StrikeSounds.hit(report), StrikeSounds.FINISHER_HIT)
 	assert_eq(StrikeSounds.aftermath(report), [StrikeSounds.CRITICAL], "its blast is no ember seed")
+
+
+func test_an_image_breaks_like_glass_and_not_like_a_body() -> void:
+	var report := StrikeReport.new()
+	var hit := StrikeReport.Hit.new()
+	hit.was_image = true
+	report.hits.append(hit)
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.REFLECTION)
+	assert_eq(StrikeSounds.deaths(report), [] as Array[StringName])

@@ -543,6 +543,35 @@ def frozen_ramparts():
     ball("snow", (0, -0.05, -0.74), (0.82, 0.5, 0.1), n=18)
 
 
+def sunken_library():
+    """A bookcase under a pointed arch, half drowned, with one candle that still burns."""
+    plate("basalt", pointed_arch(0.62, 0.62, 1.42), 0.1, (0, 0.2, -0.62), bevel=0.01)
+    plate("stone_pale", pointed_arch(0.62, 0.62, 1.42), 0.16, (0, 0.12, -0.62), bevel=0.012)
+    plate("library_wood" if "library_wood" in PALETTE else "wood_dark", pointed_arch(0.5, 0.6, 1.26), 0.2, (0, 0.06, -0.6), bevel=0)
+    colours = ("wine", "navy", "leather", "drowned", "dead_gold", "wine_dark", "glass_deep")
+    for row, (z, half) in enumerate(((-0.42, 0.46), (-0.1, 0.46), (0.22, 0.38))):
+        box("wood_dark", (0, -0.13, z - 0.02), (2 * half + 0.06, 0.24, 0.035), bevel=0.008)
+        x, i = -half + 0.03, row * 3
+        while x < half - 0.05:
+            wide = 0.05 + 0.012 * ((i * 5) % 4)
+            tall = 0.2 + 0.018 * ((i * 7) % 4)
+            lean = 0.16 if i % 6 == 4 else 0
+            box(colours[i % len(colours)], (x + wide / 2, -0.15, z + tall / 2), (wide * 0.92, 0.19, tall), (0, lean, 0), 0.008)
+            box("dead_gold", (x + wide / 2, -0.25, z + tall * 0.72), (wide * 0.8, 0.012, 0.014), (0, lean, 0), 0)
+            x, i = x + wide + 0.05 * bool(lean), i + 1
+    for k in (-1, 1):
+        lathe("stone_pale", [(0.1, -0.72), (0.1, -0.6), (0.068, -0.56), (0.062, 0.02), (0.1, 0.07), (0.1, 0.12)], (0.62 * k, -0.02, 0), n=12, sharp=20)
+        spire((0.62 * k, -0.02, 0.12), 0.06, 0.34)
+    # The water has risen over the lowest shelf, and pages drift on it.
+    lathe("glass_deep", [(0.86, -0.04), (0.88, 0), (0.0005, 0.004)], (0, -0.12, -0.5), n=36)
+    ring("glass_jade", (0, -0.12, -0.495), 0.86, 0.014, n=36, sides=5)
+    for x, y, turn in ((-0.42, -0.52, 0.4), (0.12, -0.72, -0.3), (0.52, -0.42, 0.9), (-0.1, -0.44, 1.3)):
+        box("page", (x, y, -0.487), (0.17, 0.12, 0.008), (0.06, 0.05, turn), 0)
+    lathe("dead_gold", [(0.1, 0), (0.035, 0.03), (0.026, 0.2), (0.075, 0.24), (0.075, 0.26), (0.0005, 0.26)], (0.3, -0.62, -0.5), n=14)
+    lathe("wax", [(0.045, 0), (0.042, 0.19), (0.015, 0.18)], (0.3, -0.62, -0.24), n=10)
+    flame((0.3, -0.62, -0.06), 0.62, "sunlight")
+
+
 def frame(model, view):
     """Looks at the middle of the model, close enough to fill the picture."""
     scene = bpy.context.scene
@@ -600,7 +629,7 @@ for make, halo in (
     (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
     (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (sharp_light, WARM), (rising_light, WARM), (blind_spot, VIOLET), (glare, WARM), (heart, (1.0, 0.25, 0.4)), (points, WARM),
     (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM), (daggers, COLD), (whip, COLD),
-    (fading_cathedral, WARM), (frozen_ramparts, COLD),
+    (fading_cathedral, WARM), (frozen_ramparts, COLD), (sunken_library, WARM),
 ):
     if ONLY and make.__name__ not in ONLY:
         continue

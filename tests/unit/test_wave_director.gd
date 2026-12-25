@@ -104,3 +104,14 @@ func test_uninvited_guests_never_clear_more_than_everything() -> void:
 	for i in 3:
 		director.enemy_died()
 	assert_eq(director.cleared_share, 1.0)
+
+
+func test_who_joins_a_wave_has_to_fall_too() -> void:
+	var director := WaveDirector.new([_runners(2)])
+	_run(director, 1.0)
+	director.enemies_joined(1)
+	_kill(director, 2)
+	assert_false(director.is_cleared)
+	assert_lt(director.cleared_share, 1.0)
+	director.enemy_died()
+	assert_true(director.is_cleared)

@@ -4,8 +4,9 @@ extends RefCounted
 
 const FADING_CATHEDRAL := &"fading_cathedral"
 const FROZEN_RAMPARTS := &"frozen_ramparts"
+const SUNKEN_LIBRARY := &"sunken_library"
 
-static var _chapters: Array[Chapter] = [_fading_cathedral(), _frozen_ramparts()]
+static var _chapters: Array[Chapter] = [_fading_cathedral(), _frozen_ramparts(), _sunken_library()]
 
 
 static func all() -> Array[Chapter]:
@@ -71,3 +72,30 @@ static func _frozen_ramparts() -> Chapter:
 	chapter.entry_goal = GoalCatalog.RAMPARTS_ENTERED
 	chapter.victory_goal = GoalCatalog.COMMANDER_SLAIN
 	return chapter.ending_with(EnemyCatalog.DAWNLESS_COMMANDER, &"commander_yard")
+
+
+static func _sunken_library() -> Chapter:
+	var chapter := Chapter.new(
+		SUNKEN_LIBRARY,
+		[54, 62, 80, 92, 108, 122, 134, 148],
+		[
+			&"reading_hall", &"drowned_aisles", &"spiked_stacks", &"spiked_reading_room",
+			&"falling_shelves", &"leaning_stacks", &"black_water", &"dark_archive",
+		],
+		{EnemyCatalog.MIRAGE: 1, EnemyCatalog.SCRIBE: 4, EnemyCatalog.BLIND_LIBRARIAN: 6},
+		{
+			LayoutCatalog.HazardKind.NONE: 1, LayoutCatalog.HazardKind.SPIKES: 3,
+			LayoutCatalog.HazardKind.SHELVES: 5,
+		})
+	chapter.crowd = EnemyCatalog.PAGE_CREATURE
+	chapter.pack = EnemyCatalog.LOOSE_PAGE
+	chapter.lurker = EnemyCatalog.MIMIC
+	chapter.late_layouts = {&"black_water": 7, &"dark_archive": 7}
+	chapter.elites = [
+		EnemyCatalog.ELITE_MIRAGE, EnemyCatalog.ELITE_SCRIBE, EnemyCatalog.ELITE_LIBRARIAN,
+	]
+	chapter.special_share = 0.66
+	chapter.first_room_with_elites = 4
+	chapter.price_factor = 2.0
+	chapter.opened_by = GoalCatalog.COMMANDER_SLAIN
+	return chapter.ending_with(EnemyCatalog.SHADOW_SAGE, &"sage_hall")
