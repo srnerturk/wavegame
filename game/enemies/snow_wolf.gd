@@ -1,6 +1,6 @@
 class_name SnowWolf
 extends Enemy
-## Crouches, then leaps along a marked lane and bites whoever is still in it.
+## Crouches and reddens, then leaps straight ahead and bites whoever is still in its way.
 ## From higher ground it does not look for the stairs: it jumps down.
 
 signal leapt
@@ -29,17 +29,6 @@ var _takeoff_height := 0.0
 var _landing_height := 0.0
 
 @onready var _own_mask := collision_mask
-@onready var _warning: DangerMark = $Body/Warning
-
-
-func _ready() -> void:
-	super()
-	var length := LEAP_LENGTH + body_radius
-	_warning.shape = FloorSeal.Shape.LANE
-	_warning.size = Vector2(length, LANE_WIDTH)
-	_warning.position = Vector3(length / 2.0, DangerMark.HEIGHT, 0.0)
-	_warning.hide()
-
 
 func _act(delta: float) -> void:
 	_state_seconds += delta
@@ -47,7 +36,7 @@ func _act(delta: float) -> void:
 		State.CHASING:
 			_chase(delta)
 		State.CROUCHING:
-			_warning.progress = _state_seconds / CROUCH_SECONDS
+			_threaten(_state_seconds / CROUCH_SECONDS)
 			if _state_seconds >= CROUCH_SECONDS:
 				_take_off(State.LEAPING, LEAP_LENGTH)
 		State.LEAPING:
@@ -134,11 +123,12 @@ func _bite() -> void:
 func _enter(state: State) -> void:
 	_state = state
 	_state_seconds = 0.0
-	_warning.visible = state == State.CROUCHING
 	if state == State.CROUCHING:
 		_has_bitten = false
+		_threaten(0.0)
 		_start_attack()
 	elif state in [State.CHASING, State.RECOVERING]:
+		_calm_down()
 		_body.position.y = 0.0
 		collision_mask = _own_mask
 

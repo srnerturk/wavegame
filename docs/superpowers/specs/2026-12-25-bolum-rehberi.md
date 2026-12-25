@@ -9,6 +9,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - 5 zorluk seviyesi vardır ve kendiliğinden gelir (`Difficulty`). Uyarı süreleri hiçbir seviyede kısalmaz.
 - Bütün kılıçlar ve eşyalar bütün bölümlerde kullanılır.
 - Oyuncuya zarar veren her şey önce uyarır ve her vuruştan kaçılabilir.
+- Durduğu yerden vuran kendisi kızarır (`Enemy._threaten`, tuzakta `Heat`). Yere işaret yalnızca darbe başka yere inecekse çizilir.
 - Kritik vuruş bütün bölümlerde aynıdır: %5 şans, eşyalarla en fazla %35. Düşmanlar kritik vurmaz.
 - Merdiven ve yükseklik yalnızca yolu değiştirir, isabeti değiştirmez.
 

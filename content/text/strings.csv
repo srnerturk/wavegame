@@ -173,7 +173,7 @@ KEYS_SPELL_PAD,B / Daire,B / Circle
 KEYS_PAUSE,Duraklat,Pause
 KEYS_PAUSE_MOUSE,Esc,Esc
 KEYS_PAUSE_PAD,Start,Start
-TIP_DANGER,Yerdeki kırmızı mühür dolunca darbe iner. Dolmadan içinden çık,A red seal on the floor strikes once it is full. Leave it in time
+TIP_DANGER,Kızaran düşman ve tuzak birazdan vurur. Yerdeki kırmızı mühür dolunca oraya darbe iner,What turns red is about to strike. A red seal on the floor strikes once it is full
 TIP_DASH,Atılırken hasar almazsın. Tam darbe inerken atılırsan sonraki vuruşun iki kat güçlü olur,Nothing hurts you while you dash. Dash just as a blow lands and your next one hits twice as hard
 TIP_TRAPS,Dikenler ve alevler düşmanları da yakar. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
 TIP_COMBO,"Darbe almadan kestikçe kombo büyür: ışığın renk değiştirir, skorun ve altının artar","Keep cutting without being hit and your combo grows: brighter light, more score, more gold"

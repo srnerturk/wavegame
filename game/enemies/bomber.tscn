@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://game/feedback/summoning_seal.gd" id="summoning_seal"]
 
-[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
-
 [ext_resource type="Script" path="res://game/enemies/bomber.gd" id="1"]
 
 [ext_resource type="Script" path="res://game/characters/character_model.gd" id="2"]
@@ -30,10 +28,6 @@ shape = SubResource("CylinderShape3D_1")
 script = ExtResource("2")
 model = ExtResource("3")
 whole_body_actions = Array[StringName]([&"attack"])
-
-[node name="Warning" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-script = ExtResource("danger_mark")
 
 [node name="Portal" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
