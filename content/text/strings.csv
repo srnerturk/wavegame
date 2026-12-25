@@ -16,6 +16,7 @@ SHOP_LEAVE,Yola devam,Move on
 SHOP_SOLD,Alındı,Sold
 SHOP_REROLL,Yenile (%d altın),Refresh (%d gold)
 DOOR_OPEN,Kapı açıldı!,The door is open!
+RUN_PREPARING,Işıklar hazırlanıyor…,Preparing the lights…
 RUN_WON,Koşu tamamlandı!,Run complete!
 RUN_LOST,Yenildin,You have fallen
 RUN_SCORE,Skor: %d,Score: %d
@@ -109,7 +110,6 @@ ITEM_EMBER_SEED_WITH_FLAME_WAVE,Kestiğin düşman patlar; yanıyorsa çevresini
 ITEM_LIGHT_TRAIL_WITH_FLAME_WAVE,Atılırken içinden geçtiğin düşmanlar tutuşur,Dashing through enemies sets them on fire
 GAME_TITLE,Işık Kılıcı,Blade of Light
 MENU_START,Başla,Start
-MENU_WATCH_OPENING,Açılışı İzle,Watch the Opening
 MENU_HOW_TO,Nasıl Oynanır,How to Play
 MENU_SETTINGS,Ayarlar,Settings
 MENU_QUIT,Çıkış,Quit

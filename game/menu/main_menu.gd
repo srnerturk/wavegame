@@ -9,7 +9,6 @@ const RUN_PATH := "res://game/run/run.tscn"
 var progress_store: ProgressStore
 
 @onready var _start: Button = %Start
-@onready var _watch_opening: Button = %WatchOpening
 @onready var _chapter_screen: ChapterScreen = $ChapterScreen
 @onready var _settings_screen: SettingsScreen = $SettingsScreen
 @onready var _how_to_screen: HowToPlayScreen = $HowToPlayScreen
@@ -27,28 +26,10 @@ func _ready() -> void:
 	_start.pressed.connect(_choose_chapter)
 	_chapter_screen.chosen.connect(_begin)
 	(%HowTo as Button).pressed.connect(_how_to_screen.open)
-	_watch_opening.pressed.connect(_show_opening)
 	(%Settings as Button).pressed.connect(_settings_screen.open)
 	(%Quit as Button).pressed.connect(get_tree().quit)
-	MenuScreen.tie_together([_start, _watch_opening, %HowTo, %Settings, %Quit])
+	MenuScreen.tie_together([_start, %HowTo, %Settings, %Quit])
 	_start.grab_focus()
-
-
-func _show_opening() -> void:
-	var scene: PictureScene = StoryStage.PICTURES.instantiate()
-	var prompt: SkipPrompt = StoryStage.PROMPT.instantiate()
-	scene.reel = StoryStage.TALES[ChapterCatalog.first().id].opening
-	var end := func() -> void:
-		prompt.queue_free()
-		scene.leave()
-		Music.play(MusicPlayer.Mood.CALM)
-		_watch_opening.grab_focus()
-	scene.over.connect(end)
-	prompt.skipped.connect(end)
-	_watch_opening.release_focus()
-	Music.play(MusicPlayer.Mood.SILENT)
-	add_child(scene)
-	add_child(prompt)
 
 
 func _choose_chapter() -> void:

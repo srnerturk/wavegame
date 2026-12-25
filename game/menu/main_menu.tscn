@@ -98,13 +98,6 @@ custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
 text = "MENU_START"
 
-[node name="WatchOpening" type="Button" parent="Interface/Column"]
-script = ExtResource("lit_button")
-unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 84)
-size_flags_horizontal = 4
-text = "MENU_WATCH_OPENING"
-
 [node name="HowTo" type="Button" parent="Interface/Column"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true

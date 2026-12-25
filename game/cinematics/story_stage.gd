@@ -37,9 +37,8 @@ func prepare(progress: Progress, store: ProgressStore) -> void:
 
 
 func tell_opening(chapter: StringName, then: Callable) -> void:
-	var tale := TALES[chapter]
-	if _begin(tale.opening_id, then):
-		_show_pictures(tale.opening)
+	_take_stage(then)
+	_show_pictures(TALES[chapter].opening)
 
 
 ## The boss may enter when it rises, and fight afterwards.
@@ -89,13 +88,17 @@ func _begin(scene: StringName, then: Callable) -> bool:
 		return false
 	_progress.remember_seen(scene)
 	_store.save_progress(_progress)
+	_take_stage(then)
+	return true
+
+
+func _take_stage(then: Callable) -> void:
 	_then = then
 	_prompt = PROMPT.instantiate()
 	_prompt.skipped.connect(_end)
 	add_child(_prompt)
 	hud.hide()
 	Music.play(MusicPlayer.Mood.SILENT)
-	return true
 
 
 func _show_pictures(reel: StoryReel) -> void:
