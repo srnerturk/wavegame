@@ -72,15 +72,12 @@ def gate():
                 ball("rust", (u, y - 0.035, h), 0.032, n=5)
 
 
-start()
-portal(False)
-finish("dungeon/portal")
-start()
-portal(True)
-finish("dungeon/hard_portal")
-start()
-gate()
-finish("dungeon/gate")
-start()
-pane("light", WALL, OPENING, FACE + 0.035, 0.01)
-finish("dungeon/passage")
+for name, build in (
+    ("portal", lambda: portal(False)),
+    ("hard_portal", lambda: portal(True)),
+    ("gate", gate),
+    ("passage", lambda: pane("light", WALL, OPENING, FACE + 0.035, 0.01)),
+):
+    start(has_stone=True)
+    build()
+    finish("dungeon/" + name)

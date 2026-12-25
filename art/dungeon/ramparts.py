@@ -75,7 +75,8 @@ def pile(x, y, base, wide, deep, tall, turn=0.0, colour="snow"):
     sheet(colour, lambda s, t: (heap(s, t)[0], heap(s, t)[1], base + heap(s, t)[2]), 18, 5, 0.004)
 
 
-def pave(stones, low, high, top):
+def pave(stones, low, high, top, shade=lambda _p: 1.0):
+    """Slabs whose edges stand just above the mortar they lie in."""
     y = low[1]
     while y < high[1] - 0.01:
         deep = min(chance.uniform(0.9, 1.35), high[1] - y)
@@ -87,18 +88,21 @@ def pave(stones, low, high, top):
             if high[0] - x - wide < 0.6:
                 wide = high[0] - x
             edge = max(abs(x + wide / 2) / HALF_X, abs(y + deep / 2) / HALF_Y)
-            stones.block((x + 0.012, y + 0.012, top - 0.1), (x + wide - 0.012, y + deep - 0.012, top - chance.uniform(0, 0.014)), 1.15 - 0.4 * edge**3)
+            corners = [(x + 0.016, y + 0.016), (x + wide - 0.016, y + 0.016), (x + wide - 0.016, y + deep - 0.016), (x + 0.016, y + deep - 0.016)]
+            high_up = top - chance.uniform(0, 0.014)
+            stones.solid([(*p, top - 0.07) for p in corners], [(*p, high_up) for p in corners], 1.2 - 0.3 * edge**3, 0.17, shade)
             x += wide
         y += deep
 
 
 def ground():
-    box("black", (0, 0, -0.2), (2 * HALF_X + 1, 2 * HALF_Y + 1, 0.2), bevel=0)
+    box("mortar", (0, 0, -0.072), (2 * HALF_X + 0.6, 2 * HALF_Y + 0.6, 0.09), bevel=0)
     if RISE:
-        box("black", (0, (EDGE + HALF_Y) / 2, RISE / 2 - 0.06), (2 * HALF_X - 0.1, HALF_Y - EDGE - 0.1, RISE - 0.08), bevel=0)
-    slabs = Stones("flagstone", 3)
-    pave(slabs, (-HALF_X, -HALF_Y), (HALF_X, EDGE), 0)
-    pave(slabs, (-HALF_X, EDGE), (HALF_X, HALF_Y), RISE)
+        box("mortar", (0, (EDGE + HALF_Y) / 2, RISE / 2 - 0.0135), (2 * HALF_X - 0.1, HALF_Y - EDGE - 0.1, RISE - 0.027), bevel=0)
+    slabs = Slabs("flagstone", 3)
+    shade = slab_shade(HALF_X, HALF_Y)
+    pave(slabs, (-HALF_X, -HALF_Y), (HALF_X, EDGE), 0, shade)
+    pave(slabs, (-HALF_X, EDGE), (HALF_X, HALF_Y), RISE, shade)
     slabs.build()
     steps = Stones("rampart_pale", 4)
     trodden = Stones("snow_worn", 8)
@@ -213,6 +217,9 @@ def low_battlement(stones, trim, wall, inside, begin, end, foot):
     wall.face(stones, begin, end, -1.8, top, course=0.4, tone=lambda _u, h: max(0.02, min(1.0, 0.75 + h * 0.5)))
     if foot + 0.1 < top:
         inside.face(stones, begin, end, foot, top, course=0.4)
+    # It is hollow, and a chipped corner would let light through.
+    low, high = wall.at(begin + 0.05, foot - 0.6, -0.48), wall.at(end - 0.05, top - 0.03, -0.02)
+    box("mortar", (low + high) / 2, [abs(d) for d in high - low], bevel=0)
     between(trim, wall, begin, end, top - 0.02, top + 0.08, -0.5, 0.05, 1.15)
     merlons(trim, wall, begin + 0.15, end - 0.15, top + 0.08, 0.3, -0.42, -0.02, 0.8, 0.75)
     icicles(wall, begin, end, top, 0.06, 0.45, 0.45)
@@ -234,21 +241,9 @@ def rail(trim, x):
         pile(x, y, foot + 0.73, 0.3, 0.3, 0.16)
 
 
-def lantern(wall, u, h, d=0.62):
-    """Pale light in an iron cage."""
-    tube("dark_steel", wall.at(u, h + 0.5, 0.25), wall.at(u, h + 0.5, d), 0.03, 0.03, 5)
-    x, y, z = wall.at(u, h, d)
-    lathe("dark_steel", [(0.13, 0), (0.15, 0.04), (0.1, 0.05)], (x, y, z), n=6)
-    lathe("dark_steel", [(0.17, 0.32), (0.02, 0.48)], (x, y, z), n=6)
-    lathe("candle", [(0.0005, 0.04), (0.075, 0.1), (0.085, 0.2), (0.0005, 0.32)], (x, y, z), n=6)
-    for i in range(4):
-        a = i * PI / 2 + PI / 4
-        tube("dark_steel", (x + 0.13 * math.cos(a), y + 0.13 * math.sin(a), z), (x + 0.13 * math.cos(a), y + 0.13 * math.sin(a), z + 0.34), 0.014, 0.014, 4)
-
-
 def keep(stones, trim):
     NORTH.face(stones, -HALF_X - 0.5, HALF_X + 0.5, RISE, KEEP, tone=fade)
-    box("black", (0, HALF_Y + 0.27, KEEP / 2), (2 * HALF_X + 1, 0.5, KEEP - 0.1), bevel=0)
+    box("mortar", (0, HALF_Y + 0.27, KEEP / 2), (2 * HALF_X + 1, 0.5, KEEP - 0.1), bevel=0)
     u = -HALF_X
     while u < HALF_X:  # corbels under the walkway
         between(trim, NORTH, u, u + 0.26, KEEP - 0.5, KEEP - 0.12, -0.02, 0.36, 0.75)
@@ -272,7 +267,7 @@ def keep(stones, trim):
 
 def west_wall(stones, trim):
     WEST.face(stones, -HALF_Y, HALF_Y, 0, WEST_TOP, tone=lambda _u, h: 1.15 - 0.1 * h)
-    box("black", (-HALF_X - 0.27, 0, WEST_TOP / 2), (0.5, 2 * HALF_Y, WEST_TOP - 0.1), bevel=0)
+    box("mortar", (-HALF_X - 0.27, 0, WEST_TOP / 2), (0.5, 2 * HALF_Y, WEST_TOP - 0.1), bevel=0)
     between(trim, WEST, -HALF_Y - 0.5, HALF_Y, WEST_TOP - 0.05, WEST_TOP + 0.1, -0.5, 0.12, 0.95)
     merlons(trim, WEST, -HALF_Y - 0.3, HALF_Y - 0.4, WEST_TOP + 0.1, 0.6, -0.4, 0.02, 1.05, 0.75)
     icicles(WEST, -HALF_Y, HALF_Y, WEST_TOP - 0.04, 0.12, 0.6, 0.55)
@@ -326,8 +321,6 @@ def walls():
             x, y, _ = wall.at(u, 0, 0.04)
             pile(x, y, base, wide, chance.uniform(0.28, 0.42), chance.uniform(0.16, 0.42), 0 if wall is not WEST else PI / 2)
             u += wide * chance.uniform(0.9, 1.9)
-    for wall, u, h in ((NORTH, -11.4, RISE + 1.55), (NORTH, 11.4, RISE + 1.55), (WEST, -7.2, 1.5), (WEST, 6.2, RISE + 1.1)):
-        lantern(wall, u, h)
 
 
 def frozen_guard():
@@ -366,8 +359,8 @@ def dais():
     """A stone platform in the middle of a yard, with stairs in the west and in the east."""
     wide, deep, high = DAIS
     half_x, half_y = wide / 2, deep / 2
-    box("black", (0, 0, high / 2 - 0.05), (wide - 0.1, deep - 0.1, high - 0.08), bevel=0)
-    slabs, stones, trim, trodden = Stones("flagstone", 31), Stones("rampart", 32), Stones("rampart_pale", 33), Stones("snow_worn", 34)
+    box("mortar", (0, 0, high / 2 - 0.0135), (wide - 0.1, deep - 0.1, high - 0.027), bevel=0)
+    slabs, stones, trim, trodden = Slabs("flagstone", 31), Stones("rampart", 32), Stones("rampart_pale", 33), Stones("snow_worn", 34)
     pave(slabs, (-half_x + 0.05, -half_y + 0.05), (half_x - 0.05, half_y - 0.05), high)
     sides = (
         Wall((0, -half_y, 0), (1, 0, 0), (0, -1, 0)), Wall((0, half_y, 0), (1, 0, 0), (0, 1, 0)),
@@ -406,15 +399,19 @@ def falling_icicle():
 
 PLANS = {"ramparts": (1.6, ((-15, -11), (11, 15))), "stairs": (1.6, ((-4, 4),)), "yard": (0,)}
 
-if __name__ == "__main__":
-    for name, plan in PLANS.items():
-        lay_out(*plan)
-        for part, build in (("ground", ground), ("walls", walls)):
-            chance.seed(11)
-            start()
-            build()
-            finish(f"dungeon/{name}_{part}")
-    for path, build in (("frozen_guard", frozen_guard), ("dais", dais), ("falling_icicle", falling_icicle)):
-        start()
+PIECES = {"frozen_guard": frozen_guard, "dais": dais, "falling_icicle": falling_icicle}
+
+# Names after "--" build only those plans and pieces; a plan takes most of a minute.
+wanted = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [*PLANS, *PIECES]
+for name in wanted:
+    if name in PIECES:
+        start(has_stone=True)
+        PIECES[name]()
+        finish("dungeon/" + name)
+        continue
+    lay_out(*PLANS[name])
+    for part, build in (("ground", ground), ("walls", walls)):
+        chance.seed(11)
+        start(has_stone=True)
         build()
-        finish("dungeon/" + path)
+        finish(f"dungeon/{name}_{part}")

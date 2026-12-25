@@ -21,6 +21,7 @@ const CHARGED_LIGHT := SpecialEffect.GOLD
 const CHARGED_ENERGY := 4.0
 ## The second render layer. The sword's own light leaves it out, or the armour would burn white.
 const KNIGHT_LAYER := 2
+const BODY_RADIUS := 0.4
 const UPRIGHT_SECONDS := 0.2
 
 var aim := Vector2.RIGHT
@@ -66,6 +67,7 @@ var _sway := BodySway.new()
 
 
 func _ready() -> void:
+	add_child(ContactShadow.create(BODY_RADIUS))
 	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = KNIGHT_LAYER
 

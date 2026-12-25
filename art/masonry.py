@@ -8,20 +8,58 @@ from kit import *  # noqa: F403
 
 
 class Stones:
-    """Many cut stones as one part, each with its own shade."""
+    """Many stones as one part, each with its own shade. Time has rounded them: soft edges, a chipped
+    corner now and then, shade deep in the joints. Mortar shows between them."""
+
+    SOFT = 0.035
+    CHIPPED = 0.14
+    # How deep the edge is, how far it has drawn back, and its shade. One soft step is enough for walls.
+    RINGS = ((1.0, 0.0, 0.92), (0.0, 1.0, 1.04))
+    JOINT = 0.5
+    # A long stone is only dark this close to its back.
+    LONG, NEAR_JOINT = 0.5, 0.12
 
     def __init__(self, colour, seed=1):
         self.colour, self.verts, self.faces, self.tones = colour, [], [], []
         self.random = random.Random(seed)
 
-    def solid(self, back, front, tone=1.0, vary=0.16):
+    def solid(self, back, front, tone=1.0, vary=0.16, shade=lambda _p: 1.0):
         """Closes the space between two outlines with the same number of corners."""
+        back, front = self._chip([Vector(p) for p in back], [Vector(p) for p in front])
         n, first = len(back), len(self.verts)
-        self.verts += [tuple(p) for p in (*back, *front)]
-        self.faces += [tuple(first + i for i in range(n)), tuple(first + n + i for i in range(n))]
-        self.faces += [(first + i, first + (i + 1) % n, first + n + (i + 1) % n, first + n + i) for i in range(n)]
+        middle = sum(front, Vector()) / n
+        long = (middle - sum(back, Vector()) / n).length
+        narrow = min((p - q).length for p, q in zip(front, front[2:] + front[:2]))
+        soft = min(self.SOFT, long * 0.6, narrow * 0.2)
+        rings = [(back, self.JOINT)]
+        if long > self.LONG:
+            rings.append(([b.lerp(f, self.NEAR_JOINT / long) for b, f in zip(back, front)], self.RINGS[0][2]))
+        for depth, inset, worn in self.RINGS:
+            share = 1 - soft * depth / long
+            ring = [b.lerp(f, share) for b, f in zip(back, front)]
+            rings.append(([p + (middle - p).normalized() * soft * inset for p in ring], worn))
         tone *= 1 + self.random.uniform(-vary, vary)
-        self.tones += [tone] * (2 * n)
+        for ring, worn in rings:
+            self.verts += [tuple(p) for p in ring]
+            self.tones += [tone * worn * shade(p) for p in ring]
+        last = len(rings) - 1
+        self.faces += [tuple(first + i for i in range(n)), tuple(first + last * n + i for i in range(n))]
+        for r in range(last):
+            a, b = first + r * n, first + (r + 1) * n
+            self.faces += [(a + i, a + (i + 1) % n, b + (i + 1) % n, b + i) for i in range(n)]
+
+    def _chip(self, back, front):
+        """Breaks a corner off a square stone."""
+        if len(back) != 4 or self.random.random() > self.CHIPPED:
+            return back, front
+        i, size = self.random.randrange(4), self.random.uniform(0.05, 0.12)
+
+        def cut(ring):
+            corner, before, after = ring[i], ring[i - 1], ring[(i + 1) % 4]
+            points = [corner + (other - corner).normalized() * size for other in (before, after)]
+            return ring[:i] + points + ring[i + 1 :]
+
+        return cut(back), cut(front)
 
     def block(self, low, high, tone=1.0, cut=0.02):
         """An upright block that narrows a little towards its top."""
@@ -38,7 +76,27 @@ class Stones:
         for i, tone in enumerate(self.tones):
             r, g, b, a = colours[i].color
             colours[i].color = (r * tone, g * tone, b * tone, a)
+        # Flat faces stay flat and only the edges between them turn softly.
+        bpy.ops.object.select_all(action="DESELECT")
+        part.select_set(True)
+        bpy.context.view_layer.objects.active = part
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(62))
+        part.modifiers.new("flat", "WEIGHTED_NORMAL").keep_sharp = True
+        bpy.ops.object.convert(target="MESH")
         return part
+
+
+class Slabs(Stones):
+    """For floors, which fill the picture: a deeper edge whose rim is worn pale."""
+
+    RINGS = ((1.0, 0.0, 0.78), (0.3, 0.6, 1.1), (0.0, 1.7, 1.0))
+
+
+def slab_shade(half_x, half_y):
+    """The floor sinks into shade where it meets a wall."""
+    def shade(place):
+        return mix(0.5, 1.0, ease(min(half_x - abs(place.x), half_y - abs(place.y)) / 0.8))
+    return shade
 
 
 class Wall:

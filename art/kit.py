@@ -58,6 +58,7 @@ PALETTE = {
     "basalt": ("matte", (0.034, 0.033, 0.045)),
     "basalt_pale": ("matte", (0.085, 0.083, 0.105)),
     "slab": ("matte", (0.062, 0.064, 0.082)),
+    "mortar": ("matte", (0.038, 0.038, 0.050)),
     "rampart": ("matte", (0.072, 0.092, 0.132)),
     "rampart_pale": ("matte", (0.130, 0.160, 0.215)),
     "flagstone": ("matte", (0.050, 0.064, 0.094)),
@@ -80,11 +81,17 @@ PALETTE = {
     "sunlight": ("glow", (1.0, 0.72, 0.25)),
 }
 
+# These wear the game's stone shader in models that ask for it.
+STONE = {"stone", "stone_pale", "slab", "mortar", "rampart", "rampart_pale", "flagstone"}
+
 _parts = []
 _bone = None
+_has_stone = False
 
 
-def start():
+def start(has_stone=False):
+    global _has_stone
+    _has_stone = has_stone
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = FPS
     _parts.clear()
@@ -112,6 +119,8 @@ def mesh(colour, verts, faces, at=(0, 0, 0), turn=(0, 0, 0), scale=(1, 1, 1), sh
     bpy.context.collection.objects.link(part)
     part.location, part.rotation_euler, part.scale = at, turn, scale
     surface, rgb = PALETTE[colour]
+    if _has_stone and colour in STONE:
+        surface = "stone"
     data.materials.append(bpy.data.materials.get(surface) or bpy.data.materials.new(surface))
     bpy.ops.object.select_all(action="DESELECT")
     part.select_set(True)
@@ -385,7 +394,7 @@ def _join():
 
 def dress():
     """Gives the three surfaces a look for pictures that Blender draws itself."""
-    for name, metal, rough, glow in (("matte", 0, 0.85, 0), ("metal", 0.6, 0.42, 0), ("glow", 0, 0.5, 4)):
+    for name, metal, rough, glow in (("matte", 0, 0.85, 0), ("stone", 0, 0.9, 0), ("metal", 0.6, 0.42, 0), ("glow", 0, 0.5, 4)):
         for material in [m for m in bpy.data.materials if m.name.split(".")[0] == name]:
             material.use_nodes = True
             nodes, links = material.node_tree.nodes, material.node_tree.links

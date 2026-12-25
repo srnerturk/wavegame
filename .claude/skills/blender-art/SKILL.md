@@ -21,6 +21,10 @@ with Read; the head comment of `preview.py` explains its arguments (views `front
 - `kit.py`: `start`, parts (`lathe ball box tube ring sheet plate blade mesh`), `on(bone)`, `finish(path, rig)`.
   Colours come only from `PALETTE`, each with a surface: `matte`, `metal` or `glow`.
 - `biped.py` skeleton and shared clips, `masonry.py` stone, `studio.py` light for pictures.
+- Rooms: `Stones` for walls and `Slabs` for floors, worn and chipped, with `mortar` behind them, never black gaps.
+  A hollow wall needs a mortar core, or light leaks through chipped corners. `start(has_stone=True)` gives stone colours the
+  game's stone shader; only for things that stand still, because its stains hang in the world.
+- `dungeon/ramparts.py -- yard` builds one plan; all three in a row take minutes, side by side one.
 - Models face -Y while built, +X once exported ("ahead" in the game). Clips run at 60 fps.
 - Clips the game expects: `idle`, `run` (loops), `attack`, `hurt`; the knight also has `dash` and
   three blows for every weapon, `<sword id>_1` to `_3`. Bones `hand.L` and `hand.R` carry things.
