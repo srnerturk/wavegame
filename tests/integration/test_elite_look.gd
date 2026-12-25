@@ -35,7 +35,7 @@ func test_an_elite_grows_larger_and_wears_a_crown(
 	var elite := _spawned[params[0]]
 	var plain := _spawned[params[1]]
 	assert_almost_eq(elite.get_node("Body").scale.x, Enemy.ELITE_SIZE, 0.01)
-	assert_almost_eq(plain.get_node("Body").scale.x, 1.0, 0.01)
+	assert_almost_eq(plain.get_node("Body").scale.x, 1.0, Enemy.SIZE_SPREAD + 0.01)
 	var crowns := elite.find_children("*", "EliteCrown", true, false)
 	assert_eq(crowns.size(), 1)
 	assert_eq(plain.find_children("*", "EliteCrown", true, false).size(), 0)

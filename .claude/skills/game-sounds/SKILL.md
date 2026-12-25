@@ -16,7 +16,7 @@ from `content/sounds/library.tres`. Nothing in the game depends on what is heard
 
 ## Adding a sound
 
-1. First see whether an existing entry fits. Items reuse `ice_chill` and `ember_seed_blast`.
+1. First see whether an existing entry fits: a critical blow is `hit_finisher` with `mirror_flash`. Items reuse `ice_chill` and `ember_seed_blast`.
 2. Otherwise write the prompt, quote the price and wait for approval. Models used so far, both on fal:
    `elevenlabs/sound-effects/v3`, `sonilo/v1.1/text-to-music`. Never submit a job again to recover it.
 3. Downloads are blocked here: give the owner a ready `! curl` command into `art/sounds/raw/`.

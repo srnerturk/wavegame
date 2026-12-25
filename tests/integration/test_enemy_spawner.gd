@@ -62,3 +62,31 @@ func test_enemies_of_a_harder_level_are_faster() -> void:
 	spawner.pace = 1.2
 	spawner.spawn([EnemyCatalog.RUNNER])
 	assert_almost_eq(_spawned[1].speed, _spawned[0].speed * 1.2, 0.001)
+
+
+func test_no_two_of_a_crowd_look_alike_but_all_are_hit_alike() -> void:
+	seed(3)
+	var crowd: Array[StringName] = []
+	crowd.resize(8)
+	crowd.fill(EnemyCatalog.RUNNER)
+	spawner.spawn(crowd)
+	var sizes := {}
+	var skins := {}
+	var steels := {}
+	var body_radius := _spawned[0].body_radius
+	for enemy in _spawned:
+		var mesh: MeshInstance3D = enemy.get_node("Body").find_children("*", "MeshInstance3D", true, false)[0]
+		sizes[enemy._size] = true
+		skins[mesh.get_instance_shader_parameter("skin_tone")] = true
+		steels[mesh.get_instance_shader_parameter("steel_tone")] = true
+		assert_between(enemy._size, 1.0 - Enemy.SIZE_SPREAD, 1.0 + Enemy.SIZE_SPREAD)
+		assert_eq(enemy.body_radius, body_radius)
+		assert_eq(enemy.scale, Vector3.ONE)
+	assert_eq([sizes.size(), skins.size(), steels.size()], [8, 8, 8])
+
+
+func test_an_elite_and_a_boss_keep_their_size() -> void:
+	seed(3)
+	spawner.spawn([EnemyCatalog.ELITE_RUNNER, EnemyCatalog.EMBER_GOLEM])
+	assert_eq(_spawned[0]._size, Enemy.ELITE_SIZE)
+	assert_eq(_spawned[1]._size, 1.0)

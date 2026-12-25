@@ -15,6 +15,7 @@ anything raw or simple: plain circles, framed boxes, flat bars, traffic-sign arr
 | Red, orange | what hurts the player |
 | Pale gold (`SpecialEffect.GOLD`), rose | specials and the player's own fire |
 | Cyan → blue → violet → white with gold | the beam, by combo tier (`BeamEffect`) |
+| White with gold (`BeamEffect.CRITICAL_*`) | a critical blow, at any combo |
 | Ice blue (`SpellEffect.ICE`) | frost |
 | Pale yellow, dull wine | candles, cloth |
 
@@ -33,6 +34,15 @@ Every chapter starts from the same picture. Change it in these shared places, ne
 | Corners, glow, colours | `rooms/*_environment.tres`, one per chapter | ambient occlusion, faint glow, a grading strip: cool shadows, nearly neutral lights; height fog hides the depth below the walls. Cold ambient light against warm fires. Snow needs saturation below 1 |
 
 A new chapter gets its own environment with all of these; `test_picture_quality.gd` checks it.
+
+## Rooms light up as they are won
+
+Every shell (`game/rooms/*_shell.tscn`) needs `Haze` (`PartingMist`, two sheets: more cost too much), `Awakening`
+(`RoomAwakening`, at least six `VotiveCandles`, the fires) and a far model outside. `test_awakening.gd` checks every room.
+- The light of the slain is a `SoulLight`, a child of the room, so that it leaves with it. `LightFlood` fills a won room.
+- `PartingMist`: `follow_blow` for a beam, `part` for a blast, `burst` for a critical blow. Eight clearings at once.
+- `ReliefMap.publish` sets the global `room_size`. A room holds at most 110,000 triangles; a frame at most 13 ms in 5K.
+- `toon.gdshader` instance uniforms: `flash`, `gilded`, `presence` (the knight), `skin_tone` and `steel_tone` (a crowd).
 
 ## Building blocks (`game/feedback`)
 
@@ -60,7 +70,7 @@ A new chapter gets its own environment with all of these; `test_picture_quality.
 ## Checking without a window
 
 The owner can take real pictures: hand over `! tools/look.sh COMMIT`. It opens the game twice, and leaves
-the same seven scenes of that commit and of now in `.godot/look/before` and `now`, with frame times ("only
+the same scenes (fight, blow, critical blow, half lit, lit, won, boss) of that commit and of now in `.godot/look/before` and `now`, with frame times ("only
 drawn" is not limited by the screen). Join the pairs with Blender's Python and look at close-ups, not only at the whole picture.
 
 For a single shader: headless Godot draws nothing. Port the fragment shader to numpy, draw a few moments side by side with

@@ -29,6 +29,7 @@ var _store: ProgressStore
 var _reached: Array[Goal] = []
 var _is_best_score := false
 var _ice_kills := 0
+var _criticals := 0
 var _opened_level := 0
 
 
@@ -38,6 +39,7 @@ func _init(run: RunSession, p_progress: Progress, store: ProgressStore) -> void:
 	_store = store
 	run.enemies_slain.connect(_on_enemies_slain)
 	run.room_survived.connect(_on_room_survived)
+	run.critical_landed.connect(_on_critical_landed)
 	run.boss_met.connect(_reach.bind(run.chapter.meeting_goal))
 	run.ended.connect(_on_run_ended)
 
@@ -58,6 +60,12 @@ func _on_enemies_slain(count: int, cause: RunSession.Cause) -> void:
 			_advance(GoalCatalog.SPECIAL_KILLS, count)
 		RunSession.Cause.TRAP:
 			_advance(GoalCatalog.TRAPPER, count)
+
+
+func _on_critical_landed() -> void:
+	_criticals += 1
+	_advance(GoalCatalog.CRITICALS, 1)
+	_advance(GoalCatalog.BRIGHT_RUN, _criticals)
 
 
 func _on_room_survived() -> void:

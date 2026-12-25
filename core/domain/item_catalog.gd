@@ -17,6 +17,10 @@ const BRITTLE_ICE := &"brittle_ice"
 const GREEDY_LIGHT := &"greedy_light"
 const LAST_BREATH := &"last_breath"
 const TRAP_MASTER := &"trap_master"
+const SHARP_LIGHT := &"sharp_light"
+const RISING_LIGHT := &"rising_light"
+const BLIND_SPOT := &"blind_spot"
+const GLARE := &"glare"
 
 
 static func all() -> Array[Item]:
@@ -36,6 +40,10 @@ static func all() -> Array[Item]:
 		Item.new(GREEDY_LIGHT, 3000),
 		Item.new(LAST_BREATH, 3000),
 		Item.new(TRAP_MASTER, 1500),
+		Item.new(SHARP_LIGHT, 3000),
+		Item.new(RISING_LIGHT, 3000),
+		Item.new(BLIND_SPOT, 5000),
+		Item.new(GLARE, 3000),
 	]
 
 

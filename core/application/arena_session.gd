@@ -99,16 +99,19 @@ var swing_step: int:
 var _series: SwingSeries
 var _inventory: Inventory
 var _walls: WallProbe
+## Null when nothing is left to chance.
+var _critical: CriticalLight
 var _combo := Combo.new()
 var _score := Score.new()
 var _enemies: Dictionary[int, Combatant] = {}
 var _boss: Combatant
 
 
-func _init(sword: Sword, inventory: Inventory, walls: WallProbe) -> void:
+func _init(sword: Sword, inventory: Inventory, walls: WallProbe, critical: CriticalLight = null) -> void:
 	_series = SwingSeries.new(sword)
 	_inventory = inventory
 	_walls = walls
+	_critical = critical
 
 
 func add_enemy(id: int, kind: EnemyKind, health_factor := 1.0) -> void:
@@ -134,13 +137,18 @@ func try_swing(origin: Vector2, direction: Vector2) -> Swing:
 	var beam := _series.try_swing(_combo.tier)
 	if beam == null:
 		return null
-	return _inventory.shape(Swing.single(beam, origin, direction), _walls)
+	var swing := Swing.single(beam, origin, direction)
+	if _critical and _critical.strikes(_combo.multiplier):
+		swing = swing.as_critical()
+	return _inventory.shape(swing, _walls)
 
 
 ## Power multiplies the damage of beams only.
 func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeReport:
 	var report := StrikeReport.new()
 	report.is_finisher = swing.is_finisher
+	if swing.is_critical:
+		power *= CriticalLight.POWER
 	for target in _nearest_first(targets, swing.main.origin):
 		var beams := swing.beams_covering(target.position, target.radius)
 		if beams.is_empty() or not _enemies.has(target.id):
@@ -148,6 +156,10 @@ func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeR
 		var enemy := _enemies[target.id]
 		var hit := _hit_with_beams(target, beams, swing.breaks_shields, power)
 		report.hits.append(hit)
+		if swing.is_critical and not report.is_critical and not hit.blocked:
+			report.is_critical = true
+			report.blasts.append(
+				StrikeReport.Blast.critical(target.position, _critical.blast_radius, target.id))
 		if hit.died and _inventory.blast and swing.kind != Swing.Kind.ECHO:
 			report.blasts.append(StrikeReport.Blast.new(target.position, _element_on(enemy)))
 	if _inventory.has(ItemCatalog.CHAIN_SPARK):
@@ -232,6 +244,8 @@ func break_combo() -> void:
 
 func tick(delta: float, is_combo_running: bool) -> void:
 	_series.tick(delta)
+	if _critical:
+		_critical.tick(delta)
 	for enemy: Combatant in _enemies.values():
 		enemy.slow_seconds = maxf(0.0, enemy.slow_seconds - delta)
 		enemy.frozen_seconds = maxf(0.0, enemy.frozen_seconds - delta)
@@ -347,10 +361,11 @@ func _explode(blast: StrikeReport.Blast, targets: Array[Target], report: StrikeR
 	for target in _nearest_first(targets, blast.center):
 		if not (
 			_enemies.has(target.id)
-			and _inventory.blast.covers(blast.center, target.position, target.radius)
+			and target.id != blast.spared_id
+			and blast.covers(target.position, target.radius)
 		):
 			continue
-		var hit := _hit(target.id, DeathBlast.DAMAGE, StrikeReport.Source.BLAST)
+		var hit := _hit(target.id, blast.damage, StrikeReport.Source.BLAST)
 		report.hits.append(hit)
 		if hit.died or hit.blocked:
 			continue

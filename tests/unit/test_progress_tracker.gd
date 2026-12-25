@@ -183,3 +183,21 @@ func test_each_boss_counts_for_itself() -> void:
 	assert_true(store.progress.is_unlocked(&"whip"))
 	assert_eq(_tally(GoalCatalog.BOSS_SLAIN), 0)
 	assert_eq(_tally(GoalCatalog.BOSS_MET), 0)
+
+
+func test_critical_blows_count_over_all_runs_and_in_one() -> void:
+	for i in 3:
+		run.critical_landed.emit()
+	assert_eq(_tally(GoalCatalog.CRITICALS), 3)
+	assert_eq(_tally(GoalCatalog.BRIGHT_RUN), 3)
+	_begin()
+	run.critical_landed.emit()
+	assert_eq(_tally(GoalCatalog.CRITICALS), 4)
+	assert_eq(_tally(GoalCatalog.BRIGHT_RUN), 3)
+
+
+func test_critical_goals_open_their_items() -> void:
+	assert_eq(GoalCatalog.opening(ItemCatalog.BLIND_SPOT).target, 50)
+	assert_eq(GoalCatalog.opening(ItemCatalog.GLARE).target, 15)
+	assert_null(GoalCatalog.opening(ItemCatalog.SHARP_LIGHT))
+	assert_null(GoalCatalog.opening(ItemCatalog.RISING_LIGHT))

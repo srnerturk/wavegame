@@ -102,7 +102,7 @@ Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş 
 yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
 Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 
-### Eşyalar (15) [T]
+### Eşyalar (19) [T]
 
 | # | Eşya | Etki | Fiyat | Açılma |
 |---|---|---|---|---|
@@ -121,6 +121,10 @@ Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 | 13 | Açgözlü Işık | Kazanılan skor %25 artar, can 1 kalp azalır | 3.000 | Tek koşuda 50.000 skor yap |
 | 14 | Son Nefes | 1 kalp kaldığında hasar iki katına çıkar | 3.000 | Bir odayı 1 kalple bitir |
 | 15 | Tuzak Ustası | Tuzakların düşmanlara verdiği hasar 3 katına çıkar | 1.500 | Tuzaklarla 30 düşman öldür (toplam) |
+| 16 | Keskin Işık | Kritik vuruş şansı %10 artar | 3.000 | Baştan |
+| 17 | Yükselen Işık | Kritik şansı komboyla artar, x10'da +%20 | 3.000 | Baştan |
+| 18 | Kör Nokta | Atılmadan sonraki 2 sn içindeki ilk savuruş kesin kritik olur | 5.000 | 50 kritik vuruş yap (toplam) |
+| 19 | Parlama | Kritik patlaması %50 daha geniş alana yayılır | 3.000 | Bir koşuda 15 kritik vuruş yap |
 
 Şekil değiştiren iki eşyanın her hüzmedeki karşılığı:
 
@@ -140,6 +144,12 @@ yalnızca hüzme, yansıması, kopyası ve yankısı tetikler; iz, patlama ve tu
 Eşyalar birlikte çalışır ve etkileri şu sırayla uygulanır: şekil (1, 2, 5) → isabet
 (3, 9, 12, 14) → ölüm (4) → tekrar (10). Sıçrama, patlama ve yankı başka bir sıçrama,
 patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
+
+### Kritik vuruş: "Işık Patlaması"
+Her savuruşta bir kez zar atılır: %5 şans, eşyalarla en fazla %35. Kritik savuruş iki kat vurur ve kalkanla
+engellenmeden ilk vurduğu düşmanda patlar: 1,6 m çevresindeki diğer düşmanlara 8 hasar. Yalnızca kılıç savuruşu
+kritik olur; özel saldırı, büyü, yankı, zincir ve patlama olmaz. Düşmanlar kritik vurmaz. Kör Nokta'nın kesin
+kritiği %35 sınırına bağlı değildir.
 
 ### Büyüler
 
@@ -233,6 +243,7 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 |---|---|---|---|
 | Normal vuruş | 0,03 sn | Çok hafif sarsıntı | İnce hüzme, kıvılcım |
 | Üçüncü vuruş | 0,06 sn | Orta sarsıntı | Geniş hüzme, zeminde ışık izi |
+| Kritik vuruş | 0,08 sn | Orta sarsıntı | Beyaz-altın hüzme, pus halka halka açılır, en yakın mum parlar |
 | Ölüm | yok | yok | Işık parçalarına dağılma, uçan skor |
 | Özel saldırı | 0,12 sn + yavaş çekim | Yakınlaşma | Ekran kararır, büyük hüzme, şok dalgası |
 
@@ -241,6 +252,8 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
   basamağında %10, en fazla %30 artar ve vuruş alanını da büyütür.
 - **Tehlike rengi ayrıdır:** Parlak kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
   kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
+- **Kalabalık tek tip değildir:** Aynı türün düşmanları boyda en fazla %12, ten ve zırh tonunda da ayrılır.
+  Vuruş alanları aynıdır; seçkinler ve boss'lar kendi boyunda kalır.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
   ölürse donma bir kez uygulanır.
 - **Rahatlık ayarları:** Sarsıntı kapatılabilir ya da azaltılabilir. Az parlama ani ışıkları %30'a indirir.

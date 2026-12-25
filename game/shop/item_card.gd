@@ -18,6 +18,7 @@ const HUES: Dictionary[StringName, StringName] = {
 	ItemCatalog.CHAIN_SPARK: &"violet",
 	ItemCatalog.ECHO: &"violet",
 	ItemCatalog.BLACK_HOLE: &"violet",
+	ItemCatalog.BLIND_SPOT: &"violet",
 	Spell.ICE_WAVE: &"ice",
 	Spell.FLAME_WAVE: &"ember",
 	ChapterCatalog.FADING_CATHEDRAL: &"ember",

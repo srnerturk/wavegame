@@ -35,6 +35,7 @@ const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/isik_kamcisi.tres"),
 ]
 const HIT_FREEZE := 0.03
+const CRITICAL_FREEZE := 0.08
 const FINISHER_FREEZE := 0.06
 const DEATH_FREEZE := 0.25
 const HIT_SHAKE := 0.05
@@ -93,6 +94,8 @@ static var _is_everything_open := false
 var progress_store: ProgressStore
 ## Likewise for what is written down about a run.
 var run_diary: RunDiary
+## Decides which blows are critical. Its own, so that rooms and shops do not depend on how often one strikes.
+var fortune: RandomSource = EngineRandomSource.new(randi())
 
 var _session: RunSession
 var _progress: Progress
@@ -202,7 +205,7 @@ func _on_sword_chosen(sword: SwordResource) -> void:
 func _start_run() -> void:
 	_session = RunSession.new(
 		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi()),
-		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level)
+		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level), fortune
 	)
 	_spawner.pace = _session.difficulty.speed_factor
 	_pause_screen.show_place(_session.chapter, _session.difficulty)
@@ -596,6 +599,7 @@ func _pull_enemies(delta: float) -> void:
 
 func _on_dash_started(direction: Vector2) -> void:
 	_struck_by_dash.clear()
+	_session.dash_began()
 	_sounds.dash()
 	add_child(DashEffect.create(_player, direction))
 	if not _player.is_protected and _is_harm_close():
@@ -646,7 +650,8 @@ func _show_swing(swing: Swing, tier: int) -> void:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
 		var place := _room.relief.on_ground(placed.origin)
-		_add_effect(BeamEffect.create(placed, tier, sweep_sign, delay), place)
+		var effect := BeamEffect.create(placed, tier, sweep_sign, delay)
+		_add_effect(effect.as_critical() if swing.is_critical else effect, place)
 		if is_reflected:
 			_add_effect(
 				BlastEffect.create(REFLECTION_FLASH_RADIUS, BeamEffect.rim_color(tier)),
@@ -657,8 +662,12 @@ func _show_swing(swing: Swing, tier: int) -> void:
 func _show_report(report: StrikeReport, tier: int) -> void:
 	if report.hits.is_empty():
 		return
-	_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
-	_camera_shake.shake(FINISHER_SHAKE if report.is_finisher else HIT_SHAKE)
+	var is_mighty := report.is_finisher or report.is_critical
+	if report.is_critical:
+		_time.freeze(CRITICAL_FREEZE)
+	else:
+		_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
+	_camera_shake.shake(FINISHER_SHAKE if is_mighty else HIT_SHAKE)
 	_sounds.slash_landed(report, tier)
 	_show_strike(report, tier)
 
@@ -669,11 +678,15 @@ func _show_strike(report: StrikeReport, tier: int) -> void:
 			LightningEffect.create(link.to - link.from), _room.relief.on_ground(link.from, BEAM_HEIGHT)
 		)
 	for blast in report.blasts:
-		_room.haze.part(blast.center, DeathBlast.RADIUS)
-		_add_effect(
-			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.ELEMENT_COLORS[blast.element]),
-			_room.relief.on_ground(blast.center, BEAM_HEIGHT)
-		)
+		var place := _room.relief.on_ground(blast.center, BEAM_HEIGHT)
+		var color := BlastEffect.ELEMENT_COLORS[blast.element]
+		if blast.is_critical:
+			color = BeamEffect.CRITICAL_RIM
+			_room.haze.burst(blast.center, blast.radius)
+			_room.awakening.call_light(place).kindle()
+		else:
+			_room.haze.part(blast.center, blast.radius)
+		_add_effect(BlastEffect.create(blast.radius, color), place)
 	_show_hits(report, tier)
 
 

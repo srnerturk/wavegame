@@ -45,3 +45,14 @@ func test_a_long_blade_opens_a_long_lane() -> void:
 	var clearings := _clearings()
 	assert_gt(clearings[1].x, clearings[0].x)
 	assert_almost_eq(clearings[0].y, 0.0, 0.001)
+
+
+func test_a_burst_opens_the_mist_ring_by_ring() -> void:
+	haze.burst(Vector2.ZERO, 1.6)
+	haze._process(PartingMist.OPENING_SECONDS)
+	var clearings := _clearings()
+	assert_almost_eq(clearings[0].w, 1.0, 0.01)
+	assert_eq(clearings[1].w, 0.0, "the wider ring is still to come")
+	assert_gt(clearings[1].z, clearings[0].z)
+	haze._process(PartingMist.RING_SECONDS)
+	assert_almost_eq(_clearings()[1].w, 1.0, 0.01)

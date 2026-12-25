@@ -31,8 +31,8 @@ func test_a_lifetime_goal_adds_up_and_the_others_keep_the_best() -> void:
 	assert_eq(progress.tally_of(rich), 300)
 
 
-func test_eight_items_and_one_sword_are_there_from_the_start() -> void:
-	assert_eq(progress.unlocked_items().size(), 8)
+func test_ten_items_and_one_sword_are_there_from_the_start() -> void:
+	assert_eq(progress.unlocked_items().size(), 10)
 	assert_true(progress.is_unlocked(&"dawn"))
 	assert_false(progress.is_unlocked(&"spear"))
 	assert_false(progress.is_unlocked(&"hammer"))
@@ -43,7 +43,7 @@ func test_every_goal_opens_something_different_that_exists() -> void:
 	for goal in GoalCatalog.all():
 		opened[goal.unlocks] = true
 		assert_true(goal.unlocks in [&"spear", &"hammer", &"daggers", &"whip"] or ItemCatalog.find(goal.unlocks) != null)
-	assert_eq(opened.size(), 11)
+	assert_eq(opened.size(), 13)
 
 
 func test_complete_progress_opens_everything() -> void:

@@ -36,7 +36,7 @@ func test_a_goal_reached_in_the_run_is_kept_and_shown() -> void:
 
 func test_only_unlocked_items_are_for_sale() -> void:
 	_start(store)
-	assert_eq(run._session._items.size(), 8)
+	assert_eq(run._session._items.size(), 10)
 
 
 ## Tests, bots and trials must never touch what the player has achieved.

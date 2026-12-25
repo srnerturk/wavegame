@@ -15,6 +15,7 @@ func _record(sword: StringName) -> RunRecord:
 	record.outcome = RunRecord.Outcome.DIED
 	record.slain_by = EnemyCatalog.SNOW_WOLF
 	record.items = [ItemCatalog.ECHO]
+	record.criticals = 7
 	var room := RunRecord.RoomRecord.new(3, &"frozen_yard", false)
 	room.seconds = 31.26
 	room.hearts_lost = {EnemyCatalog.SNOW_WOLF: 5}
@@ -38,6 +39,7 @@ func test_a_line_tells_all_of_the_run() -> void:
 	JsonRunDiary.new(path).write(_record(&"dawn"))
 	var line: Dictionary = JSON.parse_string(_lines()[0])
 	assert_eq(line["chapter"], "frozen_ramparts")
+	assert_eq(int(line["criticals"]), 7)
 	assert_eq(line["outcome"], "died")
 	assert_eq(line["slain_by"], "snow_wolf")
 	assert_eq(line["items"], ["echo"])

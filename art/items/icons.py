@@ -306,6 +306,58 @@ def trap_master():
         ring("dark_steel", (0.82 + 0.13 * i, -0.02, -0.33), 0.06, 0.02, (PI / 2 * (i % 2), 0, 0), (1.4, 1, 1), n=10, sides=4)
 
 
+def sharp_light():
+    """A blade of light on a whetstone."""
+    slab = [(-0.62, -0.2), (0.62, -0.2), (0.56, 0.06), (-0.56, 0.06)]
+    plate("stone_pale", [(x, z - 0.34) for x, z in slab], 0.44, bevel=0.04)
+    for k in (-1, 1):
+        box("gold", (k * 0.5, 0, -0.41), (0.09, 0.5, 0.3), bevel=0.02)
+    plate("sunlight", [(-0.5, -0.17), (0.42, 0.42), (0.66, 0.68), (0.34, 0.56), (-0.58, -0.05)], 0.05, (0, -0.02, 0))
+    plate("steel", [(-0.56, -0.24), (-0.44, -0.12), (-0.52, 0.02), (-0.66, -0.1)], 0.13, (0, -0.02, 0), bevel=0.02)
+    for x, z, size in ((0.05, 0.42, 0.1), (-0.2, 0.3, 0.07), (0.3, 0.12, 0.08)):
+        plate("sunlight", [(a * size + x, b * size + z) for a, b in star(4, 1.0, 0.25)], 0.02, (0, -0.2, 0))
+
+
+def rising_light():
+    """Three candles, each taller and brighter than the one before."""
+    lathe("gold", [(0.0005, -0.66), (0.6, -0.66), (0.62, -0.6), (0.5, -0.54), (0.0005, -0.54)], scale=(1.15, 0.6, 1), n=24)
+    for i, (x, tall) in enumerate(((-0.42, 0.24), (0.0, 0.56), (0.42, 0.9))):
+        lathe("gold", [(0.17, -0.54), (0.19, -0.49), (0.12, -0.45)], (x, 0, 0), n=14)
+        lathe("bone", [(0.105, -0.5), (0.1, -0.5 + tall), (0.05, -0.51 + tall)], (x, 0, 0), n=12)
+        tube("bone", (x - 0.08, -0.06, -0.52 + tall), (x - 0.09, -0.07, -0.62 + tall * 0.8), 0.03, 0.02, 6)
+        flame((x, 0, -0.51 + tall), 0.7 + 0.32 * i, "sunlight")
+
+
+def blind_spot():
+    """An eye that is covered, and the light that comes from where it does not look."""
+    eye = [(0.68 * math.cos(a), 0.36 * math.sin(a) * abs(math.sin(a)) ** 0.25) for a in (2 * PI * i / 28 for i in range(28))]
+    plate("gold", eye, 0.1, bevel=0.02)
+    plate("black", [(x * 0.86, z * 0.8) for x, z in eye], 0.13)
+    ball("glass_lilac", (0, -0.03, 0), (0.23, 0.12, 0.23), n=16)
+    ball("black", (0, -0.13, 0), (0.09, 0.05, 0.14), n=12)
+    # A forged band over the eye, and a thin blade of light behind its back.
+    band = lambda along, up: (along * 0.77 + up * 0.64, -along * 0.64 + up * 0.77)
+    plate("dark_steel", [band(x, z) for x, z in ((-0.8, -0.1), (-0.72, 0.1), (0.72, 0.1), (0.8, -0.1))], 0.07, (0, -0.24, 0), bevel=0.02)
+    for z in (-0.1, 0.1):
+        tube("gold", (*band(-0.76, z)[:1], -0.28, band(-0.76, z)[1]), (*band(0.76, z)[:1], -0.28, band(0.76, z)[1]), 0.022, 0.022, 6)
+    for along in (-0.62, -0.31, 0.0, 0.31, 0.62):
+        x, z = band(along, 0)
+        ball("gold", (x, -0.29, z), 0.045, n=8)
+    plate("light", [(-0.6, -0.76), (0.0, 0.1), (0.6, 0.76), (0.06, -0.06)], 0.04, (0, 0.12, 0))
+
+
+def glare():
+    """A small sun that bursts out of its golden ring."""
+    ball("sunlight", (0, 0, 0), 0.24, n=18)
+    ring("gold", (0, 0, 0), 0.38, 0.04, (PI / 2, 0, 0), n=32, sides=6)
+    for i in range(12):
+        a, long = 2 * PI * i / 12, 0.76 if i % 2 == 0 else 0.6
+        side = Vector((-math.sin(a), math.cos(a))) * (0.075 if i % 2 == 0 else 0.05)
+        way = Vector((math.cos(a), math.sin(a)))
+        points = [way * 0.42 + side, way * long, way * 0.42 - side]
+        plate("sunlight" if i % 2 == 0 else "gold", [tuple(p) for p in points], 0.05)
+
+
 def heart():
     """A ruby in a golden setting."""
 
@@ -546,7 +598,7 @@ os.makedirs(ICONS, exist_ok=True)
 for make, halo in (
     (mirror_shard, COLD), (forked_light, COLD), (ice_core, COLD), (ember_seed, WARM), (long_horizon, WARM), (ward_seal, WARM),
     (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
-    (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (heart, (1.0, 0.25, 0.4)), (points, WARM),
+    (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (sharp_light, WARM), (rising_light, WARM), (blind_spot, VIOLET), (glare, WARM), (heart, (1.0, 0.25, 0.4)), (points, WARM),
     (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM), (daggers, COLD), (whip, COLD),
     (fading_cathedral, WARM), (frozen_ramparts, COLD),
 ):

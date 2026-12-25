@@ -24,6 +24,8 @@ description: Run and write tests for this Godot game, measure balance with bots,
 - See the test fail first, for the right reason. A missing class counts as red.
 - `core` goes in `tests/unit`, scenes in `tests/integration`. Fakes only for ports: `ScriptedRandom`,
   `FakeWalls`; swords from `TestSwords`.
+- A run rolls dice for critical blows: set `run.fortune = ScriptedRandom.new([99])` before it enters the tree (never critical), or `[0]`
+  (always), when a test counts damage.
 - Add every new shader to the list in `test_shaders.gd`: a broken shader draws nothing and stays silent.
 - Set `Run._sword = null` (and `Run._level = 1`, `Run._is_boss_trial = false`) in `after_each` when a test starts the run
   scene: they are static and survive.

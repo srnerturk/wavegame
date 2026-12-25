@@ -23,6 +23,8 @@ const DETOUR_DEGREES := 70.0
 const CHILLED_TINT := Color(0.35, 0.75, 1.0, 0.55)
 const FROZEN_TINT := Color(0.45, 0.82, 1.0, 0.72)
 const ELITE_SIZE := 1.3
+## How far the bodies of one kind differ, so that a crowd is no row of twins.
+const SIZE_SPREAD := 0.12
 ## Between the head and the crown.
 const CROWN_GAP := 0.2
 const INSTANT_TURN := 0.0
@@ -136,6 +138,12 @@ func thaw() -> void:
 
 func burn(seconds: float) -> void:
 	add_child(BurningFlames.create(seconds, body_radius))
+
+
+## One of a kind to look at: a little taller or smaller, with its own skin and steel. What hits it stays the same.
+func vary() -> void:
+	_size = randf_range(1.0 - SIZE_SPREAD, 1.0 + SIZE_SPREAD)
+	_body.vary(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
 
 
 ## Larger, gilded and crowned.

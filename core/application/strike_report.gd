@@ -31,10 +31,26 @@ class Blast:
 
 	var center: Vector2
 	var element: EnemyKind.Element
+	var radius := DeathBlast.RADIUS
+	var damage := DeathBlast.DAMAGE
+	## Whom a critical blow struck. It has had its share already.
+	var spared_id := 0
+	var is_critical := false
 
 	func _init(p_center: Vector2, p_element := EnemyKind.Element.NONE) -> void:
 		center = p_center
 		element = p_element
+
+	static func critical(p_center: Vector2, p_radius: float, struck_id: int) -> Blast:
+		var blast := Blast.new(p_center)
+		blast.radius = p_radius
+		blast.damage = CriticalLight.BLAST_DAMAGE
+		blast.spared_id = struck_id
+		blast.is_critical = true
+		return blast
+
+	func covers(target: Vector2, target_radius: float) -> bool:
+		return center.distance_to(target) <= radius + target_radius
 
 
 var hits: Array[Hit] = []
@@ -45,6 +61,8 @@ var caught_fire: Array[int] = []
 ## Enemies that a blast has just frozen, and are still alive.
 var froze: Array[int] = []
 var is_finisher: bool
+## Whether a critical swing has struck somebody.
+var is_critical := false
 
 var points_awarded: int:
 	get:
