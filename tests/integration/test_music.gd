@@ -27,7 +27,7 @@ func test_the_dungeon_is_always_there() -> void:
 
 func test_every_track_goes_round() -> void:
 	for track: String in ["Ambience", "Calm", "Fight", "RampartsCalm", "RampartsFight",
-		"LibraryCalm", "LibraryFight", "Golem", "Commander", "Sage"]:
+		"LibraryCalm", "LibraryFight", "PalaceCalm", "PalaceFight", "Golem", "Commander", "Sage", "King"]:
 		assert_true((_voice(track).stream as AudioStreamOggVorbis).loop, track)
 
 

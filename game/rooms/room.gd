@@ -20,6 +20,9 @@ const CHEST_SCENE := preload("res://game/rooms/cursed_chest.tscn")
 
 ## From wall to wall.
 @export var size := USUAL_SIZE
+## How far paths keep from walls. Enemies turn to the next corner of their path early, so beside long
+## balustrades the widest ones need more than usual, or they stay caught on the end.
+@export var path_clearance := AGENT_RADIUS
 
 var relief: Relief
 var broken_edges: BrokenEdges
@@ -30,6 +33,8 @@ var hazards: Array[Hazard]:
 		return _hazards
 
 var _hazards: Array[Hazard] = []
+## Where one can walk.
+var _ways := NavigationRegion3D.new()
 
 ## How the room lights up while the fight is won.
 @onready var awakening: RoomAwakening = $Shell/Awakening
@@ -55,13 +60,12 @@ func _ready() -> void:
 	relief = Relief.new(rises, ice)
 	for hazard in _hazards:
 		hazard.stand_at(relief.height_at(Ground.to_plane(hazard.global_position)))
-	var gaps: Array[BrokenEdges.Gap] = []
-	for parapet: Parapet in find_children("*", "Parapet", true, false):
-		gaps.append_array(parapet.gaps())
-	broken_edges = BrokenEdges.new(gaps)
+	for ledge in loose_ledges():
+		ledge.broke_away.connect(_measure_floor)
 	awakening.standing = candelabra()
 	dark_candles = DarkCandles.new(_places_of(candelabra()))
-	_bake_paths()
+	add_child(_ways)
+	_measure_floor()
 
 
 func open_doors(offers_hard_door: bool) -> void:
@@ -135,6 +139,14 @@ func place_between_candles() -> Vector3:
 	return (stands[first].global_position + (others[0] as VotiveCandles).global_position) / 2.0
 
 
+## The parts of its floor that can still break off.
+func loose_ledges() -> Array[LooseLedge]:
+	var ledges: Array[LooseLedge] = []
+	ledges.assign(find_children("*", "LooseLedge", false, false).filter(
+		func(ledge: LooseLedge) -> bool: return ledge.is_loose))
+	return ledges
+
+
 ## Whether a candle that the knight has lit tells the truth here.
 func is_in_candle_light(place: Vector3) -> bool:
 	return dark_candles.shine_on(Ground.to_plane(place))
@@ -169,16 +181,23 @@ func _places_of(stands: Array[VotiveCandles]) -> Array[Vector2]:
 	return places
 
 
+## Where it ends, and where one can walk on it.
+func _measure_floor() -> void:
+	var gaps: Array[BrokenEdges.Gap] = []
+	for parapet: Parapet in find_children("*", "Parapet", true, false):
+		gaps.append_array(parapet.gaps())
+	broken_edges = BrokenEdges.new(gaps)
+	_bake_paths()
+
+
 func _bake_paths() -> void:
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	mesh.geometry_collision_mask = WALL_LAYER | FLOOR_LAYER | EDGE_LAYER
-	mesh.agent_radius = AGENT_RADIUS
+	mesh.agent_radius = path_clearance
 	mesh.agent_height = 1.5
 	mesh.agent_max_climb = 0.25
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(mesh, source, self)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = mesh
-	add_child(region)
+	_ways.navigation_mesh = mesh

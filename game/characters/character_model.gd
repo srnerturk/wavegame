@@ -212,6 +212,11 @@ func drop(hand: String) -> void:
 		held.queue_free()
 
 
+## Where a hand is now.
+func hand_place(hand: String) -> Vector3:
+	return _hands[hand].global_position
+
+
 func _give_legs_to_run(is_running: bool) -> void:
 	if is_running == _is_running:
 		return

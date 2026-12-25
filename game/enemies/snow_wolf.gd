@@ -20,7 +20,6 @@ const JUMP_SPEED := 9.0
 ## Stairs never fall this much within one stride, only edges do.
 const DROP := 0.5
 const LOOK_AHEAD := 1.2
-const EYE_HEIGHT := 0.6
 
 var _state := State.CHASING
 var _state_seconds := 0.0
@@ -73,7 +72,7 @@ func _strikes_within(seconds: float) -> bool:
 
 
 func _chase(delta: float) -> void:
-	if _offset_to_prey().length() <= LEAP_FROM and _is_way_clear():
+	if _offset_to_prey().length() <= LEAP_FROM and _is_way_clear(Room.WALL_LAYER | Room.EDGE_LAYER):
 		facing = _offset_to_prey().normalized()
 		_enter(State.CROUCHING)
 	elif relief.height_at(Ground.to_plane(prey.global_position)) < global_position.y - DROP:
@@ -140,13 +139,3 @@ func _height_ahead(distance: float) -> float:
 ## The prey as the leap sees it: x is ahead, y to the side.
 func _offset_along_leap() -> Vector2:
 	return _offset_to_prey().rotated(-facing.angle())
-
-
-## Neither a wall nor the edge of a terrace lies in between. Both stand on the plane.
-func _is_way_clear() -> bool:
-	var query := PhysicsRayQueryParameters3D.create(
-		Ground.to_world(Ground.to_plane(global_position), EYE_HEIGHT),
-		Ground.to_world(Ground.to_plane(prey.global_position), EYE_HEIGHT),
-		Room.WALL_LAYER | Room.EDGE_LAYER
-	)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()

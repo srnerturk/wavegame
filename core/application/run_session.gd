@@ -295,6 +295,11 @@ func fell(enemy_id: int) -> StrikeReport:
 	return _settle_with_charge(fight.drop(enemy_id))
 
 
+## Nobody threw it: it could not stop before the edge.
+func ran_over(enemy_id: int) -> StrikeReport:
+	return _settle_with_charge(fight.drop(enemy_id, false))
+
+
 ## The blind librarian strikes whatever stands where it heard something.
 func librarian_struck(enemy_ids: Array[int]) -> StrikeReport:
 	return _settle_with_charge(fight.damage_enemies(enemy_ids, LIBRARIAN_DAMAGE))
@@ -303,6 +308,23 @@ func librarian_struck(enemy_ids: Array[int]) -> StrikeReport:
 ## The boss drinks the light of these candles. From now on every blow may take some of it back.
 func swallow_light(candles: DarkCandles) -> void:
 	fight.boss.swallowed = SwallowedLight.new(candles)
+
+
+## Something keeps the boss from defending itself for a while.
+func open_boss(seconds: float) -> void:
+	fight.boss.open_seconds = seconds
+
+
+## A blow sent a guard flying from here. It breaks the boss's light if it meets him.
+func hurl_guard(from: Vector2, direction: Vector2, boss_place: Vector2) -> void:
+	var shield := fight.boss.light_shield
+	if shield and LightShield.is_met(from, direction, boss_place):
+		shield.shatter()
+
+
+## The light the boss pulled out of the knight comes home, and more than there was.
+func light_flows_back() -> void:
+	_charge.fill()
 
 
 ## The path of a dash. Harmless without the light trail.

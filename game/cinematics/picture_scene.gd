@@ -21,17 +21,19 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	_music.stream = reel.music
-	_music.finished.connect(_music.play)
-	_music.play()
+	if reel.music:
+		_music.stream = reel.music
+		_music.finished.connect(_music.play)
+		_music.play()
 	advance()
 
 
-## The next picture, or the end after the last one.
+## The next picture, or the end after the last one, which stays until all of it leaves.
 func advance() -> void:
 	if _tween:
 		_tween.kill()
 	if _next == reel.shots.size():
+		_subtitle.clear()
 		over.emit()
 		return
 	var shot := reel.shots[_next]

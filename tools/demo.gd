@@ -2,7 +2,7 @@ class_name Demo
 extends Node
 ## Plays any chapter, level or boss at once, for trying them out. The game itself never leads here,
 ## and nothing that happens here is written into the player's progress or diary.
-##   1, 2, 3  chapter      4  the trial court of the broken palace
+##   1, 2, 3, 4  chapter
 ##      B  straight to the boss and back      L  next level
 ## A chapter begins with its opening and the choice of a sword, and every key tells the story anew.
 

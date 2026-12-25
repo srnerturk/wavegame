@@ -12,6 +12,8 @@ const RISEN_BOSS_HEALTH := 0.35
 const TIME_TOLERANCE := 0.0001
 ## How long a heavy enemy hangs on an edge before it is back on its feet.
 const CLINGING_SECONDS := 1.5
+## How much more a boss feels while it is open.
+const OPEN_FACTOR := 2
 
 
 class Combatant:
@@ -36,6 +38,9 @@ class Combatant:
 	var swallowed: SwallowedLight
 	## Null for everyone but a scribe.
 	var book: BlowBook
+	## Null for everyone but the king on foot.
+	var light_shield: LightShield
+	var open_seconds := 0.0
 
 	var health_ratio: float:
 		get:
@@ -67,6 +72,12 @@ class Combatant:
 			stages = BossStages.new(kind.stage_thresholds)
 		if kind.pages > 0:
 			book = BlowBook.new(kind.pages)
+
+	func settle_shield() -> void:
+		if stages.current != kind.shielded_stage:
+			light_shield = null
+		elif light_shield == null:
+			light_shield = LightShield.new()
 
 
 ## Where an enemy stands and looks on the ground plane at the moment of a strike.
@@ -207,12 +218,12 @@ func damage_enemies(
 
 
 ## Over a broken edge. No health and no second life helps down there, but heavy ones hold on once.
-func drop(id: int) -> StrikeReport:
+func drop(id: int, may_cling := true) -> StrikeReport:
 	var report := StrikeReport.new()
 	if not _enemies.has(id):
 		return report
 	var enemy := _enemies[id]
-	if enemy.kind.clings and not enemy.has_clung:
+	if may_cling and enemy.kind.clings and not enemy.has_clung:
 		enemy.has_clung = true
 		enemy.clinging_seconds = CLINGING_SECONDS
 		report.clung.append(id)
@@ -354,6 +365,9 @@ func tick(delta: float, is_combo_running: bool) -> void:
 			enemy.stages.tick(delta)
 		if enemy.swallowed:
 			enemy.swallowed.tick(delta)
+		if enemy.light_shield:
+			enemy.light_shield.tick(delta)
+		enemy.open_seconds = maxf(0.0, enemy.open_seconds - delta)
 	if is_combo_running:
 		_combo.tick(delta)
 
@@ -496,6 +510,12 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		return _block(id)
 	if enemy.kind.is_image:
 		return _pass_through(id, source)
+	if enemy.light_shield and enemy.light_shield.is_up:
+		if source == StrikeReport.Source.BEAM:
+			enemy.light_shield.wear_down()
+		return _block(id)
+	if enemy.open_seconds > TIME_TOLERANCE:
+		damage *= OPEN_FACTOR
 	if enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE):
 		damage = roundi(damage * BRITTLE_FACTOR)
 	if enemy.is_frozen:
@@ -505,6 +525,7 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		enemy.health -= damage
 	if enemy.stages:
 		enemy.stages.weakened_to(enemy.health_ratio)
+		enemy.settle_shield()
 	var hit := _hit_of(enemy, id, damage, source)
 	hit.shattered = enemy.is_frozen
 	hit.became_statue = becomes_statue

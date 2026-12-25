@@ -67,6 +67,8 @@ func is_unlocked(content_id: StringName) -> bool:
 
 
 func is_open(chapter: Chapter) -> bool:
+	if not chapter.opened_after.is_empty():
+		return open_level(ChapterCatalog.find(chapter.opened_after)) > 1
 	return chapter.opened_by.is_empty() or is_reached(GoalCatalog.find(chapter.opened_by))
 
 

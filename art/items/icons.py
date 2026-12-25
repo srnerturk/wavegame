@@ -592,6 +592,39 @@ def sunken_library():
     flame((0.3, -0.62, -0.06), 0.62, "sunlight")
 
 
+def broken_palace():
+    """A piece of the palace that hangs in the sky: an empty throne under a broken arch, before a full moon."""
+    lathe("sunlight", [(0.56, -0.012), (0.56, 0.012)], (0.02, 0.62, 0.42), (PI / 2, 0, 0), n=40)
+    # The torn rock and what is left of the floor.
+    lathe("basalt", [(0.0005, -0.86), (0.1, -0.7), (0.2, -0.56), (0.42, -0.44), (0.66, -0.3), (0.74, -0.2), (0.0005, -0.19)], n=9, sharp=5)
+    for i, (x, y, z, size) in enumerate(((-0.62, -0.3, -0.62, 0.075), (0.58, -0.34, -0.66, 0.095), (0.36, -0.42, -0.84, 0.05), (-0.3, -0.36, -0.86, 0.045))):
+        lathe("basalt", [(0.0005, -size * 1.6), (size, 0), (size * 0.8, size * 0.45), (0.0005, size * 0.5)], (x, y, z), (0.1, 0.1, i), n=6, sharp=5)
+    lathe("marble_pale", [(0.76, -0.2), (0.78, -0.17), (0.76, -0.13), (0.0005, -0.13)], n=9, sharp=5)
+    for i in range(3):
+        lathe("marble_pale", [(0.44 - 0.08 * i, 0), (0.44 - 0.08 * i, 0.055), (0.0005, 0.055)], (0, 0.04, -0.13 + 0.055 * i), n=20, sharp=20)
+    # Two pillars; the arch between them has lost its other half.
+    for k, tall in ((-1, 0.72), (1, 0.5)):
+        lathe("marble_pale", [(0.12, 0), (0.12, 0.05), (0.08, 0.09), (0.074, tall - 0.08), (0.11, tall - 0.03), (0.11, tall)], (0.55 * k, 0.16, -0.13), n=12, sharp=20)
+    for i in range(6):
+        a, b = PI - i * 0.21, PI - (i + 0.86) * 0.21
+        at = lambda turn: Vector((0.55 * math.cos(turn), 0.16, 0.59 + 0.5 * math.sin(turn)))
+        tube("marble_pale", at(a), at(b), 0.075, 0.075, 6)
+    # The throne, and nobody on it.
+    box("marble", (0, 0.02, 0.17), (0.34, 0.3, 0.09), bevel=0.012)
+    box("bordeaux", (0, -0.01, 0.225), (0.28, 0.24, 0.03), bevel=0.012)
+    plate("marble", pointed_arch(0.17, 0.42, 0.66), 0.07, (0, 0.17, 0.12), bevel=0.012)
+    plate("bordeaux", pointed_arch(0.115, 0.38, 0.56), 0.03, (0, 0.125, 0.17), bevel=0)
+    for k in (-1, 1):
+        box("dead_gold", (0.175 * k, 0.0, 0.33), (0.045, 0.28, 0.035), bevel=0.01)
+        tube("dead_gold", (0.175 * k, -0.12, 0.33), (0.175 * k, -0.12, 0.12), 0.02, 0.026, 8)
+        tube("dead_gold", (0.15 * k, -0.1, 0.14), (0.19 * k, -0.17, 0.05), 0.03, 0.038, 8)
+        spire((0.17 * k, 0.17, 0.52), 0.022, 0.2, "dead_gold")
+    # A banner in the wind, and a stairway that leads nowhere.
+    sheet("bordeaux", lambda u, v: (-0.56 - 0.3 * u, 0.06 + 0.05 * math.sin(u * 6), 0.46 - 0.26 * v - 0.1 * u + 0.03 * math.sin(u * 5)), 8, 3, 0.012)
+    for i in range(3):
+        box("marble_pale", (0.2 + 0.1 * i, -0.72 - 0.07 * i, -0.3 - 0.075 * i), (0.36, 0.15, 0.055), (0, 0, 0.15 * i), 0.01)
+
+
 def frame(model, view):
     """Looks at the middle of the model, close enough to fill the picture."""
     scene = bpy.context.scene
@@ -649,7 +682,7 @@ for make, halo in (
     (crescent, COLD), (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
     (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (sharp_light, WARM), (rising_light, WARM), (blind_spot, VIOLET), (glare, WARM), (heart, (1.0, 0.25, 0.4)), (points, WARM),
     (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM), (daggers, COLD), (whip, COLD),
-    (fading_cathedral, WARM), (frozen_ramparts, COLD), (sunken_library, WARM),
+    (fading_cathedral, WARM), (frozen_ramparts, COLD), (sunken_library, WARM), (broken_palace, VIOLET),
 ):
     if ONLY and make.__name__ not in ONLY:
         continue

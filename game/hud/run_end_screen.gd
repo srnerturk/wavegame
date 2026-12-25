@@ -39,9 +39,12 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_line.text = DEFEAT_LINES.pick_random()
 	if run.did_win:
 		_line.text = tr("SUN_PIECES") % [tracker.progress.sun_pieces, Story.SUN_PIECES]
+		if ChapterCatalog.is_last(run.chapter):
+			_title.text = "GAME_WON"
+			_line.text = tr("GAME_WON_LINE" if tracker.is_first_victory else "GAME_WON_AGAIN") + "\n" + _line.text
 	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
 	_room.text = "%s     %s" % [tr("LEVEL_NUMBER") % run.difficulty.level, _describe_end(run)]
-	_opened.text = _describe_opened(tracker)
+	_opened.text = _describe_opened(run, tracker)
 	_opened.visible = not _opened.text.is_empty()
 	_show_items(run.inventory.items)
 	_show_unlocked(tracker.reached)
@@ -58,12 +61,13 @@ func _describe_end(run: RunSession) -> String:
 
 
 ## The level and the chapter that this run has opened.
-func _describe_opened(tracker: ProgressTracker) -> String:
+func _describe_opened(run: RunSession, tracker: ProgressTracker) -> String:
 	var opened := PackedStringArray()
 	if tracker.opened_level > 0:
 		opened.append(tr("LEVEL_OPENED") % tracker.opened_level)
 	for chapter in ChapterCatalog.all():
-		if GoalCatalog.find(chapter.opened_by) in tracker.reached:
+		var is_next := tracker.is_first_victory and chapter.opened_after == run.chapter.id
+		if is_next or GoalCatalog.find(chapter.opened_by) in tracker.reached:
 			opened.append(tr("CHAPTER_OPENED") % tr(ItemCard.chapter_key(chapter)))
 	return "     ".join(opened)
 

@@ -65,3 +65,25 @@ func test_whoever_would_rise_again_does_not_come_back_from_below() -> void:
 
 func test_whoever_is_gone_already_falls_no_more() -> void:
 	assert_eq(run.fell(ID).hits, [] as Array[StrikeReport.Hit])
+
+
+func test_whoever_runs_over_the_edge_by_itself_cannot_cling() -> void:
+	_add(EnemyCatalog.RAM_BEARER)
+	var report := run.ran_over(ID)
+	assert_eq(report.clung, [] as Array[int])
+	assert_true(report.hits[0].fell)
+
+
+func test_a_ram_bearer_that_is_thrown_clings_like_the_other_heavy_ones() -> void:
+	_add(EnemyCatalog.RAM_BEARER)
+	assert_eq(run.fell(ID).clung, [ID] as Array[int])
+
+
+func test_the_palace_sends_whelps_in_packs_and_has_crowned_ones_of_its_own() -> void:
+	var whelp := EnemyCatalog.find(EnemyCatalog.STONE_WHELP)
+	assert_true(whelp.is_horde)
+	assert_false(whelp.clings)
+	for id: StringName in [
+		EnemyCatalog.ELITE_HOLLOW_ARMOUR, EnemyCatalog.ELITE_RAM_BEARER, EnemyCatalog.ELITE_CHAIN_WARDEN]:
+		assert_true(EnemyCatalog.find(id).is_elite, id)
+		assert_true(EnemyCatalog.find(id).clings, id)

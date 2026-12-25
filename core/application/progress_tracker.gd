@@ -23,6 +23,11 @@ var opened_level: int:
 	get:
 		return _opened_level
 
+## Whether the run that ended is the first one that won its chapter.
+var is_first_victory: bool:
+	get:
+		return _is_first_victory
+
 var _run: RunSession
 var _progress: Progress
 var _store: ProgressStore
@@ -31,6 +36,7 @@ var _is_best_score := false
 var _ice_kills := 0
 var _criticals := 0
 var _opened_level := 0
+var _is_first_victory := false
 
 
 func _init(run: RunSession, p_progress: Progress, store: ProgressStore) -> void:
@@ -76,6 +82,7 @@ func _on_room_survived() -> void:
 
 func _on_run_ended() -> void:
 	if _run.did_win:
+		_is_first_victory = _progress.open_level(_run.chapter) == 1
 		# Before the goal, which counts as a victory on the first level.
 		if _progress.beat_level(_run.chapter, _run.difficulty.level):
 			_opened_level = _progress.open_level(_run.chapter)

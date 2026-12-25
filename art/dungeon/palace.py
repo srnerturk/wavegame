@@ -8,12 +8,9 @@ from masonry import *  # noqa: E402,F403
 from far_town import turned  # noqa: E402
 from nave import FarStones  # noqa: E402
 
-HALF_X, HALF_Y = 12.0, 8.0
 HIGH = 5.4
 # One piece of the balustrade. The game puts whole and broken ones together, see Parapet.
 PIECE, RAIL, THICK = 2.0, 0.92, 0.5
-NORTH = Wall((0, HALF_Y, 0), (1, 0, 0), (0, -1, 0))
-WEST = Wall((-HALF_X, 0, 0), (0, 1, 0), (1, 0, 0))
 chance = random.Random(41)
 
 
@@ -26,23 +23,30 @@ def flat(stones, wall, u0, u1, low, high, out, tone=1.0, cut=0.03, back=-0.02):
 
 def floor():
     """Ivory and plum squares that stand on their corners, and a dead sun in the middle."""
-    box("mortar", (0, 0, -0.085), (2 * HALF_X, 2 * HALF_Y, 0.09), bevel=0)
+    for x0, y0, x1, y1 in grounds():
+        box("mortar", ((x0 + x1) / 2, (y0 + y1) / 2, -0.085), (x1 - x0, y1 - y0, 0.09), bevel=0)
     ivory, plum = Slabs("marble_tile", 3), Slabs("plum_tile", 4)
     shade = slab_shade(HALF_X, HALF_Y)
-    sun, half = 2.6, 1.0
-    for i in range(-14, 15):
-        for j in range(-12, 13):
+    # A pit has swallowed the sun.
+    sun, half = 0.0 if PITS else 2.6, 1.0
+    for i in range(-HALF_X - 2, HALF_X + 3):
+        for j in range(-HALF_Y - 4, HALF_Y + 5):
             if (i + j) % 2:
                 continue
             x, y = i * half, j * half
             # A diamond, cut where the court ends.
             corners = [(x + half - 0.02, y), (x, y + half - 0.02), (x - half + 0.02, y), (x, y - half + 0.02)]
-            corners = within(corners)
+            corners = within(corners, (-HALF_X, -HALF_Y, HALF_X, HALF_Y))
             if len(corners) < 3 or math.hypot(x, y) < sun - 0.5:
                 continue
             stones = ivory if i % 2 else plum
             high = -0.012 - chance.uniform(0.0, 0.018)
-            stones.solid([(*p, -0.075) for p in corners], [(*p, high) for p in corners], 1.0, 0.16, shade)
+            for part in around_pits(corners):
+                stones.solid([(*p, -0.075) for p in part], [(*p, high) for p in part], 1.0, 0.16, shade)
+    if PITS:
+        ivory.build()
+        plum.build()
+        return
     pale = Slabs("marble_pale", 8)
     for r0, r1, count, tone in ((0.0, 0.7, 8, 0.8), (0.74, 1.5, 16, 0.5), (1.55, sun + 0.3, 28, 0.72)):
         for i in range(count):
@@ -62,9 +66,9 @@ def floor():
         mesh("dead_gold", [(*p, z) for z in (-0.02, 0.004) for p in spike], [(0, 1, 2), (3, 4, 5)] + [(k, (k + 1) % 3, (k + 1) % 3 + 3, k + 3) for k in range(3)])
 
 
-def within(outline):
-    """What of an outline lies inside the court."""
-    for axis, sign, most in ((0, 1, HALF_X), (0, -1, HALF_X), (1, 1, HALF_Y), (1, -1, HALF_Y)):
+def within(outline, area):
+    """What of an outline lies inside an area (x0, y0, x1, y1)."""
+    for axis, sign, most in ((0, 1, area[2]), (0, -1, -area[0]), (1, 1, area[3]), (1, -1, -area[1])):
         kept = []
         for a, b in zip(outline, outline[1:] + outline[:1]):
             da, db = most - sign * a[axis], most - sign * b[axis]
@@ -79,11 +83,64 @@ def within(outline):
     return outline
 
 
-# Where the bays are: wall, middle, half width. The windows stand in some of them.
-BAYS = ((NORTH, -10.2, 1.25), (NORTH, -7.0, 1.25), (NORTH, -3.8, 1.25), (NORTH, 8.7, 1.1), (WEST, -5.4, 1.35), (WEST, -1.8, 1.35), (WEST, 1.8, 1.35), (WEST, 5.4, 1.35))
-WINDOWS = ((NORTH, -7.0), (NORTH, 8.7), (WEST, -1.8), (WEST, 5.4))
-BANNERS = ((NORTH, -10.2), (NORTH, -3.8), (WEST, -5.4), (WEST, 1.8))
-COLUMNS = ((NORTH, -11.7), (NORTH, -8.6), (NORTH, -5.4), (NORTH, -2.2), (NORTH, 2.2), (NORTH, 7.2), (NORTH, 10.2), (WEST, -7.2), (WEST, -3.6), (WEST, 0.0), (WEST, 3.6), (WEST, 7.2))
+def around_pits(outline):
+    """The parts of a tile that are left beside the pits."""
+    if not any(len(within(outline, pit)) > 2 for pit in PITS):
+        return [outline]
+    parts = [within(outline, ground) for ground in grounds()]
+    return [part for part in parts if size_of(part) > 0.02]
+
+
+def size_of(outline):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1]))) / 2
+
+
+def grounds():
+    """The floor as areas (x0, y0, x1, y1). All pits of a court lie side by side."""
+    if not PITS:
+        return [(-HALF_X, -HALF_Y, HALF_X, HALF_Y)]
+    y0, y1 = PITS[0][1], PITS[0][3]
+    ends = [-HALF_X, *(x for pit in PITS for x in (pit[0], pit[2])), HALF_X]
+    between = [(x0, y0, x1, y1) for x0, x1 in zip(ends[::2], ends[1::2])]
+    return [(-HALF_X, -HALF_Y, HALF_X, y0), (-HALF_X, y1, HALF_X, HALF_Y), *between]
+
+
+def lay_out(half_x, half_y, pits=(), has_west=True):
+    """Every court has the same doors. Its walls, windows and banners follow from its size."""
+    global HALF_X, HALF_Y, PITS, NORTH, WEST, WALLS, BAYS, WINDOWS, BANNERS, COLUMNS
+    HALF_X, HALF_Y, PITS = half_x, half_y, pits
+    NORTH = Wall((0, HALF_Y, 0), (1, 0, 0), (0, -1, 0))
+    WEST = Wall((-HALF_X, 0, 0), (0, 1, 0), (1, 0, 0))
+    WALLS = ((NORTH, HALF_X + 0.5), (WEST, HALF_Y))
+    # Where the bays are: wall, middle, half width. The windows stand in some of them.
+    BAYS = ((NORTH, -10.2, 1.25), (NORTH, -7.0, 1.25), (NORTH, -3.8, 1.25), (NORTH, 8.7, 1.1), (WEST, -5.4, 1.35), (WEST, -1.8, 1.35), (WEST, 1.8, 1.35), (WEST, 5.4, 1.35))
+    WINDOWS = ((NORTH, -7.0), (NORTH, 8.7), (WEST, -1.8), (WEST, 5.4))
+    BANNERS = ((NORTH, -10.2), (NORTH, -3.8), (WEST, -5.4), (WEST, 1.8))
+    columns = ((NORTH, -11.7), (NORTH, -8.6), (NORTH, -5.4), (NORTH, -2.2), (NORTH, 2.2), (NORTH, 7.2), (NORTH, 10.2), (WEST, -7.2), (WEST, -3.6), (WEST, 0.0), (WEST, 3.6), (WEST, 7.2))
+    COLUMNS = [(wall, u, (4.8, 4.8, 3.1, 4.8, 4.8, 4.8, 2.4, 4.8, 4.8, 3.4, 4.8, 4.8)[i]) for i, (wall, u) in enumerate(columns)]
+    if (HALF_X, HALF_Y) != (12, 8):
+        fill_the_walls()
+    if not has_west:
+        WALLS = WALLS[:1]
+        BAYS, WINDOWS, BANNERS, COLUMNS = ([one for one in some if one[0] is NORTH] for some in (BAYS, WINDOWS, BANNERS, COLUMNS))
+
+
+def fill_the_walls():
+    """Bays between columns, beside the doors and along the whole west. Windows and banners take turns."""
+    global BAYS, WINDOWS, BANNERS, COLUMNS
+    BAYS, WINDOWS, BANNERS = [], [], []
+    COLUMNS = [(NORTH, 2.2, 4.8)]
+    for wall, begin, end in ((NORTH, -2.2, 0.3 - HALF_X), (NORTH, 7.2, HALF_X - 0.3), (WEST, HALF_Y - 0.8, 0.8 - HALF_Y)):
+        count = max(1, round(abs(end - begin) / 3.3))
+        step = (end - begin) / count
+        COLUMNS.append((wall, begin, 4.8))
+        for i in range(count):
+            middle = begin + step * (i + 0.5)
+            BAYS.append((wall, middle, min(1.35, abs(step) / 2 - 0.4)))
+            (BANNERS if i % 2 else WINDOWS).append((wall, middle))
+            COLUMNS.append((wall, begin + step * (i + 1), (4.8, 3.1, 4.8, 4.8, 2.4)[(i + count) % 5]))
+
+
 SPRING, RISE, SILL = 2.7, 1.55, 0.75
 
 
@@ -128,7 +185,7 @@ def banner(wall, u):
 
 def walls():
     stones, trim = Stones("marble", 5), Stones("marble_pale", 6)
-    for wall, half in ((NORTH, HALF_X + 0.5), (WEST, HALF_Y)):
+    for wall, half in WALLS:
         # The storm took more of the wall the further it is from the door.
         for begin, end, high in ((-half, -half * 0.45, HIGH - 0.8), (-half * 0.45, half * 0.4, HIGH), (half * 0.4, half * 0.78, HIGH - 0.45), (half * 0.78, half, HIGH - 1.3)):
             wall.face(stones, begin, end, 0.0, high, course=0.5, tone=lambda _u, h: 1.1 - 0.1 * h, ragged=0.45)
@@ -151,8 +208,8 @@ def walls():
             tube("marble_pale", wall.at(u + off, SILL, 0.14), wall.at(u + off, top, 0.14), 0.04, 0.034, 7)
     stones.build()
     trim.build()
-    for i, (wall, u) in enumerate(COLUMNS):
-        column(wall, u, (4.8, 4.8, 3.1, 4.8, 4.8, 4.8, 2.4, 4.8, 4.8, 3.4, 4.8, 4.8)[i])
+    for place in COLUMNS:
+        column(*place)
     for place in BANNERS:
         banner(*place)
 
@@ -250,12 +307,12 @@ def corner():
 
 # --- around it -----------------------------------------------------------------------------------
 
-def rock(stones, wall, long, seed):
+def rock(stones, wall, long, seed, narrows=1.0, rows=9):
     """The torn foundation below the court. It narrows until nothing is left."""
     deep = random.Random(seed)
-    for row in range(9):
+    for row in range(rows):
         top, tall = -0.12 - row * 0.62, 0.62
-        inward = 0.02 * row + 0.11 * row * row / 2
+        inward = (0.02 * row + 0.11 * row * row / 2) * narrows
         u = -long + inward * 0.8
         while u < long - inward * 0.8:
             wide = deep.uniform(0.7, 1.7)
@@ -304,16 +361,22 @@ def far_palace():
     stones = FarStones("marble", 3)
     for wall, long, seed in ((Wall((0, -HALF_Y, 0), (1, 0, 0), (0, -1, 0)), HALF_X, 5), (Wall((HALF_X, 0, 0), (0, 1, 0), (1, 0, 0)), HALF_Y, 6)):
         rock(stones, wall, long, seed)
+    # Of a pit one sees the two sides that face the eye.
+    for i, (x0, y0, x1, y1) in enumerate(PITS):
+        rock(stones, Wall(((x0 + x1) / 2, y1, 0), (1, 0, 0), (0, -1, 0)), (x1 - x0) / 2, 20 + i, 0.1)
+        rock(stones, Wall((x0, (y0 + y1) / 2, 0), (0, 1, 0), (1, 0, 0)), (y1 - y0) / 2, 30 + i, 0.1)
     stones.build()
+    # A larger court pushes everything around it further away.
+    aside = lambda x, half: x + math.copysign(max(0, half), x)
     for i, (x, y, top, size) in enumerate(((-9.5, -14.6, -4.2, 2.3), (1.5, -17.8, -5.0, 3.0), (11.5, -14.4, -4.6, 1.7), (18.6, -9.6, -5.0, 2.7), (18.0, 1.8, -4.4, 2.0), (22.5, 8.0, -5.0, 2.8), (-3.5, -12.6, -3.9, 0.9), (16.6, 6.2, -3.8, 0.8))):
-        island(x, y, top, size, 60 + i, i * 0.7)
-    spire(1.0, -18.0, -5.0, 1.0, 1.5, True)
-    spire(19.0, -9.8, -5.0, 0.9, 1.6, True)
-    stairs_to_nowhere(-11.0, -14.6, -4.2, 0.35, 7)
-    stairs_to_nowhere(17.0, 1.8, -4.4, 1.2, 6)
+        island(aside(x, HALF_X - 12) if x > 12 else x, aside(y, HALF_Y - 8) if y < -12 else y, top, size, 60 + i, i * 0.7)
+    spire(1.0, aside(-18.0, HALF_Y - 8), -5.0, 1.0, 1.5, True)
+    spire(aside(19.0, HALF_X - 12), -9.8, -5.0, 0.9, 1.6, True)
+    stairs_to_nowhere(-11.0, aside(-14.6, HALF_Y - 8), -4.2, 0.35, 7)
+    stairs_to_nowhere(aside(17.0, HALF_X - 12), 1.8, -4.4, 1.2, 6)
     # Behind the high walls the rest of the palace still stands, crooked and far.
     for x, y, foot, r, tall, is_broken in ((-7.5, 14.5, -6.0, 1.7, 13.0, False), (-1.0, 18.5, -6.0, 2.1, 17.0, False), (5.5, 14.0, -6.0, 1.4, 11.0, False), (12.0, 17.5, -6.0, 1.8, 10.0, True), (-18.0, 7.5, -6.0, 1.6, 12.0, False), (-19.0, -1.5, -6.0, 1.9, 9.0, True), (-17.0, -8.5, -6.0, 1.3, 9.0, False)):
-        spire(x, y, foot, r, tall, is_broken)
+        spire(aside(x, HALF_X - 12) if x < -16 else x, aside(y, HALF_Y - 8) if y > 13 else y, foot, r, tall, is_broken)
 
 
 # --- the way out ---------------------------------------------------------------------------------
@@ -393,8 +456,128 @@ def standing_stump():
         lathe("marble_pale", [(0.15, 0), (0.1, 0.12 + 0.3 * abs(math.sin(i * 1.7))), (0.0005, 0.2 + 0.42 * abs(math.sin(i * 1.7)))], (0.2 * math.cos(a), 0.2 * math.sin(a), 1.05), n=5)
 
 
+def wrecking_ball():
+    """A studded iron ball just above the floor, and the chain that leads out of the picture."""
+    ball("dark_steel", (0, 0, 0.8), 0.7, n=18)
+    for z, r in ((0.8, 0.705), (1.12, 0.63), (0.48, 0.63)):
+        ring("dead_gold", (0, 0, z), r, 0.035, n=28, sides=4)
+    for row, count in ((0.8, 10), (1.28, 6), (0.32, 6)):
+        r = math.sqrt(max(0.0, 0.7 ** 2 - (row - 0.8) ** 2))
+        for i in range(count):
+            a = 2 * PI * (i + 0.5) / count
+            way = Vector((r * math.cos(a), r * math.sin(a), row - 0.8)).normalized()
+            lathe("parade_steel", [(0.085, 0), (0.05, 0.06), (0.0005, 0.17)], tuple(Vector((0, 0, 0.8)) + way * 0.68), way.to_track_quat("Z", "Y").to_euler(), n=6)
+    lathe("dead_gold", [(0.2, 1.42), (0.16, 1.56), (0.07, 1.62)], n=10)
+    chain((0, 0, 1.6), (0, 0, 10.8), 0.11)
+
+
+def mast():
+    """Stands on a post of the balustrade and carries a pennant."""
+    lathe("dead_gold", [(0.09, 0), (0.09, 0.05), (0.045, 0.1)], n=8)
+    tube("dead_gold", (0, 0, 0.08), (0, 0, 2.0), 0.032, 0.026, 7)
+    ball("dead_gold", (0, 0, 2.08), (0.07, 0.07, 0.09), n=8)
+    ring("dead_gold", (0, 0, 1.92), 0.05, 0.014, n=8, sides=4)
+
+
+def ledge():
+    """A loose piece of the terrace, four metres square: the terrace behind it at +Y, the deep ahead at -Y."""
+    size = 2.0
+    box("mortar", (0, 0, -0.085), (2 * size, 2 * size, 0.09), bevel=0)
+    ivory, plum = Slabs("marble_tile", 3), Slabs("plum_tile", 4)
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            if (i + j) % 2:
+                continue
+            corners = within([(i + 0.98, j), (i, j + 0.98), (i - 0.98, j), (i, j - 0.98)], (-size, -size, size, size - 0.05))
+            if len(corners) < 3:
+                continue
+            high = -0.014 - chance.uniform(0.0, 0.018)
+            (ivory if i % 2 else plum).solid([(*p, -0.075) for p in corners], [(*p, high) for p in corners], 0.92, 0.2)
+    ivory.build()
+    plum.build()
+    root = Stones("marble", 44)
+    for row, share in enumerate((1.0, 0.94, 0.8, 0.5)):
+        z, long = -0.13 - row * 0.5, size * share
+        x = -long
+        while x < long - 0.2:
+            wide = min(chance.uniform(0.7, 1.4), long - x)
+            root.block((x + 0.01, -long + chance.uniform(0, 0.12), z - 0.5 - chance.uniform(0, 0.3) * (row > 1)), (x + wide - 0.01, long - 0.02, z), 1.1 - 0.1 * row, 0.0)
+            x += wide
+    root.build()
+
+
+DAIS_HALF, DAIS_BACK, DAIS_FRONT, STAIRS, DAIS_HIGH = 4.5, -2.5, 2.5, 3.0, 1.2
+
+
+def throne_dais():
+    """Where the throne stood before it walked away. Its back is at the west wall and its stairs lead east."""
+    stones, tiles = Stones("marble_pale", 51), Slabs("marble_tile", 52)
+    count, high = 6, DAIS_HIGH / 6
+    for i in range(count):
+        x1 = DAIS_FRONT + STAIRS - i * STAIRS / count
+        y = -DAIS_HALF
+        while y < DAIS_HALF - 0.01:
+            wide = stones.random.uniform(1.0, 1.7)
+            wide = DAIS_HALF - y if DAIS_HALF - y - wide < 0.8 else wide
+            stones.block((x1 - STAIRS / count - 0.08, y + 0.008, max(0, (i - 1) * high)), (x1, y + wide - 0.008, (i + 1) * high - 0.004), 1.0 + 0.03 * i, 0.012)
+            y += wide
+    box("mortar", (0, 0, 0.56), (4.9, 8.9, 1.12), bevel=0)
+    for k in (-1, 1):
+        x = DAIS_BACK
+        while x < DAIS_FRONT - 0.01:
+            wide = min(1.25, DAIS_FRONT - x)
+            stones.block((x + 0.01, k * DAIS_HALF - 0.09, 0), (x + wide - 0.01, k * DAIS_HALF + 0.09, DAIS_HIGH - 0.16), 0.9, 0.01)
+            x += wide
+        stones.block((DAIS_BACK, k * DAIS_HALF - 0.14, DAIS_HIGH - 0.16), (DAIS_FRONT, k * DAIS_HALF + 0.14, DAIS_HIGH), 1.15, 0.02)
+    for i in range(-3, 4):
+        for j in range(-5, 6):
+            if (i + j) % 2 == 0:
+                corners = within([(i + 0.98, j), (i, j + 0.98), (i - 0.98, j), (i, j - 0.98)], (DAIS_BACK, -DAIS_HALF + 0.14, DAIS_FRONT - 0.08, DAIS_HALF - 0.14))
+                if len(corners) > 2:
+                    tiles.solid([(*p, 1.1) for p in corners], [(*p, DAIS_HIGH - 0.012) for p in corners], 1.05)
+    stones.build()
+    tiles.build()
+    # The carpet lies on every step, and is torn where the throne has dragged it along.
+    way = [(-1.0, DAIS_HIGH)] + [p for i in reversed(range(count)) for p in ((DAIS_FRONT + STAIRS - (i + 1) * STAIRS / count + 0.012 * (i < count - 1), (i + 1) * high), (DAIS_FRONT + STAIRS - i * STAIRS / count + 0.012, (i + 1) * high))] + [(DAIS_FRONT + STAIRS + 0.012, 0.0), (DAIS_FRONT + STAIRS + 0.7, 0.0)]
+    for colour, half, up in (("bordeaux_dark", 1.3, 0.006), ("bordeaux", 1.12, 0.012)):
+        verts = [(x, k * half, z + up) for x, z in way for k in (-1, 1)]
+        mesh(colour, verts, [(i, i + 1, i + 3, i + 2) for i in range(0, len(verts) - 2, 2)], thick=0.006)
+    for r in (1.0, 1.25):
+        ring("dead_gold", (-1.1, 0, DAIS_HIGH + 0.004), r, 0.03, scale=(1, 1, 0.4), n=40, sides=4)
+
+
+COURT = (12, 8)
+# Pits are (x0, y0, x1, y1).
+PLANS = {
+    "gallery": (15, 6), "bridge": (14, 9, ((-10, -3, -2, 3), (2, -3, 10, 3))), "throne": (14, 9),
+    "yard": (11, 10), "ring": (11, 10, ((-4, -4, 4, 4),)), "terrace": (*COURT, (), False),
+}
+# These look like another plan's.
+SHARED = {"throne_walls", "throne_glass", "ring_walls", "ring_glass", "terrace_floor"}
+PARTS = {"floor": floor, "walls": walls, "glass": glass, "far": far_palace}
+PIECES = {
+    "rail": rail, "broken": broken, "stump": stump, "post": post, "corner": corner, "far": far_palace,
+    "portal": lambda: portal(False), "hard_portal": lambda: portal(True), "gate": gate, "brazier": brazier,
+    "candles": candle_dish, "fallen_column": fallen_column, "stump_column": standing_stump, "ball": wrecking_ball,
+    "mast": mast, "ledge": ledge, "throne_dais": throne_dais,
+}
+
+
+def make(name, build):
+    start(has_stone=True)
+    build()
+    finish("dungeon/palace_" + name)
+
+
 if __name__ == "__main__":
-    for name, build in (("floor", floor), ("walls", walls), ("glass", glass), ("rail", rail), ("broken", broken), ("stump", stump), ("post", post), ("corner", corner), ("far", far_palace), ("portal", lambda: portal(False)), ("hard_portal", lambda: portal(True)), ("gate", gate), ("brazier", brazier), ("candles", candle_dish), ("fallen_column", fallen_column), ("stump_column", standing_stump)):
-        start(has_stone=True)
-        build()
-        finish("dungeon/palace_" + name)
+    # Names after "--" build only those plans and pieces.
+    wanted = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["floor", "walls", "glass", *PIECES, *PLANS]
+    for name in wanted:
+        lay_out(*PLANS.get(name, COURT))
+        if name not in PLANS:
+            make(name, {**PARTS, **PIECES}[name])
+            continue
+        for part, build in PARTS.items():
+            if f"{name}_{part}" not in SHARED:
+                chance.seed(41)
+                make(f"{name}_{part}", build)

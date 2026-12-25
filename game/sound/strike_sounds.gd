@@ -18,6 +18,9 @@ const BLAST := &"ember_seed_blast"
 ## The glass of a reflection rings for a critical blow too.
 const CRITICAL := &"mirror_flash"
 const IMAGES_AWAKE := &"images_awake"
+## Over a broken edge, into the deep.
+const FALL := &"edge_fall"
+const CLING := &"edge_cling"
 const DEATH := &"enemy_death"
 const CROWD_DEATH := &"enemy_death_crowd"
 ## From this many deaths on, one great shatter replaces the single ones.
@@ -85,6 +88,8 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 	if report.hits.any(
 		func(blow: StrikeReport.Hit) -> bool: return blow.source == StrikeReport.Source.TRAIL):
 		sounds.append(TRAIL)
+	if not report.clung.is_empty():
+		sounds.append(CLING)
 	if not report.chain_links.is_empty():
 		sounds.append(CHAIN)
 	if report.exposed or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.was_image):
@@ -103,8 +108,9 @@ static func deaths(report: StrikeReport) -> Array[StringName]:
 	if report.kill_count >= CROWD:
 		sounds.append(CROWD_DEATH)
 		return sounds
-	sounds.resize(report.kill_count)
-	sounds.fill(DEATH)
+	for blow in report.hits:
+		if blow.died:
+			sounds.append(FALL if blow.fell else DEATH)
 	return sounds
 
 

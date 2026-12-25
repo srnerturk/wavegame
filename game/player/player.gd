@@ -30,6 +30,8 @@ const LANDED_SECONDS := 0.3
 const STEP_AHEAD := 0.35
 const LEAP_AHEAD := 0.8
 const CHARGED_LIGHT := SpecialEffect.GOLD
+const OVERFLOW_REACH := 0.7
+const OVERFLOW_HEIGHT := 1.5
 const CHARGED_ENERGY := 4.0
 ## The second render layer. The sword's own light leaves it out, or the armour would burn white.
 const KNIGHT_LAYER := 2
@@ -67,8 +69,20 @@ var is_charged := false:
 var lantern := 0.0:
 	set(value):
 		lantern = value
-		_lantern.light_energy = _lantern_energy * value
-		_body.stand_out(value)
+		var shown := 1.0 if is_overflowing else value
+		_lantern.light_energy = _lantern_energy * shown
+		_body.stand_out(shown)
+
+## Its helmet has cracked, and the light of the sun comes out of it.
+var is_overflowing := false:
+	set(value):
+		if value and not is_overflowing:
+			_lantern.light_color = CHARGED_LIGHT
+			var motes := LightDust.create_around(OVERFLOW_REACH, CHARGED_LIGHT)
+			motes.position.y = OVERFLOW_HEIGHT
+			add_child(motes)
+		is_overflowing = value
+		lantern = lantern
 
 ## How far the dash has returned.
 var dash_ratio: float:
@@ -190,6 +204,17 @@ func pose_transform() -> Transform3D:
 
 func set_dash_cooldown(seconds: float) -> void:
 	_dash.cooldown_seconds = seconds
+
+
+## The wind or a chain takes the knight along. Returns whether it holds: a dash or a leap is faster.
+func drag_along(step: Vector2) -> bool:
+	if _dash.is_active or _leap.is_active:
+		return false
+	var hit := move_and_collide(Ground.to_world(step))
+	if hit:
+		var along := hit.get_remainder().slide(hit.get_normal())
+		move_and_collide(Vector3(along.x, 0.0, along.z))
+	return true
 
 
 func place_at(place: Vector3) -> void:

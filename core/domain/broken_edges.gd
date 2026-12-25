@@ -23,8 +23,9 @@ class Gap:
 	func distance_to(place: Vector2) -> float:
 		return (middle - place).dot(outward)
 
+	## Beyond it the floor may go on: a pit has gaps on all its sides.
 	func is_before(place: Vector2) -> bool:
-		return absf((place - middle).dot(outward.orthogonal())) <= width / 2.0
+		return distance_to(place) >= 0.0 and absf((place - middle).dot(outward.orthogonal())) <= width / 2.0
 
 
 var _gaps: Array[Gap]
@@ -40,10 +41,21 @@ func is_empty() -> bool:
 
 ## From here to the end of the floor.
 func distance_from(place: Vector2, outward: Vector2) -> float:
+	var nearest := INF
 	for gap in _gaps:
 		if gap.outward == outward and gap.is_before(place):
-			return gap.distance_to(place)
-	return 0.0
+			nearest = minf(nearest, gap.distance_to(place))
+	return nearest if nearest < INF else 0.0
+
+
+## From here to the middle of the nearest gap. Zero without one.
+func nearest_way_out(place: Vector2) -> Vector2:
+	var nearest := Vector2.ZERO
+	for gap in _gaps:
+		var way := gap.middle - place
+		if nearest == Vector2.ZERO or way.length() < nearest.length():
+			nearest = way
+	return nearest
 
 
 ## The way out for whoever is struck here in this direction. Zero if it stays on the floor.

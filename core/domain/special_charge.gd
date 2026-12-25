@@ -29,6 +29,10 @@ func add_dodge() -> void:
 	_add(DODGE_SHARE)
 
 
+func fill() -> void:
+	_ratio = 1.0
+
+
 func try_spend() -> bool:
 	if not is_ready:
 		return false

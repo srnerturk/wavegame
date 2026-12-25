@@ -5,6 +5,8 @@ const SHADERS := [
 	"res://game/cinematics/ember_cracks.gdshader",
 	"res://game/cinematics/creeping_frost.gdshader",
 	"res://game/cinematics/creeping_ink.gdshader",
+	"res://game/cinematics/drawn_light.gdshader",
+	"res://game/cinematics/rising_sun.gdshader",
 	"res://game/characters/toon.gdshader",
 	"res://game/feedback/afterimage.gdshader",
 	"res://game/feedback/dissolve.gdshader",
@@ -47,6 +49,8 @@ const SHADERS := [
 	"res://game/rooms/stone.gdshader",
 	"res://game/rooms/window_shaft.gdshader",
 	"res://game/rooms/broken_rim.gdshader",
+	"res://game/hazards/pennant.gdshader",
+	"res://game/feedback/light_halo.gdshader",
 ]
 
 

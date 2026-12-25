@@ -23,7 +23,6 @@ const NEAREST_DISTANCE := 1.8
 const MOST_AIM_ERROR := deg_to_rad(20.0)
 const CHILLED_PACE := 0.85
 const LAST_STAGE := 3
-const EYE_HEIGHT := 0.6
 const WALL_LAYER := 1
 
 ## By stage.
@@ -80,8 +79,21 @@ func reel_in(_center: Vector2) -> void:
 	pass
 
 
+func blow_along(_step: Vector2) -> void:
+	pass
+
+
 func perform(action: StringName) -> void:
 	_body.play(action)
+
+
+## For blows with its own body.
+func threaten(share: float) -> void:
+	_threaten(share)
+
+
+func calm_down() -> void:
+	_calm_down()
 
 
 func offset_to_prey() -> Vector2:

@@ -281,6 +281,19 @@ func test_the_second_chapter_is_shown_but_locked_until_the_golem_falls() -> void
 	await _assert_fits(screen, "chapters")
 
 
+func test_the_palace_waits_until_the_sage_is_beaten() -> void:
+	var progress := Progress.new()
+	var palace: ItemCard = _chapter_cards(_open_chapters(progress)).back()
+	assert_true(palace.disabled)
+	assert_eq(palace.get_node("%Name").text, "CHAPTER_BROKEN_PALACE")
+	assert_eq(palace.get_node("%Effect").text, "BEAT_SHADOW_SAGE")
+	assert_ne(tr("BEAT_SHADOW_SAGE"), "BEAT_SHADOW_SAGE")
+	progress.beat_level(ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY), 1)
+	palace = _chapter_cards(_open_chapters(progress)).back()
+	assert_false(palace.disabled)
+	assert_eq(palace.get_node("%Effect").text, "CHAPTER_BROKEN_PALACE_STORY")
+
+
 func test_an_open_chapter_can_be_chosen_with_the_keys() -> void:
 	var screen := _open_chapters(Progress.complete())
 	watch_signals(screen)
@@ -298,7 +311,7 @@ func test_the_chapters_can_be_left_again() -> void:
 	assert_false(screen.visible)
 	assert_eq(_focus(), screen.get_parent().get_node("%Start"))
 	screen.open_for(Progress.complete())
-	assert_eq(_chapter_cards(screen).size(), 3, "no card comes twice")
+	assert_eq(_chapter_cards(screen).size(), Story.SUN_PIECES, "no card comes twice")
 
 
 func test_a_run_plays_the_chosen_chapter() -> void:
@@ -317,7 +330,7 @@ func test_a_run_plays_the_chosen_chapter() -> void:
 
 func test_the_chapters_tell_how_much_of_the_sun_is_found() -> void:
 	var screen := _open_chapters(Progress.complete())
-	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [3, 4])
+	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [4, 4])
 
 
 func _levels(screen: ChapterScreen) -> LevelRow:

@@ -7,11 +7,15 @@ signal over
 
 ## No computer should keep the player waiting longer; the tests hold it to that.
 const LONGEST_SECONDS := 5.0
+## They belong to scenes that are too long to rehearse.
+const SCENE_SHADERS: Array[Shader] = [
+	preload("res://game/cinematics/drawn_light.gdshader"), preload("res://game/cinematics/rising_sun.gdshader")]
 ## Second waves and scars follow a little after the blow.
 const LAST_SECONDS := 0.7
 const CROWD_RADIUS := 3.0
 const REACH := 2.0
 const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
+const WIND := preload("res://game/hazards/wind.tscn")
 
 static var is_done := false
 ## Lights made on the spot forget what was prepared for them once the last of their kind is gone.
@@ -77,7 +81,34 @@ func _cues() -> Array[Callable]:
 	cues.append(_show_candle_maker)
 	cues.append(_show_hollow_image)
 	cues.append(func() -> void: add_child(CANDELABRUM.instantiate()))
+	cues.append(_show_chain)
+	cues.append(_show_wind)
+	for shader in SCENE_SHADERS:
+		cues.append(_show_shader.bind(shader))
 	return cues
+
+
+func _show_shader(shader: Shader) -> void:
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = PlaneMesh.new()
+	sheet.material_override = ShaderMaterial.new()
+	(sheet.material_override as ShaderMaterial).shader = shader
+	add_child(sheet)
+
+
+func _show_chain() -> void:
+	var chain := AnchorChain.new()
+	add_child(chain)
+	chain.reach(global_position + Vector3.UP, global_position + Vector3.RIGHT * REACH, false)
+
+
+func _show_wind() -> void:
+	var wind: Wind = WIND.instantiate()
+	wind.closed_seconds = 0.0
+	wind.warning_seconds = 0.0
+	# It is only looked at, and pushes nobody.
+	wind.collision_mask = 0
+	add_child(wind)
 
 
 func _show_enemy(index: int) -> void:

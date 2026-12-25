@@ -9,7 +9,10 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBERLING: &"runner_windup",
 	EnemyCatalog.SWARMLING: &"swarm_windup",
 	EnemyCatalog.FROZEN_SOLDIER: &"runner_windup",
-	EnemyCatalog.HOLLOW_ARMOUR: &"runner_windup",
+	EnemyCatalog.HOLLOW_ARMOUR: &"hollow_windup",
+	EnemyCatalog.STONE_WHELP: &"whelp_windup",
+	EnemyCatalog.RAM_BEARER: &"golem_charge",
+	EnemyCatalog.CHAIN_WARDEN: &"anchor_swing",
 	EnemyCatalog.SNOW_WOLF: &"wolf_growl",
 	EnemyCatalog.SHIELDBEARER: &"shieldbearer_windup",
 	EnemyCatalog.ARCHER: &"archer_aim",
@@ -32,11 +35,16 @@ const ICE_BREAKS: Dictionary[StringName, StringName] = {
 const BOSS_WINDUPS: Dictionary[StringName, StringName] = {
 	FistAttack.BLOW: &"golem_windup", FireLanesAttack.BLOW: &"golem_windup",
 	ChargeAttack.BLOW: &"golem_charge",
+	ThroneCharge.BLOW: &"throne_windup", &"throne_claw": &"throne_windup",
+	&"king_cut": &"king_windup", SlamAttack.BLOW: &"king_windup",
+	DrainAttack.DRAIN: LIGHT_SWALLOWED,
 }
 const BOSS_BLOWS: Dictionary[StringName, StringName] = {
 	DuelAttack.BLOW: &"commander_cut", LungeAttack.BLOW: &"commander_lunge",
 	FistAttack.BLOW: &"golem_fist", FireLanesAttack.BLOW: &"golem_fist",
 	ChargeAttack.BLOW: &"golem_run", ShadowSeries.BLOW: &"commander_cut",
+	ThroneCharge.BLOW: &"golem_run", &"throne_claw": &"golem_fist",
+	&"king_cut": &"king_cut", SlamAttack.BLOW: &"golem_fist",
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
@@ -79,6 +87,19 @@ const LIGHT_BURSTS := &"light_bursts"
 const INK_WARNING := &"sage_windup"
 const INK := &"ink_splash"
 const FIRE_BAR := &"fire_bar_loop"
+const HEAD_STUCK := &"whelp_stuck"
+const RAM_RUN := &"golem_run"
+const ANCHOR_CHAIN := &"anchor_chain"
+const ANCHOR_HIT := &"anchor_hit"
+## The warden drops his chain and raises his fists.
+const FISTS := &"shieldbearer_windup"
+const BANNERS := &"banners_tighten"
+const BALL := &"iron_ball_swing"
+const CRACKS := &"terrace_cracks"
+const THRONE_CREAKS := &"throne_teeter"
+const THRONE_FALLS := &"throne_falls"
+const SUN_RETURNS := &"sun_returns"
+const CROWN := &"crown_rolls"
 const SPECIAL_WINDUP := &"special_windup"
 const PULL := &"black_hole_pull"
 const CONFIRM := &"ui_confirm"
@@ -87,11 +108,11 @@ const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
 const ROARS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar",
-	EnemyCatalog.SHADOW_SAGE: &"sage_roar"
+	EnemyCatalog.SHADOW_SAGE: &"sage_roar", EnemyCatalog.CROWNED_KING: &"king_roar",
 }
 const BURSTS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall",
-	EnemyCatalog.SHADOW_SAGE: &"sage_fall"
+	EnemyCatalog.SHADOW_SAGE: &"sage_fall", EnemyCatalog.CROWNED_KING: &"king_fall",
 }
 const DEATH_INTERVAL := 0.04
 const DEFEAT_FADE_SECONDS := 0.3
@@ -204,6 +225,17 @@ func boss_burst(kind: StringName) -> void:
 	_board.play(BURSTS[kind])
 
 
+## All that is left of the king.
+func crown_fell() -> void:
+	_board.play(CROWN)
+
+
+## It breaks off soon.
+func ledge_loosened(ledge: LooseLedge) -> void:
+	_warn(CRACKS, ledge)
+	ledge.broke_away.connect(_warn.bind(CRASH, ledge))
+
+
 ## What belongs to a scene of the story.
 func scene_heard(sound: StringName) -> void:
 	_board.play(sound)
@@ -237,6 +269,13 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 		_follow_boss(enemy, ROARS[kind])
 	if enemy is SnowWolf:
 		(enemy as SnowWolf).leapt.connect(_warn.bind(LEAP, enemy))
+	if enemy is StoneWhelp:
+		(enemy as StoneWhelp).head_stuck.connect(_warn.bind(HEAD_STUCK, enemy))
+	if enemy is RamBearer:
+		(enemy as RamBearer).run_started.connect(_warn.bind(RAM_RUN, enemy))
+		(enemy as RamBearer).run_ended.connect(_board.hush.bind(enemy))
+	if enemy is ChainWarden:
+		_follow_warden(enemy as ChainWarden)
 	if enemy is BellRinger:
 		(enemy as BellRinger).bell_rung.connect(_warn.bind(BELL, enemy))
 	if enemy is Bomber:
@@ -254,6 +293,13 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 		(enemy as Mirage).split.connect(_warn.bind(SPLIT, enemy).unbind(1))
 
 
+func _follow_warden(warden: ChainWarden) -> void:
+	warden.anchor_thrown.connect(_warn.bind(ANCHOR_CHAIN, warden))
+	warden.anchor_stuck.connect(_warn.bind(ANCHOR_HIT, warden))
+	warden.prey_caught.connect(_warn.bind(ANCHOR_CHAIN, warden))
+	warden.fists_raised.connect(_warn.bind(FISTS, warden))
+
+
 func _follow_boss(boss: Boss, roar: StringName) -> void:
 	_warn(roar, boss)
 	boss.roared.connect(_warn.bind(roar, boss))
@@ -267,11 +313,23 @@ func _follow_boss(boss: Boss, roar: StringName) -> void:
 		var commander := boss as DawnlessCommander
 		commander.knelt.connect(_warn.bind(KNEELING, boss))
 		commander.storm_rose.connect(_follow_storm)
+	if boss is CrownedKing:
+		_follow_king(boss as CrownedKing)
 	if boss is ShadowSage:
 		var sage := boss as ShadowSage
 		sage.split.connect(_warn.bind(SPLIT, boss).unbind(1))
 		sage.light_drawn.connect(_warn.bind(LIGHT_SWALLOWED, boss))
 		sage.light_burst.connect(_warn.bind(LIGHT_BURSTS, boss))
+
+
+func _follow_king(king: CrownedKing) -> void:
+	king.throne_fell.connect(_warn.bind(THRONE_FALLS, king))
+	king.left_open.connect(func(_seconds: float) -> void:
+		if king.is_riding:
+			_warn(THRONE_CREAKS, king))
+	# Both break his attack off, which hushes whatever comes from him.
+	king.shield_broken.connect(_announce.bind(LIGHT_BURSTS))
+	king.light_flowed_back.connect(_announce.bind(SUN_RETURNS))
 
 
 func _follow_fire_bar(bar: GolemFireBar) -> void:
@@ -315,6 +373,9 @@ func follow_hazards(hazards: Array[Hazard]) -> void:
 			_on_phase_changed(trap.phase, trap)
 		elif hazard is FireBar:
 			_warn(FIRE_BAR, hazard)
+		elif hazard is SwingingBall:
+			(hazard as SwingingBall).swooped.connect(_warn.bind(BALL, hazard))
+			(hazard as SwingingBall).enemies_struck.connect(crashed.unbind(1))
 
 
 func follow_screens(
@@ -335,6 +396,12 @@ func _warn(id: StringName, source: Node3D) -> void:
 		_board.play_from(id, source)
 
 
+## Heard everywhere, whatever becomes of the one who caused it.
+func _announce(id: StringName) -> void:
+	if not _is_player_dead:
+		_board.play(id)
+
+
 func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 	_board.hush(trap)
 	match phase:
@@ -346,10 +413,18 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 			elif trap is FallingShelf:
 				_board.play_at(SHELF, trap.global_position)
 			else:
-				_warn(SPIKES if trap is Spikes else FIRE, trap)
+				_warn(_strike_of(trap), trap)
+
+
+func _strike_of(trap: TimedHazard) -> StringName:
+	if trap is Wind:
+		return STORM
+	return SPIKES if trap is Spikes else FIRE
 
 
 func _warning_of(trap: TimedHazard) -> StringName:
+	if trap is Wind:
+		return BANNERS
 	if trap is FlameJet:
 		return FLAME_WARNING
 	if trap is FallingShelf:

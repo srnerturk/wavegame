@@ -46,8 +46,22 @@ func test_every_effect_of_a_fight_is_rehearsed() -> void:
 		"LightningEffect", "SoulLight", "LightFlood", "LeapingNumber", "DangerMark", "GroundScar", "ScreenRipple",
 		"SunriseEffect", "HorizonEffect", "SunfallEffect", "ThousandCutsEffect", "CometTailEffect",
 		"IceWaveEffect", "FlameWaveEffect", "FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
+		"CrownedKing", "AnchorChain", "Wind",
 	]:
 		assert_has(seen, wanted)
+
+
+func test_the_shaders_of_the_last_scenes_are_rehearsed() -> void:
+	var seen: Array[String] = []
+	var note := func(node: Node) -> void:
+		if node is MeshInstance3D and node.material_override is ShaderMaterial:
+			seen.append((node.material_override as ShaderMaterial).shader.resource_path.get_file())
+	get_tree().node_added.connect(note)
+	rehearsal.play()
+	await wait_for_signal(rehearsal.over, Rehearsal.LONGEST_SECONDS)
+	get_tree().node_added.disconnect(note)
+	assert_has(seen, "drawn_light.gdshader")
+	assert_has(seen, "rising_sun.gdshader")
 
 
 func test_nothing_is_left_of_it_and_the_player_stays_the_same() -> void:

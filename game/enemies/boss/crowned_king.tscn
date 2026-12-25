@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/feedback/summoning_seal.gd" id="summoning_seal"]
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/enemies/boss/crowned_king.gd" id="1"]
+[ext_resource type="Script" path="res://game/characters/character_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://content/models/walking_throne.glb" id="throne"]
+[ext_resource type="PackedScene" path="res://content/models/crowned_king.glb" id="king"]
+[ext_resource type="Script" path="res://game/enemies/boss/throne_charge.gd" id="charge"]
+[ext_resource type="Script" path="res://game/enemies/boss/sweep_attack.gd" id="sweep"]
+[ext_resource type="Script" path="res://game/enemies/boss/slam_attack.gd" id="slam"]
+[ext_resource type="Script" path="res://game/enemies/boss/drain_attack.gd" id="drain"]
+[ext_resource type="Script" path="res://game/enemies/boss/guards_attack.gd" id="guards"]
+[ext_resource type="Shader" path="res://game/feedback/light_halo.gdshader" id="halo"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 2.4
+radius = 0.95
+
+[sub_resource type="ShaderMaterial" id="halo_material"]
+shader = ExtResource("halo")
+
+[sub_resource type="SphereMesh" id="halo_mesh"]
+radius = 1.25
+height = 3.3
+material = SubResource("halo_material")
+
+[node name="CrownedKing" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 53
+motion_mode = 1
+script = ExtResource("1")
+body_radius = 0.95
+paces = Array[float]([1.0, 1.25, 1.45])
+rest_seconds = Array[float]([0.9, 0.8, 0.6])
+light_color = Color(1, 0.88, 0.62, 1)
+chip_color = Color(0.45, 0.08, 0.16, 1)
+speed = 2.7
+turn_degrees_per_second = 300.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("throne")
+whole_body_actions = Array[StringName]([&"windup", &"claw", &"collapse", &"hurt"])
+
+[node name="King" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("king")
+whole_body_actions = Array[StringName]([&"rise", &"slash_1", &"slash_2", &"slam", &"call", &"hurt"])
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+cast_shadow = 0
+mesh = SubResource("halo_mesh")
+
+[node name="Charge" type="Node3D" parent="."]
+script = ExtResource("charge")
+last_stage = 1
+cooldown_seconds = 4.5
+
+[node name="Claw" type="Node3D" parent="."]
+script = ExtResource("sweep")
+last_stage = 1
+cooldown_seconds = 1.5
+blow = &"throne_claw"
+blows = Array[int]([1, 1, 1])
+first_windup = 0.75
+clips = Array[StringName]([&"claw"])
+lands_at = Array[float]([0.6])
+reach = 2.4
+half_angle_degrees = 55.0
+longest_step = 1.0
+
+[node name="Cuts" type="Node3D" parent="."]
+script = ExtResource("sweep")
+first_stage = 2
+cooldown_seconds = 1.5
+blows = Array[int]([1, 2, 2])
+
+[node name="Slam" type="Node3D" parent="."]
+script = ExtResource("slam")
+first_stage = 2
+cooldown_seconds = 5.0
+
+[node name="Warning" type="MeshInstance3D" parent="Slam"]
+script = ExtResource("danger_mark")
+
+[node name="Guards" type="Node3D" parent="."]
+script = ExtResource("guards")
+last_stage = 2
+cooldown_seconds = 12.0
+
+[node name="Drain" type="Node3D" parent="."]
+script = ExtResource("drain")
+first_stage = 3
+cooldown_seconds = 9.0
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("summoning_seal")
+size = Vector2(3.4, 3.4)
+
+[node name="Navigation" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.7
+target_desired_distance = 0.7
+radius = 0.95

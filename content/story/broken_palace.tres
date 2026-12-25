@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ChapterTale" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/chapter_tale.gd" id="tale"]
+[ext_resource type="Resource" path="res://content/story/palace_opening.tres" id="opening"]
+[ext_resource type="PackedScene" path="res://game/cinematics/king_rising.tscn" id="entrance"]
+[ext_resource type="PackedScene" path="res://game/cinematics/given_light.tscn" id="finale"]
+[ext_resource type="Resource" path="res://content/story/sunrise.tres" id="ending"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_dawn_01.ogg" id="music"]
+
+[resource]
+script = ExtResource("tale")
+opening = ExtResource("opening")
+entrance_id = &"crowned_king_meeting"
+entrance = ExtResource("entrance")
+ending_id = &"crowned_king_farewell"
+finale = ExtResource("finale")
+finale_music = ExtResource("music")
+ending = ExtResource("ending")
+mouths = Dictionary[StringName, Vector2]({
+&"candle_maker": Vector2(0.76, 0.36),
+&"knight": Vector2(0.365, 0.21)
+})

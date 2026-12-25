@@ -1,7 +1,7 @@
 extends GutTest
 ## Every enemy scene shows what its behaviour is doing.
 
-const KINDS := ["runner", "swarmling", "archer", "bomber", "shieldbearer", "ember_mage", "frostling", "emberling", "frozen_soldier", "snow_wolf", "rampart_archer", "bell_ringer", "mirage", "page_creature", "hollow_armour"]
+const KINDS := ["runner", "swarmling", "archer", "bomber", "shieldbearer", "ember_mage", "frostling", "emberling", "frozen_soldier", "snow_wolf", "rampart_archer", "bell_ringer", "mirage", "page_creature", "hollow_armour", "stone_whelp", "ram_bearer", "chain_warden"]
 ## They wait for a blow or a noise of the knight before they strike: see test_library_enemies.gd.
 const PATIENT_KINDS := ["scribe", "blind_librarian"]
 
@@ -26,7 +26,7 @@ func _body(enemy: Enemy) -> CharacterModel:
 
 
 func test_attacks_with_its_body(kind: String = use_parameters(KINDS)) -> void:
-	var enemy := _enter(kind, 0.9 if kind in ["runner", "swarmling", "bomber", "shieldbearer", "frostling", "emberling", "frozen_soldier", "snow_wolf", "mirage", "page_creature", "hollow_armour"] else 6.5)
+	var enemy := _enter(kind, 0.9 if kind in ["runner", "swarmling", "bomber", "shieldbearer", "frostling", "emberling", "frozen_soldier", "snow_wolf", "mirage", "page_creature", "hollow_armour", "stone_whelp"] else 6.5)
 	var body := _body(enemy)
 	watch_signals(enemy)
 	assert_true(await wait_until(func() -> bool: return body.is_playing(&"attack"), 6.0), kind)

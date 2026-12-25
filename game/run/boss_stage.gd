@@ -3,6 +3,7 @@ extends Node3D
 ## Everything around the boss that is not a rule: its entrance, the weight of its blows, its end.
 
 signal burst(kind: StringName)
+signal crown_fell
 ## Tells where it fell.
 signal over(place: Vector3)
 
@@ -34,10 +35,18 @@ func enter(boss: Boss, kind: StringName) -> void:
 	boss.wall_struck.connect(_show_crash)
 
 
-func fall(boss: Boss) -> void:
+## The king falls out of the world, if the way out is known. All the others burst where they stand.
+func fall(boss: Boss, way_out := Vector2.ZERO) -> void:
 	time.freeze(FALL_FREEZE)
 	time.slow(FALL_SLOW_SECONDS, FALL_TIME_SCALE)
 	camera_shake.shake(FALL_SHAKE)
+	if boss is CrownedKing:
+		var end := KingFall.create(boss as CrownedKing, way_out)
+		end.burst.connect(_on_burst)
+		end.crown_fell.connect(crown_fell.emit)
+		end.over.connect(func() -> void: over.emit(end.crown_place()))
+		add_child(end)
+		return
 	var effect := BossFall.create(boss)
 	effect.burst.connect(_on_burst)
 	effect.over.connect(over.emit.bind(boss.global_position))

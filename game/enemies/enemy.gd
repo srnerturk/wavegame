@@ -49,6 +49,7 @@ const SIZE_SPREAD := 0.12
 ## Between the head and the crown.
 const CROWN_GAP := 0.2
 const INSTANT_TURN := 0.0
+const EYE_HEIGHT := 0.6
 const IMAGES := &"images"
 const ATTACK := &"attack"
 const HURT := &"hurt"
@@ -211,15 +212,34 @@ func _fly_on(delta: float) -> void:
 	_thrown_so_far += step.length()
 	if collision == null:
 		return
-	if (collision.get_collider() as CollisionObject3D).collision_layer == Room.BROKEN_LAYER:
-		_thrown = Vector2.ZERO
-		edge = -Ground.to_plane(collision.get_normal()).normalized()
-		went_over.emit(edge)
+	if _falls_at(collision):
 		return
 	var is_crash := not _is_reeled_in and _thrown_so_far >= LEAST_CRASH_DISTANCE
 	_thrown = Vector2.ZERO
 	if is_crash:
 		crashed.emit()
+
+
+## The wind takes it along, over a broken edge if there is one.
+func blow_along(step: Vector2) -> void:
+	if is_thrown or is_clinging or _emerging_seconds < EMERGE_SECONDS:
+		return
+	var collision := move_and_collide(Ground.to_world(step))
+	if collision:
+		_falls_at(collision)
+
+
+func _falls_at(collision: KinematicCollision3D) -> bool:
+	if not _is_gap(collision):
+		return false
+	_thrown = Vector2.ZERO
+	edge = -Ground.to_plane(collision.get_normal()).normalized()
+	went_over.emit(edge)
+	return true
+
+
+func _is_gap(collision: KinematicCollision3D) -> bool:
+	return (collision.get_collider() as CollisionObject3D).collision_layer == Room.BROKEN_LAYER
 
 
 ## Holds on to the edge it was thrown over, and is back on its feet after this time.
@@ -438,6 +458,16 @@ func _find_heading(delta: float) -> Vector2:
 ## Where it wants to go.
 func _goal() -> Vector3:
 	return prey.global_position
+
+
+## Nothing of these layers lies in between. Walls and edges stand on the plane.
+func _is_way_clear(layers := Room.WALL_LAYER) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(
+		Ground.to_world(Ground.to_plane(global_position), EYE_HEIGHT),
+		Ground.to_world(Ground.to_plane(prey.global_position), EYE_HEIGHT),
+		layers
+	)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _offset_to_prey() -> Vector2:

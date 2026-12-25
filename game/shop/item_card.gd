@@ -24,6 +24,7 @@ const HUES: Dictionary[StringName, StringName] = {
 	ChapterCatalog.FADING_CATHEDRAL: &"ember",
 	ChapterCatalog.FROZEN_RAMPARTS: &"ice",
 	ChapterCatalog.SUNKEN_LIBRARY: &"gold",
+	ChapterCatalog.BROKEN_PALACE: &"violet",
 	&"heart": &"rose",
 }
 const SWORD_HUE := &"violet"
@@ -135,8 +136,15 @@ func show_chapter(chapter: Chapter, number: int, is_open: bool) -> void:
 	if is_open:
 		_show(key, key + "_STORY", tr("CHAPTER_NUMBER") % number, true)
 	else:
-		_show(key, GoalRow.key_of(GoalCatalog.find(chapter.opened_by)), "LOCKED", false)
+		_show(key, _way_in(chapter), "LOCKED", false)
 		modulate = LOCKED
+
+
+## What opens a locked chapter: a goal, or the boss of the chapter before.
+func _way_in(chapter: Chapter) -> String:
+	if chapter.opened_after.is_empty():
+		return GoalRow.key_of(GoalCatalog.find(chapter.opened_by))
+	return "BEAT_" + String(ChapterCatalog.find(chapter.opened_after).boss).to_upper()
 
 
 func show_heart(price: int, can_buy: bool) -> void:

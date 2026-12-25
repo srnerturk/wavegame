@@ -14,9 +14,8 @@ const TRACKS: Dictionary[StringName, Dictionary] = {
 		Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight", Mood.BOSS: ^"Golem"},
 	ChapterCatalog.FROZEN_RAMPARTS: {
 		Mood.CALM: ^"RampartsCalm", Mood.FIGHT: ^"RampartsFight", Mood.BOSS: ^"Commander"},
-	# The palace borrows this music until it has its own.
 	ChapterCatalog.BROKEN_PALACE: {
-		Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight", Mood.BOSS: ^"Golem"},
+		Mood.CALM: ^"PalaceCalm", Mood.FIGHT: ^"PalaceFight", Mood.BOSS: ^"King"},
 	ChapterCatalog.SUNKEN_LIBRARY: {
 		Mood.CALM: ^"LibraryCalm", Mood.FIGHT: ^"LibraryFight", Mood.BOSS: ^"Sage"},
 }

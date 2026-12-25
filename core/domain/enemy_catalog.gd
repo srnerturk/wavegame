@@ -38,9 +38,19 @@ const SAGE_IMAGE := &"sage_image"
 const SAGE_TWIN := &"sage_twin"
 ## An empty suit of armour that still stands guard in the broken palace.
 const HOLLOW_ARMOUR := &"hollow_armour"
+## A small gargoyle that leaps from the edge.
+const STONE_WHELP := &"stone_whelp"
+## Runs straight ahead and cannot stop, not even at the end of the floor.
+const RAM_BEARER := &"ram_bearer"
+## Pulls the knight in with an anchor.
+const CHAIN_WARDEN := &"chain_warden"
+const ELITE_HOLLOW_ARMOUR := &"elite_hollow_armour"
+const ELITE_RAM_BEARER := &"elite_ram_bearer"
+const ELITE_CHAIN_WARDEN := &"elite_chain_warden"
 const EMBER_GOLEM := &"ember_golem"
 const DAWNLESS_COMMANDER := &"dawnless_commander"
 const SHADOW_SAGE := &"shadow_sage"
+const CROWNED_KING := &"crowned_king"
 
 static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(RUNNER, 10, 30).as_horde(1.0, 1),
@@ -68,9 +78,13 @@ static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(SAGE_IMAGE, 1, 0).as_image(SAGE_TWIN),
 	EnemyKind.new(SAGE_TWIN, 40, 0).with_body_of(SAGE_IMAGE),
 	EnemyKind.new(HOLLOW_ARMOUR, 20, 45).as_horde(1.5, 1),
+	EnemyKind.new(STONE_WHELP, 10, 25).as_horde(1.0, 3),
+	EnemyKind.new(RAM_BEARER, 60, 150).as_special(5.0, 2).clinging(),
+	EnemyKind.new(CHAIN_WARDEN, 60, 140).as_special(4.5, 2).clinging(),
 	EnemyKind.new(EMBER_GOLEM, 900, 5000).as_boss(),
 	EnemyKind.new(DAWNLESS_COMMANDER, 1000, 8000).as_boss([0.5]).rising_again(),
 	EnemyKind.new(SHADOW_SAGE, 2000, 10000).as_boss([0.65, 0.3]).with_images(2, SAGE_IMAGE),
+	EnemyKind.new(CROWNED_KING, 2500, 15000).as_boss([0.65, 0.3]).shielded_in(2),
 ])
 
 
@@ -91,6 +105,9 @@ static func _index(kinds: Array[EnemyKind]) -> Dictionary[StringName, EnemyKind]
 		index[MIRAGE].to_elite(ELITE_MIRAGE, 70, 9.0).with_images(3, ELITE_MIRAGE_IMAGE),
 		index[SCRIBE].to_elite(ELITE_SCRIBE, 80, 7.0).with_pages(2),
 		index[BLIND_LIBRARIAN].to_elite(ELITE_LIBRARIAN, 150, 9.0),
+		index[HOLLOW_ARMOUR].to_elite(ELITE_HOLLOW_ARMOUR, 70, 5.0),
+		index[RAM_BEARER].to_elite(ELITE_RAM_BEARER, 150, 9.0),
+		index[CHAIN_WARDEN].to_elite(ELITE_CHAIN_WARDEN, 120, 8.0),
 	]:
 		index[elite.id] = elite
 	# It has to look like the one that cast it.

@@ -24,10 +24,14 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.MIMIC: preload("res://game/enemies/mimic.tscn"),
 	EnemyCatalog.SNUFFER: preload("res://game/enemies/snuffer.tscn"),
 	EnemyCatalog.HOLLOW_ARMOUR: preload("res://game/enemies/hollow_armour.tscn"),
+	EnemyCatalog.STONE_WHELP: preload("res://game/enemies/stone_whelp.tscn"),
+	EnemyCatalog.RAM_BEARER: preload("res://game/enemies/ram_bearer.tscn"),
+	EnemyCatalog.CHAIN_WARDEN: preload("res://game/enemies/chain_warden.tscn"),
 	EnemyCatalog.SAGE_IMAGE: preload("res://game/enemies/boss/sage_image.tscn"),
 	EnemyCatalog.SHADOW_SAGE: preload("res://game/enemies/boss/shadow_sage.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 	EnemyCatalog.DAWNLESS_COMMANDER: preload("res://game/enemies/boss/dawnless_commander.tscn"),
+	EnemyCatalog.CROWNED_KING: preload("res://game/enemies/boss/crowned_king.tscn"),
 }
 const ATTEMPTS := 16
 ## Enemies appear this far inside the walls.

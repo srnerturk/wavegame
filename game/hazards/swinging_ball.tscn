@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/hazards/swinging_ball.gd" id="1"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/palace_ball.glb" id="ball"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.75
+
+[node name="SwingingBall" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("shape")
+
+[node name="Ball" type="Node3D" parent="."]
+
+[node name="Model" parent="Ball" instance=ExtResource("ball")]
+script = ExtResource("scenery")

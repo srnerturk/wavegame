@@ -11,6 +11,9 @@
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_library_calm_01.ogg" id="9"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_library_fight_01.ogg" id="10"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_sage_01.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_palace_calm_01.ogg" id="12"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_palace_fight_01.ogg" id="13"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_king_01.ogg" id="14"]
 
 [node name="Music" type="Node"]
 process_mode = 3
@@ -55,4 +58,16 @@ bus = &"Music"
 
 [node name="Sage" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("11")
+bus = &"Music"
+
+[node name="PalaceCalm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12")
+bus = &"Music"
+
+[node name="PalaceFight" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13")
+bus = &"Music"
+
+[node name="King" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14")
 bus = &"Music"

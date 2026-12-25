@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/given_light.gd" id="1"]
+[ext_resource type="Shader" path="res://game/cinematics/rising_sun.gdshader" id="sun"]
+
+[sub_resource type="StandardMaterial3D" id="sunlight"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.6, 1)
+
+[sub_resource type="SphereMesh" id="crystal"]
+material = SubResource("sunlight")
+radius = 0.2
+height = 0.95
+radial_segments = 5
+rings = 1
+
+[sub_resource type="Gradient" id="soft"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="soft_picture"]
+gradient = SubResource("soft")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.62, 1)
+albedo_texture = SubResource("soft_picture")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="glow_mesh"]
+material = SubResource("glow")
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="ShaderMaterial" id="sun_material"]
+resource_local_to_scene = true
+shader = ExtResource("sun")
+shader_parameter/whole = 0.0
+shader_parameter/blaze = 0.2
+
+[sub_resource type="QuadMesh" id="sun_mesh"]
+size = Vector2(9, 9)
+
+[node name="GivenLight" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Focus" type="Marker3D" parent="."]
+
+[node name="CrownLight" type="OmniLight3D" parent="Focus"]
+light_color = Color(1, 0.88, 0.62, 1)
+light_energy = 0.0
+omni_range = 6.0
+
+[node name="Glow" type="MeshInstance3D" parent="Focus/CrownLight"]
+cast_shadow = 0
+mesh = SubResource("glow_mesh")
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Piece1" type="MeshInstance3D" parent="Pieces"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("crystal")
+
+[node name="Piece2" type="MeshInstance3D" parent="Pieces"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("crystal")
+
+[node name="Piece3" type="MeshInstance3D" parent="Pieces"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("crystal")
+
+[node name="Piece4" type="MeshInstance3D" parent="Pieces"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("crystal")
+
+[node name="ChestLight" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.8, 0.42, 1)
+light_energy = 0.0
+omni_range = 8.0
+
+[node name="Sun" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+material_override = SubResource("sun_material")
+mesh = SubResource("sun_mesh")
+
+[node name="Light" type="OmniLight3D" parent="Sun"]
+light_color = Color(1, 0.86, 0.6, 1)
+light_energy = 0.0
+omni_range = 16.0
+
+[node name="Frame" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Veil" type="ColorRect" parent="Frame"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
