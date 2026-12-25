@@ -3,7 +3,7 @@
 #   tools/bot.sh MODE:SEED:SWORD[:LEVEL] ...   e.g. tools/bot.sh normal:1:0 hard:2:1 boss:3:2:5
 # MODE normal | hard (takes the hard door) | boss (straight to the boss with random items)
 #      | ramparts (the second chapter) | commander (straight to its boss)
-#      | library (the third chapter) | sage (straight to its boss)
+#      | library (the third chapter) | sage (straight to its boss) | palace (the trial of the fourth)
 # SWORD 0 dawn, 1 spear, 2 hammer, 3 daggers, 4 whip. An even seed takes the ice wave, an odd one the flame wave.
 # In front of the command: CRITICAL=never for runs without critical blows, BUYS=nothing for empty-handed ones.
 source "$(dirname "$0")/env.sh"

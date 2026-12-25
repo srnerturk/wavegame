@@ -233,6 +233,7 @@ kritiği %35 sınırına bağlı değildir.
 | Kâtip (Bölüm 3) | Son vuruşunun biçimiyle vurur, 0,95 sn uyarı | 40 | 120 | 4 | 4 |
 | Kör Kütüphaneci (Bölüm 3) | Atılma, üçüncü vuruş ve özel saldırıyı duyar; oraya 2 canlık vuruş, 0,9 sn uyarı | 70 | 180 | 6 | 6 |
 | Mimik (Bölüm 3) | Zor kapı odasında sandık gibi bekler, arada nefes alır | 60 | 300 | - | zor kapı |
+| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; 0,5 sn uyarı, savrulunca hemen düşer | 20 | 45 | 1,5 | 1 |
 
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
@@ -248,6 +249,7 @@ fazlası yer açıldıkça gelir.
 | Buz zemini (Bölüm 2) | Hasar vermez; oyuncu da düşman da kayar (hız saniyede 9 m/sn değişir), itilen düşman uzağa savrulur, atılma kaymayı bitirir | 3 |
 | Düşen buz (Bölüm 2) | 1 sn uyarı, 1,3 m yarıçapa düşer, 2,2 sn ara | 5 |
 | Devrilen raf (Bölüm 3) | 1 sn uyarı, 1,6 × 5 m şeride düşer, 3,4 sn ara | 5 |
+| Kırık kenar (Bölüm 4) | Oyuncuyu düşürmez; kenara 1,5 m yakın düşmanı her vuruş, 2,8 m yakını savuran vuruş düşürür; düşen ölmüş sayılır. Kalkanlı ve seçkinler bir kez 1,5 sn tutunur, savunmasız kalır, ikincide düşer | 1 |
 
 Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyordu); böylece oyuncu onları silah gibi kullanabilir.
 İlk odadan sonra her oda bir ya da iki yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,

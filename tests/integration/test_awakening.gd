@@ -95,7 +95,7 @@ func test_no_mist_is_drawn_over_a_warning() -> void:
 
 ## The camera looks over the near walls. Whatever stands outside must not rise into its view of the room.
 func test_nothing_outside_hides_the_fight() -> void:
-	for layout: StringName in [&"open_hall", &"frozen_yard"]:
+	for layout: StringName in [&"open_hall", &"frozen_yard", &"marble_court"]:
 		var room: Room = Run.LAYOUTS[layout].instantiate()
 		add_child_autofree(room)
 		_check_the_view(room)

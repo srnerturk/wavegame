@@ -10,6 +10,8 @@ const OVERKILL_FACTOR := 3
 const RISEN_BOSS_HEALTH := 0.35
 ## Absorbs floating point drift when frame times are summed.
 const TIME_TOLERANCE := 0.0001
+## How long a heavy enemy hangs on an edge before it is back on its feet.
+const CLINGING_SECONDS := 1.5
 
 
 class Combatant:
@@ -24,6 +26,8 @@ class Combatant:
 	## Null unless it is on fire.
 	var burn: Burn
 	var may_rise: bool
+	var has_clung := false
+	var clinging_seconds := 0.0
 	## Slain once, and not yet back on its feet.
 	var is_statue := false
 	## Null for everyone but a boss.
@@ -47,6 +51,10 @@ class Combatant:
 	var is_frozen: bool:
 		get:
 			return frozen_seconds > TIME_TOLERANCE
+
+	var is_defenceless: bool:
+		get:
+			return is_frozen or clinging_seconds > TIME_TOLERANCE
 
 	func _init(p_kind: EnemyKind, health_factor: float) -> void:
 		kind = p_kind
@@ -198,6 +206,24 @@ func damage_enemies(
 	return report
 
 
+## Over a broken edge. No health and no second life helps down there, but heavy ones hold on once.
+func drop(id: int) -> StrikeReport:
+	var report := StrikeReport.new()
+	if not _enemies.has(id):
+		return report
+	var enemy := _enemies[id]
+	if enemy.kind.clings and not enemy.has_clung:
+		enemy.has_clung = true
+		enemy.clinging_seconds = CLINGING_SECONDS
+		report.clung.append(id)
+		return report
+	var hit := _hit_of(enemy, id, enemy.health, StrikeReport.Source.HAZARD)
+	hit.fell = true
+	_slay(enemy, hit)
+	report.hits.append(hit)
+	return report
+
+
 ## Returns the enemies among these that caught fire.
 func ignite(ids: Array[int]) -> Array[int]:
 	return ids.filter(func(id: int) -> bool: return _enemies.has(id) and _catch_fire(_enemies[id]))
@@ -323,6 +349,7 @@ func tick(delta: float, is_combo_running: bool) -> void:
 		enemy.slow_seconds = maxf(0.0, enemy.slow_seconds - delta)
 		enemy.frozen_seconds = maxf(0.0, enemy.frozen_seconds - delta)
 		enemy.is_statue = enemy.is_statue and enemy.is_frozen
+		enemy.clinging_seconds = maxf(0.0, enemy.clinging_seconds - delta)
 		if enemy.stages:
 			enemy.stages.tick(delta)
 		if enemy.swallowed:
@@ -382,7 +409,7 @@ func _hit_with_beams(
 	target: Target, beams: Array[PlacedBeam], breaks_shields: bool, power: float
 ) -> StrikeReport.Hit:
 	var enemy := _enemies[target.id]
-	var shield: Shield = null if enemy.is_frozen else enemy.shield
+	var shield: Shield = null if enemy.is_defenceless else enemy.shield
 	var unblocked := beams.filter(func(placed: PlacedBeam) -> bool:
 		return shield == null or not shield.blocks(placed.origin - target.position, target.facing))
 	if unblocked.is_empty() and not breaks_shields:
@@ -478,25 +505,36 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		enemy.health -= damage
 	if enemy.stages:
 		enemy.stages.weakened_to(enemy.health_ratio)
+	var hit := _hit_of(enemy, id, damage, source)
+	hit.shattered = enemy.is_frozen
+	hit.became_statue = becomes_statue
+	if becomes_statue:
+		_become_statue(enemy)
+	if enemy.health <= 0:
+		_slay(enemy, hit)
+	else:
+		_combo.register_hit()
+	return hit
+
+
+func _hit_of(
+	enemy: Combatant, id: int, damage: int, source: StrikeReport.Source
+) -> StrikeReport.Hit:
 	var hit := StrikeReport.Hit.new()
 	hit.enemy_id = id
 	hit.damage = damage
 	hit.source = source
 	hit.multiplier = 1 if enemy.kind.is_boss else _combo.multiplier
-	hit.died = enemy.health <= 0
-	hit.shattered = enemy.is_frozen
-	hit.became_statue = becomes_statue
-	if becomes_statue:
-		_become_statue(enemy)
-	if hit.died:
-		hit.cost = enemy.kind.cost
-		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
-		hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())
-		_enemies.erase(id)
-		_combo.register_kill()
-	else:
-		_combo.register_hit()
 	return hit
+
+
+func _slay(enemy: Combatant, hit: StrikeReport.Hit) -> void:
+	hit.died = true
+	hit.cost = enemy.kind.cost
+	hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
+	hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())
+	_enemies.erase(hit.enemy_id)
+	_combo.register_kill()
 
 
 func _pass_through(id: int, source: StrikeReport.Source) -> StrikeReport.Hit:

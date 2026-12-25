@@ -12,7 +12,7 @@ radius = 0.45
 
 [node name="Scribe" type="CharacterBody3D"]
 collision_layer = 4
-collision_mask = 21
+collision_mask = 53
 motion_mode = 1
 script = ExtResource("1")
 body_radius = 0.45

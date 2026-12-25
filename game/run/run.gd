@@ -31,11 +31,13 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"dark_archive": preload("res://game/rooms/dark_archive.tscn"),
 	&"black_water": preload("res://game/rooms/black_water.tscn"),
 	&"sage_hall": preload("res://game/rooms/sage_hall.tscn"),
+	&"marble_court": preload("res://game/rooms/marble_court.tscn"),
 }
 const LOOKS: Dictionary[StringName, ChapterLook] = {
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/chapters/fading_cathedral.tres"),
 	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/chapters/frozen_ramparts.tres"),
 	ChapterCatalog.SUNKEN_LIBRARY: preload("res://content/chapters/sunken_library.tres"),
+	ChapterCatalog.BROKEN_PALACE: preload("res://content/chapters/broken_palace.tres"),
 }
 const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/safak.tres"),
@@ -453,7 +455,10 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 	_session.add_enemy(id, kind)
 	_sounds.follow(enemy, kind)
 	enemy.struck_prey.connect(_hurt_player.bind(kind))
+	if not _room.broken_edges.is_empty():
+		_explain("EDGE_IS_BROKEN")
 	enemy.crashed.connect(_on_enemy_crashed.bind(id))
+	enemy.went_over.connect(_on_enemy_went_over.bind(id))
 	enemy.threat_released.connect(_on_threat_released.bind(kind))
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(_on_bomber_exploded.bind(enemy))
@@ -734,6 +739,16 @@ func _on_enemy_crashed(id: int) -> void:
 		return
 	_sounds.crashed()
 	_show_hits(_session.crash_struck(id), _session.fight.tier)
+
+
+func _on_enemy_went_over(outward: Vector2, id: int) -> void:
+	if not _enemies.has(id):
+		return
+	var report := _session.fell(id)
+	for clinging in report.clung:
+		_sounds.crashed()
+		_enemies[clinging].cling(outward, ArenaSession.CLINGING_SECONDS)
+	_show_hits(report, _session.fight.tier)
 
 
 func _fly(delta: float) -> void:
@@ -1074,6 +1089,13 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 	if hit.broke_shield:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)
+	var way_over := enemy.edge if hit.fell else _way_over(hit, enemy, away, report)
+	if hit.died and way_over != Vector2.ZERO and enemy != _boss:
+		var distance := _room.broken_edges.distance_from(Ground.to_plane(place), way_over)
+		_add_effect(FallEffect.create(enemy.give_up_body(), way_over, distance), place)
+		_free_light_of(enemy, place)
+		_enemies.erase(hit.enemy_id)
+		return
 	if hit.died and enemy != _boss:
 		_show_remains(enemy, away, _color_of_death(hit, tier))
 		if hit.shattered:
@@ -1082,7 +1104,9 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 		return
 	enemy.knock_back(away)
 	if hit.source == StrikeReport.Source.BEAM:
-		if report.throws_back:
+		if way_over != Vector2.ZERO:
+			enemy.throw_back(way_over)
+		elif report.throws_back:
 			enemy.throw_back(away)
 		elif report.pulls:
 			enemy.reel_in(Ground.to_plane(_player.global_position))
@@ -1091,6 +1115,15 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 	# A boss has a fall of its own.
 	if hit.became_statue and enemy != _boss:
 		enemy.freeze(Frost.STATUE_SECONDS)
+
+
+## Zero unless this blow sends the enemy through a gap in the balustrade.
+func _way_over(
+	hit: StrikeReport.Hit, enemy: Enemy, away: Vector2, report: StrikeReport
+) -> Vector2:
+	if hit.source != StrikeReport.Source.BEAM or report.pulls:
+		return Vector2.ZERO
+	return _room.broken_edges.way_over(Ground.to_plane(enemy.global_position), away, report.throws_back)
 
 
 ## An image was never there: no number, no gold, no light that flies away.
@@ -1122,6 +1155,10 @@ func _show_remains(enemy: Enemy, away: Vector2, color: Color) -> void:
 	var place := enemy.global_position
 	_shatter(place, away, color)
 	_add_effect(RemainsEffect.create(enemy.give_up_body(), away, color), place)
+	_free_light_of(enemy, place)
+
+
+func _free_light_of(enemy: Enemy, place: Vector3) -> void:
 	enemy.queue_free()
 	_room.awakening.follow(_session.room_progress)
 	var candles := _room.awakening.call_light(place)

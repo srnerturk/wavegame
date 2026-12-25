@@ -84,5 +84,5 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 
 ## Aşama 7: Oynanış
 - [ ] Canlı dövüş: `2026-12-25-faz-6b-oynanis.md` (0.1.6; kodlandı, ikinci kısım deneme bekliyor)
-- [ ] Bölüm 4 önerileri: `../specs/2026-12-25-bolum-4-onerileri.md` (karar bekliyor)
+- [ ] Bölüm 4, Kopuk Saray, oyunun sonu: `2026-12-25-faz-7a-bolum-4.md` (kodlanıyor)
 - [ ] Işık lütufları: her koşuda hareketleri değiştiren güçler (6B'den sonra)

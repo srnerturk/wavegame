@@ -8,6 +8,8 @@ const RUN := &"run"
 ## Not every body has one. The others run in reverse.
 const RUN_BACK := &"run_back"
 const REST := &"rest"
+## Not every body has one. The others run in the empty air.
+const FALL := &"fall"
 const ACTION_FADE_IN_SECONDS := 0.02
 const ACTION_FADE_OUT_SECONDS := 0.1
 ## How quickly the body falls in and out of a run.
@@ -99,6 +101,15 @@ func move(movement: Vector2) -> void:
 		_tree.set("parameters/pace/scale", (absf(stride.pace) if _has_back_steps else stride.pace) * stride_rate)
 	if is_fluid:
 		_give_legs_to_run(stride.pace != 0.0 and _busy_legs_seconds == 0.0)
+
+
+## Rows with its arms and legs where no floor is.
+func fall() -> void:
+	if _clips.has_animation(FALL):
+		rest_in(FALL)
+		move(Vector2.ZERO)
+	else:
+		move(Vector2.RIGHT)
 
 
 ## Plays an action from its first frame, cutting off the one before. It may take the legs away from a run

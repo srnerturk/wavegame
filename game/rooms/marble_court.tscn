@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/palace_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/parapet.gd" id="parapet"]
+[ext_resource type="PackedScene" path="res://game/rooms/fallen_column.tscn" id="fallen"]
+[ext_resource type="PackedScene" path="res://game/rooms/broken_column.tscn" id="stump"]
+
+[node name="MarbleCourt" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(24, 16)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="South" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 8)
+script = ExtResource("parapet")
+pieces = "==~~~==~~~=="
+
+[node name="East" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 0)
+script = ExtResource("parapet")
+pieces = "========"
+
+[node name="FallenColumn" parent="." instance=ExtResource("fallen")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -6.4, 0, -2.4)
+
+[node name="BrokenColumn1" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, -2.6)
+
+[node name="BrokenColumn2" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 3)

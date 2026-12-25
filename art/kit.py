@@ -93,6 +93,15 @@ PALETTE = {
     "glass_deep": ("glow", (0.006, 0.050, 0.052)),
     "glass_sea": ("glow", (0.016, 0.130, 0.115)),
     "glass_jade": ("glow", (0.060, 0.300, 0.220)),
+    # The broken palace: ivory marble, plum tiles and cloth that has lost its shine.
+    "marble": ("matte", (0.150, 0.138, 0.136)),
+    "marble_pale": ("matte", (0.255, 0.236, 0.222)),
+    "marble_tile": ("matte", (0.128, 0.118, 0.120)),
+    "plum_tile": ("matte", (0.052, 0.036, 0.066)),
+    "bordeaux": ("matte", (0.150, 0.020, 0.048)),
+    "bordeaux_dark": ("matte", (0.066, 0.010, 0.026)),
+    "parade_steel": ("metal", (0.205, 0.172, 0.190)),
+    "eye_hollow": ("glow", (0.62, 0.46, 1.0)),
     "wine_dark": ("matte", (0.10, 0.008, 0.018)),
     "wax": ("matte", (0.50, 0.44, 0.31)),
     "candle": ("glow", (0.60, 0.375, 0.11)),
@@ -116,7 +125,7 @@ PALETTE = {
 
 # These wear the game's stone shader in models that ask for it.
 STONE = {"stone", "stone_pale", "slab", "mortar", "rampart", "rampart_pale", "flagstone",
-         "library_stone", "library_pale", "library_tile"}
+         "library_stone", "library_pale", "library_tile", "marble", "marble_pale", "marble_tile", "plum_tile"}
 
 _parts = []
 _bone = None

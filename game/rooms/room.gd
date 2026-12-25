@@ -11,6 +11,8 @@ const WALL_LAYER := 1
 const FLOOR_LAYER := 8
 ## Stops whoever walks, but neither light nor arrows.
 const EDGE_LAYER := 16
+## Stops whoever walks, too. Whoever is thrown against it falls out of the world.
+const BROKEN_LAYER := 32
 const USUAL_SIZE := Vector2(20.0, 14.0)
 const AGENT_RADIUS := 0.5
 const GUEST_OFFSET := Vector3(-2.8, 0.0, 1.5)
@@ -20,6 +22,7 @@ const CHEST_SCENE := preload("res://game/rooms/cursed_chest.tscn")
 @export var size := USUAL_SIZE
 
 var relief: Relief
+var broken_edges: BrokenEdges
 ## Which of its candles burn.
 var dark_candles: DarkCandles
 var hazards: Array[Hazard]:
@@ -52,6 +55,10 @@ func _ready() -> void:
 	relief = Relief.new(rises, ice)
 	for hazard in _hazards:
 		hazard.stand_at(relief.height_at(Ground.to_plane(hazard.global_position)))
+	var gaps: Array[BrokenEdges.Gap] = []
+	for parapet: Parapet in find_children("*", "Parapet", true, false):
+		gaps.append_array(parapet.gaps())
+	broken_edges = BrokenEdges.new(gaps)
 	awakening.standing = candelabra()
 	dark_candles = DarkCandles.new(_places_of(candelabra()))
 	_bake_paths()

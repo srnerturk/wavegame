@@ -5,8 +5,13 @@ extends RefCounted
 const FADING_CATHEDRAL := &"fading_cathedral"
 const FROZEN_RAMPARTS := &"frozen_ramparts"
 const SUNKEN_LIBRARY := &"sunken_library"
+const BROKEN_PALACE := &"broken_palace"
 
 static var _chapters: Array[Chapter] = [_fading_cathedral(), _frozen_ramparts(), _sunken_library()]
+
+
+## Only a trial so far: it can be played, but the game does not lead there yet.
+static var _trial := _broken_palace()
 
 
 static func all() -> Array[Chapter]:
@@ -18,6 +23,8 @@ static func first() -> Chapter:
 
 
 static func find(id: StringName) -> Chapter:
+	if id == _trial.id:
+		return _trial
 	return _chapters[_chapters.find_custom(func(chapter: Chapter) -> bool: return chapter.id == id)]
 
 
@@ -99,3 +106,18 @@ static func _sunken_library() -> Chapter:
 	chapter.price_factor = 2.0
 	chapter.opened_by = GoalCatalog.COMMANDER_SLAIN
 	return chapter.ending_with(EnemyCatalog.SHADOW_SAGE, &"sage_hall")
+
+
+static func _broken_palace() -> Chapter:
+	var chapter := Chapter.new(
+		BROKEN_PALACE,
+		[62, 72, 92, 106, 124, 140, 154, 170],
+		[&"marble_court"],
+		{EnemyCatalog.SHIELDBEARER: 1},
+		{LayoutCatalog.HazardKind.NONE: 1})
+	chapter.crowd = EnemyCatalog.HOLLOW_ARMOUR
+	chapter.pack = EnemyCatalog.HOLLOW_ARMOUR
+	chapter.elites = [EnemyCatalog.ELITE_SHIELDBEARER]
+	chapter.first_room_with_elites = 4
+	chapter.price_factor = 2.3
+	return chapter.ending_with(EnemyCatalog.EMBER_GOLEM, &"open_hall")
