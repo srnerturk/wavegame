@@ -65,7 +65,7 @@ func test_every_text_of_the_guide_is_known() -> void:
 		assert_ne(tr(page), page)
 	for action in HowToPlayScreen.ACTIONS:
 		for key: String in ["KEYS_" + action, "KEYS_%s_MOUSE" % action, "KEYS_%s_PAD" % action]:
-			assert_ne(tr(key), "" if action == "SPELL" else key)
+			assert_ne(tr(key), key)
 	for tips: Dictionary in HowToPlayScreen.TIPS.values():
 		for tip: String in tips:
 			assert_ne(tr(tip), tip)
@@ -564,7 +564,7 @@ func test_the_pause_explains_every_power_of_this_run() -> void:
 	screen.open()
 	assert_false(powers.visible, "there is none yet")
 	screen.close()
-	screen.show_powers([ItemCatalog.find(ItemCatalog.ECHO), ItemCatalog.find(ItemCatalog.ICE_CORE)], null)
+	screen.show_powers([ItemCatalog.find(ItemCatalog.ECHO), ItemCatalog.find(ItemCatalog.ICE_CORE)])
 	screen.open()
 	assert_true(powers.visible)
 	var texts := powers.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
@@ -585,7 +585,7 @@ func test_the_powers_fit_beside_the_choices(
 	add_child_autofree(window)
 	var screen: PauseScreen = load(PAUSE).instantiate()
 	window.add_child(screen)
-	screen.show_powers(ItemCatalog.all().slice(-counts[0]), Spell.find(Spell.FLAME_WAVE), _full_boons(counts[1]))
+	screen.show_powers(ItemCatalog.all().slice(-counts[0]), _full_boons(counts[1]))
 	screen.open()
 	var choices: Control = screen.get_node("%Choices")
 	for language in Settings.LANGUAGES:
@@ -602,11 +602,11 @@ func test_the_powers_fit_beside_the_choices(
 func test_the_pause_explains_the_boons() -> void:
 	var screen: PauseScreen = _add(PAUSE)
 	var gifts: Control = screen.get_node("%Gifts")
-	screen.show_powers([], null)
+	screen.show_powers([])
 	screen.open()
 	assert_false(gifts.visible, "there are none yet")
 	screen.close()
-	screen.show_powers([], null, [BoonCatalog.find(&"dash_fire")])
+	screen.show_powers([], [BoonCatalog.find(&"dash_fire")])
 	screen.open()
 	assert_true(gifts.visible)
 	var texts := gifts.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)

@@ -67,6 +67,6 @@ func _arrive() -> void:
 		SpecialEffect.tween_parameter(
 			create_tween(), material, &"torn", material.get_shader_parameter("torn"), 1.0, FADE_SECONDS)
 	var ring := BlastEffect.create(ARRIVAL_RADIUS, SPARK)
-	ring.position.y = SpellEffect.FLOOR_HEIGHT
+	ring.position.y = FLOOR_HEIGHT
 	add_child(ring)
 	_add_star(SPARK, 2.6, Vector3.UP)

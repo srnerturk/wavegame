@@ -251,6 +251,8 @@ func test_the_end_shows_the_reward_of_the_level_and_the_pistol() -> void:
 	tracker._opened_pistol = true
 	tracker._advance(GoalCatalog.KING_FLAWLESS, 1)
 	run._did_win = true
+	tracker.progress.earn_wax(65)
+	tracker._earned_wax = 65
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
 	assert_eq(_opened_names(screen), ["SWORD_ANTIQUE_PISTOL", "PART_PISTOL_POWDER", "LOOK_DAWN"])
@@ -285,3 +287,41 @@ func test_the_end_shows_the_boons_too() -> void:
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
 	assert_eq((screen.get_node("%Items") as Control).get_child_count(), 2)
+
+
+func _finish_with_wax(earned: int, owned: int) -> RunEndScreen:
+	tracker.progress.earn_wax(owned)
+	tracker._earned_wax = earned
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	return screen
+
+
+func _wax_texts(screen: RunEndScreen) -> Array:
+	return screen.get_node("%WaxNote").find_children("*", "Label", true, false).map(
+		func(label: Label) -> String: return label.text)
+
+
+func test_a_defeat_tells_how_much_wax_it_brought() -> void:
+	var screen := _finish_with_wax(4, 4)
+	assert_eq(_wax_texts(screen), [tr("WAX_GAINED") % 4, tr("WAX_MISSING") % 6])
+	await _assert_fits(screen)
+
+
+func test_the_end_leads_to_the_candle_that_can_be_lit_now() -> void:
+	var screen := _finish_with_wax(6, 12)
+	watch_signals(screen)
+	assert_eq(_wax_texts(screen)[1], "WAX_READY")
+	(screen.get_node("%Candles") as Button).pressed.emit()
+	var candles: CandleScreen = screen.get_node("CandleScreen")
+	assert_true(candles.visible)
+	(candles._first_choice() as Button).pressed.emit()
+	assert_signal_emit_count(screen, "candle_lit", 1)
+	candles.close()
+	assert_eq(_wax_texts(screen)[1], tr("WAX_MISSING") % 13, "he has 2 left, the next costs 15")
+
+
+func test_without_wax_nobody_is_sent_to_the_candle_maker() -> void:
+	var screen := _finish_with_wax(0, 0)
+	for node: String in ["%WaxNote", "%Candles"]:
+		assert_false((screen.get_node(node) as Control).visible, node)

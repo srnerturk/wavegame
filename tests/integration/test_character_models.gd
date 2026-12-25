@@ -9,12 +9,12 @@ const KNIGHT_ACTIONS: Array[StringName] = [
 	&"hammer_1", &"hammer_2", &"hammer_3", &"daggers_1", &"daggers_2", &"daggers_3",
 	&"whip_1", &"whip_2", &"whip_3",
 	&"dawn_gather", &"spear_gather", &"hammer_gather", &"daggers_gather", &"whip_gather",
-	&"ice_wave", &"flame_wave", &"dash_end", &"defeat",
+	&"dash_end", &"defeat",
 ]
 const PISTOL_ACTIONS: Array[StringName] = [
 	&"antique_pistol_1", &"antique_pistol_2", &"antique_pistol_3", &"antique_pistol_4", &"antique_pistol_5", &"antique_pistol_6",
 	&"antique_pistol_reload", &"antique_pistol_fan", &"antique_pistol_gather", &"antique_pistol_special", &"antique_pistol_dash",
-	&"antique_pistol_hurt", &"antique_pistol_dash_end", &"antique_pistol_ice_wave", &"antique_pistol_flame_wave",
+	&"antique_pistol_hurt", &"antique_pistol_dash_end",
 ]
 const PISTOL_LOOPS: Array[StringName] = [&"antique_pistol_idle", &"antique_pistol_run", &"antique_pistol_run_back"]
 ## The moment the light leaves the barrel, for a shot, the fan, the beam and the shot out of a dash.
@@ -264,15 +264,11 @@ func test_a_special_is_gathered_when_it_breaks_loose() -> void:
 		assert_gt(_tip(clip, 0.0, "hand.R").distance_to(_tip(clip, gathered, "hand.R")), 0.4, clip)
 
 
-## The spell leaves at once, so the free hand has to be out within a few frames.
-func test_the_free_hand_casts_at_once() -> void:
+## There were spells once.
+func test_the_knight_has_no_clip_that_nobody_plays() -> void:
 	_open(KNIGHT)
-	_pose(Spell.FLAME_WAVE, 0.08)
-	assert_gt(_bone("hand.L").x, 0.45, "ahead of the body")
-	_pose(Spell.ICE_WAVE, 0.0)
-	var raised := _bone("hand.L").y
-	_pose(Spell.ICE_WAVE, 0.08)
-	assert_lt(_bone("hand.L").y, raised - 0.5, "down to the floor")
+	for clip in _player.get_animation_list():
+		assert_false(clip.ends_with("ice_wave") or clip.ends_with("flame_wave"), clip)
 
 
 func test_a_beaten_knight_ends_on_its_knees() -> void:

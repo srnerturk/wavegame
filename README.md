@@ -17,7 +17,6 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 | Atıl | Boşluk | A |
 | Silahın ikinci hareketi | Sağ tık | Y |
 | Özel saldırı | R | RB |
-| Büyü | Q | B |
 | Duraklat | Esc | Start |
 
 Oyun Türkçe ve İngilizcedir; dil, sesler, sarsıntı, parlama, çözünürlük ve kare hızı ana menüdeki **Ayarlar**'dan değişir.
@@ -52,7 +51,7 @@ altındadır ve yalnızca gerektiğinde açılır.
 
 ## Durum
 
-İki bölüm (Sönen Katedral ve Donmuş Surlar), beş kılıç, 19 eşya, iki büyü, iki boss ve bölüm başına beş zorluk seviyesi
+İki bölüm (Sönen Katedral ve Donmuş Surlar), beş kılıç, 19 eşya, iki boss ve bölüm başına beş zorluk seviyesi
 oynanabilir durumda. Sıradaki işler [yol haritasında](docs/superpowers/plans/yol-haritasi.md).
 
 Sesler ve müzik yapay zekâ ile üretildi; kaynakları `art/sounds/sources.csv` dosyasında. Oyun

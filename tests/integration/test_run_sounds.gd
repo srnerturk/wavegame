@@ -329,17 +329,6 @@ func test_left_and_right_are_heard_as_they_are_seen() -> void:
 	assert_almost_eq(listener.global_basis.x, camera.global_basis.x, Vector3.ONE * 0.001)
 
 
-func test_every_spell_is_heard(id: StringName = use_parameters([Spell.ICE_WAVE, Spell.FLAME_WAVE])) -> void:
-	sounds.spell_cast(id)
-	assert_eq(_played(), [RunSounds.SPELLS[id]])
-
-
-func test_spells_do_not_sound_like_items() -> void:
-	sounds.spell_cast(Spell.ICE_WAVE)
-	sounds.spell_cast(Spell.FLAME_WAVE)
-	assert_eq(_played(), [&"spell_ice", &"spell_flame"])
-
-
 func test_the_golem_is_heard_whenever_it_roars() -> void:
 	var golem: EmberGolem = load("res://game/enemies/boss/ember_golem.tscn").instantiate()
 	golem.prey = run.get_node("Player")

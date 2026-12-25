@@ -45,7 +45,7 @@ func test_every_effect_of_a_fight_is_rehearsed() -> void:
 		"BeamEffect", "BlastEffect", "ShatterEffect", "SparkEffect", "DashEffect", "TrailEffect", "LightCrescent", "RemainsEffect",
 		"LightningEffect", "SoulLight", "LightFlood", "LeapingNumber", "DangerMark", "GroundScar", "ScreenRipple",
 		"SunriseEffect", "HorizonEffect", "SunfallEffect", "ThousandCutsEffect", "CometTailEffect",
-		"IceWaveEffect", "FlameWaveEffect", "FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
+		"FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
 		"CrownedKing", "AnchorChain", "Wind",
 		"ElementTouch", "ElementBlade", "ElementPath", "ElementFlight", "SparkLeap", "EmberHeartEffect", "StillSnowEffect",
 		"ShadowStepEffect", "LightCrown", "BlessingEffect", "PistolShot", "ReloadGlints", "MeridianEffect",

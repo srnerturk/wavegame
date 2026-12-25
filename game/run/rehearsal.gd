@@ -71,8 +71,6 @@ func _cues() -> Array[Callable]:
 		cues.append(_gather.bind(sword.id, rules.special))
 		cues.append(_release.bind(rules.special))
 		cues.append(_show_second_move.bind(sword, rules.second_move))
-	for spell in Spell.all():
-		cues.append(func() -> void: add_child(SpellEffect.create(SpellCast.new(spell, _placed(spell.area), []))))
 	cues.append(_show_hit)
 	cues.append(_show_numbers)
 	cues.append(func() -> void: add_child(DashEffect.create(_player, Vector2.RIGHT)))

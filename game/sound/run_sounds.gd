@@ -52,9 +52,6 @@ const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
 	&"daggers": &"special_thousand_cuts", &"whip": &"special_comet_tail"
 }
-const SPELLS: Dictionary[StringName, StringName] = {
-	Spell.ICE_WAVE: &"spell_ice", Spell.FLAME_WAVE: &"spell_flame"
-}
 const DASH := &"dash"
 const CANDLES := &"light_trail"
 const WARD := &"player_ward_block"
@@ -205,10 +202,6 @@ func special_started(pulls_enemies: bool) -> void:
 
 func special_released(sword_id: StringName) -> void:
 	_board.play(SPECIALS[sword_id])
-
-
-func spell_cast(spell_id: StringName) -> void:
-	_board.play(SPELLS[spell_id])
 
 
 func candles_lit() -> void:
@@ -392,12 +385,10 @@ func follow_lessons(course: LessonCourse) -> void:
 
 
 func follow_screens(
-	swords: SwordSelectScreen, shop: ShopScreen, reward: RewardScreen, spells: SpellScreen,
-	boons: BoonScreen
+	swords: SwordSelectScreen, shop: ShopScreen, reward: RewardScreen, boons: BoonScreen
 ) -> void:
 	swords.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	reward.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
-	spells.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	boons.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.left.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.rerolled.connect(_board.play.bind(CONFIRM))

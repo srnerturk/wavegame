@@ -60,7 +60,7 @@ func _spread_frost() -> void:
 	plane.cover(Vector2.ONE * _radius * 4.0 * _factor())
 	var material := floor_material(plane.size, _element)
 	material.set_shader_parameter("softness", plane.size * 0.4)
-	_add_mesh(plane, material, SpellEffect.FLOOR_HEIGHT)
+	_add_mesh(plane, material, FLOOR_HEIGHT)
 	var tween := create_tween()
 	SpecialEffect.tween_parameter(tween, material, &"grown", 0.0, 1.0, SECONDS * 0.3)
 	SpecialEffect.tween_parameter(tween, material, &"fade", 0.0, 1.0, SECONDS * 0.7)

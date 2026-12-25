@@ -2,7 +2,7 @@
 
 The rules shoot the moment the button is pressed: the barrel lies on the line at frame 2 (`SHOT`) and kicks after it.
 What the kick throws up is the way to the next shot. Every clip is called `antique_pistol_<what>`. Those that share
-the name of a common clip (idle, run, run_back, hurt, dash_end, ice_wave, flame_wave) stand in for it, because a gun
+the name of a common clip (idle, run, run_back, hurt, dash_end) stand in for it, because a gun
 cannot be carried like a blade.
 The scene leaves out hips and legs while he runs, so what has to be aimed well there turns only the chest.
 """
@@ -263,4 +263,3 @@ def record_pistol(moves, stride_frames, rest_frames):
     dash_shot(play)
     rig.clip(NAME + "hurt", 16, play.hurt)
     rig.clip(NAME + "dash_end", 26, play.dash_end)
-    spells(play, NAME)

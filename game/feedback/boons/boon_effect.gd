@@ -11,9 +11,10 @@ const SPARK := Color(0.66, 0.46, 1.0)
 const COLORS: Dictionary[Boon.Element, Color] = {
 	Boon.Element.NONE: SpecialEffect.GOLD,
 	Boon.Element.FIRE: SpecialEffect.GOLD,
-	Boon.Element.ICE: SpellEffect.ICE,
+	Boon.Element.ICE: SpecialEffect.ICE,
 	Boon.Element.SPARK: SPARK,
 }
+const FLOOR_HEIGHT := 0.05
 const LIGHT_HEIGHT := 1.6
 const LIGHT_ENERGY := 2.2
 const LIGHT_SECONDS := 0.3

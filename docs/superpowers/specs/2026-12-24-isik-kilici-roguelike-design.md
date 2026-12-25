@@ -81,14 +81,13 @@ Sonunda Mezarcı vardır. Bölüm ekranından yeniden oynanır, duraklatma ekran
 | Kesme | Sol tık (basılı tutulabilir) | X / Kare |
 | İkinci hareket (her silahta başka) | Sağ tık | Y / Üçgen |
 | Özel saldırı | R | RB / R1 |
-| Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
 | Duraklatma | Esc | Start |
 
-- **Bakış [T]:** Şövalye koştuğu yöne bakar. Vuruşta ve büyüde nişana döner, 0,4 sn sonra yeniden koştuğu yöne bakar;
+- **Bakış [T]:** Şövalye koştuğu yöne bakar. Vuruşta nişana döner, 0,4 sn sonra yeniden koştuğu yöne bakar;
   atılırken atıldığı yöne, özel saldırıda nişana bakar.
 - **Nişan yardımı [T]:** Fare düşmanın gövdesini gösterir, arkasındaki zemini değil. Vuruş, menzildeki düşmanlardan
-  nişana en yakın olana en çok 25° kayar. Özel saldırıya ve büyülere yardım yoktur.
+  nişana en yakın olana en çok 25° kayar. Özel saldırıya yardım yoktur.
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
@@ -188,7 +187,7 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 ### Kritik vuruş: "Işık Patlaması"
 Her savuruşta bir kez zar atılır: %5 şans, eşyalarla en fazla %35. Kritik savuruş iki kat vurur ve kalkanla
 engellenmeden ilk vurduğu düşmanda patlar: 1,6 m çevresindeki diğer düşmanlara 8 hasar. Yalnızca kılıç savuruşu
-kritik olur; özel saldırı, büyü, yankı, zincir ve patlama olmaz. Düşmanlar kritik vurmaz. Kör Nokta'nın kesin
+kritik olur; özel saldırı, yankı, zincir ve patlama olmaz. Düşmanlar kritik vurmaz. Kör Nokta'nın kesin
 kritiği %35 sınırına bağlı değildir.
 
 ### Işık lütufları
@@ -210,23 +209,15 @@ zincir başlatmaz.
   Gölge Adımı (atılma bittikten sonra 1,5 sn içinde kılıçla öldüren hemen yine atılır, atılma başına bir kez), Taç Işığı (kılıç ışığıyla en az 5 düşman öldüren özel saldırı
   %25 dolu başlar).
 
-### Büyüler
+### Buz ve ateş
 
-2. odadan sonra biri bedava seçilir. Q ile kullanılır, 12 saniyede dolar.
+- Donmuş düşman ilk vuruşta kırılıp ölür, kalkanı da korumaz. Boss donmaz.
+- Yanan boss dört kat hasar alır. Sıçrayan ateş 1,2 m yakındakine bir kez geçer.
+- **Kor Tohumu:** Donmuş düşmanın patlaması sağ kalanları 3 sn dondurur, yanan ya da yanarak ölen düşmanınki tutuşturur.
+- **Zincir Kıvılcım:** Kıvılcım önce donmuşlara sıçrar ve 4 m yerine 6 m uzağa ulaşır; donmuşu kırar.
 
-| Büyü | Alan | Etki |
-|---|---|---|
-| Buz Dalgası | 5 m çevre | 3 sn dondurur. Donmuş düşman ilk vuruşta kırılıp ölür, kalkanı da korumaz. Boss donmaz |
-| Alev Dalgası | Önde 90°, 6,5 m | 4 sn boyunca yarım saniyede 2 hasar. 1,2 m yakındakine bir kez sıçrar. Boss dört kat yanar |
-
-**Tepkimeler:** Öğrenilen büyü bazı eşyalarla birleşir; kart bunu renkli yazıyla söyler.
-
-| Büyü | Eşya | Sonuç |
-|---|---|---|
-| Buz | Kor Tohumu | Donmuş düşmanın patlaması, sağ kalanları 3 sn dondurur |
-| Buz | Zincir Kıvılcım | Kıvılcım önce donmuşlara sıçrar ve 4 m yerine 6 m uzağa ulaşır; donmuşu kırar |
-| Alev | Kor Tohumu | Yanan ya da yanarak ölen düşman patlar, çevresini tutuşturur |
-| Alev | Işık İzi | Atılma izi, içinden geçilen düşmanları tutuşturur |
+Q'daki iki büyü (Buz Dalgası ve Alev Dalgası) Plan 8'de kaldırıldı: buz ve ateş artık lütuflarla gelir. Koşuda yalnızca eşya
+ve lütuf seçilir.
 
 ## 6. Skor, kombo ve ekonomi
 
@@ -361,7 +352,7 @@ olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-
 - **Performans hedefi:** 1080p'de, 40 düşmanla, geliştirme bilgisayarında 60 FPS.
 
 Dövüşürken göz ortada kalır. Sol üstte kalpler ve bölümün yolu (her oda için ışığı yanan bir pencere, sonunda boss),
-sağ üstte altın ve skor, altta atılma, özel saldırı ve büyü mühürleri tuşlarıyla durur. Kombo yalnızca x2'den sonra
+sağ üstte altın ve skor, altta atılma, ikinci hareket ve özel saldırı mühürleri tuşlarıyla durur. Kombo yalnızca x2'den sonra
 sağda bir gül pencere olarak belirir; yaprakları süresi azaldıkça söner, rengi değişince ışığı halka gibi açılır. Oyunda ilerlemeyi atlatan hiçbir tuş yoktur. Kontroller ekranda anlatılmaz. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
 sonu ve açılacak hedeflerin listesi. Arayüz Türkçe ve İngilizcedir; ilk açılışta bilgisayarın dili Türkçe
 değilse İngilizce başlar. "Blade of Light" geçici bir kod adıdır.

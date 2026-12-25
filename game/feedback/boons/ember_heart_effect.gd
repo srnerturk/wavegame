@@ -19,7 +19,7 @@ func _ready() -> void:
 	var gold := COLORS[Boon.Element.FIRE]
 	add_child(LightFlames.create(_spots(), FLAME_HEIGHT, FLAME_SECONDS))
 	var blast := BlastEffect.create(_reach, gold)
-	blast.position.y = SpellEffect.FLOOR_HEIGHT
+	blast.position.y = FLOOR_HEIGHT
 	add_child(blast)
 	_add_star(gold, 4.0, Vector3.UP * 0.8, 0.3)
 	_glow_on_floor()
@@ -42,5 +42,5 @@ func _glow_on_floor() -> void:
 	var burst := BurstBeam.new(_reach, 0)
 	var material := floor_material(BeamMesh.size_of(burst), Boon.Element.FIRE)
 	material.set_shader_parameter("softness", Vector2(0.001, _reach * 0.35))
-	_add_mesh(BeamMesh.build(burst, Vector2.RIGHT, 1.0), material, SpellEffect.FLOOR_HEIGHT)
+	_add_mesh(BeamMesh.build(burst, Vector2.RIGHT, 1.0), material, FLOOR_HEIGHT)
 	SpecialEffect.tween_parameter(create_tween(), material, &"fade", 0.0, 1.0, SECONDS)

@@ -85,7 +85,6 @@ static func complete() -> Progress:
 	for goal in GoalCatalog.all():
 		progress.advance(goal, goal.target)
 	progress.remember_seen(Story.PROLOGUE)
-	progress.remember_seen(Story.SPELL_KEY_SHOWN)
 	for scene in Story.SCENES:
 		progress.remember_seen(scene)
 	for chapter in ChapterCatalog.all():
@@ -201,10 +200,11 @@ func offer_score(score: int) -> bool:
 
 
 ## The goals still open, the ones closest to their target first. Those that can only be reached in another
-## chapter than this one come last.
+## chapter than this one come last. What a level opens is promised by its chapter, so its goal is left out.
 func nearest_goals(count: int, chapter := &"") -> Array[Goal]:
 	var goals := GoalCatalog.all()
-	var open: Array[Goal] = goals.filter(func(goal: Goal) -> bool: return not is_reached(goal))
+	var open: Array[Goal] = goals.filter(func(goal: Goal) -> bool:
+		return not is_reached(goal) and LevelRewards.chapter_of(goal.unlocks).is_empty())
 	var is_elsewhere := func(goal: Goal) -> bool:
 		return not chapter.is_empty() and not goal.chapter.is_empty() and goal.chapter != chapter
 	open.sort_custom(func(a: Goal, b: Goal) -> bool:

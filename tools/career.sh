@@ -14,10 +14,12 @@
 # can be held against the bands of the plan. run and stuck always play with the latter.
 # Everything runs in a copy of the project, so that others may change it meanwhile.
 # In front of the command: AT_ONCE=4 processes (at most 8), COMMIT=HEAD plays that commit instead of the
-# working folder, KEEP=1 plays the copy of the last time again,
-# SPELLS=off plays as if there were no spells.
+# working folder, KEEP=1 plays the copy of the last time again.
+# PLACE=NAME keeps copy and results in a folder of its own. Two callers at once need two, or they spoil each other.
 source "$(dirname "$0")/env.sh"
 [ $# -gt 0 ] || { sed -n 2,18p "$0"; exit 1; }
+LOGS="$LOGS${PLACE:+/$PLACE}"
+mkdir -p "$LOGS"
 COPY="$LOGS/player_copy"
 
 make_copy() {

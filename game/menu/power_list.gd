@@ -34,11 +34,10 @@ static var _tiny := Scale.new(30.0, 18, 14, 4, 140.0)
 var _scale: Scale
 
 
-## A learned spell changes what some items do.
-func show_items(items: Array[Item], spell: Spell) -> void:
+func show_items(items: Array[Item]) -> void:
 	_begin("PAUSE_POWERS", items.size())
 	for item in items:
-		_add_row(item.id, ItemCard.name_key(item), ItemCard.effect_key(item, spell))
+		_add_row(item.id, ItemCard.name_key(item), ItemCard.effect_key(item))
 
 
 func show_boons(boons: Array[Boon]) -> void:

@@ -11,6 +11,7 @@ const WINDUP_SECONDS := 0.4
 const GOLD := Color(1.0, 0.86, 0.5)
 const DAWN := Color(1.0, 0.5, 0.62)
 const CYAN := Color(0.3, 0.85, 1.0)
+const ICE := Color(0.3, 0.72, 1.0)
 const FLOOR_HEIGHT := 0.04
 const SECOND_WAVE_DELAY := 0.12
 const SECOND_WAVE_SHARE := 0.7

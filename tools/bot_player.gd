@@ -158,11 +158,6 @@ func _step() -> void:
 			await _wait(30)
 			_pick(_run._reward_screen._cards, 0)
 			await _wait(30)
-		State.LEARNING:
-			await _wait(30)
-			_pick(_run._spell_screen._cards, int(OS.get_environment("SEED")) % 2)
-			await _wait(30)
-			print("BOT spell: ", _session.spells.spell.id)
 
 
 func _fight() -> void:
@@ -185,8 +180,6 @@ func _fight() -> void:
 		_run._on_special_requested()
 	if prey.length() < 7.0:
 		_run._on_throw_requested()
-	if prey.length() < 4.0 and OS.get_environment("SPELL") != "never":
-		_run._on_spell_requested()
 
 
 ## Does what the lesson asks for. Returns whether that is all it does now.

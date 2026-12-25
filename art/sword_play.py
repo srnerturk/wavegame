@@ -3,7 +3,7 @@
 The rules strike the moment the button is pressed, so a blow has no time to wind up. Its weight comes after:
 the way back from one blow is the wind-up of the next, and the last pose of a clip's pace is the first
 pose of the next clip. Whoever stops striking settles into rest.
-Spells, the gathering before a special and the defeat are told with the same stances.
+The gathering before a special and the defeat are told with the same stances.
 """
 from dataclasses import dataclass, replace
 
@@ -535,19 +535,6 @@ def whip(play):
 # --- beside the sword ---------------------------------------------------------------------------
 
 
-def spells(play, owner=""):
-    """The free hand throws them, and the weapon keeps out of the way."""
-    away = Stance(hips=-8, twist=-10, arm=(96, 0.86, 0.5), blade=(140, -8), off=(-40, 1.5, 0.4), lean=-4, drop=0.03)
-    down = replace(away, hips=22, twist=30, lean=34, drop=0.24, ahead=0.06, off=(-4, 0.5, 0.5), arm=(112, 0.9, 0.5), blade=(150, 12),
-                   left=(0.34, 0, 0), right=(-0.28, 0.07, 40))
-    play.act(owner + "ice_wave", [(0, away), (4, down), (7, replace(down, drop=0.27)), (18, replace(down, drop=0.25))])
-    drawn = replace(away, hips=26, twist=34, lean=4, ahead=-0.04, off=(24, 1.02, 0.4))
-    thrown = replace(away, hips=18, twist=26, lean=16, ahead=0.1, drop=0.11, off=(-6, 1.14, 0.66), arm=(116, 0.88, 0.5), blade=(158, -4),
-                     left=(0.34, 0, 0), right=(-0.28, 0.06, 32))
-    swept = replace(thrown, hips=4, twist=2, off=(-52, 1.16, 0.64))
-    play.act(owner + "flame_wave", [(0, drawn), (4, thrown), (11, swept), (18, swept)])
-
-
 def defeat(play):
     """The blow throws it back, the knees give way, and at last the head sinks."""
     knees = {"left": (-0.27, 0.0, 78.0), "right": (-0.3, 0.0, 78.0)}
@@ -573,5 +560,4 @@ def record_all(moves):
     hammer(play)
     daggers(play)
     whip(play)
-    spells(play)
     defeat(play)

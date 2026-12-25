@@ -47,7 +47,7 @@ func _mark_floor() -> void:
 	var size := Vector2(_step.length() + OVERLAP * 2.0, WIDTH)
 	var material := floor_material(size, _element)
 	material.set_shader_parameter("softness", Vector2(OVERLAP * 2.0, 0.35))
-	_lay(size, material, SpellEffect.FLOOR_HEIGHT)
+	_lay(size, material, FLOOR_HEIGHT)
 	var tween := create_tween()
 	SpecialEffect.tween_parameter(tween, material, &"grown", 0.4, 1.0, 0.08)
 	SpecialEffect.tween_parameter(tween, material, &"fade", 0.0, 1.0, SECONDS - 0.08)

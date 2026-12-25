@@ -50,7 +50,7 @@ func _arrive() -> void:
 	add_child(LightDust.create_around(SCATTER_RADIUS, color))
 	if _element == Boon.Element.NONE:
 		var ring := BlastEffect.create(SCATTER_RADIUS * 1.4, color)
-		ring.position.y = SpellEffect.FLOOR_HEIGHT
+		ring.position.y = FLOOR_HEIGHT
 		add_child(ring)
 	else:
 		add_child(BoonEffect.touch(_element, true))

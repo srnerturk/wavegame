@@ -94,8 +94,10 @@ func _create_pages() -> Array[Page]:
 	return pages
 
 
+## Without those whose reward already stands on the way through a chapter.
 func _goals_of(chapter: StringName) -> Array[Goal]:
-	return GoalCatalog.all().filter(func(goal: Goal) -> bool: return goal.chapter == chapter)
+	return GoalCatalog.all().filter(func(goal: Goal) -> bool:
+		return goal.chapter == chapter and LevelRewards.chapter_of(goal.unlocks).is_empty())
 
 
 func _count_reached(goals: Array[Goal]) -> int:

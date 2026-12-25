@@ -76,8 +76,8 @@ func show_place(chapter: Chapter, difficulty: Difficulty) -> void:
 
 
 ## What the items of this run do on one side, the boons on the other. There is nothing to tell without any.
-func show_powers(items: Array[Item], spell: Spell, boons: Array[Boon] = []) -> void:
-	_powers.show_items(items, spell)
+func show_powers(items: Array[Item], boons: Array[Boon] = []) -> void:
+	_powers.show_items(items)
 	_gifts.show_boons(boons)
 
 

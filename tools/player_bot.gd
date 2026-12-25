@@ -6,7 +6,6 @@ extends Node
 const Profile := preload("res://tools/player_profile.gd")
 const Choices := preload("res://tools/player_choices.gd")
 const Eyes := preload("res://tools/player_eyes.gd")
-const Spells := preload("res://tools/player_spells.gd")
 const State := RunSession.State
 
 const AIM: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
@@ -77,7 +76,6 @@ var _profile: Profile
 var _choices: Choices
 var _eyes: Eyes
 var _run: Run
-var _spells: Spells
 var _session: RunSession
 var _chance := RandomNumberGenerator.new()
 var _notices: Dictionary[int, Notice] = {}
@@ -282,7 +280,6 @@ func _play(
 		if board is Soundboard:
 			(board as Soundboard)._limiter = NoVoices.new()
 	_session = _run._session
-	_spells = Spells.new(_run)
 	_run._player._aims_with_mouse = false
 	if OS.has_environment("TRACE"):
 		_session.player_hurt.connect(_explain_hurt)
@@ -372,10 +369,6 @@ func _step() -> void:
 		return
 	if await _chose_boon():
 		return
-	if _spells.is_choosing():
-		await _wait(25)
-		_spells.learn(_chance)
-		await _wait(25)
 	match _session.state:
 		State.FIGHTING:
 			await _wait(1)
@@ -531,7 +524,8 @@ func _known_dangers() -> Array:
 	for danger in seen:
 		var notice: Notice = _notices.get(danger.key)
 		if notice == null or not notice.is_minded and _clock >= notice.looks_again_at:
-			notice = _notice(crowd, _notices.has(danger.key - 1) or danger.is_expected, danger.is_part_of_room)
+			notice = _notice(crowd, _notices.has(danger.key - 1) or danger.is_expected,
+				danger.is_part_of_room or danger.is_expected)
 		still[danger.key] = notice
 		if notice.is_minded and _clock >= notice.acts_at:
 			known.append(danger)
@@ -539,7 +533,7 @@ func _known_dangers() -> Array:
 	return known
 
 
-func _notice(crowd: int, is_follow_up: bool, is_part_of_room: bool) -> Notice:
+func _notice(crowd: int, is_follow_up: bool, is_foretold: bool) -> Notice:
 	var notice := Notice.new()
 	var reaction := maxf(0.12, _chance.randfn(_profile.reaction_seconds, _profile.reaction_spread))
 	if is_follow_up:
@@ -549,8 +543,8 @@ func _notice(crowd: int, is_follow_up: bool, is_part_of_room: bool) -> Notice:
 	notice.acts_at = _clock + reaction
 	notice.looks_again_at = _clock + SECOND_LOOK_SECONDS
 	var share := _profile.dodge_share * maxf(0.0, 1.0 - _profile.crowd_blindness * crowd)
-	# Everybody has seen the grate long before it glows.
-	notice.is_minded = _chance.randf() < (sqrt(share) if is_part_of_room else share)
+	# Everybody has seen the grate long before it glows, and the archer aim before it shoots.
+	notice.is_minded = _chance.randf() < (sqrt(share) if is_foretold else share)
 	notice.dashes = _chance.randf() < _profile.dash_habit
 	notice.waits = _chance.randf() < _profile.nerve
 	return notice
@@ -769,9 +763,6 @@ func _strike(target: Vector2, known: Array) -> void:
 		var is_worth := _count_within(here, special_reach) >= _profile.worthy_crowd + 2
 		if is_worth or is_boss and distance <= special_reach or _session.hearts.current <= 1:
 			_tap("special")
-	if _spells.is_ready() and _chance.randf() < will:
-		if _count_within(here, 4.0) >= _profile.worthy_crowd or is_boss and distance <= 4.0:
-			_tap("spell")
 	if _count_within(here, 1.8) >= 4 and _run._player.dash_ratio >= 1.0 and _chance.randf() < _profile.dash_habit * 0.3:
 		_steer(MOVE, _dash_way(here, []))
 		_tap("dash")

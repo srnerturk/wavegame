@@ -168,7 +168,6 @@ var _candle_maker: CandleMaker
 @onready var _hud: RunHud = $RunHud
 @onready var _shop_screen: ShopScreen = $ShopScreen
 @onready var _reward_screen: RewardScreen = $RewardScreen
-@onready var _spell_screen: SpellScreen = $SpellScreen
 @onready var _boon_screen: BoonScreen = $BoonScreen
 @onready var _end_screen: RunEndScreen = $RunEndScreen
 @onready var _pause_screen: PauseScreen = $PauseScreen
@@ -184,7 +183,6 @@ func _ready() -> void:
 	_player.throw_requested.connect(_on_throw_requested)
 	_player.landed.connect(_on_player_landed)
 	_player.special_requested.connect(_on_special_requested)
-	_player.spell_requested.connect(_on_spell_requested)
 	_player.dash_started.connect(_on_dash_started)
 	_player.dashed.connect(_on_player_dashed)
 	_spawner.spawned.connect(_on_enemy_spawned)
@@ -192,11 +190,11 @@ func _ready() -> void:
 	_sword_screen.look_chosen.connect(_on_look_chosen)
 	_shop_screen.left.connect(_on_shop_left)
 	_reward_screen.chosen.connect(_on_reward_chosen)
-	_spell_screen.chosen.connect(_on_spell_chosen)
 	_boon_screen.chosen.connect(_on_boon_chosen)
 	_end_screen.retried.connect(_restart)
 	_end_screen.sword_change_requested.connect(_change_sword)
 	_end_screen.menu_requested.connect(_go_to_menu)
+	_end_screen.candle_lit.connect(func() -> void: progress_store.save_progress(_progress))
 	_sword_screen.cancelled.connect(_go_to_menu)
 	_pause_screen.restart_requested.connect(_restart)
 	_pause_screen.menu_requested.connect(_go_to_menu)
@@ -204,7 +202,7 @@ func _ready() -> void:
 	_boss_stage.burst.connect(_sounds.boss_burst)
 	_boss_stage.crown_fell.connect(_sounds.crown_fell)
 	_story.heard.connect(_sounds.scene_heard)
-	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen, _boon_screen)
+	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _boon_screen)
 	_story.prepare(_progress, progress_store)
 	if not _choose_chapter().lessons.is_empty():
 		_begin_prologue()
@@ -407,7 +405,7 @@ func _pause() -> void:
 	if (_session or _story.is_telling) and not _end_screen.visible and not _pause_screen.visible:
 		if _session:
 			_pause_screen.show_powers(
-				_session.inventory.items, _session.spells.spell, _session.boons.boons)
+				_session.inventory.items, _session.boons.boons)
 		_pause_screen.open()
 
 
@@ -548,33 +546,14 @@ func _on_reward_chosen(index: int) -> void:
 		_show_next_step())
 
 
-func _on_spell_chosen(index: int) -> void:
-	_fade.through(func() -> void:
-		_session.choose_spell(index)
-		_show_next_step()
-		_teach_spell_key())
-
-
-## Only for the first spell in the player's life.
-func _teach_spell_key() -> void:
-	if _progress.has_seen(Story.SPELL_KEY_SHOWN):
-		return
-	_progress.remember_seen(Story.SPELL_KEY_SHOWN)
-	progress_store.save_progress(_progress)
-	_hud.show_key(&"spell", "LESSON_SPELL", HINT_SECONDS)
-
-
 func _show_next_step() -> void:
 	match _session.state:
 		RunSession.State.FIGHTING:
 			_enter_room()
 		RunSession.State.SHOPPING:
-			_shop_screen.open(
-				_session.shop, _session.wallet, _session.offers_hard_door, _session.spells.spell)
+			_shop_screen.open(_session.shop, _session.wallet, _session.offers_hard_door)
 		RunSession.State.REWARD:
-			_reward_screen.open(_session.reward, _session.spells.spell)
-		RunSession.State.LEARNING:
-			_spell_screen.open(_session.spell_options)
+			_reward_screen.open(_session.reward)
 		RunSession.State.ENDED:
 			_show_result()
 
@@ -769,7 +748,7 @@ func _on_enemies_struck(ids: Array[int]) -> void:
 
 func _on_bell_rung(ringer: Enemy) -> void:
 	_add_effect(
-		BlastEffect.create(BellRinger.WAVE_RADIUS, SpellEffect.ICE),
+		BlastEffect.create(BellRinger.WAVE_RADIUS, SpecialEffect.ICE),
 		ringer.global_position + Vector3.UP * BEAM_HEIGHT
 	)
 	for id in _session.fight.wake_statues():
@@ -1029,25 +1008,6 @@ func _end_special() -> void:
 	_sounds.special_ended()
 
 
-func _on_spell_requested() -> void:
-	if _player.is_protected:
-		return
-	var origin := Ground.to_plane(_player.global_position)
-	var cast := _session.try_cast(origin, _player.aim, _targets())
-	if cast == null:
-		return
-	_player.play_cast(cast.spell.id)
-	_sounds.spell_cast(cast.spell.id)
-	_camera_shake.shake(FINISHER_SHAKE)
-	_add_effect(SpellEffect.create(cast), _room.relief.on_ground(origin))
-	for id in cast.enemy_ids:
-		match cast.spell.id:
-			Spell.ICE_WAVE:
-				_enemies[id].freeze(_session.fight.frozen_seconds_of(id))
-			Spell.FLAME_WAVE:
-				_enemies[id].burn(Burn.SECONDS)
-
-
 func _burn_enemies(delta: float) -> void:
 	var report := _session.burn(delta, _targets())
 	if not (report.hits.is_empty() and report.caught_fire.is_empty()):
@@ -1095,8 +1055,7 @@ func _on_player_dashed(from: Vector2, to: Vector2) -> void:
 	if boon:
 		_add_effect(BoonEffect.path(boon.element, from, to), _room.relief.on_ground((from + to) / 2.0))
 	if _session.has_light_trail:
-		_add_effect(
-			TrailEffect.create(to - from, _session.is_trail_burning), _room.relief.on_ground((from + to) / 2.0, 0.04))
+		_add_effect(TrailEffect.create(to - from), _room.relief.on_ground((from + to) / 2.0, 0.04))
 	var ids: Array[int] = []
 	for id in _find_enemies_within(to, TRAIL_REACH):
 		if not _struck_by_dash.has(id):
@@ -1334,7 +1293,7 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 	if hit.died and enemy != _boss:
 		_show_remains(enemy, away, _color_of_death(hit, tier))
 		if hit.shattered:
-			_shatter(place, away, SpellEffect.ICE, ICE_SHARDS)
+			_shatter(place, away, SpecialEffect.ICE, ICE_SHARDS)
 		_enemies.erase(hit.enemy_id)
 		return
 	enemy.knock_back(away)
@@ -1370,7 +1329,7 @@ func _dispel(enemy: Enemy) -> void:
 
 func _color_of_death(hit: StrikeReport.Hit, tier: int) -> Color:
 	if hit.shattered:
-		return SpellEffect.ICE
+		return SpecialEffect.ICE
 	if hit.source == StrikeReport.Source.BURN:
 		return SpecialEffect.GOLD
 	return BeamEffect.core_color(tier)

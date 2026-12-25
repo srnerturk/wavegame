@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
+[ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
+[ext_resource type="Script" path="res://game/menu/candle_screen.gd" id="1"]
+[ext_resource type="Script" path="res://game/menu/candle_maker_view.gd" id="maker"]
+[ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
+[ext_resource type="Texture2D" path="res://content/interface/wax.png" id="wax"]
+[ext_resource type="Texture2D" path="res://game/hud/halo.tres" id="halo"]
+
+[sub_resource type="Gradient" id="spark_fade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 0.8, 0.45, 0, 1, 0.8, 0.45, 0.7, 1, 0.5, 0.2, 0)
+
+[node name="CandleScreen" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1")
+
+[node name="Dim" parent="." instance=ExtResource("backdrop")]
+
+[node name="Fireside" type="TextureRect" parent="."]
+self_modulate = Color(1, 0.55, 0.22, 0.16)
+offset_left = -260.0
+offset_top = 120.0
+offset_right = 800.0
+offset_bottom = 1180.0
+mouse_filter = 2
+texture = ExtResource("halo")
+expand_mode = 1
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+position = Vector2(960, 1110)
+amount = 26
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(900, 20)
+direction = Vector2(0.1, -1)
+spread = 14.0
+gravity = Vector2(2, -5)
+initial_velocity_min = 40.0
+initial_velocity_max = 110.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color_ramp = SubResource("spark_fade")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Column"]
+theme_type_variation = &"Title"
+script = ExtResource("gilded")
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 64
+text = "MENU_CANDLES"
+
+[node name="Place" type="HBoxContainer" parent="Center/Column"]
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="Host" type="VBoxContainer" parent="Center/Column/Place"]
+custom_minimum_size = Vector2(440, 0)
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Speech" type="PanelContainer" parent="Center/Column/Place/Host"]
+custom_minimum_size = Vector2(440, 112)
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Words" type="Label" parent="Center/Column/Place/Host/Speech"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Maker" type="SubViewportContainer" parent="Center/Column/Place/Host"]
+unique_name_in_owner = true
+script = ExtResource("maker")
+
+[node name="Store" type="HBoxContainer" parent="Center/Column/Place/Host"]
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Picture" type="TextureRect" parent="Center/Column/Place/Host/Store"]
+custom_minimum_size = Vector2(72, 72)
+mouse_filter = 2
+texture = ExtResource("wax")
+expand_mode = 1
+
+[node name="Wax" type="Label" parent="Center/Column/Place/Host/Store"]
+unique_name_in_owner = true
+theme_type_variation = &"CardName"
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_font_sizes/font_size = 42
+
+[node name="Shelves" type="VBoxContainer" parent="Center/Column/Place"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Back" type="Button" parent="Center/Column"]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(268, 56)
+size_flags_horizontal = 4
+theme_type_variation = &"SlimButton"
+text = "MENU_BACK"

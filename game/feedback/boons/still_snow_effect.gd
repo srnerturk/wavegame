@@ -23,16 +23,16 @@ func _init(reach: float) -> void:
 func _ready() -> void:
 	var plane := GroundPlane.new()
 	plane.cover(Vector2.ONE * _reach * 2.0)
-	var material := SpecialEffect.shader_material(SHADER, SpellEffect.ICE)
+	var material := SpecialEffect.shader_material(SHADER, SpecialEffect.ICE)
 	material.set_shader_parameter("reach", _reach)
-	_add_mesh(plane, material, SpellEffect.FLOOR_HEIGHT)
+	_add_mesh(plane, material, FLOOR_HEIGHT)
 	var tween := create_tween()
 	SpecialEffect.tween_parameter(tween, material, &"grown", 0.0, 1.0, SPREAD_SECONDS).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(STAY_SECONDS)
 	SpecialEffect.tween_parameter(tween, material, &"fade", 0.0, 1.0, SECONDS - SPREAD_SECONDS - STAY_SECONDS)
 	add_child(FrostSpines.create(_tips(), SPINE_HEIGHT, SPREAD_SECONDS + STAY_SECONDS))
 	add_child(_hanging_snow())
-	_flash_light(SpellEffect.ICE, _reach)
+	_flash_light(SpecialEffect.ICE, _reach)
 	_end_after(SECONDS)
 
 

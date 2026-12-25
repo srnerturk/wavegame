@@ -25,8 +25,6 @@ func _clear_up_to(room: int) -> void:
 		if run.room_number == room:
 			return
 		run.enter_door()
-		if run.state == State.LEARNING:
-			run.choose_spell(0)
 		if run.state == State.SHOPPING:
 			run.leave_shop()
 
@@ -37,8 +35,6 @@ func test_a_chest_waits_after_the_fourth_and_the_sixth_room() -> void:
 		assert_eq(run.offers_chest, room in [4, 6], "room %d" % room)
 		if room < 8:
 			run.enter_door()
-			if run.state == State.LEARNING:
-				run.choose_spell(0)
 			if run.state == State.SHOPPING:
 				run.leave_shop()
 			assert_false(run.offers_chest)

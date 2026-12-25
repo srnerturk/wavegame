@@ -31,6 +31,13 @@ func test_a_goal_reached_in_the_run_is_kept_and_shown() -> void:
 	assert_eq(run._hud.get_node("Unlocks").get_child_count(), 1)
 
 
+func test_a_candle_lit_at_the_end_of_a_run_is_kept_at_once() -> void:
+	_start(store)
+	var saves := store.saves
+	run._end_screen.candle_lit.emit()
+	assert_eq(store.saves, saves + 1)
+
+
 func test_only_unlocked_items_are_for_sale() -> void:
 	_start(store)
 	assert_eq(run._session._items.size(), 10)
@@ -87,7 +94,7 @@ func test_the_pause_knows_the_run() -> void:
 ## Bosses, chapters, levels and items are reached by playing, and in no other way.
 func test_no_key_leads_past_the_game() -> void:
 	var known: Array[String] = ["move_left", "move_right", "move_up", "move_down", "aim_left", "aim_right", "aim_up", "aim_down",
-		"slash", "dash", "throw", "special", "spell", "pause"]
+		"slash", "dash", "throw", "special", "pause"]
 	var actions: Array[String] = []
 	for action in InputMap.get_actions():
 		if not action.begins_with("ui_"):

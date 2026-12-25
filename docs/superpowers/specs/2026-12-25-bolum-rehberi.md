@@ -4,7 +4,7 @@ Yeni bir bölüm yaparken uyulacak kurallar. İlk iki bölümde alınan kararlar
 güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kuralların tamamı tasarım belgesindedir.
 
 ## 1. Her bölümde aynı kalanlar
-- 8 oda ve 1 boss, yaklaşık 10 dakika. 2. odadan sonra büyü, 3. ve 7. odadan sonra dükkân, 5. odadan önce zor kapı.
+- 8 oda ve 1 boss, yaklaşık 10 dakika. 1., 4. ve 6. odadan sonra lütuf, 3. ve 7. odadan sonra dükkân, 5. odadan önce zor kapı.
 - Bölüm menüden ayrı başlar; önceki bölümün boss'u herhangi bir seviyede yenilince açılır.
 - 5 zorluk seviyesi vardır ve kendiliğinden gelir (`Difficulty`). Uyarı süreleri hiçbir seviyede kısalmaz.
 - Bütün kılıçlar ve eşyalar bütün bölümlerde kullanılır.
@@ -44,7 +44,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Görüntü yumuşak ama asla bulanık değildir. Dövüş ekranında tuş bilgisi yoktur.
 - Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
 - Sayılar, yön yayı, imleçler ve çözünürlük bütün bölümlerde ortaktır; yeni bölümde ek iş istemez.
-- Yeni efekt, büyü ya da silah `game/run/rehearsal.gd` içinde de gösterilir; yoksa ilk kullanımda oyun bir an takılır.
+- Yeni efekt ya da silah `game/run/rehearsal.gd` içinde de gösterilir; yoksa ilk kullanımda oyun bir an takılır.
   Düşmanlar `EnemySpawner.SCENES`, silahlar `Run.SWORDS` üzerinden kendiliğinden girer. Ölçüm: `tools/hitch.sh`.
 - Uyarı süresi değişen düşmanın vuruş animasyonu da `art/characters` içinde yeniden üretilir; `character_models` denetler.
 - Oyuna deneme tuşu konmaz. Bölüm `Run._chapter` ile, boss `tools/boss_trial.gd` ile oyunun dışından denenir.

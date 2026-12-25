@@ -274,9 +274,8 @@ func test_a_lesson_that_is_passed_or_hidden_leaves() -> void:
 
 func test_a_new_player_sees_only_what_is_already_taught() -> void:
 	hud.is_teaching = true
-	run.spells.learn(Spell.find(Spell.ICE_WAVE))
 	_show()
-	for node: String in ["ScoreRow", "Purse", "%Level", "%Route", "Spell", "Throw", "Special"]:
+	for node: String in ["ScoreRow", "Purse", "%Level", "%Route", "Throw", "Special"]:
 		assert_false(_shown(node), node)
 	for node: String in ["Hearts", "Dash"]:
 		assert_true(_shown(node), node)
@@ -308,22 +307,11 @@ func test_everything_is_there_when_nobody_is_taught() -> void:
 		assert_true(_shown(node), node)
 
 
-func test_a_key_is_shown_for_a_moment() -> void:
-	Pointer._input(InputEventMouseMotion.new())
-	hud.show_key(&"spell", "KEYS_SPELL", 0.5)
-	var prompt: LessonPrompt = hud.get_node("Lesson")
-	assert_true(prompt.visible)
-	assert_eq(prompt.keys.names, ["Q"])
-	assert_false(prompt.gems.visible)
-	await wait_seconds(0.5 + 2.0 * LessonPrompt.SLIDE_SECONDS + 0.2)
-	assert_false(prompt.visible)
-
-
-func test_a_key_hangs_below_the_life_of_the_boss() -> void:
+func test_a_lesson_hangs_below_the_life_of_the_boss() -> void:
 	run.skip_to_boss()
 	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
 	_show()
-	hud.show_key(&"spell", "KEYS_SPELL", 5.0)
+	hud.show_lesson(_lesson(Lesson.Deed.DASH, &"dash"), 0)
 	await wait_seconds(LessonPrompt.SLIDE_SECONDS + 0.1)
 	var prompt: LessonPrompt = hud.get_node("Lesson")
 	var bar: Control = hud.get_node("Boss")

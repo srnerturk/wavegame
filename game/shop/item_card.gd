@@ -19,8 +19,6 @@ const HUES: Dictionary[StringName, StringName] = {
 	ItemCatalog.ECHO: &"violet",
 	ItemCatalog.BLACK_HOLE: &"violet",
 	ItemCatalog.BLIND_SPOT: &"violet",
-	Spell.ICE_WAVE: &"ice",
-	Spell.FLAME_WAVE: &"ember",
 	ChapterCatalog.FADING_CATHEDRAL: &"ember",
 	ChapterCatalog.FROZEN_RAMPARTS: &"ice",
 	ChapterCatalog.SUNKEN_LIBRARY: &"gold",
@@ -40,10 +38,6 @@ const PRICE_COLOR := Color(1.0, 0.82, 0.45)
 const TOO_DEAR_COLOR := Color(1.0, 0.4, 0.34)
 const GLOW_ALPHA := 0.55
 const GLOW_SECONDS := 0.18
-const REACTION_COLORS: Dictionary[StringName, Color] = {
-	Spell.ICE_WAVE: Color(0.6, 0.85, 1.0),
-	Spell.FLAME_WAVE: Color(1.0, 0.86, 0.5),
-}
 const MOVE_KEYS: Dictionary[Boon.Move, String] = {
 	Boon.Move.NONE: "BOON_RARE",
 	Boon.Move.FINISHER: "BOON_MOVE_FINISHER",
@@ -87,10 +81,7 @@ static func name_key(item: Item) -> String:
 	return "ITEM_" + String(item.id).to_upper()
 
 
-## An item that reacts with the learned spell tells about that instead.
-static func effect_key(item: Item, spell: Spell) -> String:
-	if spell and Reactions.exists(spell.id, item.id):
-		return name_key(item) + "_WITH_" + String(spell.id).to_upper()
+static func effect_key(item: Item) -> String:
 	return name_key(item) + "_EFFECT"
 
 
@@ -111,30 +102,24 @@ static func create_picture(content_id: StringName, side: float) -> TextureRect:
 	return picture
 
 
-func show_offer(offer: Shop.Offer, can_buy: bool, spell: Spell = null) -> void:
+func show_offer(offer: Shop.Offer, can_buy: bool) -> void:
 	var key := name_key(offer.item)
 	_show_picture(offer.item.id)
-	_show(key, _tell_effect(offer.item, spell), "SHOP_SOLD" if offer.is_sold else CountLabel.written(offer.price), can_buy)
+	_show(key, effect_key(offer.item), "SHOP_SOLD" if offer.is_sold else CountLabel.written(offer.price), can_buy)
 	_purse.visible = not offer.is_sold
 	_mark_affordable(can_buy or offer.is_sold)
 
 
 ## A free pick. No item means points instead.
-func show_reward(item: Item, spell: Spell = null) -> void:
+func show_reward(item: Item) -> void:
 	if item:
 		var key := name_key(item)
 		_show_picture(item.id)
-		_show(key, _tell_effect(item, spell), "REWARD_FREE", true)
+		_show(key, effect_key(item), "REWARD_FREE", true)
 	else:
 		_show_picture(&"points")
 		_show("REWARD_POINTS", "REWARD_POINTS_EFFECT", CountLabel.written(Reward.CONSOLATION_POINTS), true)
 		_purse.show()
-
-
-func show_spell(spell: Spell) -> void:
-	var key := "SPELL_" + String(spell.id).to_upper()
-	_show_picture(spell.id)
-	_show(key, key + "_EFFECT", "SPELL_KEY", true)
 
 
 func show_sword(sword: SwordResource) -> void:
@@ -191,13 +176,6 @@ func show_heart(price: int, can_buy: bool) -> void:
 	_show("HEART", "HEART_EFFECT", CountLabel.written(price), can_buy)
 	_purse.show()
 	_mark_affordable(can_buy)
-
-
-## A reaction with the learned spell has a colour of its own.
-func _tell_effect(item: Item, spell: Spell) -> String:
-	if spell and Reactions.exists(spell.id, item.id):
-		_effect.add_theme_color_override("font_color", REACTION_COLORS[spell.id])
-	return effect_key(item, spell)
 
 
 func _crown_with_rays() -> void:

@@ -13,12 +13,12 @@ func _ready() -> void:
 	hide()
 
 
-func open(reward: Reward, spell: Spell = null) -> void:
+func open(reward: Reward) -> void:
 	for index in reward.options.size():
 		var card: ItemCard = CARD_SCENE.instantiate()
 		card.pressed.connect(_on_card_pressed.bind(index))
 		_cards.add_child(card)
-		card.show_reward(reward.options[index], spell)
+		card.show_reward(reward.options[index])
 	show()
 	(_cards.get_child(0) as ItemCard).grab_focus()
 

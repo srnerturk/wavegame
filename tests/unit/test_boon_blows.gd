@@ -295,7 +295,7 @@ func test_whoever_a_spark_slays_sets_off_nothing_more() -> void:
 	run.inventory.add(ItemCatalog.find(ItemCatalog.EMBER_SEED))
 	_enter()
 	var weak := _enter(Vector2(4.0, 0), EnemyCatalog.SWARMLING)
-	run.fight.ignite([weak])
+	Elements.burn(run.fight, [weak])
 	_enter(Vector2(4.4, 0))
 	var report := _strike(Swing.Kind.THROWN)
 	assert_eq(report.kill_count, 1)

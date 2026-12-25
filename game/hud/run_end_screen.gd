@@ -5,6 +5,8 @@ extends CanvasLayer
 signal retried
 signal sword_change_requested
 signal menu_requested
+## A lasting candle was lit: the progress has to be saved.
+signal candle_lit
 
 const PICTURE_SIZE := 84.0
 ## Beside each other, more of them get smaller.
@@ -29,6 +31,9 @@ const DEFEAT_LINES: Array[String] = [
 @onready var _goals_title: Label = %GoalsTitle
 @onready var _goals: VBoxContainer = %Goals
 @onready var _next_reward: RewardPlate = %NextReward
+@onready var _wax_note: WaxNote = %WaxNote
+@onready var _candles: Button = %Candles
+@onready var _candle_screen: CandleScreen = $CandleScreen
 @onready var _retry: Button = %Retry
 @onready var _change_sword: Button = %ChangeSword
 
@@ -38,6 +43,7 @@ func _ready() -> void:
 	_retry.pressed.connect(retried.emit)
 	_change_sword.pressed.connect(sword_change_requested.emit)
 	(%Menu as Button).pressed.connect(menu_requested.emit)
+	_candle_screen.lit.connect(candle_lit.emit)
 
 
 func show_result(run: RunSession, tracker: ProgressTracker) -> void:
@@ -52,6 +58,7 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_room.text = "%s     %s" % [tr("LEVEL_NUMBER") % run.difficulty.level, _describe_end(run)]
 	_opened.text = _describe_opened(run, tracker)
 	_opened.visible = not _opened.text.is_empty()
+	_show_wax(tracker)
 	_show_powers(run)
 	_show_unlocked(_opened_by(tracker))
 	_show_goals(tracker.progress, run.chapter.id)
@@ -79,6 +86,16 @@ func _describe_opened(run: RunSession, tracker: ProgressTracker) -> String:
 		if is_next or GoalCatalog.find(chapter.opened_by) in tracker.reached:
 			opened.append(tr("CHAPTER_OPENED") % tr(ItemCard.chapter_key(chapter)))
 	return "     ".join(opened)
+
+
+## The prologue brings none, and there is nobody to visit yet.
+func _show_wax(tracker: ProgressTracker) -> void:
+	var progress := tracker.progress
+	_candles.visible = progress.wax > 0 or not progress.strengths.steps.is_empty()
+	_wax_note.visible = _candles.visible
+	_wax_note.show_wax(tracker.earned_wax, progress)
+	_candles.pressed.connect(_candle_screen.open_for.bind(progress))
+	_candle_screen.closed.connect(_wax_note.show_wax.bind(tracker.earned_wax, progress))
 
 
 func _show_powers(run: RunSession) -> void:

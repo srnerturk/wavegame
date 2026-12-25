@@ -71,7 +71,7 @@ static func _place_in(beam: Beam, direction: Vector2, share: float) -> Vector2:
 
 
 func _mark_floor() -> void:
-	for sheet in _lay_sheets(SpellEffect.FLOOR_HEIGHT, floor_material.bind(_element)):
+	for sheet in _lay_sheets(FLOOR_HEIGHT, floor_material.bind(_element)):
 		var material: ShaderMaterial = sheet.material_override
 		material.set_shader_parameter("softness", _floor_softness())
 		var tween := create_tween()

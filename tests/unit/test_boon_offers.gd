@@ -28,11 +28,8 @@ func _clear_room() -> void:
 
 func _go_on() -> void:
 	run.enter_door()
-	match run.state:
-		State.LEARNING:
-			run.choose_spell(0)
-		State.SHOPPING:
-			run.leave_shop()
+	if run.state == State.SHOPPING:
+		run.leave_shop()
 
 
 func test_boons_are_offered_after_the_first_the_fourth_and_the_sixth_room() -> void:

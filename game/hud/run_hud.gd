@@ -42,7 +42,6 @@ var _taught: Array[Lesson.Deed] = []
 @onready var _notice: Label = $Notice
 @onready var _edge: EdgeFlash = $EdgeFlash
 @onready var _special: SpecialSeal = $Special
-@onready var _spell: SpellSeal = $Spell
 @onready var _dash: CooldownSeal = $Dash
 @onready var _throw: CooldownSeal = $Throw
 @onready var _shots: ShotRing = $Shots
@@ -69,8 +68,6 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.visible = _is_known(Lesson.Deed.SPECIAL, run)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
-	_spell.show_spell(run.spells)
-	_spell.visible = _spell.visible and not is_teaching
 	_throw.visible = run.second_move != null and _is_known(Lesson.Deed.SECOND_MOVE, run)
 	_throw.show_ratio(run.second_move_ratio)
 	_combo.show_combo(run.fight.multiplier, run.fight.combo_time_left_ratio, combo_color)
@@ -129,11 +126,6 @@ func pass_lesson() -> void:
 
 func hide_lesson() -> void:
 	_lesson.dismiss()
-
-
-## Shows a key once, for a moment, when something new can be done with it.
-func show_key(action: StringName, text_key: String, seconds: float) -> void:
-	_lesson.present(LessonPrompt.Content.new([action], text_key, 0, 1, seconds))
 
 
 func announce_special(key: String) -> void:

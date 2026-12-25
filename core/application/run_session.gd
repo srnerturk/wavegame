@@ -22,7 +22,7 @@ signal ended
 
 ## What the player used to slay.
 enum Cause { SWORD, SPECIAL, TRAP, OTHER }
-enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED }
+enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, ENDED }
 
 const SHOP_PRICE_FACTORS: Array[float] = [1.0, 1.5]
 const HARD_BUDGET_FACTOR := 1.5
@@ -138,15 +138,6 @@ var dash_cooldown_seconds: float:
 			seconds = WIND_BOOTS_COOLDOWN_SECONDS
 		return seconds * _strengths.cooldown_factor
 
-## Whether the path of a dash sets enemies on fire.
-var is_trail_burning: bool:
-	get:
-		return (
-			has_light_trail
-			and spells.spell != null
-			and Reactions.exists(spells.spell.id, ItemCatalog.LIGHT_TRAIL)
-		)
-
 ## Whether the path of a dash harms anybody at all.
 var does_dash_strike: bool:
 	get:
@@ -156,10 +147,6 @@ var does_dash_strike: bool:
 var is_counter_ready: bool:
 	get:
 		return _counter.is_ready
-
-var spell_options: Array[Spell]:
-	get:
-		return Spell.all()
 
 ## How far this room is won, from 0 to 1.
 var room_progress: float:
@@ -182,7 +169,6 @@ var difficulty: Difficulty
 var hearts: Hearts
 var wallet := Wallet.new()
 var inventory := Inventory.new()
-var spells := SpellSlot.new()
 var boons := BoonSet.new()
 ## Empty when there is nothing to choose.
 var boon_options: Array[Boon] = []
@@ -256,7 +242,6 @@ func _init(
 func tick(delta: float) -> Array[StringName]:
 	var is_fighting := _state == State.FIGHTING
 	fight.tick(delta, is_fighting)
-	spells.tick(delta)
 	_counter.tick(delta)
 	_shadow_step.tick(delta)
 	if _second:
@@ -319,18 +304,7 @@ func try_second_move(origin: Vector2, direction: Vector2) -> SecondStrike:
 	return SecondStrike.new(second_move, origin, direction, _walls)
 
 
-## Returns null when there is no spell, or it has not returned yet.
-func try_cast(
-	origin: Vector2, direction: Vector2, targets: Array[ArenaSession.Target]
-) -> SpellCast:
-	if _state != State.FIGHTING or not spells.try_spend():
-		return null
-	var enemy_ids := fight.cast(spells.spell, origin, direction, targets)
-	return SpellCast.new(
-		spells.spell, PlacedBeam.new(spells.spell.area, origin, direction), enemy_ids)
-
-
-## What the fires of a spell do in this time.
+## What the fires on enemies do in this time.
 func burn(delta: float, targets: Array[ArenaSession.Target]) -> StrikeReport:
 	if _state != State.FIGHTING:
 		return StrikeReport.new()
@@ -401,8 +375,6 @@ func light_flows_back() -> void:
 ## The path of a dash. Harmless without the light trail and without a boon on the dash.
 func path_struck(enemy_ids: Array[int], targets: Array[ArenaSession.Target] = []) -> StrikeReport:
 	var report := fight.pass_through(enemy_ids, targets, TRAIL_DAMAGE if has_light_trail else 0)
-	if is_trail_burning:
-		report.caught_fire.append_array(fight.ignite(enemy_ids))
 	return _settle_with_charge(report)
 
 
@@ -509,12 +481,6 @@ func choose_boon(index: int) -> void:
 func choose_reward(index: int) -> void:
 	if _state == State.REWARD:
 		reward.choose(index)
-		_advance()
-
-
-func choose_spell(index: int) -> void:
-	if _state == State.LEARNING:
-		spells.learn(spell_options[index])
 		_advance()
 
 
@@ -683,8 +649,6 @@ func _advance() -> void:
 	match step.kind:
 		RunRoute.Kind.SHOP:
 			_open_shop(step)
-		RunRoute.Kind.SPELL:
-			_state = State.LEARNING
 		RunRoute.Kind.BOSS:
 			_enter(step, [[chapter.boss]])
 			boss_met.emit()

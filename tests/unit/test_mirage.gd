@@ -60,13 +60,11 @@ func test_an_image_does_not_explode() -> void:
 
 
 ## Ice and fire need something to take hold of.
-func test_no_spell_takes_hold_of_an_image() -> void:
-	var image := _enter(1, EnemyCatalog.MIRAGE_IMAGE)
-	var real := _enter(2, EnemyCatalog.MIRAGE)
-	assert_eq(
-		fight.cast(Spell.find(Spell.ICE_WAVE), Vector2.ZERO, Vector2.RIGHT, [image, real]),
-		[2] as Array[int])
-	assert_eq(fight.ignite([1]), [] as Array[int])
+func test_no_element_takes_hold_of_an_image() -> void:
+	_enter(1, EnemyCatalog.MIRAGE_IMAGE)
+	_enter(2, EnemyCatalog.MIRAGE)
+	assert_eq(Elements.freeze(fight, [1, 2]), [2] as Array[int])
+	assert_eq(Elements.burn(fight, [1, 2]), [2] as Array[int])
 
 
 func test_the_images_vanish_with_the_real_one() -> void:
@@ -181,7 +179,7 @@ func test_without_images_there_is_nothing_to_expose() -> void:
 func test_burning_exposes_nobody() -> void:
 	var run := _run_with_mirage()
 	run.add_enemy(1, EnemyCatalog.MIRAGE)
-	run.fight.ignite([1])
+	Elements.burn(run.fight, [1])
 	run.add_enemy(2, EnemyCatalog.MIRAGE_IMAGE)
 	var report := run.burn(1.0, [ArenaSession.Target.new(1, Vector2(1.0, 0.0), RADIUS)])
 	assert_eq(report.hits.size(), 1)

@@ -177,17 +177,6 @@ func test_other_chapters_offer_no_skipping() -> void:
 	assert_eq(_makers().size(), 0)
 
 
-func test_the_key_of_the_first_spell_is_shown_once_in_a_life() -> void:
-	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
-	for is_first: bool in [true, false]:
-		_enter()
-		run._session._state = RunSession.State.LEARNING
-		run._on_spell_chosen(0)
-		await wait_seconds(Fade.HALF_SECONDS + 0.1)
-		assert_eq(run._hud._lesson.visible, is_first)
-	assert_true(store.progress.has_seen(Story.SPELL_KEY_SHOWN))
-
-
 ## The next run starts from what is left here.
 func _assert_first_chapter_is_next() -> void:
 	assert_engine_error("current_scene", "it asked for the next run, and a test has no scene to load again")

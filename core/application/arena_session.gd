@@ -269,23 +269,6 @@ func drop(id: int, may_cling := true) -> StrikeReport:
 	return report
 
 
-## Returns the enemies among these that caught fire.
-func ignite(ids: Array[int]) -> Array[int]:
-	return ids.filter(func(id: int) -> bool: return _enemies.has(id) and _catch_fire(_enemies[id]))
-
-
-## Returns the enemies that froze or caught fire.
-func cast(
-	spell: Spell, origin: Vector2, direction: Vector2, targets: Array[Target]
-) -> Array[int]:
-	var ids: Array[int] = []
-	for target in targets:
-		var is_reached := spell.area.covers(origin, direction, target.position, target.radius)
-		if is_reached and _enemies.has(target.id) and _enchant(_enemies[target.id], spell):
-			ids.append(target.id)
-	return ids
-
-
 ## How long the ice still holds this enemy.
 func frozen_seconds_of(id: int) -> float:
 	return _enemies[id].frozen_seconds
@@ -413,23 +396,9 @@ func tick(delta: float, is_combo_running: bool) -> void:
 		_combo.tick(delta)
 
 
-## Returns whether the spell took hold.
-func _enchant(enemy: Combatant, spell: Spell) -> bool:
-	if enemy.kind.is_image:
-		return false
-	match spell.id:
-		Spell.ICE_WAVE:
-			return _freeze(enemy, Frost.SECONDS)
-		Spell.FLAME_WAVE:
-			if enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
-				return false
-			enemy.burn = Burn.new(true)
-	return true
-
-
 ## Returns whether the ice took hold.
 func _freeze(enemy: Combatant, seconds: float) -> bool:
-	if enemy.kind.is_boss:
+	if enemy.kind.is_boss or enemy.kind.is_image:
 		return false
 	enemy.frozen_seconds = seconds * enemy.kind.share_of(EnemyKind.Element.ICE)
 	return enemy.is_frozen

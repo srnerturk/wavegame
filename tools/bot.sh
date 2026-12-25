@@ -6,10 +6,10 @@
 #      | library (the third chapter) | sage (straight to its boss) | palace (the fourth) | king (straight to its boss)
 #      | crypt (the prologue, always with dawn; it strays between lessons,
 #        and an odd seed slays everybody before it does what a lesson asks for)
-# SWORD 0 dawn, 1 spear, 2 hammer, 3 daggers, 4 whip. An even seed takes the ice wave, an odd one the flame wave.
+# SWORD 0 dawn, 1 spear, 2 hammer, 3 daggers, 4 whip.
 # In front of the command: CRITICAL=never for runs without critical blows, BUYS=nothing for empty-handed ones,
 # PUSH=1 for bots that strike towards broken edges, BOONS=none for runs without boons,
-# BOONS=finisher_ice,throw_ice for runs with these from the start and no others, SPELL=never for runs without spells,
+# BOONS=finisher_ice,throw_ice for runs with these from the start and no others,
 # CANDLES=all for a knight with every lasting strength; without it he has none.
 source "$(dirname "$0")/env.sh"
 [ $# -gt 0 ] || { sed -n 2,14p "$0"; exit 1; }

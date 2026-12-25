@@ -44,14 +44,6 @@ func _go_to_first_shop() -> void:
 
 func _go_on() -> void:
 	run.enter_door()
-	if run.state == State.LEARNING:
-		run.choose_spell(0)
-
-
-func _go_to_spells() -> void:
-	for i in 2:
-		_clear_room()
-		run.enter_door()
 
 
 func test_starts_fighting_in_the_first_room() -> void:
@@ -386,44 +378,17 @@ func test_wind_boots_shorten_the_dash_cooldown() -> void:
 	assert_eq(run.dash_cooldown_seconds, 1.0)
 
 
-func test_a_free_spell_follows_the_second_room() -> void:
-	_go_to_spells()
-	assert_eq(run.state, State.LEARNING)
-	assert_null(run.spells.spell)
-	assert_eq(run.spell_options.size(), 2)
-	run.choose_spell(1)
-	assert_eq(run.spells.spell, run.spell_options[1])
+func test_the_third_room_follows_the_second_at_once() -> void:
+	for i in 2:
+		_clear_room()
+		run.enter_door()
 	assert_eq(run.state, State.FIGHTING)
 	assert_eq(run.room_number, 3)
 
 
-func test_nothing_is_cast_without_a_spell() -> void:
-	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, [_enter(EnemyCatalog.RUNNER)]))
-
-
-func test_a_cast_tells_whom_it_reached() -> void:
-	run.spells.learn(Spell.find(Spell.ICE_WAVE))
-	var target := _enter(EnemyCatalog.RUNNER)
-	var cast := run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
-	assert_eq(cast.enemy_ids, [target.id] as Array[int])
-	assert_eq(cast.spell.id, Spell.ICE_WAVE)
-	assert_eq(cast.area.origin, Vector2.ZERO)
-	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target]), "it needs time to return")
-	run.tick(Spell.COOLDOWN_SECONDS)
-	assert_true(run.spells.is_ready)
-
-
-func test_nothing_is_cast_once_the_room_is_clear() -> void:
-	run.spells.learn(Spell.find(Spell.ICE_WAVE))
-	_clear_room()
-	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, []))
-	assert_true(run.spells.is_ready)
-
-
 func test_deaths_by_fire_pay_and_charge_the_special() -> void:
-	run.spells.learn(Spell.find(Spell.FLAME_WAVE))
 	var target := _enter(EnemyCatalog.RUNNER)
-	run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
+	Elements.burn(run.fight, [target.id])
 	for i in 300:
 		run.burn(1.0 / 60.0, [target])
 	assert_eq(run.wallet.balance, 27)

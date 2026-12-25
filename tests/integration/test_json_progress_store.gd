@@ -88,6 +88,14 @@ func test_scenes_already_seen_come_back() -> void:
 	assert_eq(store.load_progress().seen_scenes, [Story.GOLEM_RISES] as Array[StringName])
 
 
+## There were spells once, and the first of them left a mark.
+func test_a_file_from_the_days_of_the_spells_opens() -> void:
+	_write('{"version": 1, "best_score": 900, "tallies": {}, "seen_scenes": ["prologue", "spell_key_shown"]}')
+	var progress := store.load_progress()
+	assert_eq(progress.best_score, 900)
+	assert_true(progress.has_seen(Story.PROLOGUE))
+
+
 func test_a_file_from_before_the_story_keeps_what_was_achieved() -> void:
 	_write('{"version": 1, "best_score": 900, "tallies": {}}')
 	var progress := store.load_progress()
