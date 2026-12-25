@@ -472,10 +472,10 @@ func test_the_storm_howls_until_it_calms_down() -> void:
 	commander.add_child(storm)
 	commander.storm_rose.emit(storm)
 	assert_has(_played(), RunSounds.STORM)
-	var voices := board.get_child_count()
+	assert_eq(_voices_of(storm), 1)
 	storm.calm()
 	await wait_seconds(0.1)
-	assert_lt(board.get_child_count(), voices)
+	assert_eq(_voices_of(storm), 0)
 
 
 func test_the_music_of_the_ramparts_follows_a_run_there() -> void:
