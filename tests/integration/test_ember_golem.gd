@@ -146,6 +146,59 @@ func test_a_new_stage_cuts_the_attack_short() -> void:
 	assert_signal_not_emitted(golem, "prey_crushed")
 
 
+func test_the_fist_is_announced_and_comes_down() -> void:
+	_enter(2.0, ["Fist"])
+	await _wait_for_mark("Fist")
+	assert_signal_emitted_with_parameters(golem, "blow_prepared", [FistAttack.BLOW])
+	assert_signal_not_emitted(golem, "blow_fell")
+	await _seconds_until("blow_fell")
+	assert_signal_emitted_with_parameters(golem, "blow_fell", [FistAttack.BLOW])
+
+
+func test_both_fists_are_announced_and_come_down() -> void:
+	_enter(5.0, ["FireLanes"])
+	golem.enter_stage(2)
+	await _seconds_until("blow_prepared")
+	assert_signal_emitted_with_parameters(golem, "blow_prepared", [FireLanesAttack.BLOW])
+	assert_signal_not_emitted(golem, "blow_fell")
+	await _seconds_until("blow_fell")
+	assert_signal_emitted_with_parameters(golem, "blow_fell", [FireLanesAttack.BLOW])
+
+
+func test_the_charge_is_announced_before_the_run() -> void:
+	_wall_at(9.0)
+	_enter(6.0, ["Charge"])
+	await _wait_for_mark("Charge")
+	assert_signal_emitted_with_parameters(golem, "blow_prepared", [ChargeAttack.BLOW])
+	var took: float = await _seconds_until("blow_fell")
+	assert_almost_eq(took, ChargeAttack.WINDUP_SECONDS, 0.1)
+	assert_signal_not_emitted(golem, "wall_struck")
+	assert_signal_emitted_with_parameters(golem, "blow_fell", [ChargeAttack.BLOW])
+
+
+func test_it_tells_when_its_attack_is_broken_off() -> void:
+	_enter(2.0, ["Fist"])
+	golem.enter_stage(2)
+	assert_signal_not_emitted(golem, "attack_broken_off")
+	await _wait_for_mark("Fist")
+	golem.fall()
+	assert_signal_emit_count(golem, "attack_broken_off", 1)
+
+
+func test_the_fire_bar_tells_when_it_burns_and_when_it_dies_down() -> void:
+	_enter(3.0)
+	var bar: GolemFireBar = golem.get_node("FireBar")
+	watch_signals(bar)
+	golem.enter_stage(3)
+	assert_signal_emitted_with_parameters(golem, "fire_bar_lit", [bar])
+	assert_signal_not_emitted(bar, "ignited")
+	await wait_seconds(GolemFireBar.WARNING_SECONDS + 0.1)
+	assert_signal_emitted(bar, "ignited")
+	assert_signal_not_emitted(bar, "died_down")
+	golem.fall()
+	assert_signal_emitted(bar, "died_down")
+
+
 func test_fire_bars_warn_and_then_turn_in_the_last_stage() -> void:
 	_enter(3.0)
 	await wait_seconds(ENTRANCE)

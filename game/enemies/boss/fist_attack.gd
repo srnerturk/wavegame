@@ -2,6 +2,7 @@ class_name FistAttack
 extends BossAttack
 ## A fist that crushes everything in a circle in front of the golem.
 
+const BLOW := &"fist"
 const RADIUS := 2.2
 const AHEAD := 1.9
 const WINDUP_SECONDS := 0.8
@@ -38,6 +39,7 @@ func _begin() -> void:
 	_warning.global_position = Ground.to_world(_center, DangerMark.HEIGHT)
 	_warning.show()
 	_boss.perform(&"attack")
+	_boss.blow_prepared.emit(BLOW)
 
 
 func _proceed(_delta: float) -> bool:
@@ -50,6 +52,7 @@ func _proceed(_delta: float) -> bool:
 func _land() -> void:
 	_has_landed = true
 	_warning.hide()
+	_boss.blow_fell.emit(BLOW)
 	_boss.ground_shaken.emit(Ground.to_world(_center), RADIUS)
 	if _reaches_prey():
 		_boss.prey_crushed.emit()

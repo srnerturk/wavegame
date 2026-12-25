@@ -2,6 +2,7 @@ class_name ChargeAttack
 extends BossAttack
 ## A run straight to the wall. The golem cannot stop, and the wall leaves it dazed.
 
+const BLOW := &"charge"
 const WIDTH := 2.0
 const WINDUP_SECONDS := 1.0
 const SPEED := 14.0
@@ -57,6 +58,7 @@ func _begin() -> void:
 	_warning.global_rotation.y = -_direction.angle()
 	_warning.show()
 	_boss.perform(&"charge")
+	_boss.blow_prepared.emit(BLOW)
 
 
 func _proceed(delta: float) -> bool:
@@ -65,6 +67,7 @@ func _proceed(delta: float) -> bool:
 			_warning.progress = _seconds / WINDUP_SECONDS
 			if _seconds >= WINDUP_SECONDS:
 				_enter(Phase.RUNNING)
+				_boss.blow_fell.emit(BLOW)
 				# Nothing but the wall stops it, not even its own guards.
 				_boss.collision_mask = Boss.WALL_LAYER
 		Phase.RUNNING:

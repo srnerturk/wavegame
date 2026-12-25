@@ -10,8 +10,12 @@ signal ground_shaken(place: Vector3, radius: float)
 signal wall_struck(place: Vector3)
 signal guards_called
 signal roared
+## The warning has just appeared, and the blow is on its way.
+signal blow_prepared(blow: StringName)
 ## The very moment a blow comes down, whether it strikes or not.
 signal blow_fell(blow: StringName)
+## A new stage or its end cut the attack short.
+signal attack_broken_off
 
 const ROAR := &"roar"
 const DEATH := &"death"
@@ -147,6 +151,7 @@ func _drop_attack() -> void:
 	if _attack:
 		_attack.cancel()
 		_attack = null
+		attack_broken_off.emit()
 
 
 func _roar(seconds: float) -> void:

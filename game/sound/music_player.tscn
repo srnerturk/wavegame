@@ -6,6 +6,8 @@
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_fight_01.ogg" id="4"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_ramparts_calm_01.ogg" id="5"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_ramparts_fight_01.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_golem_01.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_commander_01.ogg" id="8"]
 
 [node name="Music" type="Node"]
 process_mode = 3
@@ -30,4 +32,12 @@ bus = &"Music"
 
 [node name="RampartsFight" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6")
+bus = &"Music"
+
+[node name="Golem" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+bus = &"Music"
+
+[node name="Commander" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
 bus = &"Music"

@@ -333,6 +333,12 @@ func test_every_spell_is_heard(id: StringName = use_parameters([Spell.ICE_WAVE, 
 	assert_eq(_played(), [RunSounds.SPELLS[id]])
 
 
+func test_spells_do_not_sound_like_items() -> void:
+	sounds.spell_cast(Spell.ICE_WAVE)
+	sounds.spell_cast(Spell.FLAME_WAVE)
+	assert_eq(_played(), [&"spell_ice", &"spell_flame"])
+
+
 func test_the_golem_is_heard_whenever_it_roars() -> void:
 	var golem: EmberGolem = load("res://game/enemies/boss/ember_golem.tscn").instantiate()
 	golem.prey = run.get_node("Player")
@@ -392,6 +398,64 @@ func test_the_commander_is_heard_in_all_he_does() -> void:
 		assert_has(_played(), sound)
 
 
+func test_the_commander_draws_back_a_blade_of_his_own() -> void:
+	var commander := _enter_follower(
+		"res://game/enemies/boss/dawnless_commander.tscn", EnemyCatalog.DAWNLESS_COMMANDER)
+	commander.attack_started.emit()
+	assert_has(_played(), &"commander_windup")
+	assert_does_not_have(_played(), &"shieldbearer_windup")
+
+
+func _enter_golem() -> EmberGolem:
+	return _enter_follower("res://game/enemies/boss/ember_golem.tscn", EnemyCatalog.EMBER_GOLEM)
+
+
+func test_the_golem_is_heard_before_and_when_it_strikes(params: Array = use_parameters([
+	[FistAttack.BLOW, &"golem_windup", &"golem_fist"],
+	[FireLanesAttack.BLOW, &"golem_windup", &"golem_fist"],
+	[ChargeAttack.BLOW, &"golem_charge", &"golem_run"],
+])) -> void:
+	var golem := _enter_golem()
+	golem.blow_prepared.emit(params[0])
+	assert_eq(_played().back(), params[1])
+	golem.blow_fell.emit(params[0])
+	assert_eq(_played().back(), params[2])
+
+
+func _voices_of(source: Node3D) -> int:
+	return board.get_children().filter(func(player: Node) -> bool:
+		return player.get_meta(Soundboard.SOURCE, 0) == source.get_instance_id()).size()
+
+
+func test_the_wall_ends_the_run_with_a_crash() -> void:
+	var golem := _enter_golem()
+	golem.blow_fell.emit(ChargeAttack.BLOW)
+	golem.wall_struck.emit(Vector3.ZERO)
+	assert_eq(_played().back(), &"golem_crash")
+	await wait_seconds(0.1)
+	assert_eq(_voices_of(golem), 1, "only the crash is left of the run")
+
+
+func test_an_attack_that_is_broken_off_falls_silent() -> void:
+	var golem := _enter_golem()
+	golem.blow_fell.emit(ChargeAttack.BLOW)
+	golem.attack_broken_off.emit()
+	await wait_seconds(0.1)
+	assert_eq(_voices_of(golem), 0)
+
+
+func test_the_arms_of_fire_are_heard_until_they_die_down() -> void:
+	var golem := _enter_golem()
+	var bar: GolemFireBar = golem.get_node("FireBar")
+	golem.fire_bar_lit.emit(bar)
+	assert_eq(_played().back(), &"flame_warning")
+	bar.ignited.emit()
+	assert_eq(_played().back(), &"fire_bar_loop")
+	bar.died_down.emit()
+	await wait_seconds(0.1)
+	assert_eq(_voices_of(bar), 0)
+
+
 func test_his_crescents_are_heard_flying() -> void:
 	var crescent: IceCrescent = CrescentAttack.CRESCENT.instantiate()
 	crescent.prey = run.get_node("Player")
@@ -420,6 +484,21 @@ func test_the_music_of_the_ramparts_follows_a_run_there() -> void:
 	sounds.watch(session)
 	assert_true((Music.get_node("RampartsFight") as AudioStreamPlayer).playing)
 	Music.play(MusicPlayer.Mood.CALM)
+
+
+func test_a_boss_has_music_of_its_own_until_it_is_over(params: Array = use_parameters([
+	[ChapterCatalog.FADING_CATHEDRAL, "Golem"], [ChapterCatalog.FROZEN_RAMPARTS, "Commander"],
+])) -> void:
+	var session := RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), [], ChapterCatalog.find(params[0]))
+	session.skip_to_boss()
+	sounds.watch(session)
+	assert_true((Music.get_node(params[1]) as AudioStreamPlayer).playing)
+	watch_signals(Music)
+	while session.hearts.current > 0:
+		session.player_was_hit()
+	sounds.watch(session)
+	assert_signal_emitted_with_parameters(Music, "mood_changed", [MusicPlayer.Mood.CALM])
 
 
 func test_the_golem_bursts_loudly() -> void:

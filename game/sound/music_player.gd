@@ -4,14 +4,16 @@ extends Node
 
 signal mood_changed(mood: Mood)
 
-enum Mood { SILENT, CALM, FIGHT }
+enum Mood { SILENT, CALM, FIGHT, BOSS }
 
 const SILENT_DB := -60.0
 
 ## The names of the players below, by chapter.
 const TRACKS: Dictionary[StringName, Dictionary] = {
-	ChapterCatalog.FADING_CATHEDRAL: {Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight"},
-	ChapterCatalog.FROZEN_RAMPARTS: {Mood.CALM: ^"RampartsCalm", Mood.FIGHT: ^"RampartsFight"},
+	ChapterCatalog.FADING_CATHEDRAL: {
+		Mood.CALM: ^"Calm", Mood.FIGHT: ^"Fight", Mood.BOSS: ^"Golem"},
+	ChapterCatalog.FROZEN_RAMPARTS: {
+		Mood.CALM: ^"RampartsCalm", Mood.FIGHT: ^"RampartsFight", Mood.BOSS: ^"Commander"},
 }
 
 @export var fade_seconds := 1.5
