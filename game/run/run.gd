@@ -203,6 +203,7 @@ func _start_run() -> void:
 		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level)
 	)
 	_spawner.pace = _session.difficulty.speed_factor
+	_pause_screen.show_place(_session.chapter, _session.difficulty)
 	_special_stage.wear(LOOKS[_session.chapter.id])
 	_tracker = ProgressTracker.new(_session, _progress, progress_store)
 	_tracker.goal_reached.connect(_on_goal_reached)

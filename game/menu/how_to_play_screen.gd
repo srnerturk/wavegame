@@ -17,6 +17,7 @@ const TIPS: Dictionary[int, Dictionary] = {
 		"TIP_SPELL": "res://content/icons/ice_wave.png",
 		"TIP_SHOP": "res://content/icons/points.png",
 		"TIP_GOALS": "res://content/icons/spear.png",
+		"TIP_LEVELS": "res://content/icons/fading_cathedral.png",
 	},
 }
 const TIP_WIDTH := 1100.0
@@ -103,7 +104,7 @@ func _cell(text: String, is_heading: bool) -> Label:
 func _create_tips(tips: Dictionary) -> VBoxContainer:
 	var list := VBoxContainer.new()
 	list.alignment = BoxContainer.ALIGNMENT_CENTER
-	list.add_theme_constant_override("separation", 14)
+	list.add_theme_constant_override("separation", 8)
 	for tip: String in tips:
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER

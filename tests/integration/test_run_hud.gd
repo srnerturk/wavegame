@@ -199,3 +199,18 @@ func test_what_a_chest_held_is_shown(item: Item = use_parameters([ItemCatalog.fi
 	hud.show_found(item)
 	var picture: TextureRect = hud.get_node("Unlocks").find_children("*", "TextureRect", true, false)[0]
 	assert_eq(picture.texture, ItemCard.picture_of(item.id if item else &"points"))
+
+
+func test_the_level_is_always_in_sight() -> void:
+	assert_eq((hud.get_node("%Level") as Label).text, tr("LEVEL_NUMBER") % 1)
+	run = RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(),
+		ChapterCatalog.first(), Difficulty.at(3))
+	_show()
+	assert_eq((hud.get_node("%Level") as Label).text, tr("LEVEL_NUMBER") % 3)
+
+
+func test_the_level_does_not_cover_the_way() -> void:
+	await wait_process_frames(2)
+	var level: Label = hud.get_node("%Level")
+	assert_false(level.get_global_rect().intersects((hud.get_node("%Route") as Control).get_global_rect()))

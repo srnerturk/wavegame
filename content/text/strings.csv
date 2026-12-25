@@ -162,6 +162,7 @@ TIP_SPECIAL,25 düşmanda özel saldırın dolar. Kalabalığın ortasında kull
 TIP_SPELL,2. odadan sonra bir büyü öğrenirsin. Renkli yazılı eşyalar büyünle birleşir,You learn a spell after room 2. Items with coloured text combine with it
 TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
 TIP_GOALS,Hedefleri tamamladıkça yeni kılıçlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new swords and items for good
+TIP_LEVELS,Her bölümün 5 zorluk seviyesi var. Boss'u yenince bir sonraki açılır; bölüm ekranında seçersin,Every chapter has 5 levels. Defeat the boss to open the next one; choose it on the chapter screen
 SKIP_SCENE,Geçmek için bir tuşa bas,Press any key to skip
 STORY_OPENING_1,"Bir kral, güneşi kendine istedi.",A king wanted the sun for himself.
 STORY_OPENING_2,Güneş kırıldı.,The sun broke.

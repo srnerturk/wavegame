@@ -376,3 +376,25 @@ func test_every_level_says_what_is_new(language: String = use_parameters(["tr", 
 	for level in range(1, Difficulty.HIGHEST + 1):
 		var key := LevelRow.rule_key(level)
 		assert_ne(tr(key), key)
+
+
+func test_the_pause_tells_what_is_being_played() -> void:
+	TranslationServer.set_locale("tr")
+	var screen: PauseScreen = _add(PAUSE)
+	var place: Label = screen.get_node("%Place")
+	screen.open()
+	assert_false(place.visible, "no run has begun yet")
+	screen.close()
+	screen.show_place(ChapterCatalog.first(), Difficulty.at(2))
+	screen.open()
+	assert_true(place.visible)
+	assert_string_contains(place.text, tr("CHAPTER_FADING_CATHEDRAL"))
+	assert_string_contains(place.text, tr("LEVEL_NUMBER") % 2)
+	await _assert_fits(screen, "pause")
+	TranslationServer.set_locale("en")
+	await wait_process_frames(2)
+	assert_string_contains(place.text, "Level 2", "the language changed while it was open")
+
+
+func test_the_guide_tells_about_the_levels() -> void:
+	assert_true(HowToPlayScreen.TIPS[2].has("TIP_LEVELS"))
