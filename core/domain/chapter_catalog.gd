@@ -77,6 +77,8 @@ static func _fading_cathedral() -> Chapter:
 	chapter.short_rooms = 2
 	chapter.meeting_goal = GoalCatalog.BOSS_MET
 	chapter.victory_goal = GoalCatalog.BOSS_SLAIN
+	chapter.flawless_goal = GoalCatalog.GOLEM_FLAWLESS
+	chapter.untouched_goal = GoalCatalog.UNTOUCHED_ROOMS
 	return chapter.ending_with(EnemyCatalog.EMBER_GOLEM, &"open_hall")
 
 
@@ -108,6 +110,7 @@ static func _frozen_ramparts() -> Chapter:
 	chapter.opened_by = GoalCatalog.BOSS_SLAIN
 	chapter.entry_goal = GoalCatalog.RAMPARTS_ENTERED
 	chapter.victory_goal = GoalCatalog.COMMANDER_SLAIN
+	chapter.flawless_goal = GoalCatalog.COMMANDER_FLAWLESS
 	return chapter.ending_with(EnemyCatalog.DAWNLESS_COMMANDER, &"commander_yard")
 
 
@@ -135,6 +138,7 @@ static func _sunken_library() -> Chapter:
 	chapter.first_room_with_elites = 4
 	chapter.price_factor = 2.0
 	chapter.opened_by = GoalCatalog.COMMANDER_SLAIN
+	chapter.flawless_goal = GoalCatalog.SAGE_FLAWLESS
 	return chapter.ending_with(EnemyCatalog.SHADOW_SAGE, &"sage_hall")
 
 
@@ -164,4 +168,5 @@ static func _broken_palace() -> Chapter:
 	chapter.first_room_with_elites = 4
 	chapter.price_factor = 2.3
 	chapter.opened_after = SUNKEN_LIBRARY
+	chapter.flawless_goal = GoalCatalog.KING_FLAWLESS
 	return chapter.ending_with(EnemyCatalog.CROWNED_KING, &"throne_terrace")

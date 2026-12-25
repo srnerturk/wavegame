@@ -21,6 +21,7 @@ var _difficulty: Difficulty
 
 @onready var _place: Label = %Place
 @onready var _powers: PowerList = %Powers
+@onready var _gifts: PowerList = %Gifts
 @onready var _choices: VBoxContainer = %Choices
 @onready var _question: VBoxContainer = %Question
 @onready var _resume: Button = %Resume
@@ -74,9 +75,10 @@ func show_place(chapter: Chapter, difficulty: Difficulty) -> void:
 	_write_place()
 
 
-## What the items of this run do. There is nothing to tell without any.
-func show_powers(items: Array[Item], spell: Spell) -> void:
-	_powers.show_items(items, spell)
+## What the items of this run do on one side, the boons on the other. There is nothing to tell without any.
+func show_powers(items: Array[Item], boons: Array[Boon] = []) -> void:
+	_powers.show_items(items)
+	_gifts.show_boons(boons)
 
 
 func _write_place() -> void:

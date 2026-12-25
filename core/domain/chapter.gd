@@ -21,6 +21,9 @@ var opened_after := &""
 var entry_goal := &""
 var meeting_goal := &""
 var victory_goal := &""
+## Reached by slaying its boss without a wound, and by leaving its rooms without one.
+var flawless_goal := &""
+var untouched_goal := &""
 ## Most of every wave.
 var crowd := EnemyCatalog.RUNNER
 ## Comes out side by side now and then, and always in the last wave.

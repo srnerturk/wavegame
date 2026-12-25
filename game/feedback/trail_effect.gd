@@ -5,16 +5,13 @@ extends MeshInstance3D
 const SECONDS := 0.45
 const WIDTH := 1.0
 const COLOR := Color(0.35, 0.9, 1.0, 0.7)
-const BURNING_COLOR := Color(SpecialEffect.GOLD, 0.85)
 
 var _step: Vector2
-var _color: Color
 
 
-static func create(step: Vector2, is_burning: bool = false) -> TrailEffect:
+static func create(step: Vector2) -> TrailEffect:
 	var effect := TrailEffect.new()
 	effect._step = step
-	effect._color = BURNING_COLOR if is_burning else COLOR
 	return effect
 
 
@@ -23,7 +20,7 @@ func _ready() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.albedo_color = _color
+	material.albedo_color = COLOR
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(_step.length(), WIDTH)
 	mesh = plane

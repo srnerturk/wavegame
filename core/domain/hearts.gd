@@ -44,6 +44,12 @@ func heal(amount: int) -> void:
 	_current = mini(_maximum, _current + amount)
 
 
+## The new one comes full.
+func raise_maximum() -> void:
+	_maximum += 1
+	_current += 1
+
+
 ## Takes a full heart along, but never the last one.
 func lower_maximum() -> void:
 	_maximum -= 1

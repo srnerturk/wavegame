@@ -6,7 +6,7 @@ Amaç: oyuncunun her bölümü 5 zorluk seviyesinde de oynamak istemesi. Denge b
 
 ## Aşama 1: Hızlı kazançlar
 - [x] 1. **Aktif güçler ekranda:** Koşuda alınan eşyalar kenarda küçük simgelerle durur, devreye giren simge parlar. Duraklatınca adı ve etkisi okunur.
-- [ ] 2. **Logo:** Yazısız simge, yüzü bizim şövalye: kapalı miğferi, kızıl sorgucu ve yüzünü aydınlatan ışık kılıcı, arkada karanlık gotik kemer. Oyundaki modelden Blender'da yapılır. İki üç duruş sunarım, sen seçersin; küçük boyda da okunur, Mac ve Windows paketlerine girer.
+- [x] 2. **Logo:** Yazısız simge, yüzü bizim şövalye: kapalı miğferi, kızıl sorgucu ve yüzünü aydınlatan ışık kılıcı, arkada karanlık gotik kemer. Oyundaki modelden Blender'da yapılır. İki üç duruş sunarım, sen seçersin; küçük boyda da okunur, Mac ve Windows paketlerine girer.
 - [x] 3. **İki hata:** Onay sesi artık ekran değişse de çalar (`ScreenBoard`). Kalkanlının takılması gerçek çıkmadı: 40 odada tek başına ve 12'li
   kalabalıkla ölçüldü, hepsi yerine vardı; yürüme kodu değişmedi.
 
@@ -67,6 +67,11 @@ Adlar kesindir. Değişmesi gerekirse önce ana oturuma sorulur.
   `RunSession.boon_options: Array[Boon]` (boşsa seçim yok), `choose_boon(index)`, `offers_boon: bool`. `RunSession._init` açık lütufları
   `p_boons: Array[Boon] = BoonCatalog.all()` olarak alır. `power_worked(id)` lütuflar için de yayılır.
 - Ekran: `BoonScreen` (`game/shop/boon_screen.tscn`), `chosen(index)`, `open(options: Array[Boon], owned: BoonSet)`. Simgesi `content/icons/<kimlik>.png`.
+- **Büyüler kalkar (karar 25 Aralık, oyun sahibi kararı ana oturuma bıraktı):** Lütuflar bitip çalışınca Q tuşundaki Buz Dalgası ve Alev Dalgası,
+  2. odadan sonraki büyü seçimi, büyü mührü ve büyü metinleri kaldırılır. Buz ve ateş lütuflarla oyuncunun kendi hareketlerine geçer.
+  - Neden: aynı iki element iki ayrı sistemde olurdu; bir tuş ve bir seçim ekranı eksilir; toplu dondurma güç eğrisini bozuyordu.
+  - Kalan: düşmanların buza ve ateşe direnci, Buz Özü ve Kor Tohumu eşyaları, yanma ve donma kuralları.
+  - Elenen: ikisini birden tutup sayıları kısmak. Geri dönüş gerekirse git geçmişinden.
 
 ## B. Seviye ödülleri ve başarımlar (4 bölüm x 5 seviye)
 - `LevelRewards.of(chapter_id, level) -> StringName` (`core/domain/level_rewards.gd`), `LevelRewards.kind_of(id)`: ITEM, WEAPON, BOON, PART, LOOK.
@@ -104,6 +109,55 @@ Adlar kesindir. Değişmesi gerekirse önce ana oturuma sorulur.
 - `tools/player_bot.gd` ve `tools/career.sh`. Acemi, orta, usta: tepki süresi, kaçma oranı, nişan hatası, durma süreleri farklıdır. İyileştirilmez, ölebilir.
 - Dükkânda, sandıkta, zor kapıda ve lütufta seçim yapar. Kariyer: aynı kayıtla koşu üstüne koşu oynar, açılanlar sonraki koşuya geçer.
 - Çıktı: bölüm x seviye x silah için kazanma oranı, süre, ölüm odası ve sebebi, altın, kaçıncı koşuda ne açıldı.
+- **Oyun sahibinin denge ölçütü (25 Aralık):** Oyun 1. bölümden başlayarak zorlaşır, en zoru 4. bölümdür. Her bölümün içinde de zorluk
+  seviyeden seviyeye kademeli artar.
+  - Ölçüm: aynı bot, aynı seviyede bölümden bölüme; aynı bölümde seviyeden seviyeye daha az kazanır ve daha çok kalp kaybeder.
+  - Sıçrama da düz yer de olmamalı: komşu iki basamağın farkı ölçülür, düzeltme sayılarla yapılır.
+  - **Hiçbir seviye imkânsız ya da kolay olmayacak; 4 bölümün 5 seviyesi de denenir.** İlk hedefler (o ana kadar açılmış eşya ve mumlarla kazanma oranı, denemelerle
+    düzeltilir): ortalama oyuncu seviye 1'de %60-80, seviye 3'te %35-55, seviye 5'te %15-30. Usta seviye 5'te %40-65; acemi seviye 1'de en az %30.
+    Hiçbir hücre %0 ya da %100 olmaz. Takılan ortalama oyuncu en çok 6 koşuda bir seviye geçer.
+  - **Zorluğun kolları (oyun sahibi izin verdi):** düşman sayısı ve düşmanların gücü artırılabilir. Seviye bugün bütçe, hız, boss canı, seçkin sıklığı ve kalp sayısıyla
+    zorlaşıyor; düşman canı, aynı anda gelen sayı ve bölüme göre bütçe de kullanılabilir. Uyarı süreleri kısalmaz: zor olan kaçılabilir kalır.
+  - Bilinen açık: eski botlarda 4. bölüm, 3. bölümün 0,8 katı kadar zordu. Düzeltilecek.
+
+### Tabancanın hazır parçaları (bağlayacak olana)
+- `content/models/swords/antique_pistol.glb` (`muzzle` düğümü ışığın çıktığı yer), sol el için `antique_pistol_flask.glb` (0,20-0,55 sn) ve `antique_pistol_rod.glb` (0,62-1,00 sn), kart resmi.
+- Klipler `antique_pistol_<ad>`: `1`-`6` (atış 0,033 sn'de), `reload` (hazır: 1,40 sn), `fan` (altı atış 0,033'ten 0,20 sn'ye, -45 ile 45 derece), `gather`, `special`
+  (ışın 0,033-1,633 sn), `dash` (atılmadan çıkan atış). Ortak kliplerin yerine geçenler: `idle`, `run`, `run_back`, `hurt`, `dash_end`.
+- Koşarken atış `Lunge.SLOWED_SECONDS` ile; doldurma bacaksız, 6. atıştan 0,3 sn sonra başlar; `special` `whole_body_actions` içine; `BladeTrail` kapalı.
+- Bütün silahları dolaşan testler dokuz vuruş ve `_throw` klibi bekler, değişecek.
+
+### Hazır efektlerin çağrıları (`run.gd`'ye bağlanacak)
+Yer: `_add_effect(efekt, _room.relief.on_ground(yer))`. Hepsi kendini siler, hepsi `Rehearsal` içindedir.
+- `BoonEffect.touch(element, is_paired, body_radius)`: elementi alan düşmana. `blade(element, placed)`: bitirici, ulti, iniş; `placed.origin`.
+- `path(element, from, to)`: atılma, yolun ortasına. `crescent.add_child(BoonEffect.flight(element, width))`: atılan ışığa. `leap(link.to - link.from)`: sıçrayan şimşek, `link.from`.
+- `ember_heart(reach)`: ölenin yeri. `still_snow(reach)`: şövalye. `add_child(shadow_step(_player, from))`, `add_child(crown_light(_player))`.
+- Seçim: `add_child(BoonEffect.blessing(mum_yeri, _player, boon.element))`.
+- Tabanca: `PistolShot.create(placed, tier, is_from_muzzle := true)` ve `.as_critical()`; `PistolShot.fan(bullets, tier)`; `add_child(ReloadGlints.create(_player, seconds, tier))`;
+  `SpecialEffect.create(&"antique_pistol", beam, _player)` ve `release(placed)`.
+- Mermi ve ulti `LineBeam` olmalı, menzil merminin durduğu yere kısaltılır; duvardan dönende `is_from_muzzle = false`. Büyük ışın olduğu yerde durur, gerçek zamanda 1,6 sn sürer.
+- Görünüş: `KnightLook.wear(model, look_id)`; koşuda `_progress.look` ile de çağrılır.
+
+## F. Kalıcı güçlenme: Mumcu'nun mumları
+Oyun sahibi (25 Aralık): "Level 1'de bitiren oyuncu level 3'te imkânsızı yaşayabilir; onu koruyacak şey geçmiş koşulardan gelen kalıcı güçlenmeleri."
+- Her koşu, kaybedilse de **balmumu** kazandırır: temizlenen her oda 1 x seviye, boss 5 x seviye. Zor seviyede ölmek de ilerletir.
+- Balmumu ile Mumcu'da kalıcı mumlar yakılır. Etkileri her koşuda baştan vardır:
+
+| Kimlik | Etki (basamak başına) | Basamak ve fiyat |
+|---|---|---|
+| `candle_heart` | En çok kalp +1 | 30, 70 |
+| `candle_blade` | Işık vuruşları %5 sert | 15, 25, 40, 60 |
+| `candle_breath` | Koşuda bir kez ölünce 2 kalple kalkılır | 80 |
+| `candle_purse` | Koşu 300 altınla başlar | 10, 20, 30 |
+| `candle_sun` | Ulti %25 dolu başlar | 20, 40 |
+| `candle_wind` | Atılma ve sağ tık %7 erken döner | 15, 30, 45 |
+
+- Prologda etkileri yoktur. Fiyatlar ve etkiler denge turunda kariyer botlarıyla ayarlanır.
+- **Denge hedefi:** Seviye 1 hiç mum olmadan, seviye 3 mumların yarısıyla, seviye 5 hemen hemen hepsiyle ortalama oyuncu için oynanır olmalı.
+  Takılan oyuncu birkaç koşu sonra geçebilmeli. Mumlar zorluğu silmez: tam mumla bile seviye 5, mumsuz seviye 1'den zordur.
+- Kod: `core/domain/strengths/` `Strength` (`id`, `prices`), `StrengthCatalog`, `Strengths` (basamaklar -> değerler). `Progress.wax`, `Progress.strengths`,
+  `Progress.earn_wax(n)`, `Progress.light(id) -> bool`. `ProgressTracker.earned_wax`. `RunSession._init(..., p_strengths)`. Kayıt eski dosyaları açar.
+- Ekran: `CandleScreen`, ana menüden ve koşu sonundan açılır. Koşu sonunda kazanılan balmumu ve alınabilen mum görünür.
 
 ## E. Sahipler
 1. Ana oturum: B'nin kuralları (`core`), birleştirme, metinlerin son hâli, belgeler.

@@ -25,9 +25,7 @@ const SHADERS := [
 	"res://game/feedback/specials/pillar.gdshader",
 	"res://game/feedback/specials/sigil.gdshader",
 	"res://game/feedback/specials/sun.gdshader",
-	"res://game/feedback/spells/frost_ground.gdshader",
-	"res://game/feedback/spells/flame_fan.gdshader",
-	"res://game/feedback/spells/ice.gdshader",
+	"res://game/feedback/elements/ice.gdshader",
 	"res://game/hud/edge_flash.gdshader",
 	"res://game/hud/gilded_text.gdshader",
 	"res://game/hud/running_light.gdshader",
@@ -52,6 +50,17 @@ const SHADERS := [
 	"res://game/rooms/broken_rim.gdshader",
 	"res://game/hazards/pennant.gdshader",
 	"res://game/feedback/light_halo.gdshader",
+	"res://game/characters/knight_look.gdshader",
+	"res://game/feedback/boons/light_flame.gdshader",
+	"res://game/feedback/boons/arcs.gdshader",
+	"res://game/feedback/boons/element_floor.gdshader",
+	"res://game/feedback/boons/still_snow.gdshader",
+	"res://game/feedback/boons/shade.gdshader",
+	"res://game/feedback/boons/light_crown.gdshader",
+	"res://game/feedback/boons/light_thread.gdshader",
+	"res://game/feedback/pistol/tracer.gdshader",
+	"res://game/feedback/pistol/muzzle_flash.gdshader",
+	"res://game/feedback/pistol/great_beam.gdshader",
 ]
 
 

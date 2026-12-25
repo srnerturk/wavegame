@@ -8,7 +8,6 @@ signal throw_requested(is_fresh: bool)
 ## Down on the ground again after a leap.
 signal landed
 signal special_requested
-signal spell_requested
 ## One step of a dash, on the ground plane.
 signal dashed(from: Vector2, to: Vector2)
 signal dash_started(direction: Vector2)
@@ -161,8 +160,6 @@ func _update_actions(delta: float) -> void:
 		throw_requested.emit(Input.is_action_just_pressed("throw"))
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
-	if Input.is_action_just_pressed("spell"):
-		spell_requested.emit()
 
 
 ## Holds the player still while a screen or a fade is in the way.
@@ -204,6 +201,10 @@ func pose_transform() -> Transform3D:
 
 func set_dash_cooldown(seconds: float) -> void:
 	_dash.cooldown_seconds = seconds
+
+
+func give_dash_back() -> void:
+	_dash.give_back()
 
 
 ## The wind or a chain takes the knight along. Returns whether it holds: a dash or a leap is faster.
@@ -302,12 +303,6 @@ func _strike(clip: StringName, reach: float, direction: Vector2, sweep_sign: flo
 ## Draws the light in, until the finisher lets it go.
 func play_gather() -> void:
 	_body.play(gather_clip(_sword.id))
-	_sway.hurry()
-
-
-func play_cast(spell: StringName) -> void:
-	_turn_to(aim)
-	_body.play(spell)
 	_sway.hurry()
 
 

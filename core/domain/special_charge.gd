@@ -6,6 +6,8 @@ extends RefCounted
 const ROOMS_NEEDED := 1.6
 ## What a dash at the very last moment adds, as a share of the whole.
 const DODGE_SHARE := 0.05
+## What a slain elite adds for whoever has the cracked crown.
+const CROWN_SHARE := 0.15
 ## Absorbs floating point drift when many small shares are summed.
 const TOLERANCE := 0.0001
 
@@ -27,6 +29,18 @@ func add_rooms(count: float) -> void:
 
 func add_dodge() -> void:
 	_add(DODGE_SHARE)
+
+
+func add_crown_light() -> void:
+	_add(BoonCatalog.CROWN_LIGHT_SHARE)
+
+
+func add_crown() -> void:
+	_add(CROWN_SHARE)
+
+
+func add_share(share: float) -> void:
+	_add(share)
 
 
 func fill() -> void:

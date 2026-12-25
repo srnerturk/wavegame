@@ -42,17 +42,12 @@ class Content:
 	var text_key: String
 	var done: int
 	var times: int
-	## How long it is shown. Zero means until somebody takes it away.
-	var seconds: float
 
-	func _init(
-		p_actions: Array[StringName], p_text_key: String, p_done := 0, p_times := 1, p_seconds := 0.0
-	) -> void:
+	func _init(p_actions: Array[StringName], p_text_key: String, p_done := 0, p_times := 1) -> void:
 		actions = p_actions
 		text_key = p_text_key
 		done = p_done
 		times = p_times
-		seconds = p_seconds
 
 
 func _ready() -> void:
@@ -179,8 +174,6 @@ func _come_down() -> void:
 	_start_tween()
 	_tween.tween_property(self, "position:y", hangs_from + REST, SLIDE_SECONDS).set_trans(
 		Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if _content.seconds > 0.0:
-		_tween.tween_callback(dismiss).set_delay(_content.seconds)
 
 
 func _rise() -> void:

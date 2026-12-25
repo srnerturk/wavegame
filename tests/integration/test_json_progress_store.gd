@@ -88,6 +88,14 @@ func test_scenes_already_seen_come_back() -> void:
 	assert_eq(store.load_progress().seen_scenes, [Story.GOLEM_RISES] as Array[StringName])
 
 
+## There were spells once, and the first of them left a mark.
+func test_a_file_from_the_days_of_the_spells_opens() -> void:
+	_write('{"version": 1, "best_score": 900, "tallies": {}, "seen_scenes": ["prologue", "spell_key_shown"]}')
+	var progress := store.load_progress()
+	assert_eq(progress.best_score, 900)
+	assert_true(progress.has_seen(Story.PROLOGUE))
+
+
 func test_a_file_from_before_the_story_keeps_what_was_achieved() -> void:
 	_write('{"version": 1, "best_score": 900, "tallies": {}}')
 	var progress := store.load_progress()
@@ -102,6 +110,26 @@ func test_opened_levels_are_kept() -> void:
 	var loaded := JsonProgressStore.new(path).load_progress()
 	assert_eq(loaded.open_level(ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)), 4)
 	assert_eq(loaded.open_level(ChapterCatalog.first()), 1)
+
+
+func test_the_last_level_and_the_look_of_the_knight_are_kept() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), Difficulty.HIGHEST)
+	progress.wear(&"look_ember")
+	store.save_progress(progress)
+	var loaded := JsonProgressStore.new(path).load_progress()
+	assert_eq(loaded.beaten_level(ChapterCatalog.first()), Difficulty.HIGHEST)
+	assert_eq(loaded.look, &"look_ember")
+
+
+func test_wax_and_candles_are_kept() -> void:
+	var progress := Progress.new()
+	progress.earn_wax(40)
+	progress.light(StrengthCatalog.HEART)
+	store.save_progress(progress)
+	var loaded := JsonProgressStore.new(path).load_progress()
+	assert_eq(loaded.wax, 10)
+	assert_eq(loaded.strengths.step_of(StrengthCatalog.HEART), 1)
 
 
 func test_a_file_from_before_the_levels_opens() -> void:

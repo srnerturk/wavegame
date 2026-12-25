@@ -88,11 +88,11 @@ func test_the_mirror_works_when_a_wall_throws_the_beam_back() -> void:
 func test_traps_and_the_trail_work_on_whom_they_reach() -> void:
 	_own([ItemCatalog.TRAP_MASTER, ItemCatalog.LIGHT_TRAIL])
 	run.hazard_struck([])
-	run.trail_struck([])
+	run.path_struck([])
 	assert_signal_not_emitted(run, "power_worked")
 	run.hazard_struck([_enter().id])
 	_worked(ItemCatalog.TRAP_MASTER)
-	run.trail_struck([_enter().id])
+	run.path_struck([_enter().id])
 	_worked(ItemCatalog.LIGHT_TRAIL)
 
 

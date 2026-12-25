@@ -42,9 +42,9 @@ var _taught: Array[Lesson.Deed] = []
 @onready var _notice: Label = $Notice
 @onready var _edge: EdgeFlash = $EdgeFlash
 @onready var _special: SpecialSeal = $Special
-@onready var _spell: SpellSeal = $Spell
 @onready var _dash: CooldownSeal = $Dash
 @onready var _throw: CooldownSeal = $Throw
+@onready var _shots: ShotRing = $Shots
 @onready var _unlocks: VBoxContainer = $Unlocks
 @onready var _title: Label = $Title
 @onready var _lesson: LessonPrompt = $Lesson
@@ -61,14 +61,13 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_route.show_way(run.room_number, run.chapter.budgets.size(), run.is_boss_fight)
 	_level.text = tr("LEVEL_NUMBER") % run.difficulty.level
 	_powers.show_items(run.inventory.items)
+	_powers.show_boons(run.boons.boons)
 	_curse.visible = run.is_room_cursed and not run.is_boss_fight
 	_boss.show_boss(run.fight.boss)
 	_lesson.hangs_from = _boss.get_rect().end.y if _boss.visible else 0.0
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.visible = _is_known(Lesson.Deed.SPECIAL, run)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
-	_spell.show_spell(run.spells)
-	_spell.visible = _spell.visible and not is_teaching
 	_throw.visible = run.second_move != null and _is_known(Lesson.Deed.SECOND_MOVE, run)
 	_throw.show_ratio(run.second_move_ratio)
 	_combo.show_combo(run.fight.multiplier, run.fight.combo_time_left_ratio, combo_color)
@@ -80,8 +79,14 @@ func show_weapon(sword_id: StringName) -> void:
 	icon.texture = SECOND_MOVES[sword_id] if SECOND_MOVES.has(sword_id) else ItemCard.picture_of(sword_id)
 
 
-func show_power_at_work(item_id: StringName) -> void:
-	_powers.show_at_work(item_id)
+func show_power_at_work(id: StringName) -> void:
+	_powers.show_at_work(id)
+
+
+## Only for a weapon that has to be reloaded.
+func show_shots(total: int, left: int, is_reloading: bool) -> void:
+	_shots.visible = _throw.visible
+	_shots.show_shots(total, left, is_reloading)
 
 
 func show_dash(ratio: float) -> void:
@@ -121,11 +126,6 @@ func pass_lesson() -> void:
 
 func hide_lesson() -> void:
 	_lesson.dismiss()
-
-
-## Shows a key once, for a moment, when something new can be done with it.
-func show_key(action: StringName, text_key: String, seconds: float) -> void:
-	_lesson.present(LessonPrompt.Content.new([action], text_key, 0, 1, seconds))
 
 
 func announce_special(key: String) -> void:

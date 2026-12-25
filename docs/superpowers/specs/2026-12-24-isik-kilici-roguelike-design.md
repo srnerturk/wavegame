@@ -61,6 +61,12 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
   oda erken gelir, 3.'den itibaren can yenileme 1,5 kat pahalıdır, 4.'den itibaren seçkinler sıklaşır, 5. seviye
   4 kalple başlar. Uyarı süreleri hiç kısalmaz.
 
+**Yeniden oynama:** Her bölümün her seviyesi ilk yenildiğinde kalıcı bir şey açar (4 x 5 = 20 ödül). 1. seviye eşya ya da silah, 2. seviye
+nadir bir ışık lütfu, 3. seviye antik tabancanın bir parçası, 4. seviye yeni bir eşya, 5. seviye şövalyenin yeni görünüşüdür. Dört parça
+tabancayı açar. Her bölümün ayrıca iki kendi hedefi vardır: boss'unu hiç yara almadan yenmek ve oraya özgü bir iş. Koşu içindeki
+çeşitliliği Mumcu'nun **ışık lütufları** sağlar: 1., 4. ve 6. odadan sonra üç seçenekten biri. Liste, sayılar ve kimlikler:
+`../plans/2026-12-25-faz-8-ilerleme.md`.
+
 **Prolog, "Bölüm 0: Mezar":** İlk "Başla"da kendiliğinden açılır, 2-3 dakika sürer ve altı dersle oynamayı öğretir: yürü,
 atıl (2), üçlü seri, kızaran düşman (3 Koşucu), ikinci hareket (2 Okçu), özel saldırı (12 Sürü, 4 Koşucu). Bir ders, işi yapılınca ve
 gelenler ölünce biter; süre yoktur. Hep Şafak'la oynanır. Son kalp gidince kalpler dolar; altın, hedef, günlük ve kritik vuruş yoktur.
@@ -75,14 +81,13 @@ Sonunda Mezarcı vardır. Bölüm ekranından yeniden oynanır, duraklatma ekran
 | Kesme | Sol tık (basılı tutulabilir) | X / Kare |
 | İkinci hareket (her silahta başka) | Sağ tık | Y / Üçgen |
 | Özel saldırı | R | RB / R1 |
-| Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
 | Duraklatma | Esc | Start |
 
-- **Bakış [T]:** Şövalye koştuğu yöne bakar. Vuruşta ve büyüde nişana döner, 0,4 sn sonra yeniden koştuğu yöne bakar;
+- **Bakış [T]:** Şövalye koştuğu yöne bakar. Vuruşta nişana döner, 0,4 sn sonra yeniden koştuğu yöne bakar;
   atılırken atıldığı yöne, özel saldırıda nişana bakar.
 - **Nişan yardımı [T]:** Fare düşmanın gövdesini gösterir, arkasındaki zemini değil. Vuruş, menzildeki düşmanlardan
-  nişana en yakın olana en çok 25° kayar. Özel saldırıya ve büyülere yardım yoktur.
+  nişana en yakın olana en çok 25° kayar. Özel saldırıya yardım yoktur.
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
@@ -130,7 +135,7 @@ yönünü ve eğimini izler. Üçüncü vuruş %50 daha geniş ve güçlüdür. 
 yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
 Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 
-### Eşyalar (19) [T]
+### Eşyalar (25) [T]
 
 | # | Eşya | Etki | Fiyat | Açılma |
 |---|---|---|---|---|
@@ -153,6 +158,12 @@ Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 | 17 | Yükselen Işık | Kritik şansı komboyla artar, x10'da +%20 | 3.000 | Baştan |
 | 18 | Kör Nokta | Atılmadan sonraki 2 sn içindeki ilk savuruş kesin kritik olur | 5.000 | 50 kritik vuruş yap (toplam) |
 | 19 | Parlama | Kritik patlaması %50 daha geniş alana yayılır | 3.000 | Bir koşuda 15 kritik vuruş yap |
+| 20 | Kâtibin Kalemi | İkinci hareket %35 erken döner | 3.000 | Batık Kütüphane, seviye 1 |
+| 21 | Kırık Taç | Ölen her seçkin özel saldırıyı %15 doldurur | 3.000 | Kopuk Saray, seviye 1 |
+| 22 | Golem Kalbi | En çok kalp 1 artar, yeni kalp dolu gelir | 3.000 | Sönen Katedral, seviye 4 |
+| 23 | Kurt Dişi | Son anda atılmadan sonraki 3 vuruş %50 sert olur | 3.000 | Donmuş Surlar, seviye 4 |
+| 24 | İkiz Gölge | Her üçüncü ikinci hareket bedelsizdir | 5.000 | Batık Kütüphane, seviye 4 |
+| 25 | Kralın Mührü | Eşyalar ve kalpler %20 ucuzlar | 1.500 | Kopuk Saray, seviye 4 |
 
 Şekil değiştiren iki eşyanın her hüzmedeki karşılığı:
 
@@ -176,26 +187,37 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 ### Kritik vuruş: "Işık Patlaması"
 Her savuruşta bir kez zar atılır: %5 şans, eşyalarla en fazla %35. Kritik savuruş iki kat vurur ve kalkanla
 engellenmeden ilk vurduğu düşmanda patlar: 1,6 m çevresindeki diğer düşmanlara 8 hasar. Yalnızca kılıç savuruşu
-kritik olur; özel saldırı, büyü, yankı, zincir ve patlama olmaz. Düşmanlar kritik vurmaz. Kör Nokta'nın kesin
+kritik olur; özel saldırı, yankı, zincir ve patlama olmaz. Düşmanlar kritik vurmaz. Kör Nokta'nın kesin
 kritiği %35 sınırına bağlı değildir.
 
-### Büyüler
+### Işık lütufları
 
-2. odadan sonra biri bedava seçilir. Q ile kullanılır, 12 saniyede dolar.
+1., 4. ve 6. odadan sonra üç seçenekten biri alınır, yalnızca o koşuda geçer. Üçüncü vuruş, atılma, ikinci hareket ve özel saldırıya birer element gelir.
+Hareketin vurduğu ve ölmeyen herkes elementi alır; yankı, engellenen vuruş ve yeni buz heykeli olan almaz. Lütfun kendi hasarı başka lütuf, patlama ya da
+zincir başlatmaz.
 
-| Büyü | Alan | Etki |
+| Element | Tek | İki lütufla |
 |---|---|---|
-| Buz Dalgası | 5 m çevre | 3 sn dondurur. Donmuş düşman ilk vuruşta kırılıp ölür, kalkanı da korumaz. Boss donmaz |
-| Alev Dalgası | Önde 90°, 6,5 m | 4 sn boyunca yarım saniyede 2 hasar. 1,2 m yakındakine bir kez sıçrar. Boss dört kat yanar |
+| Ateş | Tutuşur: 4 sn, yarım saniyede 2 hasar | Ateş yakındakine de sıçrar |
+| Buz | 2 sn yarı hızda yürür; özel saldırıda 3 sn donar | 1 sn donar |
+| Şimşek | Her birinden en yakın 2 düşmana 6 hasar | 4 düşmana |
 
-**Tepkimeler:** Öğrenilen büyü bazı eşyalarla birleşir; kart bunu renkli yazıyla söyler.
+- Aynı vuruşta kimseye iki şimşek değmez. Donan, sonraki vuruşta kırılır; boss donmaz, yavaşlar.
+- Atılma lütfunda yoldakiler ayrıca 6 hasar alır, Işık İzi'nin 8'ine eklenir.
+- Dolu hareket bir daha gelmez. Boş hareket üçten azsa biri ikinci bir elementle gelir. Açık bir nadir lütuf iki seçimden birinde çıkar.
+- Nadirler: Kor Yürek (yanarken ölen 2 m'ye 10 hasarla patlar, ateş yaymaz), Sessiz Kar (son anda atılma 5 m içini yavaşlatır),
+  Gölge Adımı (atılma bittikten sonra 1,5 sn içinde kılıçla öldüren hemen yine atılır, atılma başına bir kez), Taç Işığı (kılıç ışığıyla en az 5 düşman öldüren özel saldırı
+  %25 dolu başlar).
 
-| Büyü | Eşya | Sonuç |
-|---|---|---|
-| Buz | Kor Tohumu | Donmuş düşmanın patlaması, sağ kalanları 3 sn dondurur |
-| Buz | Zincir Kıvılcım | Kıvılcım önce donmuşlara sıçrar ve 4 m yerine 6 m uzağa ulaşır; donmuşu kırar |
-| Alev | Kor Tohumu | Yanan ya da yanarak ölen düşman patlar, çevresini tutuşturur |
-| Alev | Işık İzi | Atılma izi, içinden geçilen düşmanları tutuşturur |
+### Buz ve ateş
+
+- Donmuş düşman ilk vuruşta kırılıp ölür, kalkanı da korumaz. Boss donmaz.
+- Yanan boss dört kat hasar alır. Sıçrayan ateş 1,2 m yakındakine bir kez geçer.
+- **Kor Tohumu:** Donmuş düşmanın patlaması sağ kalanları 3 sn dondurur, yanan ya da yanarak ölen düşmanınki tutuşturur.
+- **Zincir Kıvılcım:** Kıvılcım önce donmuşlara sıçrar ve 4 m yerine 6 m uzağa ulaşır; donmuşu kırar.
+
+Q'daki iki büyü (Buz Dalgası ve Alev Dalgası) Plan 8'de kaldırıldı: buz ve ateş artık lütuflarla gelir. Koşuda yalnızca eşya
+ve lütuf seçilir.
 
 ## 6. Skor, kombo ve ekonomi
 
@@ -330,7 +352,7 @@ olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-
 - **Performans hedefi:** 1080p'de, 40 düşmanla, geliştirme bilgisayarında 60 FPS.
 
 Dövüşürken göz ortada kalır. Sol üstte kalpler ve bölümün yolu (her oda için ışığı yanan bir pencere, sonunda boss),
-sağ üstte altın ve skor, altta atılma, özel saldırı ve büyü mühürleri tuşlarıyla durur. Kombo yalnızca x2'den sonra
+sağ üstte altın ve skor, altta atılma, ikinci hareket ve özel saldırı mühürleri tuşlarıyla durur. Kombo yalnızca x2'den sonra
 sağda bir gül pencere olarak belirir; yaprakları süresi azaldıkça söner, rengi değişince ışığı halka gibi açılır. Oyunda ilerlemeyi atlatan hiçbir tuş yoktur. Kontroller ekranda anlatılmaz. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
 sonu ve açılacak hedeflerin listesi. Arayüz Türkçe ve İngilizcedir; ilk açılışta bilgisayarın dili Türkçe
 değilse İngilizce başlar. "Blade of Light" geçici bir kod adıdır.

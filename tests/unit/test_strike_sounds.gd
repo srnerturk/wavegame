@@ -168,3 +168,12 @@ func test_a_thrown_crescent_rings_and_a_blow_out_of_a_dash_weighs() -> void:
 	var beams: Array[PlacedBeam] = [PlacedBeam.new(ArcBeam.new(4.0, 120.0, 10), Vector2.ZERO, Vector2.RIGHT)]
 	assert_eq(StrikeSounds.throw(&"dawn"), [&"swing_dawn", StrikeSounds.REFLECTION] as Array[StringName])
 	assert_has(StrikeSounds.swing(&"dawn", Swing.new(beams, Swing.Kind.DASH)), StrikeSounds.FINISHER_SWING)
+
+
+func test_the_elements_of_boons_are_heard() -> void:
+	var report := _report(0, 1)
+	assert_eq(StrikeSounds.aftermath(report), [])
+	report.sparks.append(Chain.Link.new())
+	report.slowed.append(1)
+	report.froze.append(2)
+	assert_eq(StrikeSounds.aftermath(report), [&"ice_chill", &"soldier_freeze", &"chain_spark"])

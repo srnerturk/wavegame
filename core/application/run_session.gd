@@ -7,16 +7,22 @@ signal room_survived
 ## A critical swing has struck somebody.
 signal critical_landed
 signal boss_met
-## An owned item has just done what it was bought for.
-signal power_worked(item_id: StringName)
+## Everything that one blow has done.
+signal report_settled(report: StrikeReport)
+## An owned item or a boon has just done what it is there for.
+signal power_worked(power_id: StringName)
+## The knight may dash again at once.
+signal dash_returned
 ## Tells who or what did it. A blocked blow hurts nobody.
 signal player_hurt(source: StringName, hearts: int)
 ## By death or by victory.
+## The candle that burns for the first death has gone out.
+signal player_returned
 signal ended
 
 ## What the player used to slay.
 enum Cause { SWORD, SPECIAL, TRAP, OTHER }
-enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED }
+enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, ENDED }
 
 const SHOP_PRICE_FACTORS: Array[float] = [1.0, 1.5]
 const HARD_BUDGET_FACTOR := 1.5
@@ -36,6 +42,13 @@ const MOST_GUARDS := 10
 const WIND_BOOTS_COOLDOWN_SECONDS := 1.0
 ## For an enemy that is thrown against a wall or another one.
 const CRASH_DAMAGE := 6
+## How much sooner the second move returns to whoever writes with the quill.
+const QUILL_SPEED := 1.0 / 0.65
+const FANG_POWER := 1.5
+const FANG_BLOWS := 3
+## One second move of so many is free with the twin shadow.
+const TWIN_SHADOW_ROUND := 3
+const KINGS_SEAL_FACTOR := 0.8
 
 var state: State:
 	get:
@@ -79,6 +92,11 @@ var offers_chest: bool:
 			and not _is_next_room_cursed
 		)
 
+## Whether a boon waits to be chosen in this room. Whoever leaves without it does not get it later.
+var offers_boon: bool:
+	get:
+		return _state == State.DOOR_OPEN and not boon_options.is_empty()
+
 var is_room_cursed: bool:
 	get:
 		return _is_room_cursed
@@ -115,27 +133,20 @@ var has_light_trail: bool:
 
 var dash_cooldown_seconds: float:
 	get:
+		var seconds := Dash.DEFAULT_COOLDOWN_SECONDS
 		if inventory.has(ItemCatalog.WIND_BOOTS):
-			return WIND_BOOTS_COOLDOWN_SECONDS
-		return Dash.DEFAULT_COOLDOWN_SECONDS
+			seconds = WIND_BOOTS_COOLDOWN_SECONDS
+		return seconds * _strengths.cooldown_factor
 
-## Whether the path of a dash sets enemies on fire.
-var is_trail_burning: bool:
+## Whether the path of a dash harms anybody at all.
+var does_dash_strike: bool:
 	get:
-		return (
-			has_light_trail
-			and spells.spell != null
-			and Reactions.exists(spells.spell.id, ItemCatalog.LIGHT_TRAIL)
-		)
+		return has_light_trail or boons.on(Boon.Move.DASH) != null
 
 ## Whether the next blow is a mighty one, earned by a dash at the last moment.
 var is_counter_ready: bool:
 	get:
 		return _counter.is_ready
-
-var spell_options: Array[Spell]:
-	get:
-		return Spell.all()
 
 ## How far this room is won, from 0 to 1.
 var room_progress: float:
@@ -151,14 +162,16 @@ var room_progress: float:
 ## How much more items cost than in the first chapter on its first level, before the second shop.
 var item_price_factor: float:
 	get:
-		return chapter.price_factor * difficulty.budget_factor
+		return chapter.price_factor * difficulty.budget_factor * _shop_discount()
 
 var chapter: Chapter
 var difficulty: Difficulty
 var hearts: Hearts
 var wallet := Wallet.new()
 var inventory := Inventory.new()
-var spells := SpellSlot.new()
+var boons := BoonSet.new()
+## Empty when there is nothing to choose.
+var boon_options: Array[Boon] = []
 var fight: ArenaSession
 ## What is taught in the prologue. Null in every other chapter.
 var course: LessonCourse
@@ -171,10 +184,17 @@ var _sword: Sword
 var _walls: WallProbe
 var _charge := SpecialCharge.new()
 var _counter := CounterBlow.new()
+var _shadow_step := ShadowStep.new()
 var _second: Cooldown
+var _second_moves := 0
+var _fang_blows := 0
+var _strengths := Strengths.new()
+var _can_return := false
 var _random: RandomSource
 ## Everything shops and rewards may offer.
 var _items: Array[Item]
+## Everything the candle maker may give.
+var _open_boons: Array[Boon]
 var _route: RunRoute
 var _step_index := -1
 var _room: RunRoute.Step
@@ -194,7 +214,8 @@ var _did_win := false
 func _init(
 	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all(),
 	p_chapter: Chapter = ChapterCatalog.first(), p_difficulty := Difficulty.at(1),
-	fortune: RandomSource = null
+	fortune: RandomSource = null, p_boons: Array[Boon] = BoonCatalog.all(),
+	p_strengths := Strengths.new()
 ) -> void:
 	chapter = p_chapter
 	difficulty = p_difficulty
@@ -202,6 +223,7 @@ func _init(
 	if not chapter.lessons.is_empty():
 		_teach()
 	_items = items
+	_open_boons = p_boons
 	_sword = sword
 	if sword.second_move:
 		_second = Cooldown.new(sword.second_move.cooldown_seconds)
@@ -210,7 +232,9 @@ func _init(
 	inventory.item_added.connect(_on_item_added)
 	_route = RunRoute.new(random, chapter)
 	var critical := CriticalLight.new(inventory, fortune) if fortune and not course else null
-	fight = ArenaSession.new(sword, inventory, walls, critical)
+	fight = ArenaSession.new(sword, inventory, walls, critical, boons)
+	if course == null:
+		_strengthen(p_strengths)
 	_advance()
 
 
@@ -218,10 +242,11 @@ func _init(
 func tick(delta: float) -> Array[StringName]:
 	var is_fighting := _state == State.FIGHTING
 	fight.tick(delta, is_fighting)
-	spells.tick(delta)
 	_counter.tick(delta)
+	_shadow_step.tick(delta)
 	if _second:
-		_second.tick(delta)
+		var quill := QUILL_SPEED if inventory.has(ItemCatalog.SCRIBE_QUILL) else 1.0
+		_second.tick(delta * quill / _strengths.cooldown_factor)
 	if not is_fighting:
 		return []
 	# Whatever becomes of the light, the lesson about it can be passed.
@@ -243,14 +268,19 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 		fight.strike(swing, targets, _beam_power()), Cause.SPECIAL if is_special else Cause.SWORD)
 	if not report.hits.is_empty():
 		_counter.spend()
+		_wear_down_fang()
 	if report.is_critical:
 		critical_landed.emit()
 	if not report.hits.is_empty() and _is_last_breath():
 		_tell_worked(ItemCatalog.LAST_BREATH)
 	if PowersAtWork.is_reflected(swing):
 		_tell_worked(ItemCatalog.MIRROR_SHARD)
-	if not is_special:
+	if is_special:
+		_crown_special(report)
+	else:
 		_fill_special(report)
+	if report.beam_kill_count > 0:
+		_step_out_of_shadow()
 	if swing.is_finisher and swing.kind == Swing.Kind.SLASH:
 		_tell(Lesson.Deed.FINISHER)
 	return report
@@ -270,21 +300,11 @@ func try_second_move(origin: Vector2, direction: Vector2) -> SecondStrike:
 	if _state != State.FIGHTING or second_move == null or not _second.try_spend():
 		return null
 	_tell(Lesson.Deed.SECOND_MOVE)
+	_count_second_move()
 	return SecondStrike.new(second_move, origin, direction, _walls)
 
 
-## Returns null when there is no spell, or it has not returned yet.
-func try_cast(
-	origin: Vector2, direction: Vector2, targets: Array[ArenaSession.Target]
-) -> SpellCast:
-	if _state != State.FIGHTING or not spells.try_spend():
-		return null
-	var enemy_ids := fight.cast(spells.spell, origin, direction, targets)
-	return SpellCast.new(
-		spells.spell, PlacedBeam.new(spells.spell.area, origin, direction), enemy_ids)
-
-
-## What the fires of a spell do in this time.
+## What the fires on enemies do in this time.
 func burn(delta: float, targets: Array[ArenaSession.Target]) -> StrikeReport:
 	if _state != State.FIGHTING:
 		return StrikeReport.new()
@@ -352,25 +372,33 @@ func light_flows_back() -> void:
 	_charge.fill()
 
 
-## The path of a dash. Harmless without the light trail.
-func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
-	if not has_light_trail:
-		return StrikeReport.new()
-	var report := fight.damage_enemies(enemy_ids, TRAIL_DAMAGE, StrikeReport.Source.TRAIL)
-	if is_trail_burning:
-		report.caught_fire = fight.ignite(enemy_ids)
+## The path of a dash. Harmless without the light trail and without a boon on the dash.
+func path_struck(enemy_ids: Array[int], targets: Array[ArenaSession.Target] = []) -> StrikeReport:
+	var report := fight.pass_through(enemy_ids, targets, TRAIL_DAMAGE if has_light_trail else 0)
 	return _settle_with_charge(report)
 
 
 func dash_began() -> void:
 	fight.dash_began()
+	_shadow_step.dash_began()
 	_tell(Lesson.Deed.DASH)
 
 
 ## A blow was escaped at the very last moment.
-func dodge_perfectly() -> void:
+## Still snow slows whoever stands around. The report tells who that is.
+func dodge_perfectly(
+	place := Vector2.ZERO, targets: Array[ArenaSession.Target] = []
+) -> StrikeReport:
 	_counter.earn()
+	if inventory.has(ItemCatalog.WOLF_FANG):
+		_fang_blows = FANG_BLOWS
 	_charge.add_dodge()
+	if not boons.has(BoonCatalog.STILL_SNOW):
+		return StrikeReport.new()
+	var report := fight.slow_around(place, BoonCatalog.STILL_SNOW_REACH, targets)
+	if not report.slowed.is_empty():
+		power_worked.emit(BoonCatalog.STILL_SNOW)
+	return report
 
 
 ## An enemy that destroys itself is gone, but nobody is paid for it.
@@ -407,6 +435,11 @@ func player_was_hit(is_heavy: bool = false, source := &"") -> Hearts.Outcome:
 		_is_blow_cursed = false
 		fight.break_combo()
 		player_hurt.emit(source, lost)
+	if outcome == Hearts.Outcome.DIED and _can_return:
+		_can_return = false
+		hearts.heal(Strengths.HEARTS_ON_RETURN)
+		player_returned.emit()
+		return Hearts.Outcome.HURT
 	if outcome == Hearts.Outcome.DIED:
 		_state = State.ENDED
 		ended.emit()
@@ -439,15 +472,15 @@ func open_chest() -> Item:
 	return found[0]
 
 
+func choose_boon(index: int) -> void:
+	if offers_boon:
+		boons.add(boon_options[index])
+		boon_options = []
+
+
 func choose_reward(index: int) -> void:
 	if _state == State.REWARD:
 		reward.choose(index)
-		_advance()
-
-
-func choose_spell(index: int) -> void:
-	if _state == State.LEARNING:
-		spells.learn(spell_options[index])
 		_advance()
 
 
@@ -473,8 +506,61 @@ func _fill_special(report: StrikeReport) -> void:
 
 
 func _beam_power() -> float:
-	var power := LAST_BREATH_POWER if _is_last_breath() else 1.0
+	var power := _strengths.beam_power
+	if _is_last_breath():
+		power *= LAST_BREATH_POWER
+	if _fang_blows > 0:
+		power *= FANG_POWER
 	return power * CounterBlow.POWER if _counter.is_ready else power
+
+
+func _strengthen(strengths: Strengths) -> void:
+	_strengths = strengths
+	for i in strengths.extra_hearts:
+		hearts.raise_maximum()
+	wallet.earn(strengths.gold)
+	_charge.add_share(strengths.special_share)
+	_can_return = strengths.returns_once
+
+
+func _wear_down_fang() -> void:
+	if _fang_blows > 0:
+		_fang_blows -= 1
+		_tell_worked(ItemCatalog.WOLF_FANG)
+
+
+func _count_second_move() -> void:
+	if not inventory.has(ItemCatalog.TWIN_SHADOW):
+		return
+	_second_moves = (_second_moves + 1) % TWIN_SHADOW_ROUND
+	if _second_moves == 0:
+		_second.finish()
+		_tell_worked(ItemCatalog.TWIN_SHADOW)
+
+
+func _crown_special(report: StrikeReport) -> void:
+	if boons.has(BoonCatalog.CROWN_LIGHT) and report.beam_kill_count >= BoonCatalog.CROWN_LIGHT_KILLS:
+		_charge.add_crown_light()
+		power_worked.emit(BoonCatalog.CROWN_LIGHT)
+
+
+func _step_out_of_shadow() -> void:
+	if boons.has(BoonCatalog.SHADOW_STEP) and _shadow_step.try_spend():
+		power_worked.emit(BoonCatalog.SHADOW_STEP)
+		dash_returned.emit()
+
+
+func _shop_discount() -> float:
+	return KINGS_SEAL_FACTOR if inventory.has(ItemCatalog.KINGS_SEAL) else 1.0
+
+
+func _crown_slain_elites(report: StrikeReport) -> void:
+	if not inventory.has(ItemCatalog.CRACKED_CROWN):
+		return
+	for hit in report.hits:
+		if hit.was_elite:
+			_charge.add_crown()
+			_tell_worked(ItemCatalog.CRACKED_CROWN)
 
 
 func _is_last_breath() -> bool:
@@ -489,6 +575,8 @@ func _tell_worked(item_id: StringName) -> void:
 func _on_item_added(item: Item) -> void:
 	if item.id == ItemCatalog.GREEDY_LIGHT:
 		hearts.lower_maximum()
+	if item.id == ItemCatalog.GOLEM_HEART:
+		hearts.raise_maximum()
 
 
 func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
@@ -498,6 +586,10 @@ func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
 	fight.settle_images(report)
 	for item_id in PowersAtWork.in_report(report, cause == Cause.TRAP):
 		_tell_worked(item_id)
+	for boon_id in report.boons_at_work:
+		power_worked.emit(boon_id)
+	_crown_slain_elites(report)
+	report_settled.emit(report)
 	_waves.enemies_joined(report.awakened.size())
 	if report.kill_count > 0:
 		enemies_slain.emit(report.kill_count, cause)
@@ -524,6 +616,8 @@ func _count_deaths(count: int) -> void:
 
 func _survive_room() -> void:
 	_state = State.DOOR_OPEN
+	if course == null and room_number in RunRoute.ROOMS_WITH_BOON:
+		boon_options = BoonOffer.pick(_open_boons, boons, _random)
 	room_survived.emit()
 
 
@@ -549,13 +643,12 @@ func _on_lesson_passed(_lesson: Lesson) -> void:
 
 
 func _advance() -> void:
+	boon_options = []
 	_step_index += 1
 	var step := _route.steps[_step_index]
 	match step.kind:
 		RunRoute.Kind.SHOP:
 			_open_shop(step)
-		RunRoute.Kind.SPELL:
-			_state = State.LEARNING
 		RunRoute.Kind.BOSS:
 			_enter(step, [[chapter.boss]])
 			boss_met.emit()
@@ -566,7 +659,7 @@ func _advance() -> void:
 func _open_shop(step: RunRoute.Step) -> void:
 	var price_factor := SHOP_PRICE_FACTORS[step.number - 1] * item_price_factor
 	shop = Shop.new(
-		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor)
+		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor * _shop_discount())
 	_state = State.SHOPPING
 
 

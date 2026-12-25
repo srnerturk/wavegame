@@ -12,6 +12,8 @@ var progress_store: ProgressStore
 
 @onready var _start: Button = %Start
 @onready var _chapter_screen: ChapterScreen = $ChapterScreen
+@onready var _candle_screen: CandleScreen = $CandleScreen
+@onready var _achievements_screen: AchievementsScreen = $AchievementsScreen
 @onready var _settings_screen: SettingsScreen = $SettingsScreen
 @onready var _how_to_screen: HowToPlayScreen = $HowToPlayScreen
 
@@ -29,11 +31,22 @@ func _ready() -> void:
 	_chapter_screen.chosen.connect(run_chosen.emit)
 	_chapter_screen.prologue_chosen.connect(_play_prologue)
 	run_chosen.connect(_begin)
+	(%Achievements as Button).pressed.connect(
+		func() -> void: _achievements_screen.open_for(progress_store.load_progress()))
+	(%Candles as Button).pressed.connect(_visit_candle_maker)
 	(%HowTo as Button).pressed.connect(_how_to_screen.open)
 	(%Settings as Button).pressed.connect(_settings_screen.open)
 	(%Quit as Button).pressed.connect(get_tree().quit)
-	MenuScreen.tie_together([_start, %HowTo, %Settings, %Quit])
+	MenuScreen.tie_together([_start, %Candles, %Achievements, %HowTo, %Settings, %Quit])
 	_start.grab_focus()
+
+
+func _visit_candle_maker() -> void:
+	var progress := progress_store.load_progress()
+	var save := progress_store.save_progress.bind(progress)
+	_candle_screen.lit.connect(save)
+	_candle_screen.closed.connect(_candle_screen.lit.disconnect.bind(save), CONNECT_ONE_SHOT)
+	_candle_screen.open_for(progress)
 
 
 ## A new player has nothing to choose from yet and wakes up in the grave.

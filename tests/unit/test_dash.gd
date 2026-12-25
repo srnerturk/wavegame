@@ -39,3 +39,16 @@ func test_a_shorter_cooldown_brings_it_back_sooner() -> void:
 	dash.try_start()
 	dash.tick(0.6)
 	assert_true(dash.try_start())
+
+
+func test_given_back_it_can_be_used_as_soon_as_it_has_ended() -> void:
+	dash.try_start()
+	dash.tick(0.1)
+	dash.give_back()
+	assert_eq(dash.ratio, 1.0)
+	assert_true(dash.is_active, "the one under way goes on")
+	assert_false(dash.try_start())
+	dash.tick(0.2)
+	assert_true(dash.try_start())
+	dash.tick(0.3)
+	assert_false(dash.try_start(), "only once")

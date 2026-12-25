@@ -30,6 +30,12 @@ static func dressed(mesh: Mesh) -> Mesh:
 	return copy
 
 
+## Another dress for bodies, so that water shows it as well.
+static func adopt(surface: String, material: ShaderMaterial) -> void:
+	_materials[surface] = material
+	_reflect(surface)
+
+
 static func _material(surface: String) -> ShaderMaterial:
 	if not _materials.has(surface):
 		var material := ShaderMaterial.new()

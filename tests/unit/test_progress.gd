@@ -38,12 +38,11 @@ func test_ten_items_and_one_sword_are_there_from_the_start() -> void:
 	assert_false(progress.is_unlocked(&"hammer"))
 
 
-func test_every_goal_opens_something_different_that_exists() -> void:
+func test_every_goal_opens_something_different() -> void:
 	var opened := {}
 	for goal in GoalCatalog.all():
 		opened[goal.unlocks] = true
-		assert_true(goal.unlocks in [&"spear", &"hammer", &"daggers", &"whip"] or ItemCatalog.find(goal.unlocks) != null)
-	assert_eq(opened.size(), 13)
+	assert_eq(opened.size(), GoalCatalog.all().size())
 
 
 func test_complete_progress_opens_everything() -> void:
@@ -134,3 +133,15 @@ func test_whoever_played_before_there_was_a_prologue_does_not_need_it() -> void:
 	assert_false(progress.needs_prologue, "a fight")
 	assert_false(Progress.complete().needs_prologue)
 	assert_true(Progress.complete().has_seen(Story.PROLOGUE))
+
+
+func test_six_boons_are_open_from_the_start() -> void:
+	assert_eq(progress.unlocked_boons().map(func(boon: Boon) -> StringName: return boon.id), [
+		&"finisher_fire", &"finisher_ice", &"dash_fire", &"dash_spark", &"throw_ice", &"special_spark"])
+
+
+func test_levels_open_the_rare_boons() -> void:
+	progress.beat_level(ChapterCatalog.first(), 2)
+	assert_has(
+		progress.unlocked_boons().map(func(boon: Boon) -> StringName: return boon.id), BoonCatalog.EMBER_HEART)
+	assert_eq(Progress.complete().unlocked_boons().size(), BoonCatalog.all().size())

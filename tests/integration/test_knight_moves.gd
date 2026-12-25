@@ -19,18 +19,10 @@ func after_each() -> void:
 	Input.action_release("dash")
 
 
-func test_casts_with_its_free_hand(id: StringName = use_parameters([Spell.ICE_WAVE, Spell.FLAME_WAVE])) -> void:
-	run._session.spells.learn(Spell.find(id))
-	run._on_spell_requested()
-	await wait_process_frames(2)
-	assert_true(body.is_playing(id))
-
-
 func test_gathers_before_a_special_breaks_loose() -> void:
 	run._session._charge.add_rooms(9.0)
 	run._on_special_requested()
-	await wait_process_frames(2)
-	assert_true(body.is_playing(&"dawn_gather"))
+	assert_true(await wait_until(func() -> bool: return body.is_playing(&"dawn_gather"), 1.0))
 	assert_true(await wait_until(func() -> bool: return body.is_playing(&"dawn_9"), 2.0))
 	assert_false(body.is_playing(&"dawn_gather"))
 

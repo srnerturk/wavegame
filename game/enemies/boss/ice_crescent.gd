@@ -13,7 +13,7 @@ const RIM := BlastEffect.DANGER_COLOR
 func _ready() -> void:
 	super()
 	speed = FLIGHT_SPEED
-	for layer: Array in [[1.0, RIM, 0.0], [0.82, SpellEffect.ICE, 0.02]]:
+	for layer: Array in [[1.0, RIM, 0.0], [0.82, SpecialEffect.ICE, 0.02]]:
 		var blade := MeshInstance3D.new()
 		blade.mesh = BeamMesh.build(
 			ArcBeam.new(SHAPE_REACH * float(layer[0]), SHAPE_DEGREES, 0), Vector2.RIGHT, 1.0)

@@ -29,6 +29,6 @@ func _show_phase(phase: HazardCycle.Phase) -> void:
 			_fall.tween_property(_icicle, "position:y", _ground_height, FALL_SECONDS).from(
 				_ground_height + FALL_HEIGHT).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		HazardCycle.Phase.OPEN:
-			var shards := ShatterEffect.create(Vector2.ZERO, SpellEffect.ICE)
+			var shards := ShatterEffect.create(Vector2.ZERO, SpecialEffect.ICE)
 			shards.position.y = _ground_height + 0.4
 			add_child(shards)

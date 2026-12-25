@@ -4,6 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from biped import *  # noqa: E402,F403
+from pistol_play import record_pistol  # noqa: E402
 from sword_play import record_all  # noqa: E402
 
 HIP, KNEE, ANKLE = (0.13, 0.0, 0.70), (0.15, -0.025, 0.41), (0.155, 0.0, 0.10)
@@ -351,6 +352,7 @@ def main():
     rig.clip("dash", 16, moves.dash)
     rig.clip("dash_end", 26, moves.dash_end)
     record_all(moves)
+    record_pistol(moves, GAIT.frames, REST_SECONDS * FPS)
     rig.clip("hurt", 16, moves.hurt)
     finish("knight", rig)
 

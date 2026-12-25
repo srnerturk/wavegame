@@ -2,7 +2,7 @@ class_name StrikeReport
 extends RefCounted
 ## Everything the outside world needs to show about one strike.
 
-enum Source { BEAM, BLAST, CHAIN, TRAIL, HAZARD, BURN }
+enum Source { BEAM, BLAST, CHAIN, TRAIL, HAZARD, BURN, BOON }
 
 
 class Hit:
@@ -14,6 +14,7 @@ class Hit:
 	var gold: int
 	var multiplier: int
 	var died: bool
+	var was_elite := false
 	## What the slain one took of its room's budget.
 	var cost := 0.0
 	var source: Source
@@ -21,6 +22,8 @@ class Hit:
 	var broke_shield := false
 	## It was frozen, and the blow broke it to pieces.
 	var shattered := false
+	## It stood as a statue that would have risen again.
+	var broke_statue := false
 	## It was slowed, and brittle ice made the blow harder.
 	var was_brittle := false
 	## It would have died, but turned to ice and will rise again.
@@ -44,6 +47,8 @@ class Blast:
 	## Whom a critical blow struck. It has had its share already.
 	var spared_id := 0
 	var is_critical := false
+	## The burst of somebody who died burning. It sets nobody on fire.
+	var is_from_boon := false
 
 	func _init(p_center: Vector2, p_element := EnemyKind.Element.NONE) -> void:
 		center = p_center
@@ -57,6 +62,11 @@ class Blast:
 		blast.is_critical = true
 		return blast
 
+	static func of_ember_heart(p_center: Vector2) -> Blast:
+		var blast := Blast.new(p_center)
+		blast.is_from_boon = true
+		return blast
+
 	func covers(target: Vector2, target_radius: float) -> bool:
 		return center.distance_to(target) <= radius + target_radius
 
@@ -64,6 +74,10 @@ class Blast:
 var hits: Array[Hit] = []
 var blasts: Array[Blast] = []
 var chain_links: Array[Chain.Link] = []
+## The leaps of a boon's lightning.
+var sparks: Array[Chain.Link] = []
+## The boons that did something here, each once.
+var boons_at_work: Array[StringName] = []
 ## Enemies that have just caught fire, and are still alive.
 var caught_fire: Array[int] = []
 ## Images that fade because the blow found the truth, or because their caster is gone.
@@ -74,8 +88,10 @@ var exposed: Array[int] = []
 var awakened: Array[int] = []
 ## Enemies that hold on to the edge they were thrown over.
 var clung: Array[int] = []
-## Enemies that a blast has just frozen, and are still alive.
+## Enemies that a blast or a boon has just frozen, and are still alive.
 var froze: Array[int] = []
+## Enemies that a boon has just slowed, and are still alive.
+var slowed: Array[int] = []
 var is_finisher: bool
 var throws_back := false
 var pulls := false
@@ -94,6 +110,16 @@ var slain_cost: float:
 	get:
 		return hits.reduce(func(sum: float, hit: Hit) -> float: return sum + hit.cost, 0.0)
 
+## Slain by the light of the blade itself, and by nothing that followed from it.
+var beam_kill_count: int:
+	get:
+		return hits.filter(func(hit: Hit) -> bool: return hit.died and hit.source == Source.BEAM).size()
+
 var kill_count: int:
 	get:
 		return hits.filter(func(hit: Hit) -> bool: return hit.died).size()
+
+
+func boon_worked(id: StringName) -> void:
+	if not id in boons_at_work:
+		boons_at_work.append(id)

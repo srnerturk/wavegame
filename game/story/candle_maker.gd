@@ -56,6 +56,11 @@ func _ready() -> void:
 	_clips.queue(IDLE)
 
 
+## Where the light of his candle is.
+func candle_place() -> Vector3:
+	return global_position + Vector3.UP * HEIGHT
+
+
 func _process(_delta: float) -> void:
 	var distance := Ground.to_plane(_listener.global_position - global_position).length()
 	if _conversation:

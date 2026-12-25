@@ -2,14 +2,14 @@ class_name RunRoute
 extends RefCounted
 ## The rooms and shops of one run, from its entrance to the boss.
 
-enum Kind { ROOM, SHOP, BOSS, SPELL }
+enum Kind { ROOM, SHOP, BOSS }
 
 ## A shop follows these rooms.
 const ROOMS_BEFORE_SHOPS: Array[int] = [3, 7]
-## A spell is learned after this room.
-const ROOM_BEFORE_SPELL := 2
 ## A cursed chest shows itself once these are cleared.
 const ROOMS_WITH_CHEST: Array[int] = [4, 6]
+## The candle maker has a boon to give once these are cleared.
+const ROOMS_WITH_BOON: Array[int] = [1, 4, 6]
 const ROOMS_WITH_HARD_VERSION: Array[int] = [5, 8]
 
 
@@ -50,8 +50,6 @@ func _init(random: RandomSource, chapter: Chapter = ChapterCatalog.first()) -> v
 		_steps.append(_room(room_number, previous_layout))
 		if room_number in ROOMS_BEFORE_SHOPS:
 			_steps.append(_shop(ROOMS_BEFORE_SHOPS.find(room_number) + 1))
-		if room_number == ROOM_BEFORE_SPELL:
-			_steps.append(_spell())
 	_steps.append(_boss())
 
 
@@ -70,12 +68,6 @@ func _shop(number: int) -> Step:
 	var step := Step.new()
 	step.kind = Kind.SHOP
 	step.number = number
-	return step
-
-
-func _spell() -> Step:
-	var step := Step.new()
-	step.kind = Kind.SPELL
 	return step
 
 

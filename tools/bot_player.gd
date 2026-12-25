@@ -58,6 +58,9 @@ func _ready() -> void:
 		_learns_late = int(OS.get_environment("SEED")) % 2 == 1
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
+	_run.progress_store = MemoryProgressStore.new()
+	if OS.get_environment("CANDLES") != "all":
+		_run.progress_store.load_progress().strengths.steps.clear()
 	if OS.get_environment("CRITICAL") == "never":
 		_run.fortune = NeverLucky.new()
 	_run.child_entered_tree.connect(_count_death)
@@ -65,6 +68,11 @@ func _ready() -> void:
 	if OS.get_environment("MODE") in ["boss", "commander", "sage", "king"]:
 		BossTrial.begin(_run)
 	_session = _run._session
+	if OS.get_environment("BOONS"):
+		_session._open_boons = []
+	for id in OS.get_environment("BOONS").split(",", false):
+		if BoonCatalog.find(id):
+			_session.boons.add(BoonCatalog.find(id))
 	if _session.course:
 		_session.course.passed.connect(_tell_lesson)
 		_stray()
@@ -150,11 +158,6 @@ func _step() -> void:
 			await _wait(30)
 			_pick(_run._reward_screen._cards, 0)
 			await _wait(30)
-		State.LEARNING:
-			await _wait(30)
-			_pick(_run._spell_screen._cards, int(OS.get_environment("SEED")) % 2)
-			await _wait(30)
-			print("BOT spell: ", _session.spells.spell.id)
 
 
 func _fight() -> void:
@@ -177,8 +180,6 @@ func _fight() -> void:
 		_run._on_special_requested()
 	if prey.length() < 7.0:
 		_run._on_throw_requested()
-	if prey.length() < 4.0:
-		_run._on_spell_requested()
 
 
 ## Does what the lesson asks for. Returns whether that is all it does now.
@@ -244,6 +245,9 @@ func _leave_room() -> void:
 	for i in 300:
 		if _session.state != State.DOOR_OPEN:
 			break
+		if _run._boon_screen.visible:
+			_pick(_run._boon_screen._cards, 0)
+			print("BOT boon: ", _session.boons.boons.back().id)
 		_steer(MOVE, Vector2(x - _run._player.global_position.x, -1.0))
 		await _wait(1)
 	_steer(MOVE, Vector2.ZERO)

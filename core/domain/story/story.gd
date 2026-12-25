@@ -5,8 +5,6 @@ extends RefCounted
 
 ## Was played to its end or skipped.
 const PROLOGUE := &"prologue"
-## The key of the first spell in the player's life was shown.
-const SPELL_KEY_SHOWN := &"spell_key_shown"
 ## Told whenever the prologue is played.
 const GRAVEDIGGER_RISES := &"gravedigger_meeting"
 const GRAVEDIGGER_FALLS := &"gravedigger_farewell"

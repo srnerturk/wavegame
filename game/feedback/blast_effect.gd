@@ -9,7 +9,7 @@ const DANGER_COLOR := Color(1.0, 0.35, 0.05)
 ## What the player's own frost and fire look like.
 const ELEMENT_COLORS: Dictionary[EnemyKind.Element, Color] = {
 	EnemyKind.Element.NONE: BLAST_COLOR,
-	EnemyKind.Element.ICE: SpellEffect.ICE,
+	EnemyKind.Element.ICE: SpecialEffect.ICE,
 	EnemyKind.Element.FIRE: SpecialEffect.GOLD,
 }
 const SHADER := preload("res://game/feedback/shockwave.gdshader")

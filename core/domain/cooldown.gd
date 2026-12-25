@@ -29,5 +29,9 @@ func try_spend() -> bool:
 	return true
 
 
+func finish() -> void:
+	_seconds_left = 0.0
+
+
 func tick(delta: float) -> void:
 	_seconds_left = maxf(0.0, _seconds_left - delta)

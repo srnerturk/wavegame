@@ -47,8 +47,8 @@ func _lead_up(tween: Tween) -> void:
 ## The ice that flies apart hides that the statue makes way for the Commander himself.
 func _rise() -> void:
 	_statue.hide()
-	var shards := ShatterEffect.create(Vector2.ZERO, SpellEffect.ICE, SHARDS)
-	var burst := BlastEffect.create(BURST_RADIUS, SpellEffect.ICE)
+	var shards := ShatterEffect.create(Vector2.ZERO, SpecialEffect.ICE, SHARDS)
+	var burst := BlastEffect.create(BURST_RADIUS, SpecialEffect.ICE)
 	for effect: Node3D in [shards, burst]:
 		effect.position = Ground.to_world(EnemySpawner.BOSS_PLACE, 1.0)
 		add_child(effect)

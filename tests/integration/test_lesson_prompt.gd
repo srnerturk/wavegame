@@ -39,10 +39,6 @@ func _present(text_key: String, actions: Array[StringName] = [&"dash"], done := 
 	prompt.present(LessonPrompt.Content.new(actions, text_key, done, times))
 
 
-func _present_for(seconds: float) -> void:
-	prompt.present(LessonPrompt.Content.new([&"spell"], "KEYS_SPELL", 0, 1, seconds))
-
-
 func _settle() -> void:
 	await wait_seconds(LessonPrompt.SLIDE_SECONDS + 0.1)
 
@@ -54,7 +50,6 @@ func test_the_keys_come_from_the_input_map(
 		[[&"slash"], ["mouse_left"], ["X"]],
 		[[&"throw"], ["mouse_right"], ["Y"]],
 		[[&"special"], ["R"], ["RB"]],
-		[[&"spell"], ["Q"], ["B"]],
 	])
 ) -> void:
 	var actions: Array[StringName] = []
@@ -156,31 +151,6 @@ func test_dismissing_also_forgets_what_was_waiting() -> void:
 	prompt.dismiss()
 	await wait_seconds(LessonPrompt.SHINE_SECONDS + 2.0 * LessonPrompt.SLIDE_SECONDS + 0.3)
 	assert_false(prompt.visible)
-
-
-func test_a_prompt_can_leave_by_itself() -> void:
-	_present_for(0.4)
-	await wait_seconds(0.3)
-	assert_true(prompt.visible)
-	await wait_seconds(0.2 + 2.0 * LessonPrompt.SLIDE_SECONDS + 0.2)
-	assert_false(prompt.visible)
-
-
-func test_a_short_prompt_that_had_to_wait_leaves_as_well() -> void:
-	_present("LESSON_WALK", MOVE)
-	prompt.celebrate()
-	_present_for(0.3)
-	await wait_seconds(LessonPrompt.SHINE_SECONDS + LessonPrompt.SLIDE_SECONDS + 0.1)
-	assert_true(prompt.visible)
-	await wait_seconds(0.3 + 2.0 * LessonPrompt.SLIDE_SECONDS + 0.2)
-	assert_false(prompt.visible)
-
-
-func test_a_lesson_after_a_short_prompt_is_not_taken_away() -> void:
-	_present_for(0.3)
-	_present("LESSON_WALK", MOVE)
-	await wait_seconds(0.3 + 2.0 * LessonPrompt.SLIDE_SECONDS + 0.2)
-	assert_true(prompt.visible)
 
 
 ## It leaves the knight in the middle, the fight and the seals below alone.
