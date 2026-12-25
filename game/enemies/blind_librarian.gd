@@ -4,6 +4,8 @@ extends Enemy
 
 signal prey_crushed
 signal ground_struck(center: Vector2, radius: float)
+## It was listening into the silence until now.
+signal ears_pricked
 
 enum State { LISTENING, WALKING, WINDING_UP, WAVING, RECOVERING }
 
@@ -45,7 +47,10 @@ func make_elite() -> void:
 
 ## The last noise counts. While it strikes it remembers it for later.
 func hear(place: Vector2) -> void:
+	var was_silent := _heard == NOWHERE
 	_heard = place
+	if was_silent:
+		ears_pricked.emit()
 
 
 func _act(delta: float) -> void:

@@ -8,6 +8,9 @@
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_ramparts_fight_01.ogg" id="6"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_golem_01.ogg" id="7"]
 [ext_resource type="AudioStream" path="res://content/sounds/music/music_commander_01.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_library_calm_01.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_library_fight_01.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_sage_01.ogg" id="11"]
 
 [node name="Music" type="Node"]
 process_mode = 3
@@ -40,4 +43,16 @@ bus = &"Music"
 
 [node name="Commander" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8")
+bus = &"Music"
+
+[node name="LibraryCalm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9")
+bus = &"Music"
+
+[node name="LibraryFight" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10")
+bus = &"Music"
+
+[node name="Sage" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11")
 bus = &"Music"

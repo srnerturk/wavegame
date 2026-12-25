@@ -84,7 +84,8 @@ func test_the_opening_comes_before_the_first_sword() -> void:
 
 
 func test_every_run_from_the_menu_begins_with_the_opening(
-	chapter: StringName = use_parameters([ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS])
+	chapter: StringName = use_parameters([
+		ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS, ChapterCatalog.SUNKEN_LIBRARY])
 ) -> void:
 	Run._chapter = chapter
 	for time in 2:
@@ -259,5 +260,48 @@ func test_the_awakening_comes_before_the_result() -> void:
 	run._on_boss_gone(Vector3.ZERO)
 	assert_true(story.is_telling)
 	assert_true(store.progress.has_seen(Story.COMMANDER_FALLS))
+	await _skip()
+	assert_true((run.get_node("RunEndScreen") as CanvasLayer).visible)
+
+
+func _false_sages(scene: SageRising) -> Array[Node]:
+	return scene.find_children("False*", "CharacterModel", false, false)
+
+
+func test_the_sage_rises_between_two_images_that_go_before_the_fight() -> void:
+	_meet_boss(ChapterCatalog.SUNKEN_LIBRARY)
+	assert_true(store.progress.has_seen(Story.SAGE_RISES))
+	var scene: SageRising = story.find_children("*", "SageRising", false, false)[0]
+	await wait_seconds(SageRising.SECONDS_UNTIL_RISE - 0.5)
+	assert_null(run._boss, "the rules wait")
+	assert_false(run._room.candelabra().any(func(one: VotiveCandles) -> bool: return one.is_lit))
+	assert_false(_false_sages(scene).any(func(one: CharacterModel) -> bool: return one.visible))
+	await wait_seconds(1.0)
+	assert_not_null(run._boss)
+	assert_eq(_false_sages(scene).filter(func(one: CharacterModel) -> bool: return one.visible).size(), 2)
+	await wait_seconds(BossEntrance.ROAR_SECONDS)
+	assert_eq(_talk()._bubble._line.speaker, EnemyCatalog.SHADOW_SAGE)
+	await _read_on()
+	assert_false(story.is_telling)
+	assert_false(_false_sages(scene).any(func(one: CharacterModel) -> bool: return one.visible))
+	_assert_fight_goes_on()
+
+
+func test_skipping_his_images_leads_into_the_fight() -> void:
+	_meet_boss(ChapterCatalog.SUNKEN_LIBRARY)
+	await _skip()
+	assert_false(story.is_telling)
+	await wait_seconds(BossEntrance.LEAVE_SECONDS + 1.0)
+	assert_not_null(run._boss)
+	assert_eq(story.get_child_count(), 0)
+	_assert_fight_goes_on()
+
+
+func test_the_light_returns_before_the_result() -> void:
+	Run._chapter = ChapterCatalog.SUNKEN_LIBRARY
+	_start(Run.SWORDS[0])
+	run._on_boss_gone(Vector3.ZERO)
+	assert_true(story.is_telling)
+	assert_true(store.progress.has_seen(Story.SAGE_FALLS))
 	await _skip()
 	assert_true((run.get_node("RunEndScreen") as CanvasLayer).visible)

@@ -135,6 +135,13 @@ func test_a_critical_blow_lands_like_a_finisher_and_rings_like_glass() -> void:
 	assert_eq(StrikeSounds.aftermath(report), [StrikeSounds.CRITICAL], "its blast is no ember seed")
 
 
+func test_images_that_become_real_are_heard() -> void:
+	var report := StrikeReport.new()
+	assert_does_not_have(StrikeSounds.aftermath(report), StrikeSounds.IMAGES_AWAKE)
+	report.awakened = [7]
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.IMAGES_AWAKE)
+
+
 func test_an_image_breaks_like_glass_and_not_like_a_body() -> void:
 	var report := StrikeReport.new()
 	var hit := StrikeReport.Hit.new()

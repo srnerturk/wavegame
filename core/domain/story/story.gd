@@ -7,6 +7,9 @@ const GOLEM_RISES := &"ember_golem_meeting"
 const GOLEM_FALLS := &"ember_golem_farewell"
 const COMMANDER_RISES := &"dawnless_commander_meeting"
 const COMMANDER_FALLS := &"dawnless_commander_farewell"
-const SCENES: Array[StringName] = [GOLEM_RISES, GOLEM_FALLS, COMMANDER_RISES, COMMANDER_FALLS]
+const SAGE_RISES := &"shadow_sage_meeting"
+const SAGE_FALLS := &"shadow_sage_farewell"
+const SCENES: Array[StringName] = [
+	GOLEM_RISES, GOLEM_FALLS, COMMANDER_RISES, COMMANDER_FALLS, SAGE_RISES, SAGE_FALLS]
 ## One in every chapter of the whole story.
 const SUN_PIECES := 4

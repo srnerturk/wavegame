@@ -9,6 +9,7 @@ signal heard(sound: StringName)
 const TALES: Dictionary[StringName, ChapterTale] = {
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/story/fading_cathedral.tres"),
 	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/story/frozen_ramparts.tres"),
+	ChapterCatalog.SUNKEN_LIBRARY: preload("res://content/story/sunken_library.tres"),
 }
 const PICTURES := preload("res://game/cinematics/picture_scene.tscn")
 ## How high above the floor their words appear.

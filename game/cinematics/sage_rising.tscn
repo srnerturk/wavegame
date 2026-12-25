@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/cinematics/boss_entrance.tscn" id="entrance"]
+[ext_resource type="Script" path="res://game/cinematics/sage_rising.gd" id="1"]
+[ext_resource type="Shader" path="res://game/cinematics/creeping_ink.gdshader" id="floor"]
+[ext_resource type="Script" path="res://game/characters/character_model.gd" id="body"]
+[ext_resource type="PackedScene" path="res://content/models/shadow_sage.glb" id="sage"]
+
+[sub_resource type="ShaderMaterial" id="floor_material"]
+resource_local_to_scene = true
+shader = ExtResource("floor")
+
+[node name="SageRising" instance=ExtResource("entrance")]
+script = ExtResource("1")
+
+[node name="Floor" parent="." index="1"]
+material_override = SubResource("floor_material")
+
+[node name="FalseLeft" type="Node3D" parent="." index="3"]
+script = ExtResource("body")
+model = ExtResource("sage")
+
+[node name="FalseRight" type="Node3D" parent="." index="4"]
+script = ExtResource("body")
+model = ExtResource("sage")

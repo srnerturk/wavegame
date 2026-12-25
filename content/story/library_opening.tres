@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="StoryReel" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/story_reel.gd" id="reel"]
+[ext_resource type="Script" path="res://game/cinematics/story_shot.gd" id="shot"]
+[ext_resource type="AudioStream" path="res://content/sounds/music/music_library_opening_01.ogg" id="music"]
+[ext_resource type="Texture2D" path="res://content/story/king_and_sage.jpg" id="king_and_sage"]
+[ext_resource type="Texture2D" path="res://content/story/library_drowns.jpg" id="library_drowns"]
+[ext_resource type="Texture2D" path="res://content/story/false_sages.jpg" id="false_sages"]
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("shot")
+picture = ExtResource("king_and_sage")
+text = "STORY_LIBRARY_1"
+line_delay = 0.7
+seconds = 6.95
+zoom_from = 1.0
+zoom_to = 1.14
+focus = Vector2(0.5, 0.4)
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("shot")
+picture = ExtResource("library_drowns")
+text = "STORY_LIBRARY_2"
+line_delay = 0.8
+seconds = 6.85
+zoom_from = 1.0
+zoom_to = 1.1
+focus = Vector2(0.5, 0.5)
+
+[sub_resource type="Resource" id="shot_3"]
+script = ExtResource("shot")
+picture = ExtResource("false_sages")
+text = "STORY_LIBRARY_3"
+line_delay = 0.7
+seconds = 6.15
+zoom_from = 1.0
+zoom_to = 1.12
+focus = Vector2(0.5, 0.4)
+
+[resource]
+script = ExtResource("reel")
+shots = Array[ExtResource("shot")]([SubResource("shot_1"), SubResource("shot_2"), SubResource("shot_3")])
+music = ExtResource("music")

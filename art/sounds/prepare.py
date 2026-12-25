@@ -32,7 +32,8 @@ BLOWS = {"hit_beam", "hit_finisher", "enemy_death", "enemy_death_crowd", "player
          "player_ward_block", "shield_block", "shield_break", "mirror_flash", "chain_spark",
          "arrow_release", "bomber_blast", "spikes_rise", "ui_move", "ui_confirm",
          "statue_break", "icicle_fall", "bell_toll", "swing_daggers",
-         "golem_fist", "golem_crash", "spell_ice", "spell_flame"}
+         "golem_fist", "golem_crash", "spell_ice", "spell_flame",
+         "librarian_slam", "shelf_crash", "ink_splash", "light_bursts"}
 # These fade away slowly, and even the quiet end belongs to them.
 FADING = 10 ** (-50 / 20)
 SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_ready",
@@ -44,7 +45,9 @@ SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_rea
                "bell_toll", "commander_roar", "commander_freeze", "commander_rise",
                "commander_fall", "special_thousand_cuts", "special_comet_tail",
                "rampart_gate", "frost_spread", "army_wakes",
-               "golem_fist", "golem_crash", "spell_ice", "spell_flame"}
+               "golem_fist", "golem_crash", "spell_ice", "spell_flame",
+               "librarian_slam", "shelf_crash", "images_awake", "light_swallowed", "light_bursts",
+               "sage_roar", "sage_fall"}
 # One sharp peak would keep all the rest too quiet, so it is pressed down by this much.
 PRESSED_DB = {"shieldbearer_windup": 5, "ember_warning": 3, "spikes_warning": 6,
               "bomber_blast": 5, "special_sunfall": 9, "special_horizon": 4,
@@ -54,7 +57,10 @@ PRESSED_DB = {"shieldbearer_windup": 5, "ember_warning": 3, "spikes_warning": 6,
               "icicle_fall": 5, "statue_break": 5, "soldier_freeze": 4, "soldier_rise": 5,
               "special_comet_tail": 3, "rampart_aim": 6,
               "golem_windup": 3, "golem_fist": 9, "golem_charge": 4, "golem_run": 5,
-              "golem_crash": 3, "commander_windup": 8, "spell_ice": 8, "spell_flame": 3}
+              "golem_crash": 3, "commander_windup": 8, "spell_ice": 8, "spell_flame": 3,
+              "page_windup": 6, "scribe_windup": 5, "librarian_windup": 8, "librarian_slam": 9,
+              "images_awake": 6, "shelf_warning": 7, "shelf_crash": 8, "sage_windup": 6,
+              "ink_splash": 5, "light_bursts": 4, "sage_roar": 3, "sage_fall": 6}
 LEAD_IN = int(RATE * 0.002)
 LONGEST = {
     "swing_dawn": 0.35, "swing_spear": 0.4, "swing_hammer": 0.7, "swing_finisher": 0.6,
@@ -83,6 +89,11 @@ LONGEST = {
     "rampart_gate": 2.5, "frost_spread": 3.0, "army_wakes": 3.0,
     "golem_windup": 0.9, "golem_fist": 1.4, "golem_charge": 1.0, "golem_run": 2.0,
     "golem_crash": 1.9, "commander_windup": 0.7, "spell_ice": 1.4, "spell_flame": 1.4,
+    "page_windup": 0.5, "scribe_windup": 0.9, "scribe_notes": 0.6, "librarian_windup": 0.9,
+    "librarian_slam": 1.3, "librarian_listens": 0.6, "mimic_wake": 1.0, "mimic_windup": 0.6,
+    "mirage_split": 1.1, "images_awake": 1.2, "shelf_warning": 1.0, "shelf_crash": 1.4,
+    "sage_windup": 0.9, "ink_splash": 0.8, "light_swallowed": 3.0, "light_bursts": 2.2,
+    "sage_roar": 2.5, "sage_fall": 3.5,
 }
 # The encoder garbles an incomplete last block, which would click at every turn of a loop.
 BLOCK = 1024
@@ -106,6 +117,9 @@ LOOPS = {
     "music_ramparts_calm": Loop(2, -20.0, 2.0),
     "music_golem": Loop(2, -20.0, 2.0),
     "music_commander": Loop(2, -20.0, 2.0),
+    "music_library_calm": Loop(2, -20.0, 2.0),
+    "music_library_fight": Loop(2, -20.0, 2.0),
+    "music_sage": Loop(2, -20.0, 2.0),
     # The storm surrounds the whole yard, but it comes from one place like every other danger.
     "snowstorm": Loop(1, -24.0, 1.0),
 }
@@ -113,10 +127,11 @@ LOOPS = {
 LOOP_ENDS = {"music_golem": 75.0}
 # By average level.
 SCORES = {"music_opening": -20.0, "music_first_light": -20.0,
-          "music_ramparts_opening": -20.0, "music_awakening": -20.0}
+          "music_ramparts_opening": -20.0, "music_awakening": -20.0,
+          "music_library_opening": -20.0, "music_light_returns": -20.0}
 SCORE_FADE_SECONDS = 1.5
 # Where the scene begins, when the recording takes longer to get going than the story may.
-SCORE_STARTS = {"music_awakening": 3.5}
+SCORE_STARTS = {"music_awakening": 3.5, "music_light_returns": 3.0}
 SCORE_RISE_SECONDS = 0.3
 
 

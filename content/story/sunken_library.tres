@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ChapterTale" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/chapter_tale.gd" id="tale"]
+[ext_resource type="Resource" path="res://content/story/library_opening.tres" id="opening"]
+[ext_resource type="PackedScene" path="res://game/cinematics/sage_rising.tscn" id="entrance"]
+[ext_resource type="Resource" path="res://content/story/light_returns.tres" id="ending"]
+
+[resource]
+script = ExtResource("tale")
+opening = ExtResource("opening")
+entrance_id = &"shadow_sage_meeting"
+entrance = ExtResource("entrance")
+ending_id = &"shadow_sage_farewell"
+ending = ExtResource("ending")

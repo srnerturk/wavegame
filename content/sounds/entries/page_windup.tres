@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEntry" format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/enemies/page_windup_01.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"page_windup"
+recordings = Array[AudioStream]([ExtResource("2")])
+bus = &"Danger"
+volume_db = -4.0
+pitch_share = 0.08
+max_voices = 3
+gap_msec = 60
+priority = 5
