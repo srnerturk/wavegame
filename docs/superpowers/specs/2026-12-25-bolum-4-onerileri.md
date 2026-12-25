@@ -1,6 +1,6 @@
 # Bölüm 4 Önerileri
 
-Durum: beyin fırtınasının başlangıcı, hiçbir şey karara bağlanmadı. Ortak kurallar: `2026-12-25-bolum-rehberi.md`.
+Durum: Kopuk Saray seçildi, oyun şimdilik dört bölüm. Plan: `../plans/2026-12-25-faz-7a-bolum-4.md`. Ortak kurallar: `2026-12-25-bolum-rehberi.md`.
 
 **Önerim: Kopuk Saray.** Güneş kırılırken saray da kopup göğe savrulmuş. Kenarlar açık; düşmanı aşağı atarsın. Son boss,
 tahtından hiç inmeyen Taçlı Kral'dır. Karar vermen gereken beş soru en sondadır.

@@ -23,6 +23,7 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.BLIND_LIBRARIAN: preload("res://game/enemies/blind_librarian.tscn"),
 	EnemyCatalog.MIMIC: preload("res://game/enemies/mimic.tscn"),
 	EnemyCatalog.SNUFFER: preload("res://game/enemies/snuffer.tscn"),
+	EnemyCatalog.HOLLOW_ARMOUR: preload("res://game/enemies/hollow_armour.tscn"),
 	EnemyCatalog.SAGE_IMAGE: preload("res://game/enemies/boss/sage_image.tscn"),
 	EnemyCatalog.SHADOW_SAGE: preload("res://game/enemies/boss/shadow_sage.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),

@@ -1,0 +1,164 @@
+extends GutTest
+## The trial court of the broken palace: whoever is thrown where its balustrade is gone falls into the clouds.
+
+## In the middle of a gap, and in front of a piece that still stands.
+const BEFORE_GAP := Vector2(-5.0, 6.6)
+const BEFORE_RAIL := Vector2(0.0, 6.6)
+const SOUTH := Vector2.DOWN
+
+var run: Run
+
+
+func after_each() -> void:
+	Run._sword = null
+	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
+	Engine.time_scale = 1.0
+	ReliefMap.publish(Relief.new(), Vector2.ONE)
+
+
+func _start() -> void:
+	Run._sword = Run.SWORDS[0]
+	Run._chapter = ChapterCatalog.BROKEN_PALACE
+	run = load("res://game/run/run.tscn").instantiate()
+	add_child_autofree(run)
+	run._player.set_active(false)
+	await wait_physics_frames(2)
+
+
+func _enemy_at(place: Vector2, kind := EnemyCatalog.HOLLOW_ARMOUR) -> Enemy:
+	var enemy: Enemy = EnemySpawner.SCENES[kind].instantiate()
+	enemy.prey = run._player
+	enemy.relief = run._room.relief
+	enemy.position = Ground.to_world(place)
+	run.add_child(enemy)
+	run._on_enemy_spawned(enemy, kind)
+	enemy._emerging_seconds = Enemy.EMERGE_SECONDS
+	return enemy
+
+
+func _is_known(enemy: Enemy) -> bool:
+	return run._enemies.values().has(enemy)
+
+
+func _falling() -> Array[Node]:
+	return run.find_children("*", "FallEffect", true, false)
+
+
+func test_the_trial_is_played_in_the_court_and_not_in_the_menu() -> void:
+	await _start()
+	assert_eq(run._session.layout, &"marble_court")
+	assert_false(ChapterCatalog.all().has(run._session.chapter))
+	assert_eq(run._session.chapter.crowd, EnemyCatalog.HOLLOW_ARMOUR)
+
+
+func test_whoever_is_thrown_through_a_gap_falls_and_pays() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_GAP)
+	var gold := run._session.wallet.balance
+	enemy.throw_back(SOUTH)
+	assert_true(await wait_until(func() -> bool: return not _falling().is_empty(), 1.0))
+	assert_gt(run._session.wallet.balance, gold)
+	assert_false(is_instance_valid(enemy) and _is_known(enemy))
+	var body: Node3D = _falling()[0]
+	await wait_seconds(0.7)
+	assert_lt(body.global_position.y, -1.0, "it sinks below the floor")
+	assert_gt(body.global_position.z, run._room.size.y / 2.0, "outside of the court")
+	assert_true(await wait_until(func() -> bool: return _falling().is_empty(), FallEffect.SECONDS + 1.0))
+
+
+func test_a_balustrade_still_stops_whoever_is_thrown() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_RAIL, EnemyCatalog.SHIELDBEARER)
+	watch_signals(enemy)
+	enemy.throw_back(SOUTH)
+	assert_true(await wait_until(func() -> bool: return not enemy.is_thrown, 1.0))
+	assert_signal_emitted(enemy, "crashed")
+	assert_signal_not_emitted(enemy, "went_over")
+
+
+func test_nobody_walks_or_is_pushed_over_the_edge() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_GAP + SOUTH * 0.6)
+	enemy.set_physics_process(false)
+	for i in 6:
+		enemy.knock_back(SOUTH)
+	assert_lt(enemy.global_position.z, run._room.size.y / 2.0)
+	run._player.global_position = Ground.to_world(BEFORE_GAP)
+	for i in 30:
+		run._player.move_and_collide(Ground.to_world(SOUTH * 0.2))
+	assert_lt(run._player.global_position.z, run._room.size.y / 2.0)
+
+
+func test_a_heavy_enemy_hangs_on_the_edge_and_climbs_back() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_GAP, EnemyCatalog.SHIELDBEARER)
+	enemy.throw_back(SOUTH)
+	assert_true(await wait_until(func() -> bool: return enemy.is_clinging, 1.0))
+	var body: Node3D = enemy.get_node("Body")
+	await wait_physics_frames(20)
+	assert_true(_is_known(enemy))
+	assert_lt(body.position.y, -0.5)
+	assert_gt(body.position.z, 0.2, "over the edge")
+	assert_false(enemy.is_about_to_strike(9.0))
+	assert_true(await wait_until(func() -> bool: return not enemy.is_clinging, ArenaSession.CLINGING_SECONDS + 0.5))
+	assert_almost_eq(body.position.length(), 0.0, 0.01)
+
+
+func test_thrown_once_more_the_heavy_one_falls_too() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_GAP, EnemyCatalog.SHIELDBEARER)
+	enemy.throw_back(SOUTH)
+	await wait_until(func() -> bool: return enemy.is_clinging, 1.0)
+	enemy.throw_back(SOUTH)
+	assert_false(enemy.is_clinging)
+	assert_true(await wait_until(func() -> bool: return not _falling().is_empty(), 1.0))
+
+
+func test_the_balustrade_is_whole_and_broken_where_the_rules_say() -> void:
+	var room: Room = Run.LAYOUTS[&"marble_court"].instantiate()
+	add_child_autofree(room)
+	var broken := 0.0
+	for parapet: Parapet in room.find_children("*", "Parapet", true, false):
+		broken += parapet.pieces.count("~") * Parapet.PIECE
+		for body: StaticBody3D in parapet.find_children("*", "StaticBody3D", true, false):
+			assert_true(body.collision_layer in [Room.WALL_LAYER, Room.BROKEN_LAYER])
+	assert_between(broken, 8.0, 16.0, "enough to aim for, and not the whole side")
+
+
+## As if the knight stood right behind it and struck towards the gap.
+func _strike(enemy: Enemy, damage: int) -> void:
+	run._player.global_position = enemy.global_position - Ground.to_world(SOUTH * 1.5)
+	var id := enemy.get_instance_id()
+	var blow := Swing.single(LineBeam.new(4.0, 1.0, damage), Ground.to_plane(run._player.global_position), SOUTH)
+	var target := ArenaSession.Target.new(id, Ground.to_plane(enemy.global_position), 0.4, SOUTH)
+	run._show_hits(run._session.strike(blow, [target]), 0)
+
+
+func test_an_ordinary_blow_close_to_the_gap_is_enough() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_GAP)
+	_strike(enemy, 1)
+	assert_true(await wait_until(func() -> bool: return not _falling().is_empty(), 1.0))
+
+
+func test_whoever_dies_close_to_the_gap_falls_as_well() -> void:
+	await _start()
+	_strike(_enemy_at(BEFORE_GAP), 500)
+	assert_eq(_falling().size(), 1)
+	assert_eq(run.find_children("*", "RemainsEffect", true, false).size(), 0)
+	var body: Node3D = _falling()[0]
+	await wait_seconds(0.6)
+	assert_gt(body.global_position.z, run._room.size.y / 2.0)
+
+
+func test_before_a_whole_balustrade_a_blow_only_pushes() -> void:
+	await _start()
+	var enemy := _enemy_at(BEFORE_RAIL)
+	_strike(enemy, 1)
+	assert_false(enemy.is_thrown)
+
+
+func test_the_first_enemies_bring_the_hint_with_them() -> void:
+	await _start()
+	_enemy_at(BEFORE_RAIL)
+	assert_true(run._explained.has("EDGE_IS_BROKEN"))

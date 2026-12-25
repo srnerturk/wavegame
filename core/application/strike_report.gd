@@ -23,6 +23,8 @@ class Hit:
 	var shattered := false
 	## It would have died, but turned to ice and will rise again.
 	var became_statue := false
+	## Down into the deep, with everything it had left.
+	var fell := false
 	## It never was there. Nobody was slain.
 	var was_image := false
 	## Zero unless the enemy was slowed.
@@ -68,6 +70,8 @@ var vanished: Array[int] = []
 var exposed: Array[int] = []
 ## Images that have become real, because one of them was struck instead of their caster.
 var awakened: Array[int] = []
+## Enemies that hold on to the edge they were thrown over.
+var clung: Array[int] = []
 ## Enemies that a blast has just frozen, and are still alive.
 var froze: Array[int] = []
 var is_finisher: bool

@@ -31,6 +31,7 @@ const MODELS := [
 	["emberling", 1.4, 5000, 4.0],
 	["orc", 1.75, 5000, 3.0],
 	["frozen_soldier", 1.75, 6000, 3.6],
+	["hollow_armour", 1.75, 6000, 3.8],
 	["snow_wolf", 0.95, 3000, 0.0],
 	["rampart_archer", 1.65, 5000, 3.5],
 	["bell_ringer", 1.9, 5000, 0.0],
@@ -43,6 +44,7 @@ const STRIKERS := [
 	["goblin", "runner", "hand.R"], ["rat", "swarmling", "head"], ["orc", "shieldbearer", "hand.R"],
 	["frostling", "frostling", "hand.R"], ["emberling", "emberling", "hand.R"],
 	["frozen_soldier", "frozen_soldier", "hand.R"],
+	["hollow_armour", "hollow_armour", "hand.R"],
 ]
 
 var _scene: Node3D

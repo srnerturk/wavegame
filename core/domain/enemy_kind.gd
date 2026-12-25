@@ -30,6 +30,8 @@ var has_shield := false
 var rises_again := false
 ## Comes out on a terrace and stays there, if the room has one.
 var holds_high_ground := false
+## Thrown over a broken edge for the first time, it holds on and climbs back.
+var clings := false
 ## How many images of itself it casts, and their kind.
 var images := 0
 var image: StringName
@@ -89,6 +91,7 @@ func to_elite(elite_id: StringName, elite_health: int, elite_cost: float) -> Ene
 	elite.holds_high_ground = holds_high_ground
 	elite.pages = pages
 	elite.is_elite = true
+	elite.clings = true
 	elite.cost = elite_cost
 	elite.max_alive = 1
 	return elite
@@ -108,6 +111,11 @@ func rising_again() -> EnemyKind:
 
 func on_high_ground() -> EnemyKind:
 	holds_high_ground = true
+	return self
+
+
+func clinging() -> EnemyKind:
+	clings = true
 	return self
 
 

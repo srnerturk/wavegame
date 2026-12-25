@@ -33,4 +33,5 @@ const HAZARDS: Dictionary[StringName, HazardKind] = {
 	&"dark_archive": HazardKind.SHELVES,
 	&"black_water": HazardKind.SPIKES,
 	&"sage_hall": HazardKind.NONE,
+	&"marble_court": HazardKind.NONE,
 }

@@ -13,6 +13,8 @@ signal threat_released(threat: Threat)
 signal ice_broken
 ## Thrown back, it has met a wall or somebody else.
 signal crashed
+## Thrown back, it has left the floor where nothing holds it.
+signal went_over(outward: Vector2)
 
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
@@ -22,6 +24,12 @@ const THROWN_DISTANCE := 2.4
 const THROWN_SPEED := 14.0
 ## Whoever stood right before a wall is only pushed against it.
 const LEAST_CRASH_DISTANCE := 0.4
+## Where a body hangs that clings to an edge, and how long it takes down and up.
+const HANGING_OUT := 0.55
+const HANGING_DEPTH := 0.95
+const HANGING_MOVE_SECONDS := 0.22
+const HANGING_SWAY := 0.14
+const HANGING_SWAYS_PER_SECOND := 1.6
 const REELED_IN_DISTANCE := 1.3
 const REELING_SPEED := 26.0
 ## How far a blow throws the body back for a moment, and how soon it is home.
@@ -54,6 +62,8 @@ var prey: Node3D
 ## The ground it walks on. Set it before the enemy enters the tree.
 var relief := Relief.new()
 var facing := Vector2.RIGHT
+## Which way it went over the end of the floor. Zero while it stands on it.
+var edge := Vector2.ZERO
 ## It only looks like the others of its kind, and harms nobody.
 var is_image := false
 
@@ -65,6 +75,8 @@ var _jolting: Tween
 var _thrown := Vector2.ZERO
 var _thrown_so_far := 0.0
 var _is_reeled_in := false
+var _clinging_seconds := 0.0
+var _hanging_seconds := 0.0
 var _emerging_seconds := 0.0
 var _slow_seconds := 0.0
 var _frozen_seconds := 0.0
@@ -82,6 +94,11 @@ var _detour_side := 1.0 if randf() < 0.5 else -1.0
 var is_thrown: bool:
 	get:
 		return not _thrown.is_zero_approx()
+
+## It hangs on a broken edge and can do nothing else.
+var is_clinging: bool:
+	get:
+		return _clinging_seconds > 0.0
 
 @onready var _body: CharacterModel = $Body
 @onready var _portal: Node3D = $Portal
@@ -109,6 +126,9 @@ func _physics_process(delta: float) -> void:
 	if is_thrown:
 		_fly_on(delta)
 		return
+	if is_clinging:
+		_hang(delta)
+		return
 	if _ice:
 		_glide(delta)
 		return
@@ -127,6 +147,9 @@ func _physics_process(delta: float) -> void:
 
 
 func knock_back(direction: Vector2) -> void:
+	if is_clinging:
+		_body.flash()
+		return
 	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
 	if _is_on_ice():
 		_drift = direction * KNOCKBACK_GLIDE_SPEED
@@ -161,6 +184,7 @@ func pull_towards(center: Vector2, nearest_distance: float, step: float) -> void
 
 ## Flies away until it lands or crashes into something.
 func throw_back(direction: Vector2) -> void:
+	_let_go()
 	_is_reeled_in = false
 	_thrown_so_far = 0.0
 	_thrown = direction * THROWN_DISTANCE
@@ -168,6 +192,7 @@ func throw_back(direction: Vector2) -> void:
 
 ## Comes flying to whoever stands there.
 func reel_in(center: Vector2) -> void:
+	_let_go()
 	var offset := center - Ground.to_plane(global_position)
 	_is_reeled_in = true
 	_thrown_so_far = 0.0
@@ -186,10 +211,49 @@ func _fly_on(delta: float) -> void:
 	_thrown_so_far += step.length()
 	if collision == null:
 		return
+	if (collision.get_collider() as CollisionObject3D).collision_layer == Room.BROKEN_LAYER:
+		_thrown = Vector2.ZERO
+		edge = -Ground.to_plane(collision.get_normal()).normalized()
+		went_over.emit(edge)
+		return
 	var is_crash := not _is_reeled_in and _thrown_so_far >= LEAST_CRASH_DISTANCE
 	_thrown = Vector2.ZERO
 	if is_crash:
 		crashed.emit()
+
+
+## Holds on to the edge it was thrown over, and is back on its feet after this time.
+func cling(outward: Vector2, seconds: float) -> void:
+	edge = outward
+	_clinging_seconds = seconds
+	_hanging_seconds = 0.0
+	facing = -outward
+	_calm_down()
+	if _jolting:
+		_jolting.kill()
+
+
+func _hang(delta: float) -> void:
+	_hanging_seconds += delta
+	_clinging_seconds -= delta
+	if not is_clinging:
+		_let_go()
+		return
+	var down := minf(_hanging_seconds, _clinging_seconds) / HANGING_MOVE_SECONDS
+	var depth := smoothstep(0.0, 1.0, down)
+	_body.position = Ground.to_world(edge) * HANGING_OUT * depth + Vector3.DOWN * HANGING_DEPTH * depth
+	_body.rotation.y = -facing.angle()
+	_body.rotation.z = sin(_hanging_seconds * TAU * HANGING_SWAYS_PER_SECOND) * HANGING_SWAY * depth
+	_body.move(Vector2.RIGHT)
+
+
+func _let_go() -> void:
+	if edge == Vector2.ZERO:
+		return
+	edge = Vector2.ZERO
+	_clinging_seconds = 0.0
+	_body.position = Vector3.ZERO
+	_body.rotation.z = 0.0
 
 
 func slow(seconds: float) -> void:
@@ -245,7 +309,7 @@ func stagger() -> void:
 
 ## Whether its blow lands within this time, if the prey stays where it is.
 func is_about_to_strike(seconds: float) -> bool:
-	return _ice == null and _strikes_within(seconds)
+	return _ice == null and not is_clinging and _strikes_within(seconds)
 
 
 ## The shield is gone for good. Only bearers have one to lose.
@@ -259,6 +323,7 @@ func give_up_body() -> Node3D:
 	if _jolting:
 		_jolting.kill()
 	_body.position = Vector3.ZERO
+	_body.rotation.z = 0.0
 	_calm_down()
 	remove_child(_body)
 	return _body

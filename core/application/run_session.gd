@@ -290,6 +290,11 @@ func crash_struck(enemy_id: int) -> StrikeReport:
 	return _settle_with_charge(fight.damage_enemies([enemy_id], CRASH_DAMAGE))
 
 
+## Thrown back, it has gone over a broken edge.
+func fell(enemy_id: int) -> StrikeReport:
+	return _settle_with_charge(fight.drop(enemy_id))
+
+
 ## The blind librarian strikes whatever stands where it heard something.
 func librarian_struck(enemy_ids: Array[int]) -> StrikeReport:
 	return _settle_with_charge(fight.damage_enemies(enemy_ids, LIBRARIAN_DAMAGE))

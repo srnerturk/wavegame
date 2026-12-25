@@ -46,6 +46,7 @@ const SHADERS := [
 	"res://game/characters/water_mirror.gdshader",
 	"res://game/rooms/stone.gdshader",
 	"res://game/rooms/window_shaft.gdshader",
+	"res://game/rooms/broken_rim.gdshader",
 ]
 
 

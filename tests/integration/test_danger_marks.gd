@@ -2,7 +2,7 @@ extends GutTest
 ## What strikes from where it stands turns red itself. A mark on the floor covers exactly the ground on which
 ## something else is about to fall.
 
-const STRIKERS := ["runner", "swarmling", "shieldbearer", "frozen_soldier", "bomber", "snow_wolf"]
+const STRIKERS := ["runner", "swarmling", "shieldbearer", "frozen_soldier", "bomber", "snow_wolf", "hollow_armour"]
 
 var prey: Node3D
 

@@ -35,6 +35,8 @@ func _ready() -> void:
 		Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
 	if OS.get_environment("MODE") in ["library", "sage"]:
 		Run._chapter = ChapterCatalog.SUNKEN_LIBRARY
+	if OS.get_environment("MODE") == "palace":
+		Run._chapter = ChapterCatalog.BROKEN_PALACE
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	if OS.get_environment("CRITICAL") == "never":

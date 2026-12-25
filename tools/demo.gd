@@ -2,7 +2,7 @@ class_name Demo
 extends Node
 ## Plays any chapter, level or boss at once, for trying them out. The game itself never leads here,
 ## and nothing that happens here is written into the player's progress or diary.
-##   1, 2  chapter      3  the library
+##   1, 2, 3  chapter      4  the trial court of the broken palace
 ##      B  straight to the boss and back      L  next level
 ## A chapter begins with its opening and the choice of a sword, and every key tells the story anew.
 
@@ -10,6 +10,7 @@ const CHAPTERS: Dictionary[Key, StringName] = {
 	KEY_1: ChapterCatalog.FADING_CATHEDRAL,
 	KEY_2: ChapterCatalog.FROZEN_RAMPARTS,
 	KEY_3: ChapterCatalog.SUNKEN_LIBRARY,
+	KEY_4: ChapterCatalog.BROKEN_PALACE,
 }
 
 ## Survives the reload that starts another run.

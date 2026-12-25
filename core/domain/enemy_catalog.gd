@@ -36,6 +36,8 @@ const MIMIC := &"mimic"
 const SNUFFER := &"snuffer"
 const SAGE_IMAGE := &"sage_image"
 const SAGE_TWIN := &"sage_twin"
+## An empty suit of armour that still stands guard in the broken palace.
+const HOLLOW_ARMOUR := &"hollow_armour"
 const EMBER_GOLEM := &"ember_golem"
 const DAWNLESS_COMMANDER := &"dawnless_commander"
 const SHADOW_SAGE := &"shadow_sage"
@@ -45,7 +47,7 @@ static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(SWARMLING, 5, 15).as_horde(0.5, 5),
 	EnemyKind.new(ARCHER, 15, 60).as_special(2.0, 4),
 	EnemyKind.new(BOMBER, 15, 60).as_special(2.0, 4),
-	EnemyKind.new(SHIELDBEARER, 40, 100).as_special(3.0, 3).with_shield(),
+	EnemyKind.new(SHIELDBEARER, 40, 100).as_special(3.0, 3).with_shield().clinging(),
 	EnemyKind.new(EMBER_MAGE, 30, 120).as_special(3.0, 2),
 	EnemyKind.new(FROSTLING, 20, 60).as_special(2.0, 4).resisting(EnemyKind.Element.ICE),
 	EnemyKind.new(EMBERLING, 20, 60).as_special(2.0, 4).resisting(EnemyKind.Element.FIRE),
@@ -65,6 +67,7 @@ static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(SNUFFER, 5, 0),
 	EnemyKind.new(SAGE_IMAGE, 1, 0).as_image(SAGE_TWIN),
 	EnemyKind.new(SAGE_TWIN, 40, 0).with_body_of(SAGE_IMAGE),
+	EnemyKind.new(HOLLOW_ARMOUR, 20, 45).as_horde(1.5, 1),
 	EnemyKind.new(EMBER_GOLEM, 900, 5000).as_boss(),
 	EnemyKind.new(DAWNLESS_COMMANDER, 1000, 8000).as_boss([0.5]).rising_again(),
 	EnemyKind.new(SHADOW_SAGE, 2000, 10000).as_boss([0.65, 0.3]).with_images(2, SAGE_IMAGE),

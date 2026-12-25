@@ -61,8 +61,8 @@ func test_every_chapter_has_its_music() -> void:
 
 func test_no_chapter_borrows_the_music_of_another() -> void:
 	var heard: Array[NodePath] = []
-	for tracks: Dictionary in MusicPlayer.TRACKS.values():
-		for track: NodePath in tracks.values():
+	for chapter in ChapterCatalog.all():
+		for track: NodePath in MusicPlayer.TRACKS[chapter.id].values():
 			assert_does_not_have(heard, track)
 			heard.append(track)
 
