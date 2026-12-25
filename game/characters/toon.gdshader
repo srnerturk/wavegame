@@ -16,10 +16,13 @@ instance uniform float presence = 0.0;
 // No two of a crowd are the same: skin and cloth from cold to warm, steel from dark to bright.
 instance uniform float skin_tone = 0.0;
 instance uniform float steel_tone = 0.0;
+// What is about to strike turns red. Index 5 belongs to the mirror that is drawn over the same body.
+instance uniform float menace : instance_index(6) = 0.0;
 
 void fragment() {
 	vec3 varied = mix(1.0 + skin_tone * vec3(0.34, 0.12, -0.25), vec3(1.0 + steel_tone * 0.45), metal);
 	vec3 color = COLOR.rgb * mix(varied, vec3(1.0), glow);
+	color = mix(color, vec3(0.9, 0.08, 0.03) * (0.4 + dot(color, vec3(0.4))), menace * 0.75);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	// Metal mirrors a bright ceiling and a dark floor.
@@ -34,6 +37,7 @@ void fragment() {
 	rim *= rim * rim_strength * (0.4 + 0.6 * sky);
 	EMISSION = COLOR.rgb * glow * glow_strength + rim_color * rim * (1.0 - glow) * (0.25 + color)
 			+ vec3(0.85, 0.95, 1.0) * flash * (0.7 + 0.8 * (1.0 - facing))
+			+ vec3(1.0, 0.09, 0.02) * menace * (0.45 + 1.2 * pow(1.0 - facing, 1.5))
 			+ vec3(1.0, 0.72, 0.3) * gilded * pow(1.0 - facing, 1.6) * 1.3
 			+ (vec3(0.18, 0.22, 0.26) + color) * presence * (0.12 + 0.9 * pow(1.0 - facing, 3.0));
 }

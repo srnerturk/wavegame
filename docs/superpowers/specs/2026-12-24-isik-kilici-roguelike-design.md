@@ -275,7 +275,9 @@ olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-
   Genişlik her renk
   basamağında %10, en fazla %30 artar ve vuruş alanını da büyütür.
 - **Tehlike rengi ayrıdır:** Parlak kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
-  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
+  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Durduğu yerden vuran düşman, vuruşuna kadar kendisi kızarır; altına bir şey çizilmez. Alev püskürtecinin ağzı, diken
+  zemininin ızgarası da öyle kızarır. Zemindeki kırmızı işaret yalnızca darbe başka bir yere inecekse çizilir: boss
+  saldırıları, okçunun nişanı, Kâtip, Kör Kütüphaneci, yere atılan ateş, düşen buz ve raf. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
 - **Kalabalık tek tip değildir:** Aynı türün düşmanları boyda en fazla %12, ten ve zırh tonunda da ayrılır.
   Vuruş alanları aynıdır; seçkinler ve boss'lar kendi boyunda kalır.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman

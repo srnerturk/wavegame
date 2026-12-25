@@ -30,6 +30,13 @@ const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
 ## Carried from the start, like a shield.
 @export var in_left_hand: PackedScene
 
+## How red the whole body glows because it is about to strike, everything it carries included.
+var menace := 0.0:
+	set(value):
+		if value != menace:
+			menace = value
+			_set_on_meshes(&"menace", menace)
+
 var _skeleton: Skeleton3D
 var _tree := AnimationTree.new()
 var _clips: AnimationPlayer

@@ -94,12 +94,14 @@ func _aim() -> void:
 
 func _wind_up() -> void:
 	_mark.progress = _state_seconds / _windup()
+	_threaten(_mark.progress)
 	if not _has_swung and _state_seconds >= _windup() - LANDS_AT:
 		_has_swung = true
 		_body.play(ATTACK)
 	if _state_seconds < _windup():
 		return
 	_mark.hide()
+	_calm_down()
 	blow_struck.emit(_blow)
 	if _blow.covers(Ground.to_plane(prey.global_position), 0.0):
 		struck_prey.emit()

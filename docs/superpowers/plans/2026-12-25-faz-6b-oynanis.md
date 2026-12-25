@@ -40,6 +40,9 @@ akıcı olmalı; sağ tık çok güçlü ve çok hızlı doluyor.
 - [x] **Oyun sahibi dener.** ("yeni mekanikleri beğendim, çeşitli oldu") His doğru değilse ikinci kısma geçilmez. Diğer silahlar bu denemede eski vuruşlarıyla kalır,
       sağ tıkları boştur.
 
+- [x] **Ek yorum: uyarılar göz yoruyor.** Düşman vurmadan önce kendisi kızarır, altındaki çember kalktı. Alev püskürtecinin ağzı ve
+      diken ızgarası kızarır, yoldaki şerit kalktı.
+
 ## 4. İkinci kısım: diğer silahlar
 - [ ] 8. Her silaha dokuz vuruş, bir atılma vuruşu ve ikinci hareket:
 

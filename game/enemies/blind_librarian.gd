@@ -63,8 +63,10 @@ func _act(delta: float) -> void:
 			_seek(delta)
 		State.WINDING_UP:
 			_warning.progress = _state_seconds / WINDUP_SECONDS
+			_threaten(_warning.progress)
 			if _state_seconds >= WINDUP_SECONDS:
 				_warning.hide()
+				_calm_down()
 				_strike(_distance_to_center() <= RADIUS, RADIUS)
 				_enter(State.WAVING if _makes_waves else State.RECOVERING)
 		State.WAVING:

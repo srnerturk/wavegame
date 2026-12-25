@@ -13,14 +13,6 @@ const FUSE_TINT := Color(1.0, 0.3, 0.05, 0.75)
 var _fuse_seconds := 0.0
 var _is_lit := false
 
-@onready var _warning: DangerMark = $Warning
-
-
-func _ready() -> void:
-	super()
-	_warning.cover_circle(BLAST_RADIUS)
-	_warning.hide()
-
 
 func _act(delta: float) -> void:
 	if not _is_lit:
@@ -30,8 +22,7 @@ func _act(delta: float) -> void:
 			_start_attack()
 		return
 	_fuse_seconds += delta
-	_warning.show()
-	_warning.progress = _fuse_seconds / FUSE_SECONDS
+	_threaten(_fuse_seconds / FUSE_SECONDS)
 	if fmod(_fuse_seconds, BLINK_SECONDS * 2.0) < BLINK_SECONDS:
 		_set_tint(FUSE_TINT)
 	else:

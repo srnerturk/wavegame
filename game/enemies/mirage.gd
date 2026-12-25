@@ -51,14 +51,10 @@ var _patience := randf_range(SHORTEST_PATIENCE, LONGEST_PATIENCE)
 ## All go the same way round, unless something stands in the way.
 var _way_round := 1.0
 
-@onready var _warning: DangerMark = $Warning
-
 
 func _ready() -> void:
 	super()
 	add_to_group(FAMILY)
-	_warning.cover_circle(attack_range)
-	_warning.hide()
 
 
 func make_elite() -> void:
@@ -109,7 +105,7 @@ func _act(delta: float) -> void:
 			else:
 				_approach(delta)
 		State.WINDING_UP:
-			_warning.progress = _state_seconds / windup_seconds
+			_threaten(_state_seconds / windup_seconds)
 			if _state_seconds >= windup_seconds:
 				_enter(State.RECOVERING)
 				if _offset_to_prey().length() <= attack_range:
@@ -184,10 +180,11 @@ func _family() -> Array[Node]:
 func _enter(state: State) -> void:
 	_state = state
 	_state_seconds = 0.0
-	_warning.visible = state == State.WINDING_UP
+	_calm_down()
 	match state:
 		State.CIRCLING:
 			_patience = randf_range(SHORTEST_PATIENCE, LONGEST_PATIENCE)
 			_way_round = 1.0
 		State.WINDING_UP:
+			_threaten(0.0)
 			_start_attack()

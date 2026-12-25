@@ -14,6 +14,7 @@ signal ice_broken
 
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
+const FIRST_MENACE := 0.35
 ## How far a blow throws the body back for a moment, and how soon it is home.
 const JOLT_DISTANCE := 0.24
 const JOLT_SECONDS := 0.22
@@ -205,6 +206,7 @@ func give_up_body() -> Node3D:
 	if _jolting:
 		_jolting.kill()
 	_body.position = Vector3.ZERO
+	_calm_down()
 	remove_child(_body)
 	return _body
 
@@ -212,6 +214,15 @@ func give_up_body() -> Node3D:
 ## For enemies that strike with their own body. What others release tells for itself.
 func _strikes_within(_seconds: float) -> bool:
 	return false
+
+
+## Turns red from the first moment of its windup until its blow, so that nothing has to be drawn on the floor.
+func _threaten(share: float) -> void:
+	_body.menace = lerpf(FIRST_MENACE, 1.0, clampf(share, 0.0, 1.0))
+
+
+func _calm_down() -> void:
+	_body.menace = 0.0
 
 
 func _start_attack() -> void:

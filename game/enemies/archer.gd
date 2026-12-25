@@ -1,6 +1,6 @@
 class_name Archer
 extends RangedEnemy
-## Shows a line where it aims, stops following its prey for a moment, then shoots along it.
+## Reddens and shows a line where it aims, stops following its prey for a moment, then shoots along it.
 
 const AIM_SECONDS := 1.0
 const LOCKED_SECONDS := 0.3
@@ -34,10 +34,12 @@ func _act(delta: float) -> void:
 func _aim(delta: float) -> void:
 	_aim_seconds -= delta
 	_line.progress = 1.0 - _aim_seconds / AIM_SECONDS
+	_threaten(_line.progress)
 	if _aim_seconds > LOCKED_SECONDS:
 		_turn_towards(_offset_to_prey(), delta)
 	if _aim_seconds <= 0.0:
 		_line.hide()
+		_calm_down()
 		_reload_seconds = RELOAD_SECONDS
 		_shoot()
 
