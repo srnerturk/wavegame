@@ -207,21 +207,6 @@ func test_the_main_menu_shows_a_picture_that_covers_every_screen(
 	assert_eq(picture.stretch_mode, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 
 
-func test_the_opening_can_be_watched_again_from_the_main_menu() -> void:
-	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
-	add_child_autofree(menu)
-	var watch: Button = menu.get_node("%WatchOpening")
-	for time in 2:
-		watch.pressed.emit()
-		assert_eq(menu.find_children("*", "PictureScene", true, false).size(), 1)
-		var prompt: SkipPrompt = menu.find_children("*", "SkipPrompt", true, false)[0]
-		prompt.skipped.emit()
-		await wait_seconds(PictureScene.LEAVE_SECONDS + 0.2)
-		assert_eq(menu.find_children("*", "PictureScene", true, false).size(), 0)
-		assert_eq(menu.find_children("*", "SkipPrompt", true, false).size(), 0)
-		assert_eq(_focus(), watch)
-
-
 func test_slow_motion_goes_on_where_the_pause_cut_it() -> void:
 	var time := TimeControl.new()
 	add_child_autofree(time)
@@ -255,6 +240,7 @@ func test_the_run_can_be_paused_and_not_after_its_end() -> void:
 
 func test_nothing_can_be_paused_while_a_sword_is_chosen() -> void:
 	Run._sword = null
+	Run._is_changing_sword = true
 	var run: Run = load("res://game/run/run.tscn").instantiate()
 	add_child_autofree(run)
 	await _press(&"pause")

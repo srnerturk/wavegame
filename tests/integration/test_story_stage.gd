@@ -13,6 +13,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Run._sword = null
+	Run._is_changing_sword = false
 	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
 	Engine.time_scale = 1.0
 	ReliefMap.publish(Relief.new(), Vector2.ONE)
@@ -63,18 +64,31 @@ func test_the_opening_comes_before_the_first_sword() -> void:
 	_start()
 	assert_true(story.is_telling)
 	assert_false(_is_choosing_sword())
-	assert_true(store.progress.has_seen(Story.OPENING))
-	assert_eq(store.saves, 1)
 	await _skip()
 	assert_false(story.is_telling)
 	assert_true(_is_choosing_sword())
 
 
-func test_the_opening_is_told_only_once() -> void:
-	store.progress.remember_seen(Story.OPENING)
+func test_every_run_from_the_menu_begins_with_the_opening(
+	chapter: StringName = use_parameters([ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS])
+) -> void:
+	Run._chapter = chapter
+	for time in 2:
+		_start()
+		assert_true(story.is_telling)
+		run.queue_free()
+		await wait_process_frames(2)
+
+
+func test_another_sword_or_another_try_does_not_tell_it_again() -> void:
+	Run._is_changing_sword = true
 	_start()
 	assert_false(story.is_telling)
 	assert_true(_is_choosing_sword())
+	_start(Run.SWORDS[0])
+	assert_false(story.is_telling)
+	_start()
+	assert_true(story.is_telling, "only that one time")
 
 
 ## Whoever is still hitting keys from the fight before must not miss the scene.
@@ -166,20 +180,10 @@ func test_a_second_victory_shows_the_result_at_once() -> void:
 
 
 func test_the_ramparts_have_an_opening_of_their_own() -> void:
-	store.progress.remember_seen(Story.OPENING)
 	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
 	_start()
 	assert_true(story.is_telling)
-	assert_true(store.progress.has_seen(Story.RAMPARTS_OPENING))
 	await _skip()
-	assert_true(_is_choosing_sword())
-
-
-func test_the_opening_of_the_ramparts_is_told_only_once() -> void:
-	store.progress.remember_seen(Story.RAMPARTS_OPENING)
-	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
-	_start()
-	assert_false(story.is_telling)
 	assert_true(_is_choosing_sword())
 
 

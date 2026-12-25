@@ -83,16 +83,16 @@ func test_a_file_from_a_newer_game_is_kept_aside() -> void:
 
 func test_scenes_already_seen_come_back() -> void:
 	var progress := Progress.new()
-	progress.remember_seen(Story.OPENING)
+	progress.remember_seen(Story.GOLEM_RISES)
 	store.save_progress(progress)
-	assert_eq(store.load_progress().seen_scenes, [Story.OPENING] as Array[StringName])
+	assert_eq(store.load_progress().seen_scenes, [Story.GOLEM_RISES] as Array[StringName])
 
 
 func test_a_file_from_before_the_story_keeps_what_was_achieved() -> void:
 	_write('{"version": 1, "best_score": 900, "tallies": {}}')
 	var progress := store.load_progress()
 	assert_eq(progress.best_score, 900)
-	assert_false(progress.has_seen(Story.OPENING))
+	assert_false(progress.has_seen(Story.GOLEM_RISES))
 
 
 func test_opened_levels_are_kept() -> void:
