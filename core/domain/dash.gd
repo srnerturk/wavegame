@@ -3,7 +3,7 @@ extends RefCounted
 ## A short burst of movement during which the player cannot be hurt.
 
 const ACTIVE_SECONDS := 0.25
-const DEFAULT_COOLDOWN_SECONDS := 2.5
+const DEFAULT_COOLDOWN_SECONDS := 1.5
 ## Absorbs floating point drift when frame times are summed.
 const TIME_TOLERANCE := 0.0001
 

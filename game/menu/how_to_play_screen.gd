@@ -3,12 +3,14 @@ extends MenuScreen
 ## Three short pages: the keys, how to stay alive, how to grow stronger.
 
 const PAGES: Array[String] = ["HOW_TO_KEYS", "HOW_TO_SURVIVE", "HOW_TO_GROW"]
-const ACTIONS: Array[String] = ["MOVE", "AIM", "SLASH", "DASH", "SPECIAL", "SPELL", "PAUSE"]
+const ACTIONS: Array[String] = ["MOVE", "AIM", "SLASH", "THROW", "DASH", "SPECIAL", "SPELL", "PAUSE"]
 ## For each page with tips: the text and its picture. The seal is not a picture but the real one.
 const TIPS: Dictionary[int, Dictionary] = {
 	1: {
 		"TIP_DANGER": "",
 		"TIP_DASH": "res://content/icons/wind_boots.png",
+		"TIP_DASH_BLOW": "res://content/icons/light_trail.png",
+		"TIP_THROW": "res://content/icons/crescent.png",
 		"TIP_TRAPS": "res://content/icons/trap_master.png",
 	},
 	2: {

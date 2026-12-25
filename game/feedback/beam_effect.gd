@@ -44,6 +44,8 @@ var _direction: Vector2
 var _tier: int
 var _sweep_sign: float
 var _delay: float
+## How far its left side rises, in degrees.
+var _slope := 0.0
 var _is_special := false
 var _is_hostile := false
 
@@ -59,6 +61,11 @@ static func create(
 	effect._sweep_sign = sweep_sign
 	effect._delay = delay
 	return effect
+
+
+func sloping(degrees: float) -> BeamEffect:
+	_slope = degrees
+	return self
 
 
 func as_special() -> BeamEffect:
@@ -161,6 +168,9 @@ func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	layer.mesh = mesh
 	layer.material_override = material
 	layer.position.y = height
+	# What lies on the floor stays flat.
+	if height > TRAIL_HEIGHT:
+		layer.basis = Basis(Ground.to_world(_direction), deg_to_rad(_slope))
 	add_child(layer)
 	return layer
 

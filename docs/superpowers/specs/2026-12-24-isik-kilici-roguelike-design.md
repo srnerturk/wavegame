@@ -68,7 +68,8 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 | Hareket | WASD | Sol çubuk |
 | Nişan | Fare | Sağ çubuk, boştaysa hareket yönü |
 | Kesme | Sol tık (basılı tutulabilir) | X / Kare |
-| Özel saldırı | Sağ tık | Y / Üçgen |
+| İkinci hareket (şimdilik yalnızca Şafak) | Sağ tık | Y / Üçgen |
+| Özel saldırı | R | RB / R1 |
 | Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
 | Duraklatma | Esc | Start |
@@ -80,10 +81,16 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
-- **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 2,5 sn'dir ve ekranda gösterilir.
+- **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 1,5 sn'dir ve ekranda gösterilir.
+- **Atılma vuruşu [T]:** Atılırken ya da bitince 0,2 sn içinde vurulursa şövalye ileri fırlar; vuruş 1,5 kat hasar verir ve
+  1,25 kat uzağa erişir. Kalkan kırmaz, seriyi baştan başlatır.
+- **Vuruş adımı [T]:** Her vuruş nişana doğru 0,35 m, bitiriş ve atılma vuruşu 0,8 m taşır; düşmana kol boyu kala durur.
+  İlk 0,18 sn'de bacaklar vuruşa katılır ve koşu hızı yarıya iner.
+- **İkinci hareket [T]:** Şafak, 2,4 m enli bir ışık hilali fırlatır: 8 m gider, geçtiği herkese 15 hasar verir, 2,5 sn'de dolar.
 - **Kusursuz kaçış:** Bir darbeden önceki son 0,25 sn'de atılınca zaman 0,5 sn yavaşlar ve 3 sn içindeki
   ilk isabetli vuruş iki kat hasar verir. Zaten yanan ateş ve oda tuzakları sayılmaz.
-- **Özel saldırı [T]:** 25 öldürmede dolar. Zaman 0,8 sn boyunca %30 hıza iner ve kılıca
+- **Özel saldırı [T]:** Öldürülen düşmanların oda bütçesindeki ağırlığıyla, yaklaşık 1,6 odada dolar; kusursuz kaçış %5 ekler.
+  Hedef koşu başına 4-6'dır. Zaman 0,8 sn boyunca %30 hıza iner ve kılıca
   özgü büyük bir hüzme atılır. Bu sırada oyuncu hasar almaz.
 
 ## 5. Hüzme, kılıçlar ve eşyalar
@@ -103,7 +110,8 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 
 Işık Kamçısı fizikle sallanan bir zincir olarak görünür; vuruşu yine hüzmenin alanı belirler.
 
-Her kılıcın üç vuruşluk serisi vardır. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
+Her kılıcın üç vuruşluk serisi vardır. Şafak'ın üç ayrı serisi sırayla gelir: dans, yükseliş, hamle. Hüzme, kılıcın
+yönünü ve eğimini izler. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
 yayda açı, çizgide en, patlamada kapladığı alandır. Yay, bütün genişlik artışlarıyla en fazla 240° olur.
 Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 
@@ -116,7 +124,7 @@ Sohbetteki İkiz Ay kılıcı ilk sürümden sonraya bırakıldı [T].
 | 3 | Buz Özü | Vurulan düşman 2 sn %50 yavaşlar | 1.500 | Baştan |
 | 4 | Kor Tohumu | Ölen düşman patlar, 2 m çevreye 10 hasar verir | 3.000 | Baştan |
 | 5 | Uzun Ufuk | Hüzme menzili %30 artar | 1.500 | Baştan |
-| 6 | Rüzgâr Çizmesi | Atılma bekleme süresi 1,5 sn'ye iner | 1.500 | Baştan |
+| 6 | Rüzgâr Çizmesi | Atılma bekleme süresi 1,0 sn'ye iner | 1.500 | Baştan |
 | 7 | Işık İzi | Atılma, geçtiği yerde 8 hasarlık iz bırakır | 3.000 | Baştan |
 | 8 | Kalkan Mührü | Her odada ilk hasar engellenir | 5.000 | Baştan |
 | 9 | Zincir Kıvılcım | Vuruş en yakın 2 düşmana 5 hasarla sıçrar | 5.000 | x10 komboya ulaş |
@@ -257,9 +265,9 @@ olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-
 
 | An | Donma | Kamera | Görsel |
 |---|---|---|---|
-| Normal vuruş | 0,03 sn | Çok hafif sarsıntı | İnce hüzme, kıvılcım |
-| Üçüncü vuruş | 0,06 sn | Orta sarsıntı | Geniş hüzme, zeminde ışık izi |
-| Kritik vuruş | 0,08 sn | Orta sarsıntı | Beyaz-altın hüzme, pus halka halka açılır, en yakın mum parlar |
+| Normal vuruş | 0,045 sn | Çok hafif sarsıntı | İnce hüzme, kıvılcım, kılıcın ardında ışık izi, düşman sarsılır |
+| Üçüncü vuruş | 0,08 sn | Orta sarsıntı | Geniş hüzme, zeminde ışık izi |
+| Kritik vuruş | 0,1 sn | Orta sarsıntı | Beyaz-altın hüzme, pus halka halka açılır, en yakın mum parlar |
 | Ölüm | yok | yok | Işık parçalarına dağılma, uçan skor |
 | Özel saldırı | 0,12 sn + yavaş çekim | Yakınlaşma | Ekran kararır, büyük hüzme, şok dalgası |
 

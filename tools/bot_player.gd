@@ -23,6 +23,8 @@ var _frames := 0
 var _room_began := 0
 var _hearts_lost := 0
 var _hearts_lost_in_rooms := 0
+var _specials := 0
+var _was_ready := false
 
 
 func _ready() -> void:
@@ -49,13 +51,15 @@ func _ready() -> void:
 		await _step()
 	_press("slash", false)
 	await _wait(60)
-	print("BOT end: level %d, hearts lost %d in rooms and %d to the boss, won %s, score %d, %.0f s, items %s" % [
-		Run._level, _hearts_lost_in_rooms, _hearts_lost, _session.did_win, _session.total_score, _frames / 60.0,
+	print("BOT end: level %d, hearts lost %d in rooms and %d to the boss, won %s, score %d, %.0f s, %d specials, items %s" % [
+		Run._level, _hearts_lost_in_rooms, _hearts_lost, _session.did_win, _session.total_score, _frames / 60.0, _specials,
 		_session.inventory.items.map(func(item: Item) -> StringName: return item.id)])
 	get_tree().quit()
 
 
 func _step() -> void:
+	_specials += int(_was_ready and not _session.is_special_ready)
+	_was_ready = _session.is_special_ready
 	match _session.state:
 		State.FIGHTING:
 			await _wait(1)
@@ -102,6 +106,8 @@ func _fight() -> void:
 	_steer(MOVE, _way_around(prey) if prey.length() > 2.8 else -prey * 0.5)
 	if _session.is_special_ready and _run._enemies.size() > 4 or _session.is_boss_fight:
 		_run._on_special_requested()
+	if prey.length() < 7.0:
+		_run._on_throw_requested()
 	if prey.length() < 4.0:
 		_run._on_spell_requested()
 

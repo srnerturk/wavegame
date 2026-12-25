@@ -106,6 +106,7 @@ var swing_step: int:
 		return _series.last_step
 
 var _series: SwingSeries
+var _dash_blow := DashBlow.new()
 var _inventory: Inventory
 var _walls: WallProbe
 ## Null when nothing is left to chance.
@@ -143,13 +144,15 @@ func count_alive() -> Dictionary[StringName, int]:
 
 ## Returns null while the previous swing is still recovering.
 func try_swing(origin: Vector2, direction: Vector2) -> Swing:
-	var beam := _series.try_swing(_combo.tier)
+	var comes_from_dash := _dash_blow.try_spend()
+	var beam := _series.swing_from_dash(_combo.tier) if comes_from_dash else _series.try_swing(_combo.tier)
 	if beam == null:
 		return null
 	for enemy: Combatant in _enemies.values():
 		if enemy.book:
 			enemy.book.write(beam)
-	var swing := Swing.single(beam, origin, direction)
+	var kind := Swing.Kind.DASH if comes_from_dash else Swing.Kind.SLASH
+	var swing := Swing.new([PlacedBeam.new(beam, origin, direction)], kind)
 	if _critical and _critical.strikes(_combo.multiplier):
 		swing = swing.as_critical()
 	return _inventory.shape(swing, _walls)
@@ -299,12 +302,19 @@ func _is_struck_by_sword(id: int, report: StrikeReport) -> bool:
 		return hit.enemy_id == id and hit.source == StrikeReport.Source.BEAM)
 
 
+func dash_began() -> void:
+	_dash_blow.dash_began()
+	if _critical:
+		_critical.dash_began()
+
+
 func break_combo() -> void:
 	_combo.break_combo()
 
 
 func tick(delta: float, is_combo_running: bool) -> void:
 	_series.tick(delta)
+	_dash_blow.tick(delta)
 	if _critical:
 		_critical.tick(delta)
 	for enemy: Combatant in _enemies.values():
@@ -477,6 +487,7 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	if becomes_statue:
 		_become_statue(enemy)
 	if hit.died:
+		hit.cost = enemy.kind.cost
 		hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
 		hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())
 		_enemies.erase(id)

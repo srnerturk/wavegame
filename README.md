@@ -15,7 +15,8 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 | Hareket / nişan | WASD / fare | Sol / sağ çubuk |
 | Kes | Sol tık | X |
 | Atıl | Boşluk | A |
-| Özel saldırı | Sağ tık | Y |
+| Işık hilali (Şafak) | Sağ tık | Y |
+| Özel saldırı | R | RB |
 | Büyü | Q | B |
 | Duraklat | Esc | Start |
 

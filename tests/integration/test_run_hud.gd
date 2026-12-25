@@ -56,7 +56,7 @@ func test_the_seal_lights_up_as_enemies_fall() -> void:
 func test_the_special_seal_shines_only_when_it_is_ready() -> void:
 	var halo: Control = hud.get_node("Special/Halo")
 	assert_false(halo.visible)
-	_slay(SpecialCharge.KILLS_NEEDED)
+	run._charge.add_rooms(SpecialCharge.ROOMS_NEEDED)
 	_show()
 	assert_true(halo.visible)
 

@@ -2,9 +2,6 @@ class_name SpellSlot
 extends RefCounted
 ## The one spell the player carries, and the time it needs to return.
 
-## Absorbs floating point drift when frame times are summed.
-const TIME_TOLERANCE := 0.0001
-
 ## Null until one is learned.
 var spell: Spell:
 	get:
@@ -12,27 +9,24 @@ var spell: Spell:
 
 var is_ready: bool:
 	get:
-		return _spell != null and _seconds_left <= TIME_TOLERANCE
+		return _spell != null and _cooldown.is_ready
 
 var ratio: float:
 	get:
-		return 1.0 - _seconds_left / Spell.COOLDOWN_SECONDS
+		return _cooldown.ratio
 
 var _spell: Spell
-var _seconds_left := 0.0
+var _cooldown := Cooldown.new(Spell.COOLDOWN_SECONDS)
 
 
 func learn(new_spell: Spell) -> void:
 	_spell = new_spell
-	_seconds_left = 0.0
+	_cooldown = Cooldown.new(Spell.COOLDOWN_SECONDS)
 
 
 func try_spend() -> bool:
-	if not is_ready:
-		return false
-	_seconds_left = Spell.COOLDOWN_SECONDS
-	return true
+	return is_ready and _cooldown.try_spend()
 
 
 func tick(delta: float) -> void:
-	_seconds_left = maxf(0.0, _seconds_left - delta)
+	_cooldown.tick(delta)

@@ -10,6 +10,8 @@ const SHADERS := [
 	"res://game/feedback/dissolve.gdshader",
 	"res://game/feedback/aim_arc.gdshader",
 	"res://game/feedback/beam.gdshader",
+	"res://game/feedback/blade_trail.gdshader",
+	"res://game/feedback/crescent.gdshader",
 	"res://game/feedback/danger_mark.gdshader",
 	"res://game/feedback/blow_mark.gdshader",
 	"res://game/feedback/star.gdshader",

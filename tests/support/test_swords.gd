@@ -7,7 +7,7 @@ static func dawn() -> Sword:
 
 
 static func arc(degrees: float) -> Sword:
-	return Sword.new(ArcBeam.new(4.0, degrees, 10), 2.5, BurstBeam.new(7.0, 40))
+	return Sword.new(ArcBeam.new(4.0, degrees, 10), 2.5, BurstBeam.new(7.0, 40), ThrownLight.new(8.0, 2.4, 15))
 
 
 static func spear() -> Sword:

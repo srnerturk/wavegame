@@ -81,3 +81,7 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 
 ## Aşama 6: Bölüm 3
 - [x] Batık Kütüphane ve Gölge Bilge: `2026-12-25-faz-6a-bolum-3.md` (0.1.5; oyun sahibi oynadı ve onayladı)
+
+## Aşama 7: Oynanış
+- [ ] Canlı dövüş, temel vuruşlar, ikinci hareket, seyrek ulti: `2026-12-25-faz-6b-oynanis.md` (kodlanıyor)
+- [ ] Işık lütufları: her koşuda hareketleri değiştiren güçler (6B'den sonra)

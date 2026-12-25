@@ -19,6 +19,7 @@ const BOSS_TITLE_SECONDS := 2.2
 @onready var _special: SpecialSeal = $Special
 @onready var _spell: SpellSeal = $Spell
 @onready var _dash: CooldownSeal = $Dash
+@onready var _throw: CooldownSeal = $Throw
 @onready var _unlocks: VBoxContainer = $Unlocks
 @onready var _title: Label = $Title
 
@@ -38,6 +39,8 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
 	_spell.show_spell(run.spells)
+	_throw.visible = run.can_throw
+	_throw.show_ratio(run.throw_ratio)
 	_combo.show_combo(run.fight.multiplier, run.fight.combo_time_left_ratio, combo_color)
 
 

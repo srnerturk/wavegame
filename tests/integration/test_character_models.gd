@@ -127,19 +127,22 @@ func test_the_commander_cuts_when_the_warning_ends() -> void:
 ## The rules release the beam at once, so the blade has to cross the front within its flash.
 func test_the_blade_sweeps_as_fast_as_the_beam() -> void:
 	_open(KNIGHT)
-	for clip: StringName in [&"dawn_1", &"dawn_2", &"dawn_3"]:
+	var dawn := Run.SWORDS[0]
+	assert_eq(dawn.sweeps.size(), 9)
+	for blow in dawn.sweeps.size():
+		var clip := Player.swing_clip(dawn.id, blow)
 		var from := _blade_angle(clip, 0.0)
 		var to := _blade_angle(clip, BeamEffect.SWEEP_SECONDS + 0.01)
 		assert_lt(from * to, 0.0, "%s crosses the front" % clip)
 		assert_gt(absf(from) + absf(to), deg_to_rad(110), clip)
-		assert_eq(signf(to), 1.0 if clip == &"dawn_2" else -1.0, clip)
+		assert_eq(signf(to), dawn.sweeps[blow], clip)
 
 
 ## The rules strike the moment the button is pressed, so no weapon may wind up first.
 func test_every_weapon_strikes_at_once() -> void:
 	_open(KNIGHT)
 	for sword in Run.SWORDS:
-		for step in SwingSeries.LENGTH:
+		for step in sword.sweeps.size():
 			var clip := Player.swing_clip(sword.id, step)
 			var hand := "hand.L" if clip == &"daggers_2" else "hand.R"
 			var from := _tip(clip, 0.0, hand)
@@ -151,9 +154,9 @@ func test_every_weapon_strikes_at_once() -> void:
 func test_each_blow_begins_where_the_last_one_ended() -> void:
 	_open(KNIGHT)
 	for sword in Run.SWORDS:
-		for step in SwingSeries.LENGTH:
+		for step in sword.sweeps.size():
 			var clip := Player.swing_clip(sword.id, step)
-			var next := Player.swing_clip(sword.id, (step + 1) % SwingSeries.LENGTH)
+			var next := Player.swing_clip(sword.id, (step + 1) % sword.sweeps.size())
 			for hand: String in ["hand.R", "hand.L"]:
 				var end := _tip(clip, 1.0 / sword.swings_per_second, hand)
 				assert_lt(end.distance_to(_tip(next, 0.0, hand)), 0.2, "%s %s" % [clip, hand])
@@ -181,7 +184,7 @@ func test_a_swing_ends_at_rest() -> void:
 	_pose(&"idle", 0.0)
 	var rest := _bone("hand.R")
 	for sword in Run.SWORDS:
-		for step in SwingSeries.LENGTH:
+		for step in sword.sweeps.size():
 			var clip := Player.swing_clip(sword.id, step)
 			_pose(clip, _player.get_animation(clip).length)
 			assert_lt(_bone("hand.R").distance_to(rest), 0.05, clip)
@@ -193,7 +196,7 @@ func test_a_special_is_gathered_when_it_breaks_loose() -> void:
 	var gathered := Run.SPECIAL_WINDUP_SECONDS * Run.SPECIAL_TIME_SCALE
 	for sword in Run.SWORDS:
 		var clip := Player.gather_clip(sword.id)
-		var last_blow := Player.swing_clip(sword.id, SwingSeries.LENGTH - 1)
+		var last_blow := Player.swing_clip(sword.id, sword.sweeps.size() - 1)
 		for hand: String in ["hand.R", "hand.L"]:
 			assert_lt(_tip(clip, gathered, hand).distance_to(_tip(last_blow, 0.0, hand)), 0.3, "%s %s" % [clip, hand])
 		assert_gt(_tip(clip, 0.0, "hand.R").distance_to(_tip(clip, gathered, "hand.R")), 0.4, clip)
@@ -288,3 +291,32 @@ func _meshes() -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
 	found.assign(_scene.find_children("*", "MeshInstance3D", true, false))
 	return found
+
+
+## A step has to be seen from far above: the feet change places between the blows.
+func test_the_knight_steps_into_its_blows() -> void:
+	_open(KNIGHT)
+	var dawn := Run.SWORDS[0]
+	for blow in dawn.sweeps.size():
+		var clip := Player.swing_clip(dawn.id, blow)
+		_pose(clip, 0.0)
+		var before := [_bone("foot.L"), _bone("foot.R")]
+		var moved := 0.0
+		for moment: float in [0.05, 0.1, 0.15]:
+			_pose(clip, moment)
+			moved = maxf(moved, maxf(before[0].distance_to(_bone("foot.L")), before[1].distance_to(_bone("foot.R"))))
+		assert_gt(moved, 0.25, clip)
+
+
+func test_every_weapon_strikes_out_of_a_dash_at_once() -> void:
+	_open(KNIGHT)
+	for sword in Run.SWORDS:
+		var clip := Player.dash_clip(sword.id)
+		var from := _tip(clip, 0.0, "hand.R")
+		assert_gt(from.distance_to(_tip(clip, 0.08, "hand.R")), 0.45, clip)
+
+
+func test_the_light_leaves_the_blade_ahead() -> void:
+	_open(KNIGHT)
+	var clip := Player.throw_clip(&"dawn")
+	assert_lt(_blade_angle(clip, 0.0) * _blade_angle(clip, 0.08), 0.0)

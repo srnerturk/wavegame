@@ -149,3 +149,9 @@ func test_an_image_breaks_like_glass_and_not_like_a_body() -> void:
 	report.hits.append(hit)
 	assert_has(StrikeSounds.aftermath(report), StrikeSounds.REFLECTION)
 	assert_eq(StrikeSounds.deaths(report), [] as Array[StringName])
+
+
+func test_a_thrown_crescent_rings_and_a_blow_out_of_a_dash_weighs() -> void:
+	var beams: Array[PlacedBeam] = [PlacedBeam.new(ArcBeam.new(4.0, 120.0, 10), Vector2.ZERO, Vector2.RIGHT)]
+	assert_eq(StrikeSounds.throw(&"dawn"), [&"swing_dawn", StrikeSounds.REFLECTION] as Array[StringName])
+	assert_has(StrikeSounds.swing(&"dawn", Swing.new(beams, Swing.Kind.DASH)), StrikeSounds.FINISHER_SWING)
