@@ -47,9 +47,10 @@ uyan ayarlar. Oyunda yalnızca oynayarak ilerlensin.
   değerlemesi) seçilmedi: her ışınlanmada ayrıca sıfırlanması gerekir ve kontrole bir adım gecikme ekler.
 
 ### Paketler
-- macOS ve Windows paketini GitHub Actions hazırlar (`.github/workflows/release.yml`). `v0.1.0` gibi bir etiket testleri
+- macOS ve Windows paketini GitHub Actions hazırlar (`.github/workflows/release.yml`). `main` dalına her birleştirme testleri
   çalıştırır, iki zip'i ve taslak bir sürümü bırakır; oyun sahibi deneyip yayımlar.
-- Sürüm numarası etiketten gelir; ana menünün köşesinde ve oyun günlüğünde yazar.
+- Sürüm numarası `project.godot` içindeki `config/version`'dır; ana menünün köşesinde ve oyun günlüğünde yazar.
+  Yayımlanana kadar her birleştirme taslağı yeniler, sonra numara artana kadar paket çıkmaz.
 - Paketler imzasızdır: iki sistem de ilk açılışta uyarır. Pakete Türkçe ve İngilizce kısa bir açılış notu konur.
 - Notta oyun günlüğünün yeri ve nasıl gönderileceği yazar.
 

@@ -1,9 +1,13 @@
-# A tag like v0.1.0 tests the game, packs it for macOS and Windows, and leaves a draft release.
+# Every merge into main tests the game, packs it for macOS and Windows, and leaves a draft release.
+# The version is config/version in project.godot. Until its release is published, each merge renews the
+# draft; afterwards nothing is packed until the version is raised.
 name: Release
 
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+
+concurrency: release
 
 permissions:
   contents: write
@@ -19,14 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Give the game the version of the tag
+      - name: Read the version and see whether it is out already
+        id: version
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
+          test -n "$VERSION"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          sed -i "s|^config/version=.*|config/version=\"$VERSION\"|" project.godot
-          grep -q "^config/version=\"$VERSION\"$" project.godot
+          if [ "$(gh release view "v$VERSION" --json isDraft -q .isDraft 2>/dev/null)" = false ]; then
+            echo "::notice::$VERSION is published. Raise config/version for the next release."
+          else
+            echo "is_new=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Fetch Godot and its export templates
+        if: steps.version.outputs.is_new
         run: |
           mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
           gh release download "$GODOT_VERSION-stable" -R godotengine/godot \
@@ -40,13 +50,16 @@ jobs:
           echo "GODOT=$PWD/Godot_v$GODOT_VERSION-stable_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Import
+        if: steps.version.outputs.is_new
         run: |
           "$GODOT" --headless --path . --import
 
       - name: Test
+        if: steps.version.outputs.is_new
         run: AT_ONCE=$(nproc) tools/test.sh all
 
       - name: Pack
+        if: steps.version.outputs.is_new
         run: |
           mkdir -p build/macos build/windows
           "$GODOT" --headless --path . --export-release "macOS" build/macos/IsikKilici.zip
@@ -57,6 +70,10 @@ jobs:
           zip -j "build/IsikKilici-$VERSION-windows.zip" build/windows/* packaging/OKU-BENI.txt content/fonts/OFL*.txt
 
       - name: Leave a draft release
+        if: steps.version.outputs.is_new
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --title "Işık Kılıcı $VERSION" \
+          # The draft of an earlier merge, and a tag that never led to a release, make room.
+          gh release delete "v$VERSION" --yes 2>/dev/null || true
+          git push --delete origin "v$VERSION" 2>/dev/null || true
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Işık Kılıcı $VERSION" \
             --notes-file packaging/OKU-BENI.txt build/IsikKilici-*.zip
