@@ -91,6 +91,19 @@ func rest_in(loop: StringName) -> void:
 	((_tree.tree_root as AnimationNodeBlendTree).get_node(IDLE) as AnimationNodeAnimation).animation = loop
 
 
+## Stands and runs the way one does with this weapon, as far as there are clips for it.
+func move_in_style(style: StringName) -> void:
+	for gait: StringName in [IDLE, RUN, RUN_BACK]:
+		var node := (_tree.tree_root as AnimationNodeBlendTree).get_node(gait) as AnimationNodeAnimation
+		node.animation = in_style(style, gait)
+
+
+## The clip of that style, or the usual one.
+func in_style(style: StringName, clip: StringName) -> StringName:
+	var own := StringName("%s_%s" % [style, clip])
+	return own if knows(own) else clip
+
+
 func knows(clip: StringName) -> bool:
 	return _clips.has_animation(clip)
 

@@ -176,4 +176,26 @@ func test_the_elements_of_boons_are_heard() -> void:
 	report.sparks.append(Chain.Link.new())
 	report.slowed.append(1)
 	report.froze.append(2)
-	assert_eq(StrikeSounds.aftermath(report), [&"ice_chill", &"soldier_freeze", &"chain_spark"])
+	assert_eq(StrikeSounds.aftermath(report), [&"touch_ice", &"soldier_freeze", &"touch_spark"])
+
+
+func test_whoever_catches_fire_is_heard() -> void:
+	var report := _report(0, 1)
+	report.caught_fire = [1]
+	assert_eq(StrikeSounds.aftermath(report), [&"touch_fire"])
+
+
+func test_a_boon_that_chills_is_not_heard_twice() -> void:
+	var report := _report(0, 1)
+	report.hits[0].slow_seconds = 1.0
+	report.slowed.append(1)
+	assert_eq(StrikeSounds.aftermath(report), [&"touch_ice"])
+
+
+func test_the_last_shot_of_the_pistol_is_a_heavy_one_of_its_own() -> void:
+	assert_eq(StrikeSounds.swing(&"antique_pistol", _swing(Swing.Kind.SLASH)), [&"swing_antique_pistol"])
+	assert_eq(StrikeSounds.swing(&"antique_pistol", _swing(Swing.Kind.SLASH, true)), [&"pistol_heavy"])
+
+
+func test_the_pistol_scatters_its_shots_with_one_sound() -> void:
+	assert_eq(StrikeSounds.throw(&"antique_pistol"), [&"pistol_fan"] as Array[StringName])

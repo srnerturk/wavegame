@@ -88,4 +88,4 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 - [x] Prolog, Bölüm 0 "Mezar": `2026-12-25-faz-7b-prolog.md` (bitti, 0.3.0)
 - [ ] Her koşuda yeni bir şey (aktif güçler, logo, ışık lütufları, seviye ödülleri, antik tabanca): `2026-12-25-faz-8-ilerleme.md` (kodlanıyor)
 - [ ] Oyuncu gibi oynayan botlarla denge turu
-- [ ] Final cilası (**planı önce oyun sahibine gösterilir**)
+- [ ] Final cilası: `2026-12-26-faz-9-final-cilasi.md` (onaylandı, başladı)

@@ -411,3 +411,23 @@ func test_the_shots_cover_no_seal() -> void:
 		for seal: String in ["Dash", "Special"]:
 			var rect := (hud.get_node(seal) as Control).get_global_rect()
 			assert_gt(middle.distance_to(rect.get_center()), rect.size.x / 2.0 + 15.0, seal)
+
+
+func test_dash_and_second_move_stand_the_same_way_beside_the_special() -> void:
+	await wait_process_frames(2)
+	var middle := (hud.get_node("Special") as Control).get_global_rect().get_center()
+	var dash := (hud.get_node("Dash") as Control).get_global_rect().get_center()
+	var second := (hud.get_node("Throw") as Control).get_global_rect().get_center()
+	assert_almost_eq(middle.x - dash.x, second.x - middle.x, 1.0)
+	assert_gt(second.x, middle.x)
+	assert_almost_eq(dash.y, second.y, 1.0)
+	assert_eq((hud.get_node("Shots") as Control).get_global_rect().get_center(), second, "its lights go with it")
+
+
+func test_whoever_rises_again_learns_which_candle_did_it() -> void:
+	var notice: Label = hud.get_node("Notice")
+	hud.show_return()
+	assert_eq(notice.text, "CANDLE_BREATH_WORKED")
+	assert_ne(tr(notice.text), notice.text)
+	await wait_seconds(RunHud.NOTICE_SECONDS)
+	assert_gt(notice.modulate.a, 0.3, "there is time to read it")

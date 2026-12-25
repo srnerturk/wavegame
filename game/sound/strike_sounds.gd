@@ -3,6 +3,12 @@ class_name StrikeSounds
 
 const SWING := "swing_%s"
 const FINISHER_SWING := &"swing_finisher"
+const HEAVY_SHOT := &"pistol_heavy"
+const FAN := &"pistol_fan"
+## Weapons whose last blow of a series is a sound of its own, and not the usual one with a surge.
+const OWN_FINISHERS: Dictionary[StringName, StringName] = {&"antique_pistol": HEAVY_SHOT}
+## Weapons whose second move does not sound like their swing.
+const OWN_THROWS: Dictionary[StringName, StringName] = {&"antique_pistol": FAN}
 const REFLECTION := &"mirror_flash"
 const ECHO_BOOST_DB := -6.0
 const HIT := &"hit_beam"
@@ -15,6 +21,10 @@ const SHATTER := &"statue_break"
 const TRAIL := &"light_trail"
 const CHAIN := &"chain_spark"
 const BLAST := &"ember_seed_blast"
+## The elements of the boons, as they reach an enemy. Heard often, so they are short and quiet.
+const TOUCH_FIRE := &"touch_fire"
+const TOUCH_ICE := &"touch_ice"
+const TOUCH_SPARK := &"touch_spark"
 ## The glass of a reflection rings for a critical blow too.
 const CRITICAL := &"mirror_flash"
 const IMAGES_AWAKE := &"images_awake"
@@ -32,7 +42,9 @@ const MOST_SEMITONES := 3
 
 static func swing(sword_id: StringName, released: Swing) -> Array[StringName]:
 	var sounds: Array[StringName] = [StringName(SWING % sword_id)]
-	if released.is_finisher or released.kind == Swing.Kind.DASH:
+	if released.is_finisher and OWN_FINISHERS.has(sword_id):
+		sounds = [OWN_FINISHERS[sword_id]]
+	elif released.is_finisher or released.kind == Swing.Kind.DASH:
 		sounds.append(FINISHER_SWING)
 	if released.beams.any(
 		func(placed: PlacedBeam) -> bool: return placed.origin != released.main.origin):
@@ -42,6 +54,8 @@ static func swing(sword_id: StringName, released: Swing) -> Array[StringName]:
 
 ## The light leaves the blade with a ring.
 static func throw(sword_id: StringName) -> Array[StringName]:
+	if OWN_THROWS.has(sword_id):
+		return [OWN_THROWS[sword_id]]
 	return [StringName(SWING % sword_id), REFLECTION]
 
 
@@ -78,7 +92,11 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(BLOCK)
 	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.broke_shield):
 		sounds.append(BROKEN_SHIELD)
-	if report.slowed or report.hits.any(func(blow: StrikeReport.Hit) -> bool:
+	if report.caught_fire:
+		sounds.append(TOUCH_FIRE)
+	if report.slowed:
+		sounds.append(TOUCH_ICE)
+	elif report.hits.any(func(blow: StrikeReport.Hit) -> bool:
 		return blow.slow_seconds > 0.0 and not blow.died and not blow.became_statue):
 		sounds.append(CHILL)
 	if report.froze or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.became_statue):
@@ -90,8 +108,10 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(TRAIL)
 	if not report.clung.is_empty():
 		sounds.append(CLING)
-	if report.chain_links or report.sparks:
+	if report.chain_links:
 		sounds.append(CHAIN)
+	if report.sparks:
+		sounds.append(TOUCH_SPARK)
 	if report.exposed or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.was_image):
 		sounds.append(REFLECTION)
 	if not report.awakened.is_empty():

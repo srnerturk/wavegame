@@ -14,7 +14,7 @@
 # can be held against the bands of the plan. run and stuck always play with the latter.
 # Everything runs in a copy of the project, so that others may change it meanwhile.
 # In front of the command: AT_ONCE=4 processes (at most 8), COMMIT=HEAD plays that commit instead of the
-# working folder, KEEP=1 plays the copy of the last time again.
+# working folder, KEEP=1 plays the copy of the last time again, with the bots of that time.
 # PLACE=NAME keeps copy and results in a folder of its own. Two callers at once need two, or they spoil each other.
 source "$(dirname "$0")/env.sh"
 [ $# -gt 0 ] || { sed -n 2,18p "$0"; exit 1; }
@@ -23,7 +23,8 @@ mkdir -p "$LOGS"
 COPY="$LOGS/player_copy"
 
 make_copy() {
-	[ -n "$KEEP" ] && [ -d "$COPY" ] && { cp tools/player_* tools/test_player_* "$COPY/tools/"; return; }
+	# Not even a newer bot goes into it: it may ask for things that the older game does not have.
+	[ -n "$KEEP" ] && [ -d "$COPY" ] && return
 	rm -rf "$COPY"
 	mkdir -p "$COPY"
 	if [ -n "$COMMIT" ]; then
@@ -45,8 +46,9 @@ make_copy() {
 	fi
 }
 
+SUMS="$COPY/tools/player_runs.py"
 case $1 in
-report) ;;
+report) SUMS="$(pwd)/tools/player_runs.py" ;;
 test)
 	make_copy
 	timeout 120 "$GODOT" --headless --path "$COPY" --log-file "$LOGS/player_test.log" -s addons/gut/gut_cmdln.gd \
@@ -55,4 +57,4 @@ test)
 	exit ;;
 *) make_copy ;;
 esac
-GODOT="$GODOT" LOGS="$LOGS" COPY="$COPY" exec python3 -I "$(pwd)/tools/player_runs.py" "$@"
+GODOT="$GODOT" LOGS="$LOGS" COPY="$COPY" exec python3 -I "$SUMS" "$@"

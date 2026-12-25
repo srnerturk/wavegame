@@ -15,7 +15,6 @@ const LAST_SECONDS := 0.7
 const CROWD_RADIUS := 3.0
 const REACH := 2.0
 const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
-const PISTOL := &"antique_pistol"
 const WIND := preload("res://game/hazards/wind.tscn")
 
 static var is_done := false
@@ -26,8 +25,6 @@ var _player: Player
 var _swords: Array[SwordResource]
 var _enemies: Array[Enemy] = []
 var _special: SpecialEffect
-## Only looked at, so any lane will do.
-var _pistol_beam := LineBeam.new(REACH, 1.0, 0)
 
 
 static func create(player: Player, swords: Array[SwordResource]) -> Rehearsal:
@@ -88,8 +85,6 @@ func _cues() -> Array[Callable]:
 		cues.append(_show_element.bind(element))
 	cues.append(_show_rare_boons)
 	cues.append(_show_shots)
-	cues.append(_gather.bind(PISTOL, _pistol_beam))
-	cues.append(_release.bind(_pistol_beam))
 	for shader in SCENE_SHADERS:
 		cues.append(_show_shader.bind(shader))
 	return cues

@@ -166,7 +166,7 @@ func _look_at_boss(boss: Boss, dangers: Array[Danger]) -> void:
 					and absf(boss.facing.angle_to(offset)) <= deg_to_rad(sweep.half_angle_degrees + 5.0)), left))
 	elif attack is ShadowSeries:
 		var series := attack as ShadowSeries
-		if series._step < SwingSeries.LENGTH:
+		if series._step < ShadowSeries.WINDUPS.size():
 			dangers.append(Danger.made(
 				key + series._step, _is_in_beam.bind(series._blow), ShadowSeries.WINDUPS[series._step] - series._seconds))
 	elif attack is ThroneCharge:

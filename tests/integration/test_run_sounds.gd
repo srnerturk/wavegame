@@ -105,7 +105,38 @@ func test_every_sword_is_heard_with_its_special() -> void:
 	assert_eq(_played(), [
 		&"swing_dawn", &"special_sunrise", &"swing_spear", &"special_horizon",
 		&"swing_hammer", &"special_sunfall",
-		&"swing_daggers", &"special_thousand_cuts", &"swing_whip", &"special_comet_tail"])
+		&"swing_daggers", &"special_thousand_cuts", &"swing_whip", &"special_comet_tail",
+		&"swing_antique_pistol", &"special_meridian"])
+
+
+func test_the_pistol_is_heard_being_loaded() -> void:
+	sounds.reload_started()
+	sounds.reloaded()
+	assert_eq(_played(), [RunSounds.RELOAD, RunSounds.LOADED])
+
+
+func test_what_the_light_gives_is_heard() -> void:
+	var boons: BoonScreen = run.get_node("BoonScreen")
+	boons.chosen.disconnect(run._on_boon_chosen)
+	boons.chosen.emit(0)
+	sounds.knight_returned()
+	sounds.goal_reached()
+	assert_eq(_played(), [RunSounds.BOON, RunSounds.RETURN, RunSounds.GOAL])
+
+
+func test_the_library_holds_every_sound_of_the_pistol_and_the_boons() -> void:
+	for id: StringName in [
+		StrikeSounds.HEAVY_SHOT, StrikeSounds.FAN, StrikeSounds.TOUCH_FIRE, StrikeSounds.TOUCH_ICE,
+		StrikeSounds.TOUCH_SPARK, RunSounds.LASTING_CANDLE]:
+		assert_true(
+			board.library.entries.any(func(entry: SoundEntry) -> bool: return entry.id == id), id)
+
+
+func test_the_touch_of_a_boon_stays_below_every_danger() -> void:
+	for id: StringName in [StrikeSounds.TOUCH_FIRE, StrikeSounds.TOUCH_ICE, StrikeSounds.TOUCH_SPARK]:
+		var entry := board.library.find(id)
+		assert_eq(entry.priority, VoiceLimiter.Priority.REST, id)
+		assert_lt(entry.volume_db, -6.0, id)
 
 
 func test_an_echo_is_heard_from_further_away() -> void:

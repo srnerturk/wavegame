@@ -105,7 +105,8 @@ Sonunda Mezarcı vardır. Bölüm ekranından yeniden oynanır, duraklatma ekran
   | Çekiç | Sıçrar, havada hasar almaz, indiği yerin çevresine vurur | 6 m | 2,8 m yarıçap | 26 | 4,5 sn |
   | Hançerler | Yelpaze gibi beş ışık bıçağı | 7 m | 0,6 m | bıçak başına 8 | 2,5 sn |
   | Kırbaç | Vurduğunu yanına çeker; boss çekilmez | 7,5 m | 1,8 m | 12 | 4 sn |
-- **Savurma [T]:** bitiriş, atılma vuruşu ve çekicin inişi sağ kalan düşmanı 2,4 m geriye atar. En az 0,4 m uçup duvara ya da başka
+  | Tabanca | Kalan mermileri 18° arayla saçar, sağ kalanı savurur, kalkan kırmaz | 10 m | 0,7 m | mermi başına 20 | doldurma 1,4 sn |
+- **Savurma [T]:** bitiriş, atılma vuruşu ve çekicin inişi ve tabancanın saçışı sağ kalan düşmanı 2,4 m geriye atar. En az 0,4 m uçup duvara ya da başka
   düşmana çarpan 6 hasar alır. Boss savrulmaz, kalkanı tutan da savrulmaz.
 - **Kusursuz kaçış:** Bir darbeden önceki son 0,25 sn'de atılınca zaman 0,5 sn yavaşlar ve 3 sn içindeki
   ilk isabetli vuruş iki kat hasar verir. Zaten yanan ateş ve oda tuzakları sayılmaz.
@@ -127,8 +128,15 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 | Güneş Çekici | 360° patlama | 3,2 m | 20 | 0,9 | Toplam 1.000 düşman öldür |
 | İkiz Hançer | 22° ayrılan, 0,9 m enli iki çizgi | 3,4 m | 8 | 4,4 | Donmuş Surlar'a ilk kez gir |
 | Işık Kamçısı | 60° ince yay | 6,5 m | 9, son 1,6 m'de 18 | 1,5 | Şafaksız Komutan'ı yen |
+| Antik Tabanca | 0,7 m enli mermi, üçüncü düşmanda ya da duvarda durur | 10 m | 13 | 3,2; altıda bir 1,4 sn doldurma | Dört bölümü de 3. seviyede bitir |
 
 Işık Kamçısı fizikle sallanan bir zincir olarak görünür; vuruşu yine hüzmenin alanı belirler.
+
+Antik Tabanca'nın serisi altı atıştır; altıncısı bitiricidir (1,5 kat) ve kalkanı yalnız o kırar. Atarken öne adım
+atılmaz. Duraklamak ya da atılmak namluyu boşaltmaz ve doldurmayı kesmez; her odaya dolu girilir. Doldurma, ikinci
+hareketin dolması sayılır: Kâtip Kalemi ve Rüzgâr Mumu hızlandırır, İkiz Gölge her üçüncü saçışta hemen doldurur.
+Ultisi 24 m x 2 m'lik, 50 hasarlık ışındır; 1,6 sn durur, içine giren herkese bir kez vurur. Bu sırada şövalye
+kıpırdayamaz, hasar da almaz.
 
 Her kılıcın üç vuruşluk serisi vardır. Şafak'ın üç ayrı serisi sırayla gelir: dans, yükseliş, hamle. Hüzme, kılıcın
 yönünü ve eğimini izler. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"

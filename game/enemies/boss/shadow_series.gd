@@ -25,7 +25,7 @@ func cancel() -> void:
 
 
 func strikes_within(time: float) -> bool:
-	return _step < SwingSeries.LENGTH and _seconds + time >= WINDUPS[_step] and _reaches_prey()
+	return _step < WINDUPS.size() and _seconds + time >= WINDUPS[_step] and _reaches_prey()
 
 
 func _is_in_place() -> bool:
@@ -39,7 +39,7 @@ func _begin() -> void:
 
 
 func _proceed(_delta: float) -> bool:
-	if _step == SwingSeries.LENGTH:
+	if _step == WINDUPS.size():
 		return _seconds >= RECOVERY_SECONDS
 	var windup := WINDUPS[_step]
 	_mark.progress = _seconds / windup
@@ -59,7 +59,7 @@ func _aim() -> void:
 	_boss.facing = offset.normalized() if offset.length() > 0.1 else _boss.facing
 	_way = _boss.facing * clampf(offset.length() - sword.reach * REACH_SHARE, 0.0, LONGEST_STEP)
 	var beam := sword.to_sword().beam
-	if _step == SwingSeries.LENGTH - 1:
+	if _step == WINDUPS.size() - 1:
 		beam = beam.widened(SwingSeries.FINISHER_BONUS).as_finisher()
 	_blow = PlacedBeam.new(beam, Ground.to_plane(_boss.global_position) + _way, _boss.facing)
 	_mark.announce(_blow)
@@ -75,7 +75,7 @@ func _land() -> void:
 		_boss.struck_prey.emit()
 	_step += 1
 	_seconds = 0.0
-	if _step < SwingSeries.LENGTH:
+	if _step < WINDUPS.size():
 		_aim()
 
 

@@ -36,7 +36,7 @@ var _place: Vector2
 var _way_left: float
 var _phase := Phase.OUTBOUND
 var _stuck_seconds := 0.0
-var _struck: Dictionary[int, bool] = {}
+var _struck := StruckOnce.new()
 
 
 func _init(p_move: SecondMove, origin: Vector2, p_direction: Vector2, walls: WallProbe) -> void:
@@ -74,14 +74,12 @@ func advance(delta: float, hand := Vector2.ZERO) -> Swing:
 func recall() -> void:
 	if is_stuck:
 		_phase = Phase.RETURNING
-		_struck.clear()
+		_struck.forget()
 
 
 func unstruck(targets: Array[ArenaSession.Target]) -> Array[ArenaSession.Target]:
-	return targets.filter(func(target: ArenaSession.Target) -> bool: return not _struck.has(target.id))
+	return _struck.unstruck(targets)
 
 
 func remember(report: StrikeReport) -> void:
-	for hit in report.hits:
-		if hit.source == StrikeReport.Source.BEAM or hit.blocked:
-			_struck[hit.enemy_id] = true
+	_struck.remember(report)

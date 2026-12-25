@@ -200,10 +200,15 @@ func test_the_blade_sweeps_as_fast_as_the_beam() -> void:
 		assert_eq(signf(to), dawn.sweeps[blow], clip)
 
 
+## A weapon that shoots moves by its recoil, and is measured by the line of its barrel below.
+func _blades() -> Array[SwordResource]:
+	return Run.SWORDS.filter(func(sword: SwordResource) -> bool: return not sword.shoots)
+
+
 ## The rules strike the moment the button is pressed, so no weapon may wind up first.
-func test_every_weapon_strikes_at_once() -> void:
+func test_every_blade_strikes_at_once() -> void:
 	_open(KNIGHT)
-	for sword in Run.SWORDS:
+	for sword in _blades():
 		for step in sword.sweeps.size():
 			var clip := Player.swing_clip(sword.id, step)
 			var hand := "hand.L" if clip == &"daggers_2" else "hand.R"
@@ -215,7 +220,7 @@ func test_every_weapon_strikes_at_once() -> void:
 ## Coming back from one blow is winding up for the next: nothing jumps in between.
 func test_each_blow_begins_where_the_last_one_ended() -> void:
 	_open(KNIGHT)
-	for sword in Run.SWORDS:
+	for sword in _blades():
 		for step in sword.sweeps.size():
 			var clip := Player.swing_clip(sword.id, step)
 			var next := Player.swing_clip(sword.id, (step + 1) % sword.sweeps.size())
@@ -259,6 +264,8 @@ func test_a_special_is_gathered_when_it_breaks_loose() -> void:
 	for sword in Run.SWORDS:
 		var clip := Player.gather_clip(sword.id)
 		var last_blow := Player.swing_clip(sword.id, sword.sweeps.size() - 1)
+		if sword.shoots:
+			last_blow = &"antique_pistol_special"
 		for hand: String in ["hand.R", "hand.L"]:
 			assert_lt(_tip(clip, gathered, hand).distance_to(_tip(last_blow, 0.0, hand)), 0.3, "%s %s" % [clip, hand])
 		assert_gt(_tip(clip, 0.0, "hand.R").distance_to(_tip(clip, gathered, "hand.R")), 0.4, clip)
@@ -374,9 +381,11 @@ func test_the_knight_steps_into_its_blows() -> void:
 func test_every_weapon_strikes_out_of_a_dash_at_once() -> void:
 	_open(KNIGHT)
 	for sword in Run.SWORDS:
-		assert_eq(sword.sweeps.size(), 9)
-		assert_eq(sword.slopes.size(), 9)
-		assert_true(_player.has_animation(Player.throw_clip(sword.id)), sword.id)
+		assert_eq(sword.sweeps.size() % sword.series_length, 0)
+		assert_eq(sword.sweeps.size(), sword.slopes.size())
+		for blow in sword.sweeps.size():
+			assert_true(_player.has_animation(Player.swing_clip(sword.id, blow)), sword.id)
+		assert_true(_player.has_animation(Player.throw_clip(sword)), sword.id)
 		var clip := Player.dash_clip(sword.id)
 		var from := _tip(clip, 0.0, "hand.R")
 		assert_gt(from.distance_to(_tip(clip, 0.08, "hand.R")), 0.45, clip)
@@ -384,7 +393,7 @@ func test_every_weapon_strikes_out_of_a_dash_at_once() -> void:
 
 func test_the_light_leaves_the_blade_ahead() -> void:
 	_open(KNIGHT)
-	var clip := Player.throw_clip(&"dawn")
+	var clip := Player.throw_clip(Run.SWORDS[0])
 	assert_lt(_blade_angle(clip, 0.0) * _blade_angle(clip, 0.08), 0.0)
 
 

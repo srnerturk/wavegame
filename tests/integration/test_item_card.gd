@@ -4,7 +4,7 @@ extends GutTest
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 ## The frame stands on this.
 const SILL := 44.0
-const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici", "ikiz_hancer", "isik_kamcisi"]
+const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici", "ikiz_hancer", "isik_kamcisi", "antik_tabanca"]
 
 
 var _language := TranslationServer.get_locale()

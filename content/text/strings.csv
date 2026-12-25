@@ -598,3 +598,8 @@ WAX_GAINED,+%d balmumu,+%d wax
 WAX_READY,Yeni bir mum yakabilirsin!,You can light a new candle!
 WAX_MISSING,Sıradaki mum için %d balmumu daha topla,Collect %d more wax for the next candle
 WAX_ALL_LIT,Bütün mumların yanıyor,All your candles are burning
+CANDLE_BREATH_WORKED,Nefes Mumu seni kaldırdı!,The Breath Candle raised you again!
+TIP_GIFTS,Mumcu her koşuda üç kez hediye verir. Her seferinde üç hediyeden birini seçersin. Hediyeler koşu bitene kadar seninle kalır,The candle maker brings gifts three times in every run. Each time you choose one of three. They last until the run ends
+TIP_PAIR,"Aynı elementten iki hediye birbirini güçlendirir: ateş sıçrar, buz dondurur, şimşek daha çok düşmana ulaşır","Two gifts of one element make each other stronger: fire spreads, ice freezes, lightning reaches more enemies"
+TIP_WAX,Yenilsen bile bitirdiğin her oda balmumu kazandırır. Zor seviyeler daha çok balmumu verir,"Every room you clear earns wax, even when you fall later. Harder levels give more"
+TIP_CANDLES,Balmumuyla Mumcu'da mum yakarsın. Mumlar hiç sönmez ve her koşuda seni güçlendirir,Use wax to light candles at the candle maker. They never go out and make you stronger in every run

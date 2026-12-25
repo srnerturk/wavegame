@@ -120,6 +120,13 @@ def rooms_table(runs):
               f"{mean(room['seconds'] for room in rooms):9.0f}  ({len(rooms)})")
 
 
+def warn_of_errors(errors):
+    """A bot whose thinking breaks off still plays, only worse. That looks like a hard game."""
+    broken = sum(count for error, count in errors.items() if "SCRIPT ERROR" in error)
+    if broken:
+        print(f"DO NOT TRUST THESE NUMBERS: {broken} script errors, listed at the end.\n")
+
+
 def tell_trouble(runs, errors, expected=None):
     troubled = [run for run in runs if run["outcome"] == "trouble"]
     if troubled:
@@ -351,6 +358,7 @@ def main():
         starts = [("career_" + career.replace(":", "_"), {"CAREER": career},
                    60 + int(career.split(":")[2]) * SECONDS_A_RUN) for career in careers]
         runs, errors = wait_for(starts)
+        warn_of_errors(errors)
         by_career = collections.defaultdict(list)
         for run in runs:
             by_career[run["process"]].append(run)
@@ -365,6 +373,7 @@ def main():
         starts = [(f"pack_{i}", {"JOBS": " ".join(pack), "GEAR": gear}, 60 + len(pack) * SECONDS_A_RUN)
                   for i, pack in enumerate(packs) if pack]
         runs, errors = wait_for(starts)
+        warn_of_errors(errors)
         if mode == "run":
             for run in runs:
                 print("{player}:{chapter}:{level}:{sword}:{seed} {outcome} in {died_in} {layout} by {slain_by}".format(**run),

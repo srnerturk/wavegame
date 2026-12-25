@@ -1,8 +1,8 @@
 class_name HowToPlayScreen
 extends MenuScreen
-## Three short pages: the keys, how to stay alive, how to grow stronger.
+## Four short pages: the keys, how to stay alive, how to grow stronger, and what the candle maker does.
 
-const PAGES: Array[String] = ["HOW_TO_KEYS", "HOW_TO_SURVIVE", "HOW_TO_GROW"]
+const PAGES: Array[String] = ["HOW_TO_KEYS", "HOW_TO_SURVIVE", "HOW_TO_GROW", "MENU_CANDLES"]
 const ACTIONS: Array[String] = ["MOVE", "AIM", "SLASH", "THROW", "DASH", "SPECIAL", "PAUSE"]
 ## For each page with tips: the text and its picture. The seal is not a picture but the real one.
 const TIPS: Dictionary[int, Dictionary] = {
@@ -19,6 +19,12 @@ const TIPS: Dictionary[int, Dictionary] = {
 		"TIP_SHOP": "res://content/icons/points.png",
 		"TIP_GOALS": "res://content/icons/spear.png",
 		"TIP_LEVELS": "res://content/icons/fading_cathedral.png",
+	},
+	3: {
+		"TIP_GIFTS": "res://content/icons/finisher_fire.png",
+		"TIP_PAIR": "res://content/icons/still_snow.png",
+		"TIP_WAX": "res://content/interface/wax.png",
+		"TIP_CANDLES": "res://content/icons/candle_heart.png",
 	},
 }
 const TIP_WIDTH := 1100.0

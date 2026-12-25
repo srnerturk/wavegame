@@ -56,6 +56,7 @@ const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/gunes_cekici.tres"),
 	preload("res://content/swords/ikiz_hancer.tres"),
 	preload("res://content/swords/isik_kamcisi.tres"),
+	preload("res://content/swords/antik_tabanca.tres"),
 ]
 const HIT_FREEZE := 0.045
 const CRITICAL_FREEZE := 0.1
@@ -141,6 +142,9 @@ var _is_terrace_breaking := false
 ## Stands among the candles of the boss and is none. Null without one.
 var _false_candle: VotiveCandles
 var _special_effect: SpecialEffect
+## A special that stands there for a while. Null unless there is one.
+var _standing_light: Swing
+var _struck_by_light: StruckOnce
 ## Where the last dash began.
 var _dash_place: Vector3
 var _struck_by_dash: Dictionary[int, bool] = {}
@@ -295,6 +299,8 @@ func _start_run() -> void:
 	_session.power_worked.connect(_hud.show_power_at_work)
 	_session.power_worked.connect(_on_power_worked)
 	_session.dash_returned.connect(_on_dash_returned)
+	_session.reload_started.connect(_on_reload_started)
+	_session.reloaded.connect(_sounds.reloaded)
 	_session.player_returned.connect(_on_player_returned)
 	_pause_screen.show_place(_session.chapter, _session.difficulty)
 	_special_stage.wear(LOOKS[_session.chapter.id])
@@ -338,6 +344,8 @@ func _physics_process(delta: float) -> void:
 	_chronicler.tick(delta)
 	_burn_enemies(delta)
 	_fly(delta)
+	if _standing_light:
+		_strike_who_steps_in()
 	if _is_pulling:
 		_pull_enemies(delta)
 
@@ -345,6 +353,8 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_hud.show_run(_session, BeamEffect.rim_color(_session.fight.tier))
 	_hud.show_dash(_player.dash_ratio)
+	if _session.shots > 0:
+		_hud.show_shots(_session.shots, _session.shots_left, _session.is_reloading)
 	_show_light()
 	_show_truth()
 	_show_swallowed_light()
@@ -526,6 +536,7 @@ func _on_dash_returned() -> void:
 
 ## The candle that burned for the first death has gone out, and its light raises the knight.
 func _on_player_returned() -> void:
+	_hud.show_return()
 	_time.freeze(DEATH_FREEZE)
 	_camera_shake.shake(FINISHER_SHAKE)
 	_sounds.perfect_dodge()
@@ -882,11 +893,22 @@ func _on_player_landed() -> void:
 	_release_at_once(_leap_strike.landing(Ground.to_plane(_player.global_position)))
 
 
+func _on_reload_started(seconds: float) -> void:
+	_player.play_reload()
+	_sounds.reload_started()
+	add_child(ReloadGlints.create(_player, seconds, _session.fight.tier))
+
+
 ## A second move that needs no time to arrive.
-func _release_at_once(swing: Swing) -> void:
+func _release_at_once(released: Swing) -> void:
+	var swing := _session.fight.let_fly(released, _targets())
 	var tier := _session.fight.tier
-	_room.haze.follow_blow(swing.main)
-	_add_effect(BeamEffect.create(swing.main, tier, 1.0), _room.relief.on_ground(swing.main.origin))
+	for placed in swing.beams:
+		_room.haze.follow_blow(placed)
+	if _sword.shoots:
+		_show_bullets(swing, tier)
+	else:
+		_add_effect(BeamEffect.create(swing.main, tier, 1.0), _room.relief.on_ground(swing.main.origin))
 	_show_element(swing)
 	_light_candles(swing)
 	if swing.is_loud:
@@ -946,7 +968,8 @@ func _release_echo(echo: Swing, tier: int) -> void:
 		_release(echo, tier)
 
 
-func _release(swing: Swing, tier: int) -> void:
+func _release(released: Swing, tier: int) -> void:
+	var swing := _session.fight.let_fly(released, _targets())
 	_show_swing(swing, tier)
 	_light_candles(swing)
 	if swing.is_loud:
@@ -970,7 +993,9 @@ func _on_special_requested() -> void:
 		return
 	_player.is_protected = true
 	_is_pulling = _session.pulls_before_special
-	_time.slow(SPECIAL_SECONDS, SPECIAL_TIME_SCALE)
+	var stands := _sword.special_seconds > 0.0
+	var seconds := SPECIAL_WINDUP_SECONDS + _sword.special_seconds if stands else SPECIAL_SECONDS
+	_time.slow(SPECIAL_WINDUP_SECONDS if stands else SPECIAL_SECONDS, SPECIAL_TIME_SCALE)
 	_player.play_gather()
 	_special_stage.dim()
 	_sounds.special_started(_is_pulling)
@@ -979,7 +1004,7 @@ func _on_special_requested() -> void:
 	_hud.announce_special("SWORD_%s_SPECIAL" % String(_sword.id).to_upper())
 	var tween := create_tween().set_ignore_time_scale(true)
 	tween.tween_callback(_release_special).set_delay(SPECIAL_WINDUP_SECONDS)
-	tween.tween_callback(_end_special).set_delay(SPECIAL_SECONDS - SPECIAL_WINDUP_SECONDS)
+	tween.tween_callback(_end_special).set_delay(seconds - SPECIAL_WINDUP_SECONDS)
 
 
 func _release_special() -> void:
@@ -987,10 +1012,14 @@ func _release_special() -> void:
 	var origin := Ground.to_plane(_player.global_position)
 	var swing := _session.try_special(origin, _player.aim)
 	var tier := BeamEffect.CORE_COLORS.size() - 1
-	_player.play_finisher()
-	_add_effect(
-		BeamEffect.create(swing.main, tier, 1.0).as_special(), _room.relief.on_ground(origin)
-	)
+	_player.play_special()
+	if _sword.special_seconds > 0.0:
+		_player.is_held_still = true
+		_standing_light = swing
+		_struck_by_light = StruckOnce.new()
+	else:
+		_add_effect(
+			BeamEffect.create(swing.main, tier, 1.0).as_special(), _room.relief.on_ground(origin))
 	_special_effect.release(swing.main)
 	_show_element(swing)
 	_light_candles(swing)
@@ -999,11 +1028,28 @@ func _release_special() -> void:
 	_sounds.special_released(_sword.id)
 	_time.freeze(SPECIAL_FREEZE)
 	_camera_shake.shake(SPECIAL_SHAKE)
-	_show_strike(_session.strike(swing, _targets()), tier)
+	var report := _session.strike(swing, _targets())
+	if _standing_light:
+		_struck_by_light.remember(report)
+	_show_strike(report, tier)
+
+
+## The great beam strikes everybody once, no matter when they get into it.
+func _strike_who_steps_in() -> void:
+	var newcomers := _struck_by_light.unstruck(_targets()).filter(
+		func(target: ArenaSession.Target) -> bool:
+			return not _standing_light.beams_covering(target.position, target.radius).is_empty())
+	if newcomers.is_empty() or _session.state != RunSession.State.FIGHTING:
+		return
+	var report := _session.strike(_standing_light, newcomers)
+	_struck_by_light.remember(report)
+	_show_crescent_strike(report)
 
 
 func _end_special() -> void:
 	_player.is_protected = false
+	_player.is_held_still = false
+	_standing_light = null
 	_special_stage.restore()
 	_sounds.special_ended()
 
@@ -1087,6 +1133,10 @@ func _show_swing(swing: Swing, tier: int) -> void:
 	_show_element(swing)
 	for placed in swing.beams:
 		_room.haze.follow_blow(placed)
+	if _sword.shoots:
+		_show_bullets(swing, tier)
+		return
+	for placed in swing.beams:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
 		var place := _room.relief.on_ground(placed.origin)
@@ -1097,6 +1147,20 @@ func _show_swing(swing: Swing, tier: int) -> void:
 				BlastEffect.create(REFLECTION_FLASH_RADIUS, BeamEffect.rim_color(tier)),
 				place + Vector3.UP * BEAM_HEIGHT
 			)
+
+
+## All that leave the barrel share one flash. One that comes back from a wall has none.
+func _show_bullets(swing: Swing, tier: int) -> void:
+	var from_barrel := swing.beams.filter(
+		func(placed: PlacedBeam) -> bool: return placed.origin == swing.main.origin)
+	_show_shot(PistolShot.fan(from_barrel, tier), swing, swing.main.origin)
+	for placed in swing.beams:
+		if placed.origin != swing.main.origin:
+			_show_shot(PistolShot.create(placed, tier, false), swing, placed.origin)
+
+
+func _show_shot(shot: PistolShot, swing: Swing, origin: Vector2) -> void:
+	_add_effect(shot.as_critical() if swing.is_critical else shot, _room.relief.on_ground(origin))
 
 
 ## The blade burns, freezes or crackles when a boon sits on its move.

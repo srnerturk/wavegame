@@ -50,9 +50,12 @@ const BOSS_BLOWS: Dictionary[StringName, StringName] = {
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
-	&"daggers": &"special_thousand_cuts", &"whip": &"special_comet_tail"
+	&"daggers": &"special_thousand_cuts", &"whip": &"special_comet_tail",
+	&"antique_pistol": &"special_meridian"
 }
 const DASH := &"dash"
+const RELOAD := &"pistol_reload"
+const LOADED := &"pistol_loaded"
 const CANDLES := &"light_trail"
 const WARD := &"player_ward_block"
 const HURT := &"player_hurt"
@@ -106,6 +109,11 @@ const CONFIRM := &"ui_confirm"
 const MOVE := &"ui_move"
 const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
+const BOON := &"boon_received"
+const RETURN := &"knight_returns"
+const GOAL := &"goal_unlocked"
+## One that burns in every run to come.
+const LASTING_CANDLE := &"candle_lit"
 const ROARS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar",
 	EnemyCatalog.SHADOW_SAGE: &"sage_roar", EnemyCatalog.CROWNED_KING: &"king_roar",
@@ -204,6 +212,14 @@ func special_released(sword_id: StringName) -> void:
 	_board.play(SPECIALS[sword_id])
 
 
+func reload_started() -> void:
+	_board.play(RELOAD)
+
+
+func reloaded() -> void:
+	_board.play(LOADED)
+
+
 func candles_lit() -> void:
 	_board.play(CANDLES)
 
@@ -212,8 +228,13 @@ func perfect_dodge() -> void:
 	_board.play(WARD)
 
 
+## The light of a candle raises him after his first death.
+func knight_returned() -> void:
+	_board.play(RETURN)
+
+
 func goal_reached() -> void:
-	_board.play(ITEM_BOUGHT)
+	_board.play(GOAL)
 
 
 func chest_opened() -> void:
@@ -389,7 +410,7 @@ func follow_screens(
 ) -> void:
 	swords.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	reward.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
-	boons.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
+	boons.chosen.connect(_board.play.bind(BOON).unbind(1))
 	shop.left.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.rerolled.connect(_board.play.bind(CONFIRM))
 	shop.item_bought.connect(_board.play.bind(ITEM_BOUGHT))

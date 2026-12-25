@@ -756,7 +756,7 @@ func _strike(target: Vector2, known: Array) -> void:
 	var will := _profile.move_will * THINK_TICKS / 60.0
 	var is_boss := _session.is_boss_fight
 	if _session.second_move and _session.second_move_ratio >= 1.0 \
-			and distance <= _session.second_move.reach and _chance.randf() < will:
+			and distance <= _session.second_move.reach and _is_throw_worth_it(here) and _chance.randf() < will:
 		_tap("throw")
 	if _session.is_special_ready and _chance.randf() < will:
 		var special_reach: float = minf(_run._sword.special_reach, 9.0)
@@ -766,6 +766,15 @@ func _strike(target: Vector2, known: Array) -> void:
 	if _count_within(here, 1.8) >= 4 and _run._player.dash_ratio >= 1.0 and _chance.randf() < _profile.dash_habit * 0.3:
 		_steer(MOVE, _dash_way(here, []))
 		_tap("dash")
+
+
+## The pistol scatters its whole drum, and with it the last shot, which alone breaks a shield.
+func _is_throw_worth_it(here: Vector2) -> bool:
+	if _session.shots == 0:
+		return true
+	var is_blocked := _session.fight._enemies.values().any(
+		func(enemy: ArenaSession.Combatant) -> bool: return enemy.shield and enemy.shield.is_intact)
+	return not is_blocked and _count_within(here, 5.0) >= 3
 
 
 # The hands

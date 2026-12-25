@@ -8,6 +8,8 @@ const GREED_BONUS := 1.25
 const OVERKILL_FACTOR := 3
 ## Share of its health with which a boss gets up again.
 const RISEN_BOSS_HEALTH := 0.35
+## How deep a bullet goes into the last one it strikes.
+const BULLET_DEPTH := 0.01
 ## Absorbs floating point drift when frame times are summed.
 const TIME_TOLERANCE := 0.0001
 ## How long a heavy enemy hangs on an edge before it is back on its feet.
@@ -119,6 +121,19 @@ var boss: Combatant:
 	get:
 		return _boss
 
+var shots_left: int:
+	get:
+		return _series.shots_left
+
+var is_reloading: bool:
+	get:
+		return _series.is_reloading
+
+## How far the weapon is loaded.
+var load_ratio: float:
+	get:
+		return _series.load_ratio
+
 ## Which blow of the series fell last, from 0.
 var swing_step: int:
 	get:
@@ -166,7 +181,16 @@ func count_alive() -> Dictionary[StringName, int]:
 	return counts
 
 
-## Returns null while the previous swing is still recovering.
+## Everything out of the drum at once. Returns how many shots that were.
+func empty_drum() -> int:
+	return _series.empty()
+
+
+func refill_drum() -> void:
+	_series.refill()
+
+
+## Returns null while the previous swing is still recovering, or while no shot is left.
 func try_swing(origin: Vector2, direction: Vector2) -> Swing:
 	var comes_from_dash := _dash_blow.try_spend()
 	var beam := _series.swing_from_dash(_combo.tier) if comes_from_dash else _series.try_swing(_combo.tier)
@@ -180,6 +204,45 @@ func try_swing(origin: Vector2, direction: Vector2) -> Swing:
 	if _critical and _critical.strikes(_combo.multiplier):
 		swing = swing.as_critical()
 	return _inventory.shape(swing, _walls)
+
+
+## Where the bullets of a swing really end: at a wall, or at the last one they strike. Everything else about
+## it stays. One that comes back from a wall must have reached it first.
+func let_fly(swing: Swing, targets: Array[Target]) -> Swing:
+	var beams: Array[PlacedBeam] = []
+	var reaches_wall := true
+	for placed in swing.beams:
+		var line := placed.beam as LineBeam
+		if line == null or not line.is_bullet:
+			beams.append(placed)
+			continue
+		if placed.origin != swing.main.origin and not reaches_wall:
+			continue
+		var last_front := _front_of_last_struck(placed, targets)
+		var way := _way_to_wall(placed)
+		if placed == swing.main:
+			reaches_wall = way <= last_front
+		beams.append(PlacedBeam.new(
+			line.ending_at(minf(way, last_front)), placed.origin, placed.direction))
+	return Swing.new(beams, swing.kind, swing.is_critical)
+
+
+func _way_to_wall(placed: PlacedBeam) -> float:
+	var wall := _walls.probe(placed.origin, placed.direction, placed.beam.reach)
+	return placed.origin.distance_to(wall.point) if wall else placed.beam.reach
+
+
+## How far a bullet flies until it has struck as many as it can. INF when there are fewer.
+func _front_of_last_struck(placed: PlacedBeam, targets: Array[Target]) -> float:
+	var fronts: Array[float] = []
+	for target in targets:
+		if placed.covers(target.position, target.radius):
+			var along := (target.position - placed.origin).dot(placed.direction)
+			fronts.append(maxf(0.0, along - target.radius))
+	if fronts.size() < LineBeam.BULLET_STRIKES:
+		return INF
+	fronts.sort()
+	return fronts[LineBeam.BULLET_STRIKES - 1] + BULLET_DEPTH
 
 
 ## Power multiplies the damage of beams only.
@@ -375,8 +438,8 @@ func break_combo() -> void:
 	_combo.break_combo()
 
 
-func tick(delta: float, is_combo_running: bool) -> void:
-	_series.tick(delta)
+func tick(delta: float, is_combo_running: bool, loading_speed := 1.0) -> void:
+	_series.tick(delta, loading_speed)
 	_dash_blow.tick(delta)
 	if _critical:
 		_critical.tick(delta)

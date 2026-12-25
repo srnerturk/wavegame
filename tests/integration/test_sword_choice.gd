@@ -20,18 +20,6 @@ func after_each() -> void:
 	TranslationServer.set_locale(_language)
 
 
-## The pistol is among them even before the run knows it.
-func _weapons() -> Array[SwordResource]:
-	var weapons: Array[SwordResource] = []
-	for sword in Run.SWORDS:
-		if sword.id != LevelRewards.PISTOL:
-			weapons.append(sword)
-	var pistol: SwordResource = Run.SWORDS[0].duplicate()
-	pistol.id = LevelRewards.PISTOL
-	weapons.append(pistol)
-	return weapons
-
-
 func _looks() -> LookRow:
 	return screen.get_node("%Looks")
 
@@ -50,16 +38,16 @@ func _progress(levels: int) -> Progress:
 func test_a_pistol_in_parts_tells_how_many_are_found() -> void:
 	var progress := Progress.new()
 	progress.beat_level(ChapterCatalog.first(), 3)
-	screen.open(_weapons(), progress)
+	screen.open(Run.SWORDS, progress)
 	assert_true(_card(5).disabled)
 	assert_eq((_card(5).get_node("%Effect") as Label).text, "SWORD_ANTIQUE_PISTOL_WAY")
 	assert_eq((_card(5).get_node("%Price") as Label).text, "1 / 4")
-	screen.open(_weapons(), _progress(3))
+	screen.open(Run.SWORDS, _progress(3))
 	assert_false(_card(5).disabled)
 
 
 func test_there_is_no_choice_of_armour_with_only_one() -> void:
-	screen.open(_weapons(), Progress.new())
+	screen.open(Run.SWORDS, Progress.new())
 	assert_false(_looks().visible)
 
 
@@ -67,7 +55,7 @@ func test_an_armour_is_chosen_and_told() -> void:
 	watch_signals(screen)
 	var progress := _progress(5)
 	progress.wear(&"look_frost")
-	screen.open(_weapons(), progress)
+	screen.open(Run.SWORDS, progress)
 	assert_true(_looks().visible)
 	assert_eq(_looks().choices.size(), progress.open_looks().size())
 	assert_eq(_looks().worn_choice, _looks().choices[2])
@@ -78,7 +66,7 @@ func test_an_armour_is_chosen_and_told() -> void:
 
 
 func test_the_keys_lead_from_the_swords_to_the_armour_and_back() -> void:
-	screen.open(_weapons(), _progress(5))
+	screen.open(Run.SWORDS, _progress(5))
 	var focus := screen.get_viewport().gui_get_focus_owner()
 	assert_eq(focus, _card(0))
 	var below: Control = focus.get_node(focus.focus_neighbor_bottom)
@@ -90,7 +78,7 @@ func test_everything_fits_on_every_visit() -> void:
 	for language in Settings.LANGUAGES:
 		TranslationServer.set_locale(language)
 		for progress: Progress in [Progress.new(), Progress.complete(), Progress.complete()]:
-			screen.open(_weapons(), progress)
+			screen.open(Run.SWORDS, progress)
 			await wait_process_frames(3)
 			assert_eq(screen.get_node("%Cards").get_child_count(), 6)
 			var seen := _card(0).get_global_rect().merge(_card(5).get_global_rect())

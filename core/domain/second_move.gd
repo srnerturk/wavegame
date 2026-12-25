@@ -8,6 +8,7 @@ enum Kind {
 	FAN,  ## Several lights at once.
 	LEAP,  ## A jump that strikes all around where it lands.
 	PULL,  ## A strike that draws in whoever it reaches.
+	SCATTER,  ## Every shot that is left, at once. It returns when the weapon is loaded.
 }
 
 var kind: Kind:

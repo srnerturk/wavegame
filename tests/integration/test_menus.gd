@@ -71,6 +71,11 @@ func test_every_text_of_the_guide_is_known() -> void:
 			assert_ne(tr(tip), tip)
 
 
+func test_the_guide_tells_of_the_gifts_and_of_the_candles() -> void:
+	var tips: Dictionary = HowToPlayScreen.TIPS[HowToPlayScreen.PAGES.find("MENU_CANDLES")]
+	assert_eq(tips.keys(), ["TIP_GIFTS", "TIP_PAIR", "TIP_WAX", "TIP_CANDLES"])
+
+
 func test_pages_turn_and_stop_at_the_ends() -> void:
 	var screen: HowToPlayScreen = _add(HOW_TO)
 	screen.open()
@@ -78,9 +83,9 @@ func test_pages_turn_and_stop_at_the_ends() -> void:
 	assert_eq(screen.page, 0)
 	await _press(&"ui_right")
 	assert_eq(screen.page, 1)
-	await _press(&"ui_right")
-	await _press(&"ui_right")
-	assert_eq(screen.page, 2)
+	for turn in HowToPlayScreen.PAGES.size():
+		await _press(&"ui_right")
+	assert_eq(screen.page, HowToPlayScreen.PAGES.size() - 1)
 
 
 func test_settings_change_with_left_and_right_and_stop_at_the_ends() -> void:

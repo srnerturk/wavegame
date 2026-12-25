@@ -7,6 +7,11 @@ const AIM := ["aim_left", "aim_right", "aim_up", "aim_down"]
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
 ## From here it is worth walking round an enemy.
 const NEAR_GAP := 4.0
+## How near it goes to an enemy, and from where it steps back.
+const ARMS_LENGTH := 2.8
+const SHOOTING_DISTANCE := 6.0
+## So many are worth scattering a whole drum.
+const WORTH_SCATTERING := 3
 ## In the prologue it walks somewhere else first, up to this long, so that no two runs are alike.
 const LONGEST_STRAY_FRAMES := 360
 const State := RunSession.State
@@ -173,13 +178,22 @@ func _fight() -> void:
 	_steer(AIM, prey)
 	if _pushes_out and _take_side(prey):
 		return
-	_steer(MOVE, _way_around(prey) if prey.length() > 2.8 else -prey * 0.5)
+	var distance := SHOOTING_DISTANCE if Run._sword.shoots else ARMS_LENGTH
+	_steer(MOVE, _way_around(prey) if prey.length() > distance else -prey * 0.5)
 	if _learns_late and _session.course.current:
 		return
 	if _session.is_special_ready and _run._enemies.size() > 4 or _session.is_boss_fight:
 		_run._on_special_requested()
-	if prey.length() < 7.0:
+	if prey.length() < 7.0 and _is_throw_worth_it():
 		_run._on_throw_requested()
+
+
+## Scattered shots are gone, and with them the last one, which alone breaks a shield.
+## The other weapons may use their second move whenever it is there.
+func _is_throw_worth_it() -> bool:
+	var is_blocked := _session.fight._enemies.values().any(
+		func(enemy: ArenaSession.Combatant) -> bool: return enemy.shield and enemy.shield.is_intact)
+	return _session.shots == 0 or (_run._enemies.size() >= WORTH_SCATTERING and not is_blocked)
 
 
 ## Does what the lesson asks for. Returns whether that is all it does now.
