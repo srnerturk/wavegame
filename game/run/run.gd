@@ -476,7 +476,11 @@ func _on_slash_requested() -> void:
 	var tier := _session.fight.tier
 	if _session.is_counter_ready:
 		tier = BeamEffect.CORE_COLORS.size() - 1
-	var swing := _session.fight.try_swing(Ground.to_plane(_player.global_position), _player.aim)
+	var origin := Ground.to_plane(_player.global_position)
+	var enemies: Array[Vector2] = []
+	for target in _targets():
+		enemies.append(target.position - origin)
+	var swing := _session.fight.try_swing(origin, _player.aim_blow(enemies))
 	if swing == null:
 		return
 	_player.clear_slash_request()
@@ -616,7 +620,8 @@ func _targets() -> Array[ArenaSession.Target]:
 
 
 func _show_swing(swing: Swing, tier: int) -> void:
-	var sweep_sign := _player.play_swing(_session.fight.swing_step, swing.main.beam.reach)
+	var sweep_sign := _player.play_swing(
+		_session.fight.swing_step, swing.main.beam.reach, swing.main.direction)
 	_sounds.swing(_sword.id, swing)
 	for placed in swing.beams:
 		_room.haze.follow_blow(placed)
