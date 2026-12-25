@@ -67,6 +67,9 @@ const PULL_NEAREST := 2.0
 const PULL_SPEED := 60.0
 ## Where the player's own progress is kept.
 const SAVE_PATH := "user://progress.json"
+const DIARY_PATH := "user://diary.jsonl"
+## What the player is hurt by when it is no enemy.
+const TRAP := &"trap"
 ## About what a run has collected by the time it meets the boss.
 const TRIAL_ITEMS := 6
 
@@ -74,19 +77,25 @@ const TRIAL_ITEMS := 6
 static var _sword: SwordResource
 ## Chosen in the menu, and kept from run to run like the sword.
 static var _chapter := ChapterCatalog.FADING_CATHEDRAL
+static var _level := 1
 ## For trying out the boss without the rooms before it. Only in debug builds.
 static var _is_boss_trial := false
 ## For trying out the second chapter before it is unlocked. Only in debug builds.
 static var _is_chapter_trial := false
+## For trying out a level before it is open. Only in debug builds.
+static var _is_level_trial := false
 ## For trying out every sword and item without touching the player's progress. Only in debug builds.
 static var _is_everything_open := false
 
 ## Set it before the run enters the tree to keep progress somewhere else.
 var progress_store: ProgressStore
+## Likewise for what is written down about a run.
+var run_diary: RunDiary
 
 var _session: RunSession
 var _progress: Progress
 var _tracker: ProgressTracker
+var _chronicler: RunChronicler
 var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
 var _boss: Boss
@@ -116,6 +125,7 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 
 func _ready() -> void:
 	progress_store = _choose_store()
+	run_diary = _choose_diary()
 	_progress = progress_store.load_progress()
 	_player.slash_requested.connect(_on_slash_requested)
 	_player.special_requested.connect(_on_special_requested)
@@ -149,13 +159,20 @@ func _ready() -> void:
 
 ## Only the game itself, started as such, touches the player's own progress.
 func _choose_store() -> ProgressStore:
-	if _is_boss_trial or _is_chapter_trial or _is_everything_open:
+	if _is_boss_trial or _is_chapter_trial or _is_level_trial or _is_everything_open:
 		return MemoryProgressStore.new()
 	if progress_store:
 		return progress_store
 	if get_tree().current_scene == self:
 		return JsonProgressStore.new(SAVE_PATH)
 	return MemoryProgressStore.new()
+
+
+## Only what is played for real is worth writing down.
+func _choose_diary() -> RunDiary:
+	if run_diary:
+		return run_diary
+	return JsonRunDiary.new(DIARY_PATH) if progress_store is JsonProgressStore else MemoryRunDiary.new()
 
 
 func _hold_still() -> void:
@@ -183,16 +200,24 @@ func _on_sword_chosen(sword: SwordResource) -> void:
 func _start_run() -> void:
 	_session = RunSession.new(
 		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi()),
-		_progress.unlocked_items(), _choose_chapter()
+		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level)
 	)
+	_spawner.pace = _session.difficulty.speed_factor
 	_special_stage.wear(LOOKS[_session.chapter.id])
 	_tracker = ProgressTracker.new(_session, _progress, progress_store)
 	_tracker.goal_reached.connect(_on_goal_reached)
 	_tracker.run_began()
+	_chronicler = RunChronicler.new(_session, _sword.id, run_diary)
 	_player.equip(_sword)
 	if _is_boss_trial:
 		_prepare_boss_trial()
 	_enter_room()
+	if _level > 1:
+		_hud.announce(tr("LEVEL_NUMBER") % _level)
+
+
+static func level_after(level: int) -> int:
+	return level % Difficulty.HIGHEST + 1
 
 
 func _choose_chapter() -> Chapter:
@@ -210,6 +235,7 @@ func _prepare_boss_trial() -> void:
 
 func _physics_process(delta: float) -> void:
 	_spawner.spawn(_session.tick(delta))
+	_chronicler.tick(delta)
 	_burn_enemies(delta)
 	if _is_pulling:
 		_pull_enemies(delta)
@@ -233,9 +259,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("chapter_trial") and OS.is_debug_build():
 		_is_chapter_trial = not _is_chapter_trial
 		_restart()
+	elif event.is_action_pressed("level_trial") and OS.is_debug_build():
+		_is_level_trial = true
+		_level = level_after(_level)
+		_restart()
 	elif event.is_action_pressed("open_everything") and OS.is_debug_build():
 		_is_everything_open = not _is_everything_open
 		_change_sword()
+
+
+## A new run, the menu and closing the game all lead through here.
+func _exit_tree() -> void:
+	if _chronicler:
+		_chronicler.leave()
 
 
 func _notification(what: int) -> void:
@@ -253,6 +289,7 @@ func _go_to_menu() -> void:
 	_sword = null
 	_is_boss_trial = false
 	_is_chapter_trial = false
+	_is_level_trial = false
 	get_tree().change_scene_to_file(MainMenu.PATH)
 
 
@@ -271,7 +308,7 @@ func _enter_room() -> void:
 	_room = LAYOUTS[_session.layout].instantiate()
 	_room.left.connect(_on_room_left)
 	_room.chest_opened.connect(_on_chest_opened)
-	_room.player_struck.connect(_hurt_player)
+	_room.player_struck.connect(_hurt_player.bind(TRAP))
 	_room.enemies_struck.connect(_on_enemies_struck)
 	_are_doors_open = false
 	add_child(_room)
@@ -362,25 +399,25 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 	_enemies[id] = enemy
 	_session.add_enemy(id, kind)
 	_sounds.follow(enemy, kind)
-	enemy.struck_prey.connect(_hurt_player)
-	enemy.threat_released.connect(_on_threat_released)
+	enemy.struck_prey.connect(_hurt_player.bind(kind))
+	enemy.threat_released.connect(_on_threat_released.bind(kind))
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(_on_bomber_exploded.bind(enemy))
 	elif enemy is BellRinger:
 		(enemy as BellRinger).bell_rung.connect(_on_bell_rung.bind(enemy))
 	elif enemy is Boss:
 		_boss = enemy
-		_boss.prey_crushed.connect(_hurt_player.bind(true))
+		_boss.prey_crushed.connect(_hurt_player.bind(kind, true))
 		_boss.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
 		_boss_stage.enter(_boss, kind)
 		if _story.is_telling:
 			_boss.stay(BossEntrance.ROAR_SECONDS)
 
 
-func _on_threat_released(threat: Threat) -> void:
+func _on_threat_released(threat: Threat, kind: StringName) -> void:
 	threat.add_to_group(THREAT_GROUP)
 	threat.relief = _room.relief
-	threat.struck_prey.connect(_hurt_player)
+	threat.struck_prey.connect(_hurt_player.bind(kind))
 	_room.add_child(threat)
 	_sounds.follow_threat(threat)
 
@@ -409,7 +446,7 @@ func _on_bomber_exploded(bomber: Enemy) -> void:
 	_enemies.erase(id)
 	bomber.queue_free()
 	if center.distance_to(Ground.to_plane(_player.global_position)) <= Bomber.BLAST_RADIUS:
-		_hurt_player()
+		_hurt_player(EnemyCatalog.BOMBER)
 	var victims := _find_enemies_within(center, Bomber.BLAST_RADIUS)
 	_show_hits(_session.bomber_struck(victims), _session.fight.tier)
 	_session.enemy_expired(id)
@@ -425,10 +462,10 @@ func _find_enemies_within(center: Vector2, radius: float) -> Array[int]:
 	return ids
 
 
-func _hurt_player(is_heavy: bool = false) -> void:
+func _hurt_player(source: StringName, is_heavy := false) -> void:
 	if _session.state != RunSession.State.FIGHTING or not _player.try_hurt():
 		return
-	var outcome := _session.player_was_hit(is_heavy)
+	var outcome := _session.player_was_hit(is_heavy, source)
 	_hud.show_hit(outcome)
 	_sounds.player_struck(outcome)
 	_camera_shake.shake(HURT_SHAKE)

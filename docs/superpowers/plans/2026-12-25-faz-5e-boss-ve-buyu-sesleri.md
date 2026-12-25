@@ -1,6 +1,6 @@
 # Faz 5E Uygulama Planı: Boss ve Büyü Sesleri
 
-Durum: onaylandı (25 Aralık 2026, en çok 2 $); kodlandı, oyun sahibinin dinlemesini bekliyor
+Durum: onaylandı (25 Aralık 2026, en çok 2 $); kodlandı, oyun sahibi beğendi
 
 ## 1. Bugün eksik olan
 - **Kor Golemi'nin saldırıları sessiz.** Yalnızca kükremesi ve patlaması duyuluyor; yumruk, koşu ve duvara çarpma duyulmuyor.
@@ -38,6 +38,6 @@ Golemin ateş kolları yeni kayıt istemez: hazırda duran `flame_warning` ve `f
 - [x] **3. Büyü sesleri** (önce test): `RunSounds.SPELLS` yeni kimliklere geçer; eşyalar eski seslerini korur.
 - [x] **4. Boss müziği** (önce test): `MusicPlayer.Mood.BOSS`; dövüş bitince sakin müziğe geçer.
 - [x] **5. Kontrol:** bütün testler ve iki bölümde bot koşuları.
-- [ ] **6. Durak:** oyun sahibi dinler. Burada hoparlör yok; seçim yalnızca ölçümle yapılır.
+- [x] **6. Durak:** oyun sahibi dinler. Burada hoparlör yok; seçim yalnızca ölçümle yapılır.
 
 Reddedilen: yalnızca eldeki sesleri karıştırmak. Bedava olurdu, ama uyarılar yine başka düşmanlarla karışırdı.

@@ -137,9 +137,9 @@ func show_chapter(chapter: Chapter, number: int, is_open: bool) -> void:
 		modulate = LOCKED
 
 
-func show_heart(can_buy: bool) -> void:
+func show_heart(price: int, can_buy: bool) -> void:
 	_show_picture(&"heart")
-	_show("HEART", "HEART_EFFECT", CountLabel.written(Shop.HEART_PRICE), can_buy)
+	_show("HEART", "HEART_EFFECT", CountLabel.written(price), can_buy)
 	_purse.show()
 	_mark_affordable(can_buy)
 

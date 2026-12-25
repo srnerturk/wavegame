@@ -58,6 +58,12 @@ func _choose_chapter() -> void:
 	_chapter_screen.open_for(progress_store.load_progress())
 
 
-func _begin(chapter: StringName) -> void:
+## What the next runs play, until something else is chosen.
+static func prepare_run(chapter: StringName, level: int) -> void:
 	Run._chapter = chapter
+	Run._level = level
+
+
+func _begin(chapter: StringName, level: int) -> void:
+	prepare_run(chapter, level)
 	get_tree().change_scene_to_file(RUN_PATH)

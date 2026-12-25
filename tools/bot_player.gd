@@ -13,6 +13,7 @@ var _is_hard: bool
 var _frames := 0
 var _room_began := 0
 var _hearts_lost := 0
+var _hearts_lost_in_rooms := 0
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	Run._sword = Run.SWORDS[int(OS.get_environment("SWORD"))]
 	Run._is_boss_trial = OS.get_environment("MODE") in ["boss", "commander"]
 	Run._is_chapter_trial = OS.get_environment("MODE") in ["ramparts", "commander"]
+	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	add_child(_run)
 	_session = _run._session
@@ -32,8 +34,8 @@ func _ready() -> void:
 		await _step()
 	_press("slash", false)
 	await _wait(60)
-	print("BOT end: hearts lost %d, won %s, score %d, %.0f s, items %s" % [
-		_hearts_lost, _session.did_win, _session.total_score, _frames / 60.0,
+	print("BOT end: level %d, hearts lost %d in rooms and %d to the boss, won %s, score %d, %.0f s, items %s" % [
+		Run._level, _hearts_lost_in_rooms, _hearts_lost, _session.did_win, _session.total_score, _frames / 60.0,
 		_session.inventory.items.map(func(item: Item) -> StringName: return item.id)])
 	get_tree().quit()
 
@@ -51,6 +53,7 @@ func _step() -> void:
 				await _open_chest()
 			await _leave_room()
 			_room_began = _frames
+			_hearts_lost_in_rooms += _hearts_lost
 			_hearts_lost = 0
 		State.SHOPPING:
 			await _wait(30)

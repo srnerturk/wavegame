@@ -15,17 +15,25 @@ var seen_scenes: Array[StringName]:
 	get:
 		return _seen_scenes
 
+## The highest level open in each chapter, by its id. Chapters without a beaten level are missing.
+var open_levels: Dictionary[StringName, int]:
+	get:
+		return _open_levels
+
 var _best_score: int
 var _tallies: Dictionary[StringName, int]
 var _seen_scenes: Array[StringName]
+var _open_levels: Dictionary[StringName, int]
 
 
 func _init(
-	p_best_score := 0, p_tallies: Dictionary[StringName, int] = {}, p_seen_scenes: Array[StringName] = []
+	p_best_score := 0, p_tallies: Dictionary[StringName, int] = {}, p_seen_scenes: Array[StringName] = [],
+	p_open_levels: Dictionary[StringName, int] = {}
 ) -> void:
 	_best_score = p_best_score
 	_tallies = p_tallies
 	_seen_scenes = p_seen_scenes
+	_open_levels = p_open_levels
 
 
 ## Everything open, for trying things out.
@@ -35,6 +43,8 @@ static func complete() -> Progress:
 		progress.advance(goal, goal.target)
 	for scene in Story.SCENES:
 		progress.remember_seen(scene)
+	for chapter in ChapterCatalog.all():
+		progress.beat_level(chapter, Difficulty.HIGHEST - 1)
 	return progress
 
 
@@ -53,6 +63,21 @@ func is_unlocked(content_id: StringName) -> bool:
 
 func is_open(chapter: Chapter) -> bool:
 	return chapter.opened_by.is_empty() or is_reached(GoalCatalog.find(chapter.opened_by))
+
+
+## Whoever slew the boss before there were levels has beaten the first one.
+func open_level(chapter: Chapter) -> int:
+	var from_victory := 2 if is_reached(GoalCatalog.find(chapter.victory_goal)) else 1
+	return maxi(from_victory, _open_levels.get(chapter.id, 1))
+
+
+## Returns whether this opened another one.
+func beat_level(chapter: Chapter, level: int) -> bool:
+	var next := mini(level + 1, Difficulty.HIGHEST)
+	if next <= open_level(chapter):
+		return false
+	_open_levels[chapter.id] = next
+	return true
 
 
 func unlocked_items() -> Array[Item]:

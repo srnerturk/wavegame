@@ -78,7 +78,7 @@ func _refresh() -> void:
 		_offer_cards[offer].show_offer(offer, _shop.can_buy(offer), _spell)
 	_reroll.text = tr("SHOP_REROLL") % _shop.reroll_price
 	_reroll.disabled = not _shop.can_reroll()
-	_heart_card.show_heart(_shop.can_buy_heart())
+	_heart_card.show_heart(_shop.heart_price, _shop.can_buy_heart())
 
 
 func _on_reroll_pressed() -> void:

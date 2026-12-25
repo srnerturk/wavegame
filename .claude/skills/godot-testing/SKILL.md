@@ -13,6 +13,9 @@ description: Run and write tests for this Godot game, measure balance with bots,
 - `tools/bot.sh MODE:SEED:SWORD...` plays whole runs. Use at least three (one per sword) after touching
   `run.gd`, enemies, the route or balance. Bots never dodge, so they have a low combo and earn less than a
   person; they are healed, so "hearts lost" shows danger.
+- `MODE:SEED:SWORD:LEVEL` plays a harder level. "BOT end" gives the hearts lost in rooms and to the boss.
+  One run says little: compare at least four seeds, the same ones on both sides.
+- `tools/diary.sh [FILE...]` sums up runs of real people (`user://diary.jsonl`). Trials, bots and tests write nothing.
 - Harmless noise: `noErr`, certificates, "resources still in use at exit", editor settings not saved.
 - Known and not investigated: a rare Jolt `Condition "ref_count <= 0"` during runs.
 
@@ -22,7 +25,7 @@ description: Run and write tests for this Godot game, measure balance with bots,
 - `core` goes in `tests/unit`, scenes in `tests/integration`. Fakes only for ports: `ScriptedRandom`,
   `FakeWalls`; swords from `TestSwords`.
 - Add every new shader to the list in `test_shaders.gd`: a broken shader draws nothing and stays silent.
-- Set `Run._sword = null` (and `Run._is_boss_trial = false`) in `after_each` when a test starts the run
+- Set `Run._sword = null` (and `Run._level = 1`, `Run._is_boss_trial = false`) in `after_each` when a test starts the run
   scene: they are static and survive.
 
 ## Traps

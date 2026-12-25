@@ -63,6 +63,11 @@ func first_room_of(enemy: StringName) -> int:
 	return _enemies[enemy]
 
 
+## Whoever has no room of its own is known from the start.
+func is_known_in(room_number: int, enemy: StringName) -> bool:
+	return _enemies.get(enemy, 1) <= room_number
+
+
 func specials_known_in(room_number: int) -> Array[EnemyKind]:
 	var kinds: Array[EnemyKind] = []
 	for enemy in _enemies:

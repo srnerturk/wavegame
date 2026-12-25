@@ -28,6 +28,13 @@ States: `FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED`. A new kind of 
 - Base income is about 30 per budget unit: 2,520 before shop 1, 5,340 more before shop 2.
 - Goal: one or two items per shop, so that buying is a choice. Check with `tools/bot.sh`.
 
+## Difficulty levels
+
+- `Difficulty.at(level)`, 1 to 5 per chapter, holds every number; level 1 is the game as it was made.
+- Item prices follow the budget, because more enemies pay more. Only a boss gets more health.
+- `Progress.open_level(chapter)`: slaying the boss on a level opens the next one. The menu sets `Run._level`.
+- Never shorten a warning to make a level harder. An elite only comes once its ordinary kind is known.
+
 ## Balance of swords
 
 Compare area × damage × swings per second, averaged over the three-blow series. Hammer ≈ 1.4 × dawn on

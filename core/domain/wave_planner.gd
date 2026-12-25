@@ -12,14 +12,14 @@ const ELITE_ODDS := 3
 ## Each wave is an array of enemy kind ids in the order they come out.
 static func plan(
 	budget: int, wave_count: int, room_number: int, random: RandomSource,
-	chapter: Chapter = ChapterCatalog.first()
+	chapter: Chapter = ChapterCatalog.first(), difficulty := Difficulty.at(1)
 ) -> Array[Array]:
 	var waves: Array[Array] = []
 	var regular_budget := floorf(float(budget) / wave_count)
 	var unspent := budget - regular_budget * wave_count
 	for index in wave_count:
 		var is_last := index == wave_count - 1
-		var wave := Wave.new(chapter, random, room_number, index == 0, is_last)
+		var wave := Wave.new(chapter, difficulty, random, room_number, index == 0, is_last)
 		var leftover := wave.fill(regular_budget + (unspent if is_last else 0.0))
 		unspent += leftover if not is_last else 0.0
 		waves.append(wave.in_shuffled_order())
@@ -30,6 +30,7 @@ class Wave:
 	extends RefCounted
 
 	var _chapter: Chapter
+	var _difficulty: Difficulty
 	var _random: RandomSource
 	var _room_number: int
 	var _is_first: bool
@@ -39,9 +40,11 @@ class Wave:
 	var _left := 0.0
 
 	func _init(
-		chapter: Chapter, random: RandomSource, room_number: int, is_first: bool, is_last: bool
+		chapter: Chapter, difficulty: Difficulty, random: RandomSource, room_number: int,
+		is_first: bool, is_last: bool
 	) -> void:
 		_chapter = chapter
+		_difficulty = difficulty
 		_random = random
 		_room_number = room_number
 		_is_first = is_first
@@ -68,12 +71,13 @@ class Wave:
 
 	## Returns what it cost.
 	func _add_elite(allowance: float) -> float:
-		if _room_number < _chapter.first_room_with_elites:
+		if _room_number < _chapter.first_room_with_elites - _difficulty.rooms_with_elites_sooner:
 			return 0.0
-		if _random.pick_index(WavePlanner.ELITE_ODDS) != 0:
+		if _random.pick_index(_difficulty.elite_odds) != 0:
 			return 0.0
 		var elites := _chapter.elites.map(EnemyCatalog.find).filter(
-			func(kind: EnemyKind) -> bool: return kind.cost <= allowance)
+			func(kind: EnemyKind) -> bool: return (
+				kind.cost <= allowance and _chapter.is_known_in(_room_number, kind.body)))
 		return _add(elites[_random.pick_index(elites.size())])
 
 	func _add_specials(allowance: float) -> void:

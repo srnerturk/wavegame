@@ -1,30 +1,70 @@
 class_name ChapterScreen
 extends MenuScreen
-## Lets the player pick the chapter to play. What is still locked tells how to open it.
+## Lets the player pick the chapter and its level. What is still locked tells how to open it.
 
-signal chosen(chapter: StringName)
+signal chosen(chapter: StringName, level: int)
 
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 
+var _progress: Progress
+## The one whose levels are shown.
+var _pointed_at: Chapter
+## By chapter.
+var _levels: Dictionary[StringName, int] = {}
+
 @onready var _cards: HBoxContainer = %Cards
+@onready var _level_row: LevelRow = %Levels
+
+
+func _ready() -> void:
+	super()
+	_level_row.asked_for.connect(_choose_level)
 
 
 func open_for(progress: Progress) -> void:
+	_progress = progress
 	for card in _cards.get_children():
 		_cards.remove_child(card)
 		card.queue_free()
 	var chapters := ChapterCatalog.all()
 	for i in chapters.size():
+		var chapter := chapters[i]
+		_levels[chapter.id] = progress.open_level(chapter)
 		var card: ItemCard = CARD_SCENE.instantiate()
-		card.pressed.connect(chosen.emit.bind(chapters[i].id))
+		card.pressed.connect(func() -> void: chosen.emit(chapter.id, _levels[chapter.id]))
+		card.focus_entered.connect(_point_at.bind(chapter))
+		card.mouse_entered.connect(card.grab_focus)
+		card.gui_input.connect(_on_card_input)
 		_cards.add_child(card)
-		card.show_chapter(chapters[i], i + 1, progress.is_open(chapters[i]))
+		card.show_chapter(chapter, i + 1, progress.is_open(chapter))
 	_tie_side_by_side()
 	open()
 
 
 func _first_choice() -> Control:
 	return _cards.get_child(0)
+
+
+func _point_at(chapter: Chapter) -> void:
+	_pointed_at = chapter
+	if _progress.is_open(chapter):
+		_level_row.show_level(_levels[chapter.id], _progress.open_level(chapter))
+	else:
+		_level_row.show_nothing()
+
+
+func _on_card_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_up", true):
+		_choose_level(_levels[_pointed_at.id] + 1)
+	elif event.is_action_pressed("ui_down", true):
+		_choose_level(_levels[_pointed_at.id] - 1)
+
+
+func _choose_level(level: int) -> void:
+	if not _progress.is_open(_pointed_at):
+		return
+	_levels[_pointed_at.id] = clampi(level, 1, _progress.open_level(_pointed_at))
+	_point_at(_pointed_at)
 
 
 ## Left and right go round among the cards and lead nowhere else.

@@ -93,3 +93,21 @@ func test_a_file_from_before_the_story_keeps_what_was_achieved() -> void:
 	var progress := store.load_progress()
 	assert_eq(progress.best_score, 900)
 	assert_false(progress.has_seen(Story.OPENING))
+
+
+func test_opened_levels_are_kept() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS), 3)
+	store.save_progress(progress)
+	var loaded := JsonProgressStore.new(path).load_progress()
+	assert_eq(loaded.open_level(ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS)), 4)
+	assert_eq(loaded.open_level(ChapterCatalog.first()), 1)
+
+
+func test_a_file_from_before_the_levels_opens() -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string('{"version": 1, "best_score": 70, "tallies": {"boss_slain": 1}}')
+	file.close()
+	var progress := store.load_progress()
+	assert_eq(progress.best_score, 70)
+	assert_eq(progress.open_level(ChapterCatalog.first()), 2)

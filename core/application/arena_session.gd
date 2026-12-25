@@ -16,6 +16,7 @@ class Combatant:
 	extends RefCounted
 
 	var kind: EnemyKind
+	var most_health: int
 	var health: int
 	var shield: Shield
 	var slow_seconds := 0.0
@@ -30,7 +31,7 @@ class Combatant:
 
 	var health_ratio: float:
 		get:
-			return maxf(0.0, float(health) / kind.health)
+			return maxf(0.0, float(health) / most_health)
 
 	var is_untouchable: bool:
 		get:
@@ -40,9 +41,10 @@ class Combatant:
 		get:
 			return frozen_seconds > TIME_TOLERANCE
 
-	func _init(p_kind: EnemyKind) -> void:
+	func _init(p_kind: EnemyKind, health_factor: float) -> void:
 		kind = p_kind
-		health = kind.health
+		most_health = roundi(kind.health * health_factor)
+		health = most_health
 		may_rise = kind.rises_again
 		if kind.has_shield:
 			shield = Shield.new()
@@ -109,8 +111,8 @@ func _init(sword: Sword, inventory: Inventory, walls: WallProbe) -> void:
 	_walls = walls
 
 
-func add_enemy(id: int, kind: EnemyKind) -> void:
-	_enemies[id] = Combatant.new(kind)
+func add_enemy(id: int, kind: EnemyKind, health_factor := 1.0) -> void:
+	_enemies[id] = Combatant.new(kind, health_factor)
 	if kind.is_boss:
 		_boss = _enemies[id]
 
@@ -405,12 +407,12 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 func _become_statue(enemy: Combatant) -> void:
 	enemy.may_rise = false
 	if enemy.stages:
-		enemy.health = roundi(enemy.kind.health * RISEN_BOSS_HEALTH)
+		enemy.health = roundi(enemy.most_health * RISEN_BOSS_HEALTH)
 		enemy.burn = null
 		enemy.stages.rise()
 		return
 	enemy.is_statue = true
-	enemy.health = enemy.kind.health
+	enemy.health = enemy.most_health
 	enemy.frozen_seconds = Frost.STATUE_SECONDS
 
 
@@ -421,7 +423,7 @@ func _turns_to_ice(enemy: Combatant, damage: int, source: StrikeReport.Source) -
 	return (
 		enemy.may_rise
 		and damage >= enemy.health
-		and damage < enemy.kind.health * OVERKILL_FACTOR
+		and damage < enemy.most_health * OVERKILL_FACTOR
 		and not enemy.is_frozen
 		and enemy.burn == null
 		and source != StrikeReport.Source.BURN

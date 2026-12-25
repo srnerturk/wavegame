@@ -186,3 +186,19 @@ func test_the_first_victory_tells_of_the_new_chapter() -> void:
 	screen.show_result(run, tracker)
 	assert_string_contains((screen.get_node("%Room") as Label).text, tr("CHAPTER_FROZEN_RAMPARTS"))
 	await _assert_fits(screen)
+
+
+func test_a_victory_tells_of_the_new_level() -> void:
+	tracker._opened_level = 2
+	tracker._reach(GoalCatalog.BOSS_SLAIN)
+	run._did_win = true
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_string_contains((screen.get_node("%Room") as Label).text, tr("LEVEL_OPENED") % 2)
+	await _assert_fits(screen)
+
+
+func test_the_result_names_the_level_that_was_played() -> void:
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_string_contains((screen.get_node("%Room") as Label).text, tr("LEVEL_NUMBER") % 1)

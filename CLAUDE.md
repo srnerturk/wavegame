@@ -26,6 +26,7 @@ Rules decide, `game` only shows: input → `RunSession` → report → effects, 
 tools/test.sh shop screens    # test files by name, without "test_"
 tools/test.sh all             # once, at the end of a task
 tools/bot.sh normal:1:0       # a bot plays a whole run in seconds; see the file for modes
+tools/diary.sh                # sums up the real runs written down on this computer
 art/build.sh items/icons.py   # rebuild models or pictures
 tools/look.sh COMMIT          # the owner runs it: real pictures of that commit and of now
 ```

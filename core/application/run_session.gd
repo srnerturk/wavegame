@@ -5,6 +5,8 @@ extends RefCounted
 signal enemies_slain(count: int, cause: Cause)
 signal room_survived
 signal boss_met
+## Tells who or what did it. A blocked blow hurts nobody.
+signal player_hurt(source: StringName, hearts: int)
 ## By death or by victory.
 signal ended
 
@@ -12,7 +14,6 @@ signal ended
 enum Cause { SWORD, SPECIAL, TRAP, OTHER }
 enum State { FIGHTING, DOOR_OPEN, SHOPPING, REWARD, LEARNING, ENDED }
 
-const HEARTS := 5
 const SHOP_PRICE_FACTORS: Array[float] = [1.0, 1.5]
 const HARD_BUDGET_FACTOR := 1.5
 ## The share of enemies a curse adds on top.
@@ -119,8 +120,14 @@ var spell_options: Array[Spell]:
 	get:
 		return Spell.all()
 
+## How much more items cost than in the first chapter on its first level, before the second shop.
+var item_price_factor: float:
+	get:
+		return chapter.price_factor * difficulty.budget_factor
+
 var chapter: Chapter
-var hearts := Hearts.new(HEARTS)
+var difficulty: Difficulty
+var hearts: Hearts
 var wallet := Wallet.new()
 var inventory := Inventory.new()
 var spells := SpellSlot.new()
@@ -152,9 +159,11 @@ var _did_win := false
 
 func _init(
 	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all(),
-	p_chapter: Chapter = ChapterCatalog.first()
+	p_chapter: Chapter = ChapterCatalog.first(), p_difficulty := Difficulty.at(1)
 ) -> void:
 	chapter = p_chapter
+	difficulty = p_difficulty
+	hearts = Hearts.new(difficulty.hearts)
 	_items = items
 	_sword = sword
 	_random = random
@@ -176,7 +185,8 @@ func tick(delta: float) -> Array[StringName]:
 
 
 func add_enemy(id: int, kind: StringName) -> void:
-	fight.add_enemy(id, EnemyCatalog.find(kind))
+	var known := EnemyCatalog.find(kind)
+	fight.add_enemy(id, known, difficulty.boss_health_factor if known.is_boss else 1.0)
 
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
@@ -259,11 +269,13 @@ func call_guards() -> Array[StringName]:
 	return guards
 
 
-func player_was_hit(is_heavy: bool = false) -> Hearts.Outcome:
+func player_was_hit(is_heavy: bool = false, source := &"") -> Hearts.Outcome:
+	var before := hearts.current
 	var outcome := hearts.take_hit(HEAVY_HIT_HEARTS if is_heavy or _is_blow_cursed else 1)
 	if outcome != Hearts.Outcome.BLOCKED:
 		_is_blow_cursed = false
 		fight.break_combo()
+		player_hurt.emit(source, before - hearts.current)
 	if outcome == Hearts.Outcome.DIED:
 		_state = State.ENDED
 		ended.emit()
@@ -375,8 +387,9 @@ func _advance() -> void:
 
 
 func _open_shop(step: RunRoute.Step) -> void:
-	var price_factor := SHOP_PRICE_FACTORS[step.number - 1] * chapter.price_factor
-	shop = Shop.new(wallet, hearts, inventory, _random, price_factor, _items)
+	var price_factor := SHOP_PRICE_FACTORS[step.number - 1] * item_price_factor
+	shop = Shop.new(
+		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor)
 	_state = State.SHOPPING
 
 
@@ -387,8 +400,9 @@ func _enter_room(step: RunRoute.Step) -> void:
 	var factor := HARD_BUDGET_FACTOR if _is_room_hard else 1.0
 	if _is_room_cursed:
 		factor += CURSE_BUDGET_SHARE
-	_room_budget = roundi(step.budget * factor)
-	_enter(step, WavePlanner.plan(_room_budget, step.wave_count, step.number, _random, chapter))
+	_room_budget = roundi(step.budget * factor * difficulty.budget_factor)
+	_enter(step, WavePlanner.plan(
+		_room_budget, step.wave_count, step.number, _random, chapter, difficulty))
 
 
 func _enter(step: RunRoute.Step, waves: Array[Array]) -> void:

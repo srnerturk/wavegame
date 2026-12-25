@@ -55,3 +55,10 @@ func test_even_without_a_safe_place_they_do_not_share_one() -> void:
 		spawner.spawn([EnemyCatalog.RUNNER])
 		places[_spawned[0].position] = true
 	assert_eq(places.size(), 20)
+
+
+func test_enemies_of_a_harder_level_are_faster() -> void:
+	spawner.spawn([EnemyCatalog.RUNNER])
+	spawner.pace = 1.2
+	spawner.spawn([EnemyCatalog.RUNNER])
+	assert_almost_eq(_spawned[1].speed, _spawned[0].speed * 1.2, 0.001)
