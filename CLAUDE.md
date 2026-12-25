@@ -62,6 +62,9 @@ tools/look.sh COMMIT          # the owner runs it: real pictures of that commit 
 
 ## How we work
 
+A new chapter starts from `docs/superpowers/specs/2026-12-25-bolum-rehberi.md`: what stays, what is new, what to touch.
+Update it at the end of every polish phase.
+
 1. Written plan per phase → owner approves → test-first code → owner plays → feedback.
 2. Tick the plan while working; when a number changes, change the design document too.
 3. Say plainly what was not seen or heard: there is no window or speaker here.
