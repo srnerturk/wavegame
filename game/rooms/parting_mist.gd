@@ -6,6 +6,9 @@ extends Node3D
 const MOST := 8
 const OPENING_SECONDS := 0.09
 const SECONDS := 3.2
+## A burst opens this much further with every ring.
+const RINGS: Array[float] = [1.0, 1.7, 2.4]
+const RING_SECONDS := 0.11
 ## A lane of light is as long as a few round clearings.
 const LANE := [0.25, 0.6, 0.92]
 
@@ -15,9 +18,10 @@ class Clearing:
 	var radius: float
 	var age := 0.0
 
-	func _init(p_place: Vector2, p_radius: float) -> void:
+	func _init(p_place: Vector2, p_radius: float, delay := 0.0) -> void:
 		place = p_place
 		radius = p_radius
+		age = -delay
 
 	func openness() -> float:
 		return clampf(age / OPENING_SECONDS, 0.0, 1.0) * (1.0 - smoothstep(SECONDS * 0.2, SECONDS, age))
@@ -41,10 +45,16 @@ func _process(delta: float) -> void:
 	_show()
 
 
-func part(place: Vector2, radius: float) -> void:
+func part(place: Vector2, radius: float, delay := 0.0) -> void:
 	if _clearings.size() == MOST:
 		_clearings.pop_front()
-	_clearings.append(Clearing.new(place, radius))
+	_clearings.append(Clearing.new(place, radius, delay))
+
+
+## Ring by ring, each wider than the one before.
+func burst(place: Vector2, radius: float) -> void:
+	for i in RINGS.size():
+		part(place, radius * RINGS[i], i * RING_SECONDS)
 
 
 func follow_blow(placed: PlacedBeam) -> void:

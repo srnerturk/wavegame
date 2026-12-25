@@ -19,6 +19,7 @@ func _init(run: RunSession, sword_id: StringName, diary: RunDiary) -> void:
 	_record.sword = sword_id
 	run.player_hurt.connect(_on_player_hurt)
 	run.room_survived.connect(_close_room)
+	run.critical_landed.connect(func() -> void: _record.criticals += 1)
 	run.ended.connect(_on_run_ended)
 
 

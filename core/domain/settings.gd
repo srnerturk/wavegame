@@ -9,6 +9,10 @@ enum Shake { OFF, LITTLE, FULL }
 const LANGUAGES: Array[String] = ["tr", "en"]
 const FOREIGN_LANGUAGE := "en"
 const LOUDEST := 10
+## How many lines the world is drawn with.
+const PICTURE_HEIGHTS: Array[int] = [720, 1080, 1440, 2160]
+## Sharp on almost any screen, at less than half the work of the finest.
+const USUAL_PICTURE_HEIGHT := 1440
 const SHAKE_STRENGTHS: Array[float] = [0.0, 0.4, 1.0]
 
 var language: String:
@@ -47,6 +51,17 @@ var is_fullscreen: bool:
 		_change(&"is_fullscreen", value)
 	get:
 		return _values[&"is_fullscreen"]
+var picture_height: int:
+	set(value):
+		_change(&"picture_height", _nearest_picture_height(value))
+	get:
+		return _values[&"picture_height"]
+## As many pictures as the screen can show, instead of 60 a second.
+var has_free_frame_rate: bool:
+	set(value):
+		_change(&"has_free_frame_rate", value)
+	get:
+		return _values[&"has_free_frame_rate"]
 
 ## From 0, still, to 1.
 var shake_strength: float:
@@ -61,6 +76,8 @@ var _values: Dictionary[StringName, Variant] = {
 	&"shake": Shake.FULL,
 	&"has_soft_flashes": false,
 	&"is_fullscreen": true,
+	&"picture_height": USUAL_PICTURE_HEIGHT,
+	&"has_free_frame_rate": false,
 }
 
 
@@ -68,6 +85,25 @@ var _values: Dictionary[StringName, Variant] = {
 static func language_for(locale: String) -> String:
 	var spoken := locale.left(2)
 	return spoken if spoken in LANGUAGES else FOREIGN_LANGUAGE
+
+
+## What can be seen on a screen of this height. The smallest is always there.
+static func picture_heights_on(screen_height: int) -> Array[int]:
+	return PICTURE_HEIGHTS.filter(func(height: int) -> bool:
+		return height <= maxi(screen_height, PICTURE_HEIGHTS[0]))
+
+
+## What a new player begins with.
+static func picture_height_for(screen_height: int) -> int:
+	return mini(picture_heights_on(screen_height).back(), USUAL_PICTURE_HEIGHT)
+
+
+static func _nearest_picture_height(wanted: int) -> int:
+	var nearest := PICTURE_HEIGHTS[0]
+	for height in PICTURE_HEIGHTS:
+		if absi(height - wanted) < absi(nearest - wanted):
+			nearest = height
+	return nearest
 
 
 func _change(choice: StringName, value: Variant) -> void:

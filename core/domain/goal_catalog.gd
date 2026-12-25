@@ -13,6 +13,8 @@ const LAST_HEART := &"last_heart"
 const TRAPPER := &"trapper"
 const RAMPARTS_ENTERED := &"ramparts_entered"
 const COMMANDER_SLAIN := &"commander_slain"
+const CRITICALS := &"criticals"
+const BRIGHT_RUN := &"bright_run"
 
 const SPEAR := &"spear"
 const HAMMER := &"hammer"
@@ -31,6 +33,8 @@ static var _goals: Array[Goal] = [
 	Goal.new(TRAPPER, ItemCatalog.TRAP_MASTER, 30, true),
 	Goal.new(RAMPARTS_ENTERED, DAGGERS, 1),
 	Goal.new(COMMANDER_SLAIN, WHIP, 1),
+	Goal.new(CRITICALS, ItemCatalog.BLIND_SPOT, 50, true),
+	Goal.new(BRIGHT_RUN, ItemCatalog.GLARE, 15),
 ]
 
 

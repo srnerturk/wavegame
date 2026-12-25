@@ -12,9 +12,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Run._sword = null
-	Run._is_boss_trial = false
-	Run._is_everything_open = false
-	Run._is_level_trial = false
 	Run._level = 1
 	Engine.time_scale = 1.0
 
@@ -36,22 +33,13 @@ func test_a_goal_reached_in_the_run_is_kept_and_shown() -> void:
 
 func test_only_unlocked_items_are_for_sale() -> void:
 	_start(store)
-	assert_eq(run._session._items.size(), 8)
+	assert_eq(run._session._items.size(), 10)
 
 
 ## Tests, bots and trials must never touch what the player has achieved.
 func test_the_players_own_progress_is_only_used_by_the_game_itself() -> void:
 	_start(null)
 	assert_true(run.progress_store is MemoryProgressStore)
-
-
-func test_trials_are_not_kept(is_boss_trial: bool = use_parameters([true, false])) -> void:
-	Run._is_boss_trial = is_boss_trial
-	Run._is_everything_open = not is_boss_trial
-	_start(store)
-	assert_true(run.progress_store is MemoryProgressStore)
-	assert_eq(run._session._items.size(), ItemCatalog.all().size())
-	assert_eq(store.saves, 0)
 
 
 func test_a_run_left_behind_is_written_down() -> void:
@@ -82,19 +70,6 @@ func test_a_run_plays_the_chosen_level() -> void:
 	assert_eq(run._session.hearts.maximum, 4)
 
 
-func test_a_level_tried_out_opens_nothing() -> void:
-	Run._is_level_trial = true
-	Run._level = 4
-	_start(store)
-	assert_true(run.progress_store is MemoryProgressStore)
-	assert_eq(run._session.difficulty.level, 4)
-
-
-func test_trying_out_levels_goes_round() -> void:
-	assert_eq(Run.level_after(1), 2)
-	assert_eq(Run.level_after(Difficulty.HIGHEST), 1)
-
-
 func test_a_harder_level_is_announced(level: int = use_parameters([1, 3])) -> void:
 	Run._level = level
 	_start(store)
@@ -107,3 +82,16 @@ func test_the_pause_knows_the_run() -> void:
 	_start(store)
 	assert_string_contains(
 		(run._pause_screen.get_node("%Place") as Label).text, tr("LEVEL_NUMBER") % 2)
+
+
+## Bosses, chapters, levels and items are reached by playing, and in no other way.
+func test_no_key_leads_past_the_game() -> void:
+	var known: Array[String] = ["move_left", "move_right", "move_up", "move_down", "aim_left", "aim_right", "aim_up", "aim_down",
+		"slash", "dash", "special", "spell", "pause"]
+	var actions: Array[String] = []
+	for action in InputMap.get_actions():
+		if not action.begins_with("ui_"):
+			actions.append(String(action))
+	actions.sort()
+	known.sort()
+	assert_eq(actions, known)

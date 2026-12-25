@@ -125,3 +125,11 @@ func test_shattered_ice_rings() -> void:
 	assert_does_not_have(StrikeSounds.aftermath(report), StrikeSounds.SHATTER)
 	report.hits[0].shattered = true
 	assert_has(StrikeSounds.aftermath(report), StrikeSounds.SHATTER)
+
+
+func test_a_critical_blow_lands_like_a_finisher_and_rings_like_glass() -> void:
+	var report := _report(0, 1)
+	report.is_critical = true
+	report.blasts = [StrikeReport.Blast.critical(Vector2.ZERO, 1.6, 1)]
+	assert_eq(StrikeSounds.hit(report), StrikeSounds.FINISHER_HIT)
+	assert_eq(StrikeSounds.aftermath(report), [StrikeSounds.CRITICAL], "its blast is no ember seed")

@@ -4,6 +4,8 @@ extends RefCounted
 
 signal enemies_slain(count: int, cause: Cause)
 signal room_survived
+## A critical swing has struck somebody.
+signal critical_landed
 signal boss_met
 ## Tells who or what did it. A blocked blow hurts nobody.
 signal player_hurt(source: StringName, hearts: int)
@@ -149,6 +151,7 @@ var reward: Reward
 var _sword: Sword
 var _charge := SpecialCharge.new()
 var _counter := CounterBlow.new()
+var _critical: CriticalLight
 var _random: RandomSource
 ## Everything shops and rewards may offer.
 var _items: Array[Item]
@@ -166,9 +169,12 @@ var _state := State.FIGHTING
 var _did_win := false
 
 
+## Fortune decides which swings are critical, apart from the chance that builds rooms and shops.
+## Without it none ever is.
 func _init(
 	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all(),
-	p_chapter: Chapter = ChapterCatalog.first(), p_difficulty := Difficulty.at(1)
+	p_chapter: Chapter = ChapterCatalog.first(), p_difficulty := Difficulty.at(1),
+	fortune: RandomSource = null
 ) -> void:
 	chapter = p_chapter
 	difficulty = p_difficulty
@@ -178,7 +184,9 @@ func _init(
 	_random = random
 	inventory.item_added.connect(_on_item_added)
 	_route = RunRoute.new(random, chapter)
-	fight = ArenaSession.new(sword, inventory, walls)
+	if fortune:
+		_critical = CriticalLight.new(inventory, fortune)
+	fight = ArenaSession.new(sword, inventory, walls, _critical)
 	_advance()
 
 
@@ -204,6 +212,8 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 		fight.strike(swing, targets, _beam_power()), Cause.SPECIAL if is_special else Cause.SWORD)
 	if not report.hits.is_empty():
 		_counter.spend()
+	if report.is_critical:
+		critical_landed.emit()
 	if not is_special:
 		_charge.add_kills(report.kill_count)
 	return report
@@ -256,6 +266,11 @@ func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
 	if is_trail_burning:
 		report.caught_fire = fight.ignite(enemy_ids)
 	return _settle_with_charge(report)
+
+
+func dash_began() -> void:
+	if _critical:
+		_critical.dash_began()
 
 
 ## A blow was escaped at the very last moment.

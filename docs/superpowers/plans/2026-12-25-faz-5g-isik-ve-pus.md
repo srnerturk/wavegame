@@ -57,11 +57,15 @@ Ses: önce var olan sesler denenir. Uymazsa yeni ses için ayrıca fiyat sorulur
 - [x] **1. Deneme odası:** Bölüm 1'in açık salonunda karanlık, pus, yanan mumlar ve şövalyenin ışığı; oda dışı ve vitray.
 - [x] **2. Durak:** oyun sahibi `tools/look.sh` ile öncesini ve sonrasını görür. Beğenmeden devam edilmez.
 - [x] **3. Dövüş:** pusu yaran vuruş, yeni hüzme uçları, muma uçan ışık, oda sonu ve özel saldırı anı.
-- [ ] **4. Kritik vuruş:** kural, dört eşya, iki hedef, resimler, Türkçe ve İngilizce metinler, günlüğe kritik sayısı.
-- [ ] **5. Düşman çeşitliliği.**
+- [x] **4. Kritik vuruş:** kural, dört eşya, iki hedef, resimler, Türkçe ve İngilizce metinler, günlüğe kritik sayısı.
+- [x] **5. Düşman çeşitliliği.**
 - [x] **6. Yayma:** Bölüm 1'in bütün odaları, sonra Bölüm 2. Orada mumun yerini donmuş fenerler, pusun yerini kar dumanı alır.
-- [ ] **7. Ölçüm:** botlarla kritik öncesi ve sonrası denge, boss süreleri, kare süresi, bütün testler.
-- [ ] **8. Belgeler:** bölüm rehberi, tasarım belgesi ve ilgili skill dosyaları güncellenir; Bölüm 3 bunlarla başlar.
+- [x] **7. Ölçüm:** botlarla kritik öncesi ve sonrası denge, boss süreleri, kare süresi, bütün testler.
+  - Eşyasız 64 bot koşusu, aynı tohumlar, kritiksiz → kritikli: Bölüm 1'de kaybedilen kalp 40,1 → 39,4 (%2 az),
+    Bölüm 2'de 61,9 → 60,3 (%3 az). Sınır %10'du.
+  - Boss süreleri, rastgele eşyalı 8 dövüşün toplamı, kritiksiz → kritikli: 337 sn → 328 sn (%3 kısa).
+  - Kritikli hüzmenin kare süresi ölçülmedi; `tools/look.sh` oyun sahibinin bilgisayarında ölçer.
+- [x] **8. Belgeler:** bölüm rehberi, tasarım belgesi ve ilgili skill dosyaları güncellenir; Bölüm 3 bunlarla başlar.
 - [ ] **9. Durak:** oyun sahibi oynar.
 
 ## 7. Bitti sayılması için

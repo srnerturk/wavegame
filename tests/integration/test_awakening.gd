@@ -279,3 +279,29 @@ func test_a_light_on_its_way_leaves_with_its_room() -> void:
 	run._enter_room()
 	await wait_process_frames(2)
 	assert_eq(run.find_children("*", "SoulLight", true, false).size(), 0)
+
+
+func test_a_critical_blow_is_white_and_gold_and_lights_a_candle() -> void:
+	run = load("res://game/run/run.tscn").instantiate()
+	Run._sword = Run.SWORDS[0]
+	run.fortune = ScriptedRandom.new([0])
+	add_child_autofree(run)
+	var enemy: Enemy = await _enemy()
+	assert_eq(_lit(run._room), 0)
+	enemy.global_position = run._player.global_position + Ground.to_world(run._player.aim) * 1.5
+	run._player.slash_requested.emit()
+	var beams := run.find_children("*", "BeamEffect", true, false)
+	assert_true((beams[0] as BeamEffect).is_critical)
+	assert_eq(_lit(run._room), 1)
+
+
+func test_a_dash_opens_the_blind_spot() -> void:
+	run = load("res://game/run/run.tscn").instantiate()
+	Run._sword = Run.SWORDS[0]
+	run.fortune = ScriptedRandom.new([99])
+	add_child_autofree(run)
+	run._session.inventory.add(ItemCatalog.find(ItemCatalog.BLIND_SPOT))
+	run._player.dash_started.emit(Vector2.RIGHT)
+	run._player.slash_requested.emit()
+	var beams := run.find_children("*", "BeamEffect", true, false)
+	assert_true((beams[0] as BeamEffect).is_critical)

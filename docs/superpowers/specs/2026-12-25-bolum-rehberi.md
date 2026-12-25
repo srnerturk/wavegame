@@ -9,6 +9,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - 5 zorluk seviyesi vardır ve kendiliğinden gelir (`Difficulty`). Uyarı süreleri hiçbir seviyede kısalmaz.
 - Bütün kılıçlar ve eşyalar bütün bölümlerde kullanılır.
 - Oyuncuya zarar veren her şey önce uyarır ve her vuruştan kaçılabilir.
+- Kritik vuruş bütün bölümlerde aynıdır: %5 şans, eşyalarla en fazla %35. Düşmanlar kritik vurmaz.
 - Merdiven ve yükseklik yalnızca yolu değiştirir, isabeti değiştirmez.
 
 ## 2. Her bölümde yeni olanlar
@@ -22,12 +23,15 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün katı planında kararlaştırılır.
 - Ölçüm: beş kılıç, kılıç başına en az dört oyun, iki tarafta aynı tohumlar.
 - Eşya fiyatı düşman bütçesiyle artar; dükkânda bir ya da iki eşya alınabilir, hepsi değil.
+- Yeni bir güç eklenince `BUYS=nothing` ile eşyasız koşular ölçülür; oyunu en çok %10 kolaylaştırabilir.
 - Botlar kaçmaz ve kamçının ucunu kullanmaz. Son sözü oyun günlüğü (`tools/diary.sh`) ve oyun sahibi söyler.
 
 ## 4. Görünüş
 - Koyu gotik, ortaçağ, çizgi film oranları. Zengin ve dövülmüş demir; sade ya da deneme gibi duran çizim kabul edilmez.
 - Görüntü yumuşak ama asla bulanık değildir. Dövüş ekranında tuş bilgisi yoktur.
 - Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
+- Sayılar, yön yayı, imleçler ve çözünürlük bütün bölümlerde ortaktır; yeni bölümde ek iş istemez.
+- Oyuna deneme tuşu konmaz. Bölüm `Run._chapter` ile, boss `tools/boss_trial.gd` ile oyunun dışından denenir.
 - Yeni görünüm önce tek odada denenir, öncesi ve sonrası resimlerle onaylanır, sonra yayılır.
 
 ### Karanlığı sen aydınlatıyorsun (Faz 5G; iki bölümde de var)
@@ -38,6 +42,9 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Oda dışı boşluk kalmaz: Bölüm 1'de sisli katedral (`art/dungeon/nave.py`), Bölüm 2'de surların dibindeki karlı kasaba
   (`art/dungeon/far_town.py`). Uzak parçalar gölgesiz ve çarpışmasızdır, dövüşü örtmez, ondan koyu kalır.
 - Işığın başlangıç payı bölüme göre seçilir (`darkest`): katedral 0,26, surlar 0,42.
+- Kritik vuruş pusu halka halka açar ve en yakın mumu parlatır; bunun için odada `Haze` ve `Awakening` yeterlidir.
+- Aynı türün düşmanları boyda ve tonda kendiliğinden ayrılır (`Enemy.vary`). Yeni düşmanın gövdesi `toon.gdshader`
+  kullanıyorsa ek iş yoktur; vuruş alanı değişmez.
 - En parlak şey hep kılıçtır. Pus dizin altında kalır, uyarıları ve düşmanları örtmez.
 - Odanın dışı siyah boşluk değildir; bölümün dünyası orada devam eder.
 

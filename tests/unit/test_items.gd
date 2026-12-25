@@ -132,7 +132,7 @@ func test_a_forked_burst_gains_an_outer_ring() -> void:
 
 func test_brittle_ice_is_offered_only_to_owners_of_the_ice_core() -> void:
 	var count := ItemCatalog.all().size()
-	assert_eq(count, 15)
+	assert_eq(count, 19)
 	assert_false(_offered_ids().has(ItemCatalog.BRITTLE_ICE))
 	_own([ItemCatalog.ICE_CORE])
 	assert_true(_offered_ids().has(ItemCatalog.BRITTLE_ICE))

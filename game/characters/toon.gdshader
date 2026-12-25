@@ -13,9 +13,13 @@ instance uniform float flash = 0.0;
 instance uniform float gilded = 0.0;
 // The knight stands out from the dark.
 instance uniform float presence = 0.0;
+// No two of a crowd are the same: skin and cloth from cold to warm, steel from dark to bright.
+instance uniform float skin_tone = 0.0;
+instance uniform float steel_tone = 0.0;
 
 void fragment() {
-	vec3 color = COLOR.rgb;
+	vec3 varied = mix(1.0 + skin_tone * vec3(0.34, 0.12, -0.25), vec3(1.0 + steel_tone * 0.45), metal);
+	vec3 color = COLOR.rgb * mix(varied, vec3(1.0), glow);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	// Metal mirrors a bright ceiling and a dark floor.

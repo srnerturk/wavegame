@@ -7,6 +7,15 @@ const AIM := ["aim_left", "aim_right", "aim_up", "aim_down"]
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
 const State := RunSession.State
 
+
+## No blow is ever critical.
+class NeverLucky:
+	extends RandomSource
+
+	func pick_index(count: int) -> int:
+		return count - 1
+
+
 var _run: Run
 var _session: RunSession
 var _is_hard: bool
@@ -20,11 +29,15 @@ func _ready() -> void:
 	seed(int(OS.get_environment("SEED")))
 	_is_hard = OS.get_environment("MODE") == "hard"
 	Run._sword = Run.SWORDS[int(OS.get_environment("SWORD"))]
-	Run._is_boss_trial = OS.get_environment("MODE") in ["boss", "commander"]
-	Run._is_chapter_trial = OS.get_environment("MODE") in ["ramparts", "commander"]
+	if OS.get_environment("MODE") in ["ramparts", "commander"]:
+		Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
+	if OS.get_environment("CRITICAL") == "never":
+		_run.fortune = NeverLucky.new()
 	add_child(_run)
+	if OS.get_environment("MODE") in ["boss", "commander"]:
+		BossTrial.begin(_run)
 	_session = _run._session
 	_run._player._aims_with_mouse = false
 	# Frozen moments last real time, which means nothing here.
@@ -58,7 +71,8 @@ func _step() -> void:
 		State.SHOPPING:
 			await _wait(30)
 			var gold := _session.wallet.balance
-			_pick_all(_run._shop_screen._cards)
+			if OS.get_environment("BUYS") != "nothing":
+				_pick_all(_run._shop_screen._cards)
 			print("BOT shop: gold %d, left %d, items %d" % [
 				gold, _session.wallet.balance, _session.inventory.items.size()])
 			var is_hard := _is_hard and _session.offers_hard_door

@@ -35,12 +35,12 @@ const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/isik_kamcisi.tres"),
 ]
 const HIT_FREEZE := 0.03
+const CRITICAL_FREEZE := 0.08
 const FINISHER_FREEZE := 0.06
 const DEATH_FREEZE := 0.25
 const HIT_SHAKE := 0.05
 const FINISHER_SHAKE := 0.15
 const HURT_SHAKE := 0.2
-const SCORE_HEIGHT := 1.6
 const SHATTER_HEIGHT := 0.7
 const BEAM_HEIGHT := 0.6
 const REFLECTION_DELAY := 0.05
@@ -72,27 +72,18 @@ const SAVE_PATH := "user://progress.json"
 const DIARY_PATH := "user://diary.jsonl"
 ## What the player is hurt by when it is no enemy.
 const TRAP := &"trap"
-## About what a run has collected by the time it meets the boss.
-const TRIAL_ITEMS := 6
 
 ## Survives reloading the scene, so a new run starts with the same sword.
 static var _sword: SwordResource
 ## Chosen in the menu, and kept from run to run like the sword.
 static var _chapter := ChapterCatalog.FADING_CATHEDRAL
 static var _level := 1
-## For trying out the boss without the rooms before it. Only in debug builds.
-static var _is_boss_trial := false
-## For trying out the second chapter before it is unlocked. Only in debug builds.
-static var _is_chapter_trial := false
-## For trying out a level before it is open. Only in debug builds.
-static var _is_level_trial := false
-## For trying out every sword and item without touching the player's progress. Only in debug builds.
-static var _is_everything_open := false
-
 ## Set it before the run enters the tree to keep progress somewhere else.
 var progress_store: ProgressStore
 ## Likewise for what is written down about a run.
 var run_diary: RunDiary
+## Decides which blows are critical. Its own, so that rooms and shops do not depend on how often one strikes.
+var fortune: RandomSource = EngineRandomSource.new(randi())
 
 var _session: RunSession
 var _progress: Progress
@@ -107,6 +98,7 @@ var _special_effect: SpecialEffect
 var _struck_by_dash: Dictionary[int, bool] = {}
 
 @onready var _player: Player = $Player
+@onready var _numbers := _add_numbers()
 @onready var _spawner: EnemySpawner = $EnemySpawner
 @onready var _camera: IsoCamera = $IsoCamera
 @onready var _camera_shake: CameraShake = $IsoCamera/CameraShake
@@ -150,8 +142,6 @@ func _ready() -> void:
 	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	_story.prepare(_progress, progress_store)
-	# Whoever tries out a boss or a chapter in the game itself wants to see its scenes too.
-	_story.repeats = (_is_boss_trial or _is_chapter_trial) and get_tree().current_scene == self
 	if _sword:
 		_start_run()
 	else:
@@ -161,8 +151,6 @@ func _ready() -> void:
 
 ## Only the game itself, started as such, touches the player's own progress.
 func _choose_store() -> ProgressStore:
-	if _is_boss_trial or _is_chapter_trial or _is_level_trial or _is_everything_open:
-		return MemoryProgressStore.new()
 	if progress_store:
 		return progress_store
 	if get_tree().current_scene == self:
@@ -202,7 +190,7 @@ func _on_sword_chosen(sword: SwordResource) -> void:
 func _start_run() -> void:
 	_session = RunSession.new(
 		_sword.to_sword(), PhysicsWallProbe.new(get_world_3d()), EngineRandomSource.new(randi()),
-		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level)
+		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level), fortune
 	)
 	_spawner.pace = _session.difficulty.speed_factor
 	_pause_screen.show_place(_session.chapter, _session.difficulty)
@@ -212,28 +200,13 @@ func _start_run() -> void:
 	_tracker.run_began()
 	_chronicler = RunChronicler.new(_session, _sword.id, run_diary)
 	_player.equip(_sword)
-	if _is_boss_trial:
-		_prepare_boss_trial()
 	_enter_room()
 	if _level > 1:
 		_hud.announce(tr("LEVEL_NUMBER") % _level)
 
 
-static func level_after(level: int) -> int:
-	return level % Difficulty.HIGHEST + 1
-
-
 func _choose_chapter() -> Chapter:
-	return ChapterCatalog.find(ChapterCatalog.FROZEN_RAMPARTS if _is_chapter_trial else _chapter)
-
-
-func _prepare_boss_trial() -> void:
-	var items := ItemCatalog.all()
-	items.shuffle()
-	for item: Item in items.slice(0, TRIAL_ITEMS):
-		_session.inventory.add(item)
-	_session.spells.learn(Spell.all().pick_random())
-	_session.skip_to_boss()
+	return ChapterCatalog.find(_chapter)
 
 
 func _physics_process(delta: float) -> void:
@@ -265,21 +238,6 @@ func _show_light() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		_pause()
-	elif event.is_action_pressed("restart") and OS.is_debug_build():
-		_restart()
-	elif event.is_action_pressed("boss_trial") and OS.is_debug_build():
-		_is_boss_trial = not _is_boss_trial
-		_restart()
-	elif event.is_action_pressed("chapter_trial") and OS.is_debug_build():
-		_is_chapter_trial = not _is_chapter_trial
-		_restart()
-	elif event.is_action_pressed("level_trial") and OS.is_debug_build():
-		_is_level_trial = true
-		_level = level_after(_level)
-		_restart()
-	elif event.is_action_pressed("open_everything") and OS.is_debug_build():
-		_is_everything_open = not _is_everything_open
-		_change_sword()
 
 
 ## A new run, the menu and closing the game all lead through here.
@@ -301,9 +259,6 @@ func _pause() -> void:
 
 func _go_to_menu() -> void:
 	_sword = null
-	_is_boss_trial = false
-	_is_chapter_trial = false
-	_is_level_trial = false
 	get_tree().change_scene_to_file(MainMenu.PATH)
 
 
@@ -596,6 +551,7 @@ func _pull_enemies(delta: float) -> void:
 
 func _on_dash_started(direction: Vector2) -> void:
 	_struck_by_dash.clear()
+	_session.dash_began()
 	_sounds.dash()
 	add_child(DashEffect.create(_player, direction))
 	if not _player.is_protected and _is_harm_close():
@@ -646,7 +602,8 @@ func _show_swing(swing: Swing, tier: int) -> void:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
 		var place := _room.relief.on_ground(placed.origin)
-		_add_effect(BeamEffect.create(placed, tier, sweep_sign, delay), place)
+		var effect := BeamEffect.create(placed, tier, sweep_sign, delay)
+		_add_effect(effect.as_critical() if swing.is_critical else effect, place)
 		if is_reflected:
 			_add_effect(
 				BlastEffect.create(REFLECTION_FLASH_RADIUS, BeamEffect.rim_color(tier)),
@@ -657,8 +614,12 @@ func _show_swing(swing: Swing, tier: int) -> void:
 func _show_report(report: StrikeReport, tier: int) -> void:
 	if report.hits.is_empty():
 		return
-	_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
-	_camera_shake.shake(FINISHER_SHAKE if report.is_finisher else HIT_SHAKE)
+	var is_mighty := report.is_finisher or report.is_critical
+	if report.is_critical:
+		_time.freeze(CRITICAL_FREEZE)
+	else:
+		_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
+	_camera_shake.shake(FINISHER_SHAKE if is_mighty else HIT_SHAKE)
 	_sounds.slash_landed(report, tier)
 	_show_strike(report, tier)
 
@@ -669,11 +630,15 @@ func _show_strike(report: StrikeReport, tier: int) -> void:
 			LightningEffect.create(link.to - link.from), _room.relief.on_ground(link.from, BEAM_HEIGHT)
 		)
 	for blast in report.blasts:
-		_room.haze.part(blast.center, DeathBlast.RADIUS)
-		_add_effect(
-			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.ELEMENT_COLORS[blast.element]),
-			_room.relief.on_ground(blast.center, BEAM_HEIGHT)
-		)
+		var place := _room.relief.on_ground(blast.center, BEAM_HEIGHT)
+		var color := BlastEffect.ELEMENT_COLORS[blast.element]
+		if blast.is_critical:
+			color = BeamEffect.CRITICAL_RIM
+			_room.haze.burst(blast.center, blast.radius)
+			_room.awakening.call_light(place).kindle()
+		else:
+			_room.haze.part(blast.center, blast.radius)
+		_add_effect(BlastEffect.create(blast.radius, color), place)
 	_show_hits(report, tier)
 
 
@@ -684,7 +649,7 @@ func _show_hits(report: StrikeReport, tier: int) -> void:
 	for id in report.froze:
 		_enemies[id].freeze(_session.fight.frozen_seconds_of(id))
 	for hit in report.hits:
-		_show_hit(hit, tier, report.is_finisher)
+		_show_hit(hit, tier, report)
 	if _boss:
 		_follow_boss(report, tier)
 	_open_doors_if_cleared()
@@ -706,7 +671,7 @@ func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 	_enemies.clear()
 	for hit in report.hits:
 		if hit.enemy_id == _boss.get_instance_id():
-			_show_points(hit, _boss.global_position, tier)
+			_numbers.show_points(hit, _boss.global_position, _away_from_player(_boss), _is_critical(hit, report))
 	_boss_stage.fall(_boss)
 	_boss = null
 
@@ -736,24 +701,25 @@ func _celebrate_room() -> void:
 	_add_effect(LightFlood.create(_room.size), _player.global_position)
 
 
-func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
+func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 	var enemy := _enemies[hit.enemy_id]
 	var place := enemy.global_position
 	var away := _away_from_player(enemy)
 	if hit.blocked:
 		_shatter(place, -away, STEEL_COLOR, SPARKS)
 		return
+	if not (hit.died and enemy == _boss):
+		_numbers.show_hit(hit, place, away, tier, _is_critical(hit, report))
 	# The flames on its body already show what fire does to it.
 	if hit.source == StrikeReport.Source.BURN and not hit.died:
 		return
-	var sparks := SparkEffect.try_create(get_tree(), away, BeamEffect.rim_color(tier), is_finisher)
+	var sparks := SparkEffect.try_create(get_tree(), away, BeamEffect.rim_color(tier), report.is_finisher)
 	if sparks:
 		_add_effect(sparks, place + Vector3.UP * SHATTER_HEIGHT)
 	if hit.broke_shield:
 		enemy.lose_shield()
 		_shatter(place, away, STEEL_COLOR)
 	if hit.died and enemy != _boss:
-		_show_points(hit, place, tier)
 		_show_remains(enemy, away, _color_of_death(hit, tier))
 		if hit.shattered:
 			_shatter(place, away, SpellEffect.ICE, ICE_SHARDS)
@@ -779,11 +745,9 @@ func _away_from_player(enemy: Enemy) -> Vector2:
 	return Ground.to_plane(enemy.global_position - _player.global_position).normalized()
 
 
-func _show_points(hit: StrikeReport.Hit, place: Vector3, tier: int) -> void:
-	_add_effect(
-		FloatingScore.create(hit.points_awarded, hit.multiplier, BeamEffect.rim_color(tier)),
-		place + Vector3.UP * SCORE_HEIGHT
-	)
+## The blast and the chain that follow a critical blow are not critical themselves.
+func _is_critical(hit: StrikeReport.Hit, report: StrikeReport) -> bool:
+	return report.is_critical and hit.source == StrikeReport.Source.BEAM
 
 
 ## The enemy is gone, its body falls apart in light.
@@ -806,6 +770,12 @@ func _shatter(
 	_add_effect(
 		ShatterEffect.create(direction, color, shards), place + Vector3.UP * SHATTER_HEIGHT
 	)
+
+
+func _add_numbers() -> HitNumbers:
+	var numbers := HitNumbers.new()
+	add_child(numbers)
+	return numbers
 
 
 func _add_effect(effect: Node3D, place: Vector3) -> void:

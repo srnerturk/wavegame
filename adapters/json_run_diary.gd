@@ -26,7 +26,7 @@ func _describe(record: RunRecord) -> Dictionary:
 		"version": VERSION, "date": Time.get_datetime_string_from_system(),
 		"chapter": record.chapter, "level": record.level, "sword": record.sword,
 		"outcome": (RunRecord.Outcome.find_key(record.outcome) as String).to_lower(),
-		"slain_by": record.slain_by, "score": record.score, "items": record.items,
+		"slain_by": record.slain_by, "score": record.score, "criticals": record.criticals, "items": record.items,
 		"rooms": record.rooms.map(_describe_room),
 	}
 

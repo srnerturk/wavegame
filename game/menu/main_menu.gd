@@ -1,16 +1,13 @@
 class_name MainMenu
-extends Node3D
-## Where the game begins: the knight waits in the dungeon.
+extends Node
+## Where the game begins: the knight raises the last light over the ruined city.
 
 const PATH := "res://game/menu/main_menu.tscn"
 const RUN_PATH := "res://game/run/run.tscn"
 
-@export var sword: SwordResource
-
 ## Set it before the menu enters the tree to read progress from somewhere else.
 var progress_store: ProgressStore
 
-@onready var _knight: CharacterModel = $Knight
 @onready var _start: Button = %Start
 @onready var _watch_opening: Button = %WatchOpening
 @onready var _chapter_screen: ChapterScreen = $ChapterScreen
@@ -25,10 +22,7 @@ func _ready() -> void:
 		progress_store = JsonProgressStore.new(Run.SAVE_PATH)
 	elif progress_store == null:
 		progress_store = MemoryProgressStore.new()
-	# A run may have left the shape of another room behind.
-	ReliefMap.publish(Relief.new(), Room.USUAL_SIZE)
 	Music.play(MusicPlayer.Mood.CALM)
-	_knight.hold(sword.model)
 	_start.pressed.connect(_choose_chapter)
 	_chapter_screen.chosen.connect(_begin)
 	(%HowTo as Button).pressed.connect(_how_to_screen.open)

@@ -155,6 +155,16 @@ mouse_filter = 2
 texture = ExtResource("rose")
 expand_mode = 1
 
+[node name="Burst" type="TextureRect" parent="Combo"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset = Vector2(120, 120)
+mouse_filter = 2
+texture = ExtResource("rose")
+expand_mode = 1
+
 [node name="Number" type="Label" parent="Combo"]
 unique_name_in_owner = true
 anchors_preset = 15

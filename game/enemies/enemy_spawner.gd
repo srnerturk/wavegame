@@ -54,6 +54,8 @@ func spawn(kinds: Array[StringName]) -> void:
 		enemy.relief = _relief
 		enemy.position = Ground.to_world(_pick_place(kind))
 		add_child(enemy)
+		if not kind.is_boss:
+			enemy.vary()
 		if kind.is_elite:
 			enemy.make_elite()
 		spawned.emit(enemy, id)

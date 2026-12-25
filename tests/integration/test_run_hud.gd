@@ -137,6 +137,23 @@ func test_the_petals_go_out_as_the_combo_runs_out() -> void:
 	assert_eq(rose.lit_petals, 1, "the last one stays until the end")
 
 
+func test_a_new_colour_of_the_combo_opens_a_ring_of_light() -> void:
+	var rose: ComboRose = hud.get_node("Combo")
+	var glow: CanvasItem = rose.get_node("Burst")
+	rose.show_combo(2, 1.0, Color.CYAN)
+	await wait_seconds(ComboRose.BURST_SECONDS + 0.1)
+	rose.show_combo(3, 1.0, Color.CYAN)
+	assert_false(glow.visible, "the same colour")
+	rose.show_combo(4, 1.0, Color.VIOLET)
+	assert_true(glow.visible)
+	await wait_seconds(ComboRose.BURST_SECONDS + 0.1)
+	assert_false(glow.visible)
+
+
+func test_a_higher_combo_leaps_further() -> void:
+	assert_gt(ComboRose.pop_scale(9), ComboRose.pop_scale(2))
+
+
 func test_what_the_boss_loses_stays_pale_for_a_moment() -> void:
 	var bar: BossBar = hud.get_node("Boss")
 	run.skip_to_boss()

@@ -15,6 +15,8 @@ const SHATTER := &"statue_break"
 const TRAIL := &"light_trail"
 const CHAIN := &"chain_spark"
 const BLAST := &"ember_seed_blast"
+## The glass of a reflection rings for a critical blow too.
+const CRITICAL := &"mirror_flash"
 const DEATH := &"enemy_death"
 const CROWD_DEATH := &"enemy_death_crowd"
 ## From this many deaths on, one great shatter replaces the single ones.
@@ -43,7 +45,7 @@ static func is_hit_heard(report: StrikeReport) -> bool:
 
 
 static func hit(report: StrikeReport) -> StringName:
-	return FINISHER_HIT if report.is_finisher else HIT
+	return FINISHER_HIT if report.is_finisher or report.is_critical else HIT
 
 
 ## What a strike does beyond wounding and killing, each heard once however many it touches.
@@ -65,7 +67,9 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(TRAIL)
 	if not report.chain_links.is_empty():
 		sounds.append(CHAIN)
-	if not report.blasts.is_empty():
+	if report.is_critical:
+		sounds.append(CRITICAL)
+	if report.blasts.any(func(blast: StrikeReport.Blast) -> bool: return not blast.is_critical):
 		sounds.append(BLAST)
 	return sounds
 

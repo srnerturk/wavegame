@@ -224,6 +224,27 @@ def ornament():
     ring("bright_gold", (0, -.04, 0), .155, .02, FLAT, n=40, sides=8)
 
 
+def pointer():
+    """A forged point that looks up and to the left."""
+    edge = moved([(0, 0), (.33, -.77), (.41, -.44), (.77, -.33)], -.41, .47)
+    plate("silver", edge, .1, bevel=.035)
+    moulding("bright_gold", edge, half_round(.07, .05), .0)
+    moulding("ink", edge, half_round(.15, .01), .08)
+    ball("sunlight", (-.41 + .34, -.1, .47 - .34), .07, n=12)
+
+
+def reticle():
+    """Four thin rays around a point, open in the middle."""
+    for i in range(4):
+        a = PI / 4 + i * PI / 2
+        spike("moonlight", .3 * math.cos(a), .3 * math.sin(a), .16, .035, a - PI / 2, 0)
+        spike("ink", .28 * math.cos(a), .28 * math.sin(a), .23, .065, a - PI / 2, .2)
+    ball("moonlight", (0, 0, 0), .05, n=16)
+    ball("ink", (0, .2, 0), .08, n=16)
+
+
+PALETTE["ink"] = ("matte", (.004, .004, .010))
+PALETTE["moonlight"] = ("glow", (.80, .90, 1.0))
 PALETTE["lit_slate"] = ("matte", (0.075, 0.034, 0.007))
 WON, HERE, AHEAD = (.95, .52, .14), (1.0, .93, .74), (.012, .012, .02)
 PARTS = {
@@ -249,6 +270,8 @@ PARTS = {
     "key": (lambda: slab(.14, .04, .045), 40, 40),
     "mouse_right": (mouse, 24, 32),
     "ornament": (ornament, 640, 72),
+    "pointer": (pointer, 128, 128),
+    "reticle": (reticle, 128, 128),
 }
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PARTS
 for name in wanted:

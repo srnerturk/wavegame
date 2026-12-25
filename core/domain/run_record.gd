@@ -32,5 +32,7 @@ var outcome := Outcome.LEFT
 ## Empty unless the player died.
 var slain_by := &""
 var score := 0
+## Critical blows that landed.
+var criticals := 0
 var items: Array[StringName] = []
 var rooms: Array[RoomRecord] = []

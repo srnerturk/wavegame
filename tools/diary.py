@@ -46,6 +46,7 @@ def sum_up(name, runs):
         if run["outcome"] == "died":
             last = run["rooms"][-1]
             places["boss" if last["is_boss"] else f"room {last['number']}"] += 1
+    print(f"critical blows a run:  {sum(run.get('criticals', 0) for run in runs) / len(runs):.0f}")
     print("died in:             ", most(places))
     print("died by:             ", most(collections.Counter(
         run["slain_by"] for run in runs if run["outcome"] == "died")))

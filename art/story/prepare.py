@@ -12,6 +12,8 @@ import bpy
 HERE = pathlib.Path(__file__).parent
 STORY = HERE.parent.parent / "content" / "story"
 WIDTH = 2304
+# The picture of the main menu stands still for long, so it keeps all that was drawn.
+WHOLE = {"raised_light"}
 
 settings = bpy.context.scene.render.image_settings
 settings.file_format = "JPEG"
@@ -20,7 +22,7 @@ bpy.context.scene.view_settings.view_transform = "Standard"
 for raw in sorted((HERE / "raw").glob("*.png")):
     picture = bpy.data.images.load(str(raw))
     width, height = picture.size
-    if width > WIDTH:
+    if width > WIDTH and raw.stem not in WHOLE:
         picture.scale(WIDTH, round(height * WIDTH / width))
     picture.save_render(str(STORY / f"{raw.stem}.jpg"))
     print("PICTURE", raw.stem, *picture.size)

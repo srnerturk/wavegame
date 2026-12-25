@@ -132,6 +132,12 @@ func gild() -> void:
 	_set_on_meshes(&"gilded", 1.0)
 
 
+## Skin and cloth from cold to warm, and steel from dark to bright, each from -1 to 1.
+func vary(skin_tone: float, steel_tone: float) -> void:
+	_set_on_meshes(&"skin_tone", skin_tone)
+	_set_on_meshes(&"steel_tone", steel_tone)
+
+
 ## How tall the model itself is, whatever it carries.
 func height() -> float:
 	var skin: MeshInstance3D = _skeleton.find_children("*", "MeshInstance3D", false, false)[0]

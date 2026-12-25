@@ -7,9 +7,9 @@ var golem: EmberGolem
 
 func before_each() -> void:
 	Run._sword = Run.SWORDS[0]
-	Run._is_boss_trial = true
 	run = load("res://game/run/run.tscn").instantiate()
 	add_child_autofree(run)
+	BossTrial.begin(run)
 	var frames := 0
 	while run._boss == null and frames < 60:
 		await wait_physics_frames(1)
@@ -19,7 +19,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Run._sword = null
-	Run._is_boss_trial = false
 	Engine.time_scale = 1.0
 
 
@@ -35,7 +34,7 @@ func _wound(damage: int) -> void:
 func test_a_boss_trial_starts_in_front_of_the_boss_with_some_items() -> void:
 	assert_true(run._session.is_boss_fight)
 	assert_not_null(golem)
-	assert_eq(run._session.inventory.items.size(), Run.TRIAL_ITEMS)
+	assert_eq(run._session.inventory.items.size(), BossTrial.ITEMS)
 
 
 func test_the_rules_and_the_body_change_stages_together() -> void:

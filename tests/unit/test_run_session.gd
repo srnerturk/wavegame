@@ -434,3 +434,22 @@ func test_against_a_boss_its_health_tells_how_far_the_fight_is() -> void:
 	run.bomber_struck([1])
 	assert_almost_eq(run.room_progress, 1.0 - run.fight.boss.health_ratio, 0.0001)
 	assert_gt(run.room_progress, 0.0)
+
+
+func test_a_run_with_its_own_dice_tells_of_critical_blows() -> void:
+	run = RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(), ChapterCatalog.first(),
+		Difficulty.at(1), ScriptedRandom.new([0]))
+	watch_signals(run)
+	var target := _enter(EnemyCatalog.RUNNER)
+	run.strike(run.fight.try_swing(Vector2.ZERO, Vector2.RIGHT), [target])
+	assert_signal_emit_count(run, "critical_landed", 1)
+
+
+func test_a_dash_opens_the_blind_spot() -> void:
+	run = RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(), ChapterCatalog.first(),
+		Difficulty.at(1), ScriptedRandom.new([99]))
+	run.inventory.add(ItemCatalog.find(ItemCatalog.BLIND_SPOT))
+	run.dash_began()
+	assert_true(run.fight.try_swing(Vector2.ZERO, Vector2.RIGHT).is_critical)

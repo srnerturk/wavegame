@@ -6,20 +6,22 @@ var run: Run
 
 func after_each() -> void:
 	Run._sword = null
-	Run._is_chapter_trial = false
+	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
 	Engine.time_scale = 1.0
 	ReliefMap.publish(Relief.new(), Vector2.ONE)
 
 
-func _start(is_trial: bool) -> void:
+func _start(chapter: StringName) -> void:
 	Run._sword = Run.SWORDS[0]
-	Run._is_chapter_trial = is_trial
+	Run._chapter = chapter
 	run = load("res://game/run/run.tscn").instantiate()
 	add_child_autofree(run)
 
 
-func test_a_run_wears_the_look_of_its_chapter(is_trial: bool = use_parameters([false, true])) -> void:
-	_start(is_trial)
+func test_a_run_wears_the_look_of_its_chapter(
+	chapter: StringName = use_parameters([ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS])
+) -> void:
+	_start(chapter)
 	var look := Run.LOOKS[run._session.chapter.id]
 	assert_eq(run.get_node("WorldEnvironment").environment, look.environment)
 	assert_eq(run.get_node("Sun").light_color, look.sun_color)
@@ -34,7 +36,7 @@ func test_chapters_do_not_look_alike() -> void:
 
 
 func test_a_special_gives_the_chapters_own_light_back() -> void:
-	_start(true)
+	_start(ChapterCatalog.FROZEN_RAMPARTS)
 	var stage: SpecialStage = run.get_node("SpecialStage")
 	stage.dim()
 	await wait_seconds(SpecialStage.DIM_SECONDS + 0.1)

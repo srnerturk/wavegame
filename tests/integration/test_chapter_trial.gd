@@ -6,7 +6,7 @@ var run: Run
 
 func before_each() -> void:
 	Run._sword = Run.SWORDS[0]
-	Run._is_chapter_trial = true
+	Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
 	run = load("res://game/run/run.tscn").instantiate()
 	add_child_autofree(run)
 	await wait_physics_frames(3)
@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Run._sword = null
-	Run._is_chapter_trial = false
+	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
 	Engine.time_scale = 1.0
 	ReliefMap.publish(Relief.new(), Vector2.ONE)
 
@@ -57,16 +57,3 @@ func test_the_bell_wakes_a_statue_before_its_time() -> void:
 	await wait_physics_frames(2)
 	assert_null(soldier._ice)
 	assert_eq(run._session.fight.frozen_seconds_of(ids[-2]), 0.0)
-
-
-## A trial counts every scene as known, but whoever tries a chapter out wants to see them.
-func test_trying_out_the_chapter_in_the_game_itself_tells_its_opening() -> void:
-	var before := get_tree().current_scene
-	Run._sword = null
-	var game: Run = load("res://game/run/run.tscn").instantiate()
-	game.tree_entered.connect(func() -> void: get_tree().current_scene = game)
-	get_tree().root.add_child(game)
-	var story: StoryStage = game.get_node("StoryStage")
-	assert_true(story.is_telling)
-	get_tree().current_scene = before
-	game.free()

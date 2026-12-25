@@ -35,6 +35,8 @@ func test_every_choice_comes_back() -> void:
 	settings.shake = Settings.Shake.LITTLE
 	settings.has_soft_flashes = true
 	settings.is_fullscreen = false
+	settings.picture_height = 1080
+	settings.has_free_frame_rate = true
 	store.save_settings(settings)
 	var loaded := store.load_settings()
 	assert_eq(loaded.language, "tr")
@@ -44,6 +46,8 @@ func test_every_choice_comes_back() -> void:
 	assert_eq(loaded.shake, Settings.Shake.LITTLE)
 	assert_true(loaded.has_soft_flashes)
 	assert_false(loaded.is_fullscreen)
+	assert_eq(loaded.picture_height, 1080)
+	assert_true(loaded.has_free_frame_rate)
 
 
 func test_a_broken_file_is_set_aside(

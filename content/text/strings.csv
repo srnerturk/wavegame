@@ -46,6 +46,14 @@ ITEM_LAST_BREATH,Son Nefes,Last Breath
 ITEM_LAST_BREATH_EFFECT,Tek kalbin kalınca hasarın ikiye katlanır,With one heart left your damage doubles
 ITEM_TRAP_MASTER,Tuzak Ustası,Trap Master
 ITEM_TRAP_MASTER_EFFECT,Tuzaklar düşmanlara üç kat hasar verir,Traps hurt enemies three times as much
+ITEM_SHARP_LIGHT,Keskin Işık,Keen Light
+ITEM_SHARP_LIGHT_EFFECT,Kritik vuruş şansın %10 artar,Your critical chance rises by 10%
+ITEM_RISING_LIGHT,Yükselen Işık,Rising Light
+ITEM_RISING_LIGHT_EFFECT,Kombon büyüdükçe kritik şansın %20'ye kadar artar,Your combo adds up to 20% critical chance
+ITEM_BLIND_SPOT,Kör Nokta,Blind Spot
+ITEM_BLIND_SPOT_EFFECT,Atılmadan sonraki ilk vuruşun kesin kritik olur,Your first blow after a dash is always critical
+ITEM_GLARE,Parlama,Glare
+ITEM_GLARE_EFFECT,Kritik patlaman %50 daha geniş alana yayılır,Your critical burst covers 50% more ground
 SWORD_TITLE,Kılıcını seç,Choose your sword
 SWORD_DAWN,Şafak,Dawn
 SWORD_DAWN_STYLE,Geniş yay. Kalabalığı önünden biçer,A wide arc. Mows down the crowd ahead
@@ -78,6 +86,8 @@ GOAL_ICE_KILLS,Bir koşuda Buz Özü ile 50 düşman öldür,Slay 50 enemies wit
 GOAL_HIGH_SCORE,Tek koşuda 50000 skor yap,Score 50000 in one run
 GOAL_LAST_HEART,Bir odayı tek kalple bitir,Clear a room with one heart left
 GOAL_TRAPPER,Tuzaklarla toplam 30 düşman öldür,Slay 30 enemies with traps in total
+GOAL_CRITICALS,Toplam 50 kritik vuruş yap,Land 50 critical blows in total
+GOAL_BRIGHT_RUN,Bir koşuda 15 kritik vuruş yap,Land 15 critical blows in one run
 RUN_BEST,En yüksek: %d,Best: %d
 RUN_NEW_BEST,Yeni rekor!,New record!
 RUN_GOALS,Sıradaki hedefler,Next goals
@@ -126,6 +136,10 @@ SETTINGS_FLASHES_1,Az,Soft
 SETTINGS_WINDOW,Görüntü,Display
 SETTINGS_WINDOW_0,Pencere,Window
 SETTINGS_WINDOW_1,Tam ekran,Full screen
+SETTINGS_PICTURE,Çözünürlük,Resolution
+SETTINGS_FRAMES,Kare hızı,Frame rate
+SETTINGS_FRAMES_0,60 FPS,60 FPS
+SETTINGS_FRAMES_1,Sınırsız,Unlimited
 HOW_TO_KEYS,Tuşlar,Controls
 HOW_TO_SURVIVE,Hayatta kal,Stay alive
 HOW_TO_GROW,Güçlen,Grow stronger

@@ -15,17 +15,16 @@ func _initialize() -> void:
 	await _shoot("menu")
 	var run_script: GDScript = load("res://game/run/run.gd")
 	run_script._sword = run_script.SWORDS[0]
-	# Keeps the pictures away from the player's own progress.
-	run_script._is_everything_open = true
 	for chapter: StringName in [&"fading_cathedral", &"frozen_ramparts"]:
 		run_script._chapter = chapter
 		seed(7)
-		await _show(RUN)
+		await _begin_run()
 		await _wait(3.0)
 		await _shoot(chapter + "_fight")
 		current_scene._player.slash_requested.emit()
 		await _wait(0.06)
 		await _shoot(chapter + "_blow", 1)
+		await _show_critical(chapter)
 		await _show_awakening(chapter)
 		await _show_victory(chapter)
 		current_scene._session.skip_to_boss()
@@ -33,6 +32,21 @@ func _initialize() -> void:
 		await _wait(2.5)
 		await _shoot(chapter + "_boss")
 	quit()
+
+
+## A blow that bursts into light. Older versions know none.
+func _show_critical(chapter: StringName) -> void:
+	if not "fortune" in current_scene or current_scene._enemies.is_empty():
+		return
+	await _wait(0.8)
+	var player: Node3D = current_scene._player
+	var ahead := Vector3(player.aim.x, 0.0, player.aim.y)
+	current_scene._enemies.values()[0].global_position = player.global_position + ahead * 1.8
+	var swing: RefCounted = current_scene._session.fight.try_swing(
+		Vector2(player.global_position.x, player.global_position.z), player.aim)
+	current_scene._release(swing.as_critical(), 0)
+	await _wait(0.1)
+	await _shoot(chapter + "_critical", 1)
 
 
 ## A hall that lights up during the fight, half won and all won. Older versions have none.
@@ -64,6 +78,16 @@ func _protect_player() -> void:
 		current_scene._session.hearts.raise_shield()
 		if current_scene._pause_screen.visible:
 			current_scene._pause_screen.close()
+
+
+## With progress of its own, so that the pictures stay away from the player's.
+func _begin_run() -> void:
+	var run: Node = (load(RUN) as PackedScene).instantiate()
+	run.progress_store = (load("res://adapters/memory_progress_store.gd") as GDScript).new()
+	current_scene.free()
+	root.add_child(run)
+	current_scene = run
+	await _wait(1.2)
 
 
 func _show(path: String) -> void:

@@ -22,12 +22,19 @@ const FINISHER_FADE_SECONDS := 0.24
 const WHIP_TIP_STRENGTH := 1.3
 const CREST_STRENGTH := 0.8
 const CREST_RISE := 1.3
+## A critical blow is white with gold, whatever the combo.
+const CRITICAL_CORE := Color(1.0, 0.97, 0.86)
+const CRITICAL_RIM := Color(1.0, 0.76, 0.26)
+const CRITICAL_STRENGTH := 1.9
 const SPECIAL_FADE_SECONDS := 0.45
 const LIGHT_ENERGY := 3.0
 const LIGHT_HEIGHT := 2.2
 const LONGEST_LIGHT_RANGE := 14.0
 const MAX_LIGHTS := 8
 const LIGHT_GROUP := "beam_lights"
+
+## Whether it bursts into light.
+var is_critical := false
 
 var _beam: Beam
 var _direction: Vector2
@@ -55,18 +62,25 @@ func as_special() -> BeamEffect:
 	return self
 
 
+func as_critical() -> BeamEffect:
+	is_critical = true
+	return self
+
+
 func _ready() -> void:
 	var mesh := BeamMesh.build(_beam, _direction, _sweep_sign)
-	var leaves_trail := _beam.is_finisher or _is_special
+	var leaves_trail := _beam.is_finisher or _is_special or is_critical
 	var strength := 1.0
 	if _is_special:
 		strength = SPECIAL_STRENGTH
 	elif _beam.is_finisher:
 		strength = FINISHER_STRENGTH
+	if is_critical:
+		strength = maxf(strength, lerpf(1.0, CRITICAL_STRENGTH, Preferences.flash_share))
 	var fade := FADE_SECONDS
 	if _is_special:
 		fade = SPECIAL_FADE_SECONDS
-	elif _beam.is_finisher:
+	elif _beam.is_finisher or is_critical:
 		fade = FINISHER_FADE_SECONDS
 	_play(_add_layer(mesh, HEIGHT, strength).material_override, fade)
 	if _beam is WhipBeam:
@@ -87,7 +101,7 @@ func _ready() -> void:
 ## The motes stay behind when the blade has passed.
 func _scatter_dust() -> void:
 	var scatter := func() -> void:
-		add_child(LightDust.create(_beam, _direction, rim_color(_tier), _is_special))
+		add_child(LightDust.create(_beam, _direction, _rim(), _is_special))
 	create_tween().tween_callback(scatter).set_delay(_delay + SWEEP_SECONDS)
 
 
@@ -112,11 +126,19 @@ static func rim_color(tier: int) -> Color:
 	return RIM_COLORS[tier]
 
 
+func _core() -> Color:
+	return CRITICAL_CORE if is_critical else core_color(_tier)
+
+
+func _rim() -> Color:
+	return CRITICAL_RIM if is_critical else rim_color(_tier)
+
+
 func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
-	material.set_shader_parameter("core_color", core_color(_tier))
-	material.set_shader_parameter("rim_color", rim_color(_tier))
+	material.set_shader_parameter("core_color", _core())
+	material.set_shader_parameter("rim_color", _rim())
 	material.set_shader_parameter("strength", strength)
 	material.set_shader_parameter("sweep", 0.0)
 	material.set_shader_parameter("size", BeamMesh.size_of(_beam))
@@ -144,7 +166,7 @@ func _flash_light(strength: float) -> void:
 	if get_tree().get_node_count_in_group(LIGHT_GROUP) >= MAX_LIGHTS:
 		return
 	var light := OmniLight3D.new()
-	light.light_color = core_color(_tier)
+	light.light_color = _core()
 	light.light_energy = LIGHT_ENERGY * strength * Preferences.flash_share
 	light.omni_range = minf(_beam.reach * 1.5, LONGEST_LIGHT_RANGE)
 	light.position = Ground.to_world(_light_place(), LIGHT_HEIGHT)

@@ -109,3 +109,10 @@ func test_a_run_that_is_over_is_not_written_again() -> void:
 	_die_of(EnemyCatalog.RUNNER)
 	chronicler.leave()
 	assert_eq(diary.records.size(), 1)
+
+
+func test_the_diary_counts_critical_blows() -> void:
+	run.critical_landed.emit()
+	run.critical_landed.emit()
+	_die_of(EnemyCatalog.RUNNER)
+	assert_eq(diary.records[0].criticals, 2)

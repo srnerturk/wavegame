@@ -1,6 +1,6 @@
 class_name MemoryProgressStore
 extends ProgressStore
-## Forgets everything with the run. For trials, tests and bots, where all of the game is open.
+## Forgets everything with the run. For tests and bots, where all of the game is open.
 
 var _progress := Progress.complete()
 

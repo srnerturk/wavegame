@@ -24,13 +24,19 @@ var breaks_shields: bool:
 	get:
 		return is_finisher or _kind == Kind.SPECIAL
 
+var is_critical: bool:
+	get:
+		return _is_critical
+
 var _beams: Array[PlacedBeam]
 var _kind: Kind
+var _is_critical: bool
 
 
-func _init(p_beams: Array[PlacedBeam], p_kind := Kind.SLASH) -> void:
+func _init(p_beams: Array[PlacedBeam], p_kind := Kind.SLASH, p_is_critical := false) -> void:
 	_beams = p_beams
 	_kind = p_kind
+	_is_critical = p_is_critical
 
 
 static func single(beam: Beam, origin: Vector2, direction: Vector2) -> Swing:
@@ -41,12 +47,16 @@ static func special(beam: Beam, origin: Vector2, direction: Vector2) -> Swing:
 	return Swing.new([PlacedBeam.new(beam, origin, direction)], Kind.SPECIAL)
 
 
+func as_critical() -> Swing:
+	return Swing.new(_beams, _kind, true)
+
+
 func echoed() -> Swing:
 	return Swing.new(_beams, Kind.ECHO)
 
 
 func with_added(extra: Array[PlacedBeam]) -> Swing:
-	return Swing.new(_beams + extra, _kind)
+	return Swing.new(_beams + extra, _kind, _is_critical)
 
 
 ## Overlapping beams do not add up: the strongest one counts. Zero means a miss.
