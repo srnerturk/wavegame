@@ -71,6 +71,8 @@ var awakened: Array[int] = []
 ## Enemies that a blast has just frozen, and are still alive.
 var froze: Array[int] = []
 var is_finisher: bool
+var throws_back := false
+var pulls := false
 ## Whether a critical swing has struck somebody.
 var is_critical := false
 

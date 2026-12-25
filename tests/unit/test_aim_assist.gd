@@ -34,3 +34,11 @@ func test_an_enemy_on_the_same_spot_has_no_direction() -> void:
 
 func test_without_enemies_nothing_bends() -> void:
 	assert_eq(_bend([]), Vector2.RIGHT)
+
+
+func test_a_leap_is_as_long_as_the_way_to_the_nearest_enemy_that_was_meant() -> void:
+	assert_almost_eq(AimAssist.distance(Vector2.RIGHT, [_at(10.0, 3.0), _at(0.0, 5.0), _at(90.0, 1.0)], 6.0), 3.0, 0.001)
+
+
+func test_a_leap_at_nobody_goes_as_far_as_it_can() -> void:
+	assert_eq(AimAssist.distance(Vector2.RIGHT, [_at(90.0, 1.0), _at(0.0, 9.0)], 6.0), 6.0)

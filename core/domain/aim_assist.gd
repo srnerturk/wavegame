@@ -6,6 +6,15 @@ extends RefCounted
 const MOST_BEND := deg_to_rad(25.0)
 
 
+## How far away the enemy is that was meant, or the farthest point when there is none.
+static func distance(aim: Vector2, enemies: Array[Vector2], farthest: float) -> float:
+	var closest := farthest
+	for enemy in enemies:
+		if absf(aim.angle_to(enemy)) <= MOST_BEND:
+			closest = minf(closest, enemy.length())
+	return closest
+
+
 ## Where the enemies stand is told from the one who strikes.
 static func bend(aim: Vector2, enemies: Array[Vector2], reach: float) -> Vector2:
 	var bent := aim

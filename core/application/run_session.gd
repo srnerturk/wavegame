@@ -32,7 +32,8 @@ const HEAVY_HIT_HEARTS := 2
 const GUARDS := 6
 const MOST_GUARDS := 10
 const WIND_BOOTS_COOLDOWN_SECONDS := 1.0
-const THROW_COOLDOWN_SECONDS := 2.5
+## For an enemy that is thrown against a wall or another one.
+const CRASH_DAMAGE := 6
 
 var state: State:
 	get:
@@ -92,15 +93,15 @@ var special_ratio: float:
 	get:
 		return _charge.ratio
 
-## Whether this weapon has a second move.
-var can_throw: bool:
+## Null when this weapon has none.
+var second_move: SecondMove:
 	get:
-		return _sword.thrown != null
+		return _sword.second_move
 
 ## How far the second move has returned.
-var throw_ratio: float:
+var second_move_ratio: float:
 	get:
-		return _throw.ratio
+		return _second.ratio if _second else 0.0
 
 var pulls_before_special: bool:
 	get:
@@ -164,7 +165,7 @@ var _sword: Sword
 var _walls: WallProbe
 var _charge := SpecialCharge.new()
 var _counter := CounterBlow.new()
-var _throw := Cooldown.new(THROW_COOLDOWN_SECONDS)
+var _second: Cooldown
 var _random: RandomSource
 ## Everything shops and rewards may offer.
 var _items: Array[Item]
@@ -194,6 +195,8 @@ func _init(
 	hearts = Hearts.new(difficulty.hearts)
 	_items = items
 	_sword = sword
+	if sword.second_move:
+		_second = Cooldown.new(sword.second_move.cooldown_seconds)
 	_walls = walls
 	_random = random
 	inventory.item_added.connect(_on_item_added)
@@ -209,7 +212,8 @@ func tick(delta: float) -> Array[StringName]:
 	fight.tick(delta, is_fighting)
 	spells.tick(delta)
 	_counter.tick(delta)
-	_throw.tick(delta)
+	if _second:
+		_second.tick(delta)
 	if not is_fighting:
 		return []
 	return _waves.tick(delta, fight.count_alive())
@@ -241,10 +245,10 @@ func try_special(origin: Vector2, direction: Vector2) -> Swing:
 
 
 ## Returns null while the second move has not returned, or when the weapon has none.
-func try_throw(origin: Vector2, direction: Vector2) -> FlyingBeam:
-	if _state != State.FIGHTING or not can_throw or not _throw.try_spend():
+func try_second_move(origin: Vector2, direction: Vector2) -> SecondStrike:
+	if _state != State.FIGHTING or second_move == null or not _second.try_spend():
 		return null
-	return FlyingBeam.new(_sword.thrown, origin, direction, _walls)
+	return SecondStrike.new(second_move, origin, direction, _walls)
 
 
 ## Returns null when there is no spell, or it has not returned yet.
@@ -279,6 +283,11 @@ func hazard_struck(enemy_ids: Array[int]) -> StrikeReport:
 
 func bomber_struck(enemy_ids: Array[int]) -> StrikeReport:
 	return _settle_with_charge(fight.damage_enemies(enemy_ids, BOMBER_DAMAGE))
+
+
+## Thrown back, it has met a wall or another enemy.
+func crash_struck(enemy_id: int) -> StrikeReport:
+	return _settle_with_charge(fight.damage_enemies([enemy_id], CRASH_DAMAGE))
 
 
 ## The blind librarian strikes whatever stands where it heard something.

@@ -11,10 +11,19 @@ signal attack_started
 signal threat_released(threat: Threat)
 ## It is free again.
 signal ice_broken
+## Thrown back, it has met a wall or somebody else.
+signal crashed
 
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
 const FIRST_MENACE := 0.35
+## How far a heavy blow throws it, and how fast.
+const THROWN_DISTANCE := 2.4
+const THROWN_SPEED := 14.0
+## Whoever stood right before a wall is only pushed against it.
+const LEAST_CRASH_DISTANCE := 0.4
+const REELED_IN_DISTANCE := 1.3
+const REELING_SPEED := 26.0
 ## How far a blow throws the body back for a moment, and how soon it is home.
 const JOLT_DISTANCE := 0.24
 const JOLT_SECONDS := 0.22
@@ -52,6 +61,10 @@ var is_image := false
 var _size := 1.0
 ## Null until something has struck it.
 var _jolting: Tween
+## On its way through the air. It does nothing else until it lands.
+var _thrown := Vector2.ZERO
+var _thrown_so_far := 0.0
+var _is_reeled_in := false
 var _emerging_seconds := 0.0
 var _slow_seconds := 0.0
 var _frozen_seconds := 0.0
@@ -65,6 +78,10 @@ var _drift := Vector2.ZERO
 var _has_walked := false
 ## Which way this enemy steps around others, so that a crowd surrounds its prey.
 var _detour_side := 1.0 if randf() < 0.5 else -1.0
+
+var is_thrown: bool:
+	get:
+		return not _thrown.is_zero_approx()
 
 @onready var _body: CharacterModel = $Body
 @onready var _portal: Node3D = $Portal
@@ -88,6 +105,9 @@ func _physics_process(delta: float) -> void:
 	_update_frost(delta)
 	if _emerging_seconds < EMERGE_SECONDS:
 		_emerge(delta)
+		return
+	if is_thrown:
+		_fly_on(delta)
 		return
 	if _ice:
 		_glide(delta)
@@ -137,6 +157,39 @@ func pull_towards(center: Vector2, nearest_distance: float, step: float) -> void
 	var way := minf(step, offset.length() - nearest_distance)
 	if way > 0.0:
 		move_and_collide(Ground.to_world(offset.normalized() * way))
+
+
+## Flies away until it lands or crashes into something.
+func throw_back(direction: Vector2) -> void:
+	_is_reeled_in = false
+	_thrown_so_far = 0.0
+	_thrown = direction * THROWN_DISTANCE
+
+
+## Comes flying to whoever stands there.
+func reel_in(center: Vector2) -> void:
+	var offset := center - Ground.to_plane(global_position)
+	_is_reeled_in = true
+	_thrown_so_far = 0.0
+	_thrown = offset.normalized() * maxf(0.0, offset.length() - REELED_IN_DISTANCE)
+
+
+func _fly_on(delta: float) -> void:
+	var step := _thrown.limit_length((REELING_SPEED if _is_reeled_in else THROWN_SPEED) * delta)
+	var own_mask := collision_mask
+	# Nobody in between holds up what is reeled in.
+	if _is_reeled_in:
+		collision_mask = Room.WALL_LAYER
+	var collision := move_and_collide(Ground.to_world(step))
+	collision_mask = own_mask
+	_thrown -= step
+	_thrown_so_far += step.length()
+	if collision == null:
+		return
+	var is_crash := not _is_reeled_in and _thrown_so_far >= LEAST_CRASH_DISTANCE
+	_thrown = Vector2.ZERO
+	if is_crash:
+		crashed.emit()
 
 
 func slow(seconds: float) -> void:

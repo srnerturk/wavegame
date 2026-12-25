@@ -5,6 +5,8 @@ extends CanvasLayer
 const NOTICE_SECONDS := 1.5
 const SPECIAL_TITLE_SECONDS := 1.2
 const BOSS_TITLE_SECONDS := 2.2
+## What a weapon throws, where it is not the weapon itself.
+const SECOND_MOVES: Dictionary[StringName, Texture2D] = {&"dawn": preload("res://content/icons/crescent.png")}
 
 @onready var _score: CountLabel = %Score
 @onready var _combo: ComboRose = $Combo
@@ -39,9 +41,15 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_hearts.show_hearts(run.hearts.current, run.hearts.maximum)
 	_special.show_charge(run.special_ratio, run.is_special_ready)
 	_spell.show_spell(run.spells)
-	_throw.visible = run.can_throw
-	_throw.show_ratio(run.throw_ratio)
+	_throw.visible = run.second_move != null
+	_throw.show_ratio(run.second_move_ratio)
 	_combo.show_combo(run.fight.multiplier, run.fight.combo_time_left_ratio, combo_color)
+
+
+## The second move belongs to the weapon, so its seal shows it.
+func show_weapon(sword_id: StringName) -> void:
+	var icon: TextureRect = $Throw/Icon
+	icon.texture = SECOND_MOVES[sword_id] if SECOND_MOVES.has(sword_id) else ItemCard.picture_of(sword_id)
 
 
 func show_dash(ratio: float) -> void:

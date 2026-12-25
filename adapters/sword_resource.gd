@@ -17,10 +17,12 @@ enum Shape { ARC, LINE, BURST, TWIN, WHIP }
 @export var damage := 10
 
 @export_group("Second move")
-## Zero for a weapon that throws nothing.
-@export var thrown_reach := 0.0
-@export var thrown_width := 2.4
-@export var thrown_damage := 15
+@export var second_kind := SecondMove.Kind.THROW
+@export var second_reach := 8.0
+## For a leap, how far it strikes around its landing.
+@export var second_width := 2.4
+@export var second_damage := 15
+@export var second_cooldown_seconds := 2.5
 
 @export_group("Special")
 @export var special_shape := Shape.BURST
@@ -51,7 +53,7 @@ func to_sword() -> Sword:
 		_create_beam(shape, reach, width, damage),
 		swings_per_second,
 		_create_beam(special_shape, special_reach, special_width, special_damage),
-		ThrownLight.new(thrown_reach, thrown_width, thrown_damage) if thrown_reach > 0.0 else null
+		SecondMove.new(second_kind, second_reach, second_width, second_damage, second_cooldown_seconds)
 	)
 
 

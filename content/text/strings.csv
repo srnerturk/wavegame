@@ -162,10 +162,10 @@ KEYS_DASH_PAD,A / Çarpı,A / Cross
 KEYS_SPECIAL,Özel saldırı,Special
 KEYS_SPECIAL_MOUSE,R,R
 KEYS_SPECIAL_PAD,RB / R1,RB / R1
-KEYS_THROW,Işık hilali,Light crescent
+KEYS_THROW,Silahın ikinci hareketi,Second move of the weapon
 KEYS_THROW_MOUSE,Sağ tık,Right click
 KEYS_THROW_PAD,Y / Üçgen,Y / Triangle
-TIP_THROW,Sağ tıkla ışık hilali fırlat. Önündeki herkesi keser ve hemen geri dolar,Right click throws a light crescent. It cuts everyone in its path and comes back quickly
+TIP_THROW,Sağ tık her silahta başka bir şey yapar. Mızrağı fırlatınca bir daha basarsan geri gelir,Right click does something else with every weapon. Press it again to call a thrown spear back
 TIP_DASH_BLOW,Atılırken vur: ileri fırlayıp daha uzağa ve daha sert vurursun,Strike while you dash: you leap ahead and hit farther and harder
 KEYS_SPELL,Büyü,Spell
 KEYS_SPELL_MOUSE,Q,Q

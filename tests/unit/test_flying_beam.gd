@@ -11,7 +11,7 @@ func before_each() -> void:
 
 
 func _throw(walls: WallProbe = FakeWalls.none()) -> FlyingBeam:
-	return FlyingBeam.new(ThrownLight.new(8.0, 2.0, 15), Vector2.ZERO, Vector2.RIGHT, walls)
+	return FlyingBeam.new(SecondMove.new(SecondMove.Kind.THROW, 8.0, 2.0, 15, 2.5), Vector2.ZERO, Vector2.RIGHT, walls)
 
 
 func _target(id: int, x: float) -> ArenaSession.Target:
@@ -52,16 +52,54 @@ func test_it_neither_ends_a_series_nor_breaks_shields() -> void:
 	assert_false(swing.is_loud)
 
 
-func test_the_run_throws_it_again_only_after_a_while() -> void:
-	assert_not_null(run.try_throw(Vector2.ZERO, Vector2.RIGHT))
-	assert_null(run.try_throw(Vector2.ZERO, Vector2.RIGHT))
-	run.tick(RunSession.THROW_COOLDOWN_SECONDS / 2.0)
-	assert_almost_eq(run.throw_ratio, 0.5, 0.001)
-	run.tick(RunSession.THROW_COOLDOWN_SECONDS / 2.0)
-	assert_not_null(run.try_throw(Vector2.ZERO, Vector2.RIGHT))
+func _spear(walls: WallProbe = FakeWalls.none()) -> FlyingBeam:
+	var move := SecondMove.new(SecondMove.Kind.RECALL, 8.0, 1.0, 15, 4.0)
+	return FlyingBeam.new(move, Vector2.ZERO, Vector2.RIGHT, walls)
 
 
-func test_a_weapon_without_one_throws_nothing() -> void:
-	run = RunSession.new(TestSwords.spear(), FakeWalls.none(), ScriptedRandom.new())
-	assert_false(run.can_throw)
-	assert_null(run.try_throw(Vector2.ZERO, Vector2.RIGHT))
+func _fly_until_stuck(flight: FlyingBeam) -> void:
+	while not flight.is_stuck:
+		flight.advance(STEP)
+
+
+func test_a_spear_stays_where_it_ends() -> void:
+	var flight := _spear()
+	_fly_until_stuck(flight)
+	assert_false(flight.is_over)
+	assert_null(flight.advance(STEP), "it strikes nobody while it waits")
+	assert_almost_eq(flight.place, Vector2(8.0, 0.0), Vector2.ONE * 0.001)
+
+
+func test_a_recalled_spear_comes_to_the_hand_and_strikes_everybody_again() -> void:
+	var targets: Array[ArenaSession.Target] = [_target(1, 4.0)]
+	var flight := _spear()
+	var hits := 0
+	while not flight.is_stuck:
+		var report := run.strike(flight.advance(STEP), flight.unstruck(targets))
+		flight.remember(report)
+		hits += report.hits.size()
+	assert_eq(hits, 1)
+	flight.recall()
+	var hand := Vector2(-1.0, 0.0)
+	while not flight.is_over:
+		var report := run.strike(flight.advance(STEP, hand), flight.unstruck(targets))
+		flight.remember(report)
+		hits += report.hits.size()
+	assert_eq(hits, 2)
+	assert_almost_eq(flight.place, hand, Vector2.ONE * 0.001)
+
+
+func test_a_forgotten_spear_comes_back_by_itself() -> void:
+	var flight := _spear()
+	_fly_until_stuck(flight)
+	for i in roundi(FlyingBeam.PATIENCE_SECONDS / STEP) + 1:
+		flight.advance(STEP)
+	assert_false(flight.is_stuck)
+
+
+func test_only_a_stuck_spear_can_be_recalled() -> void:
+	var flight := _spear()
+	flight.advance(STEP)
+	flight.recall()
+	flight.advance(STEP)
+	assert_gt(flight.place.x, STEP * FlyingBeam.METRES_PER_SECOND, "it flies on")

@@ -3,7 +3,10 @@ extends CharacterBody3D
 ## Turns input into movement, aim and slash intent. The arena decides what a slash does.
 
 signal slash_requested
-signal throw_requested
+## Fresh when the button was pressed just now, and not only held.
+signal throw_requested(is_fresh: bool)
+## Down on the ground again after a leap.
+signal landed
 signal special_requested
 signal spell_requested
 ## One step of a dash, on the ground plane.
@@ -19,6 +22,10 @@ const BLINK_SECONDS := 0.1
 ## How long the blade leaves light in the air.
 const GLOWING_SECONDS := 0.2
 const DASH_SWEEP := -1.0
+const RECALL := &"spear_catch"
+const LANDING := &"hammer_land"
+## The legs stay under the weight of a landing this long.
+const LANDED_SECONDS := 0.3
 ## How far a blow carries the knight, and the last one of a series or one out of a dash.
 const STEP_AHEAD := 0.35
 const LEAP_AHEAD := 0.8
@@ -81,6 +88,7 @@ var _sword: SwordResource
 var _lash: ChainLash
 var _sway := BodySway.new()
 var _lunge := Lunge.new()
+var _leap := Leap.new()
 var _movement := Vector2.ZERO
 ## Which of the weapon's series is under way.
 var _series := -1
@@ -123,23 +131,30 @@ func _physics_process(delta: float) -> void:
 	_movement = movement
 	_update_aim(movement)
 	_look(movement, delta)
-	_update_dash(movement)
+	if not _leap.is_active:
+		_update_dash(movement)
 	_move(movement, delta)
 	_sway.tick(delta, Ground.to_plane(velocity), look.angle())
+	if not _leap.is_active:
+		_update_actions(delta)
+	_body.transform = Transform3D(_sway.basis(), Ground.to_world(_sway.behind, _leap.height))
+	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
+
+
+func _update_actions(delta: float) -> void:
 	_update_slash(delta)
 	if Input.is_action_pressed("throw") and not _dash.is_active:
-		throw_requested.emit()
+		throw_requested.emit(Input.is_action_just_pressed("throw"))
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
 	if Input.is_action_just_pressed("spell"):
 		spell_requested.emit()
-	_body.transform = Transform3D(_sway.basis(), Ground.to_world(_sway.behind))
-	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
 
 
 ## Holds the player still while a screen or a fade is in the way.
 func set_active(is_active: bool) -> void:
 	set_physics_process(is_active)
+	_leap = Leap.new()
 	_aim_arc.visible = is_active
 	Pointer.is_aiming = is_active
 	_body.move(Vector2.ZERO)
@@ -186,7 +201,7 @@ func place_at(place: Vector3) -> void:
 
 ## Returns whether the blow got through.
 func try_hurt() -> bool:
-	if is_protected or _dash.is_active or _invulnerable_seconds > 0.0:
+	if is_protected or _dash.is_active or _leap.is_active or _invulnerable_seconds > 0.0:
 		return false
 	_invulnerable_seconds = INVULNERABLE_SECONDS
 	_body.play(&"hurt")
@@ -194,8 +209,15 @@ func try_hurt() -> bool:
 
 
 ## Where a blow goes when enemies stand there, as seen from the knight.
-func aim_blow(enemies: Array[Vector2]) -> Vector2:
-	return AimAssist.bend(aim, enemies, _sword.reach)
+func aim_blow(enemies: Array[Vector2], reach := _sword.reach) -> Vector2:
+	return AimAssist.bend(aim, enemies, reach)
+
+
+## Where a leap comes down: at the pointer, or at the enemy that a stick points at.
+func aimed_distance(enemies: Array[Vector2], farthest: float) -> float:
+	if _aims_with_mouse:
+		return minf(_mouse_offset().length(), farthest)
+	return AimAssist.distance(aim, enemies, farthest)
 
 
 ## Every weapon has series of blows of its own, and each step 0 begins the next of them.
@@ -218,8 +240,23 @@ func play_dash_blow(reach: float, direction: Vector2) -> void:
 	_strike(dash_clip(_sword.id), reach, direction, DASH_SWEEP)
 
 
-func play_throw(direction: Vector2) -> void:
-	_strike(throw_clip(_sword.id), _sword.reach, direction, 1.0)
+func play_throw(direction: Vector2, reach: float) -> void:
+	_strike(throw_clip(_sword.id), reach, direction, 1.0)
+
+
+func play_recall() -> void:
+	_body.play(RECALL)
+
+
+## Up into the air, and down on whatever stands there.
+func leap(direction: Vector2, distance: float) -> void:
+	_strike(throw_clip(_sword.id), distance, direction, 1.0)
+	_lunge.stop()
+	_leap.start(direction, distance)
+
+
+func play_landing() -> void:
+	_body.play(LANDING, LANDED_SECONDS)
 
 
 ## A step towards what it strikes. Enemies are seen from the knight.
@@ -335,10 +372,14 @@ func _update_dash(movement: Vector2) -> void:
 
 
 func _move(movement: Vector2, delta: float) -> void:
+	var was_leaping := _leap.is_active
 	var is_gliding := relief.is_icy(Ground.to_plane(global_position))
 	if _dash.is_active:
 		_drift = Vector2.ZERO
 		velocity = Ground.to_world(_dash_direction * DASH_SPEED)
+	elif _leap.is_active:
+		_drift = Vector2.ZERO
+		velocity = Ground.to_world(_leap.advance(delta))
 	else:
 		var run_speed := SPEED * _lunge.run_share
 		_drift = Slide.towards(_drift, movement * SPEED, delta) if is_gliding else movement * run_speed
@@ -349,6 +390,8 @@ func _move(movement: Vector2, delta: float) -> void:
 	_footing.stand()
 	if _dash.is_active:
 		dashed.emit(from, Ground.to_plane(global_position))
+	if was_leaping and not _leap.is_active:
+		landed.emit()
 
 
 func _update_slash(delta: float) -> void:

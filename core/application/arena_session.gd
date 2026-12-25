@@ -162,6 +162,8 @@ func try_swing(origin: Vector2, direction: Vector2) -> Swing:
 func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeReport:
 	var report := StrikeReport.new()
 	report.is_finisher = swing.is_finisher
+	report.throws_back = swing.throws_back
+	report.pulls = swing.pulls
 	if swing.is_critical:
 		power *= CriticalLight.POWER
 	for target in _nearest_first(targets, swing.main.origin):
