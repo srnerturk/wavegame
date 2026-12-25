@@ -239,3 +239,49 @@ func test_beating_the_sage_tells_of_the_palace_only_once() -> void:
 	await _assert_fits(screen)
 	screen = _win(ChapterCatalog.SUNKEN_LIBRARY, progress)
 	assert_does_not_have(Array((screen.get_node("%Opened") as Label).text.split("     ")), tr("CHAPTER_OPENED") % tr("CHAPTER_BROKEN_PALACE"))
+
+
+func _opened_names(screen: RunEndScreen) -> Array:
+	return screen.get_node("%Unlocked").find_children("*", "Label", true, false).map(
+		func(label: Label) -> String: return label.text)
+
+
+func test_the_end_shows_the_reward_of_the_level_and_the_pistol() -> void:
+	tracker._level_reward = &"pistol_powder"
+	tracker._opened_pistol = true
+	tracker._advance(GoalCatalog.KING_FLAWLESS, 1)
+	run._did_win = true
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_eq(_opened_names(screen), ["SWORD_ANTIQUE_PISTOL", "PART_PISTOL_POWDER", "LOOK_DAWN"])
+	await _assert_fits(screen)
+
+
+func test_what_a_level_and_a_goal_open_together_is_shown_once() -> void:
+	var screen := _win(ChapterCatalog.FADING_CATHEDRAL, Progress.new())
+	assert_eq(_opened_names(screen).count("ITEM_ECHO"), 1)
+
+
+func test_the_end_looks_forward_to_the_next_reward_of_the_chapter() -> void:
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	var plate: Control = screen.get_node("%NextReward")
+	var texts := plate.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	assert_eq(texts, [tr("RUN_NEXT_REWARD") % 1, "ITEM_ECHO"])
+	assert_eq((screen.get_node("%Goals") as Control).get_child_count(), 3, "after a defeat too")
+
+
+func test_nothing_is_promised_once_everything_is_won() -> void:
+	tracker = ProgressTracker.new(run, Progress.complete(), FakeProgressStore.new())
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	for node: String in ["%NextReward", "%GoalsTitle", "%Ahead"]:
+		assert_false((screen.get_node(node) as Control).visible, node)
+
+
+func test_the_end_shows_the_boons_too() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.ECHO))
+	run.boons.add(BoonCatalog.find(&"dash_fire"))
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_eq((screen.get_node("%Items") as Control).get_child_count(), 2)

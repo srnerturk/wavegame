@@ -15,6 +15,7 @@ const LAST_SECONDS := 0.7
 const CROWD_RADIUS := 3.0
 const REACH := 2.0
 const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
+const PISTOL := &"antique_pistol"
 const WIND := preload("res://game/hazards/wind.tscn")
 
 static var is_done := false
@@ -25,6 +26,8 @@ var _player: Player
 var _swords: Array[SwordResource]
 var _enemies: Array[Enemy] = []
 var _special: SpecialEffect
+## Only looked at, so any lane will do.
+var _pistol_beam := LineBeam.new(REACH, 1.0, 0)
 
 
 static func create(player: Player, swords: Array[SwordResource]) -> Rehearsal:
@@ -83,9 +86,36 @@ func _cues() -> Array[Callable]:
 	cues.append(func() -> void: add_child(CANDELABRUM.instantiate()))
 	cues.append(_show_chain)
 	cues.append(_show_wind)
+	for element: Boon.Element in [Boon.Element.FIRE, Boon.Element.ICE, Boon.Element.SPARK]:
+		cues.append(_show_element.bind(element))
+	cues.append(_show_rare_boons)
+	cues.append(_show_shots)
+	cues.append(_gather.bind(PISTOL, _pistol_beam))
+	cues.append(_release.bind(_pistol_beam))
 	for shader in SCENE_SHADERS:
 		cues.append(_show_shader.bind(shader))
 	return cues
+
+
+func _show_element(element: Boon.Element) -> void:
+	add_child(BoonEffect.touch(element, true))
+	add_child(BoonEffect.blade(element, _placed(ArcBeam.new(REACH, 90.0, 0))))
+	add_child(BoonEffect.path(element, Vector2.ZERO, Vector2.RIGHT))
+	add_child(BoonEffect.flight(element))
+
+
+func _show_rare_boons() -> void:
+	add_child(BoonEffect.leap(Vector2.RIGHT * REACH))
+	add_child(BoonEffect.ember_heart(REACH))
+	add_child(BoonEffect.still_snow())
+	add_child(BoonEffect.shadow_step(_player, global_position + Vector3.RIGHT))
+	add_child(BoonEffect.crown_light(_player))
+	add_child(BoonEffect.blessing(global_position + Vector3.RIGHT * REACH, _player))
+
+
+func _show_shots() -> void:
+	add_child(PistolShot.create(_placed(LineBeam.new(REACH, 0.4, 0, true)), 0))
+	add_child(ReloadGlints.create(_player, LAST_SECONDS))
 
 
 func _show_shader(shader: Shader) -> void:

@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://game/run/fade.gd" id="11"]
 [ext_resource type="PackedScene" path="res://game/shop/reward_screen.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://game/shop/spell_screen.tscn" id="spell_screen"]
+[ext_resource type="PackedScene" path="res://game/shop/boon_screen.tscn" id="boon_screen"]
 [ext_resource type="Script" path="res://game/sound/run_sounds.gd" id="14"]
 [ext_resource type="Script" path="res://game/sound/soundboard.gd" id="15"]
 [ext_resource type="Resource" path="res://content/sounds/library.tres" id="16"]
@@ -81,6 +82,8 @@ player = NodePath("../Player")
 [node name="RewardScreen" parent="." instance=ExtResource("12")]
 
 [node name="SpellScreen" parent="." instance=ExtResource("spell_screen")]
+
+[node name="BoonScreen" parent="." instance=ExtResource("boon_screen")]
 
 [node name="RunEndScreen" parent="." instance=ExtResource("10")]
 

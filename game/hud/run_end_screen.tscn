@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/hud/run_end_screen.gd" id="1"]
 
+[ext_resource type="Script" path="res://game/hud/reward_plate.gd" id="reward"]
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 
 [node name="RunEndScreen" type="CanvasLayer"]
@@ -79,7 +80,7 @@ text = "UNLOCKED"
 
 [node name="Unlocked" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
-theme_override_constants/separation = 28
+theme_override_constants/separation = 40
 alignment = 1
 
 [node name="GoalsTitle" type="Label" parent="Center/Column"]
@@ -89,8 +90,18 @@ horizontal_alignment = 1
 theme_override_font_sizes/font_size = 34
 text = "RUN_GOALS"
 
-[node name="Goals" type="VBoxContainer" parent="Center/Column"]
+[node name="Ahead" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="NextReward" type="PanelContainer" parent="Center/Column/Ahead"]
+unique_name_in_owner = true
+script = ExtResource("reward")
+
+[node name="Goals" type="VBoxContainer" parent="Center/Column/Ahead"]
+unique_name_in_owner = true
+alignment = 1
 theme_override_constants/separation = 2
 
 [node name="Choices" type="HBoxContainer" parent="Center/Column"]

@@ -206,6 +206,10 @@ func set_dash_cooldown(seconds: float) -> void:
 	_dash.cooldown_seconds = seconds
 
 
+func give_dash_back() -> void:
+	_dash.give_back()
+
+
 ## The wind or a chain takes the knight along. Returns whether it holds: a dash or a leap is faster.
 func drag_along(step: Vector2) -> bool:
 	if _dash.is_active or _leap.is_active:

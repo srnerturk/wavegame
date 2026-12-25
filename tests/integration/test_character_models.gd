@@ -11,6 +11,18 @@ const KNIGHT_ACTIONS: Array[StringName] = [
 	&"dawn_gather", &"spear_gather", &"hammer_gather", &"daggers_gather", &"whip_gather",
 	&"ice_wave", &"flame_wave", &"dash_end", &"defeat",
 ]
+const PISTOL_ACTIONS: Array[StringName] = [
+	&"antique_pistol_1", &"antique_pistol_2", &"antique_pistol_3", &"antique_pistol_4", &"antique_pistol_5", &"antique_pistol_6",
+	&"antique_pistol_reload", &"antique_pistol_fan", &"antique_pistol_gather", &"antique_pistol_special", &"antique_pistol_dash",
+	&"antique_pistol_hurt", &"antique_pistol_dash_end", &"antique_pistol_ice_wave", &"antique_pistol_flame_wave",
+]
+const PISTOL_LOOPS: Array[StringName] = [&"antique_pistol_idle", &"antique_pistol_run", &"antique_pistol_run_back"]
+## The moment the light leaves the barrel, for a shot, the fan, the beam and the shot out of a dash.
+const SHOT_SECONDS := 2.0 / 60.0
+const SHOT_PACE_SECONDS := 1.0 / 3.2
+const KICK_SECONDS := 9.0 / 60.0
+const RELOAD_SECONDS := 1.4
+const BEAM_SECONDS := 1.6
 const GOLEM := "golem"
 const GOLEM_ACTIONS: Array[StringName] = [
 	&"attack", &"charge", &"slam", &"roar", &"stunned", &"death"
@@ -378,3 +390,109 @@ func test_the_light_leaves_the_blade_ahead() -> void:
 	_open(KNIGHT)
 	var clip := Player.throw_clip(&"dawn")
 	assert_lt(_blade_angle(clip, 0.0) * _blade_angle(clip, 0.08), 0.0)
+
+
+func test_the_knight_knows_every_movement_with_the_pistol() -> void:
+	_open(KNIGHT)
+	for clip in PISTOL_LOOPS:
+		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
+	for clip in PISTOL_ACTIONS:
+		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip)
+	assert_eq(_player.get_animation(&"antique_pistol_run").length, _player.get_animation(&"run").length, "they blend in step")
+
+
+## The light flies straight ahead, so the barrel has to lie on that line when it leaves.
+func test_the_barrel_lies_on_the_line_when_a_shot_leaves(clip: StringName = use_parameters([
+	&"antique_pistol_1", &"antique_pistol_2", &"antique_pistol_3", &"antique_pistol_4", &"antique_pistol_5", &"antique_pistol_6",
+	&"antique_pistol_dash", &"antique_pistol_special",
+])) -> void:
+	_open(KNIGHT)
+	assert_gt(_barrel(clip, SHOT_SECONDS).dot(Vector3.RIGHT), cos(deg_to_rad(5)), clip)
+	assert_gt(_bone("hand.R").x, 0.15, "the arm is ahead of him")
+	assert_gt(_butt_hangs(), 0.9, "the lock is on the right side and the butt below")
+
+
+func test_every_shot_kicks_and_the_sixth_the_most() -> void:
+	_open(KNIGHT)
+	var kicks: Array[float] = []
+	for shot in range(1, 7):
+		var clip := StringName("antique_pistol_%d" % shot)
+		var highest := 0.0
+		for frame in range(2, 12):
+			highest = maxf(highest, asin(minf(1.0, _barrel(clip, frame / 60.0).y)))
+		kicks.append(highest)
+		assert_gt(highest, deg_to_rad(35), clip)
+	assert_eq(kicks.max(), kicks[5])
+	assert_gt(kicks[5], kicks[0] * 1.4)
+
+
+func test_the_shots_flow_into_each_other_and_into_the_reload() -> void:
+	_open(KNIGHT)
+	for shot in range(1, 6):
+		for hand: String in ["hand.R", "hand.L"]:
+			var end := _tip("antique_pistol_%d" % shot, SHOT_PACE_SECONDS, hand)
+			assert_lt(end.distance_to(_tip("antique_pistol_%d" % (shot + 1), 0.0, hand)), 0.2, "%d %s" % [shot, hand])
+	var smoking := _tip(&"antique_pistol_6", 22.0 / 60.0, "hand.R")
+	assert_lt(smoking.distance_to(_tip(&"antique_pistol_reload", 0.0, "hand.R")), 0.2)
+
+
+## The scene takes the legs away while he runs, so hips and root must have nothing to tell.
+func test_the_reload_is_done_above_the_belt_and_in_time() -> void:
+	_open(KNIGHT)
+	var clip := &"antique_pistol_reload"
+	assert_gt(_player.get_animation(clip).length, RELOAD_SECONDS)
+	for tenth in 15:
+		_pose(clip, tenth / 10.0)
+		var ahead := _skeleton.get_bone_global_pose(_skeleton.find_bone("pelvis")).basis.get_rotation_quaternion()
+		_pose(&"antique_pistol_reload", 0.0)
+		assert_lt(ahead.angle_to(_skeleton.get_bone_global_pose(_skeleton.find_bone("pelvis")).basis.get_rotation_quaternion()), deg_to_rad(6))
+	assert_gt(_barrel(clip, RELOAD_SECONDS).dot(Vector3.RIGHT), cos(deg_to_rad(5)), "ready to shoot")
+
+
+func test_the_fan_goes_from_the_left_to_the_right() -> void:
+	_open(KNIGHT)
+	for shot in 6:
+		var way := Ground.to_plane(_barrel(&"antique_pistol_fan", (2.0 + 2.0 * shot) / 60.0))
+		assert_almost_eq(rad_to_deg(way.angle()), -45.0 + 18.0 * shot, 4.0, "shot %d" % shot)
+
+
+func test_the_beam_keeps_its_line_while_it_drives_him_back() -> void:
+	_open(KNIGHT)
+	var clip := &"antique_pistol_special"
+	_pose(clip, SHOT_SECONDS)
+	var stood := _bone("pelvis").x
+	var frames := int(BEAM_SECONDS * 60.0)
+	for frame in range(2, frames + 2, 3):
+		assert_gt(_barrel(clip, frame / 60.0).dot(Vector3.RIGHT), cos(deg_to_rad(4)), "frame %d" % frame)
+	assert_lt(_bone("pelvis").x, stood - 0.25)
+	assert_gt(_barrel(clip, SHOT_SECONDS + BEAM_SECONDS + KICK_SECONDS).y, 0.6, "it lets go of him")
+
+
+func test_the_pistol_rests_where_a_sword_rests() -> void:
+	_open(KNIGHT)
+	_pose(&"idle", 0.0)
+	var hand := _bone("hand.R")
+	for clip in PISTOL_ACTIONS:
+		_pose(clip, _player.get_animation(clip).length)
+		assert_lt(_bone("hand.R").distance_to(hand), 0.05, clip)
+		assert_gt(_butt_hangs(), 0.3, clip)
+	_pose(&"antique_pistol_idle", 0.0)
+	assert_lt(_bone("hand.R").distance_to(hand), 0.05)
+
+
+func test_the_pistol_marks_where_the_light_leaves_it() -> void:
+	var pistol: Node3D = (load("res://content/models/swords/antique_pistol.glb") as PackedScene).instantiate()
+	add_child_autofree(pistol)
+	var mesh: MeshInstance3D = pistol.find_children("*", "MeshInstance3D", true, false)[0]
+	var muzzle: Node3D = pistol.find_child("muzzle", true, false)
+	assert_almost_eq(muzzle.global_position.y, mesh.get_aabb().end.y, 0.03)
+	assert_between(mesh.mesh.get_faces().size() / 3, 2000, 6500)
+
+
+func _barrel(clip: StringName, seconds: float) -> Vector3:
+	return _tip(clip, seconds, "hand.R") - _bone("hand.R")
+
+
+## 1 when the butt of the gun points straight down, as the knight stands now.
+func _butt_hangs() -> float:
+	return -(_skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone("hand.R"))).basis.x.normalized().y

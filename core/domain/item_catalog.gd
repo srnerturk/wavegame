@@ -21,6 +21,12 @@ const SHARP_LIGHT := &"sharp_light"
 const RISING_LIGHT := &"rising_light"
 const BLIND_SPOT := &"blind_spot"
 const GLARE := &"glare"
+const SCRIBE_QUILL := &"scribe_quill"
+const CRACKED_CROWN := &"cracked_crown"
+const GOLEM_HEART := &"golem_heart"
+const WOLF_FANG := &"wolf_fang"
+const TWIN_SHADOW := &"twin_shadow"
+const KINGS_SEAL := &"kings_seal"
 
 
 static func all() -> Array[Item]:
@@ -44,6 +50,12 @@ static func all() -> Array[Item]:
 		Item.new(RISING_LIGHT, 3000),
 		Item.new(BLIND_SPOT, 5000),
 		Item.new(GLARE, 3000),
+		Item.new(SCRIBE_QUILL, 3000),
+		Item.new(CRACKED_CROWN, 3000),
+		Item.new(GOLEM_HEART, 3000),
+		Item.new(WOLF_FANG, 3000),
+		Item.new(TWIN_SHADOW, 5000),
+		Item.new(KINGS_SEAL, 1500),
 	]
 
 

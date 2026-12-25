@@ -87,11 +87,12 @@ func test_a_leap_goes_to_the_enemy_it_is_aimed_at() -> void:
 	await _begin(HAMMER)
 	var enemy := _enemy_at(Vector2(3.0, 0.0))
 	enemy.set_physics_process(false)
+	run._session.fight._enemies[enemy.get_instance_id()].health = 500
 	var health := _health_of(enemy)
 	run._on_throw_requested()
 	await wait_physics_frames(35)
 	assert_lt(_distance_to(enemy), 1.6)
-	assert_true(not run._enemies.has(enemy.get_instance_id()) or _health_of(enemy) < health)
+	assert_lt(_health_of(enemy), health)
 
 
 func test_a_whip_draws_an_enemy_in() -> void:

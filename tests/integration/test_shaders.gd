@@ -52,6 +52,17 @@ const SHADERS := [
 	"res://game/rooms/broken_rim.gdshader",
 	"res://game/hazards/pennant.gdshader",
 	"res://game/feedback/light_halo.gdshader",
+	"res://game/characters/knight_look.gdshader",
+	"res://game/feedback/boons/light_flame.gdshader",
+	"res://game/feedback/boons/arcs.gdshader",
+	"res://game/feedback/boons/element_floor.gdshader",
+	"res://game/feedback/boons/still_snow.gdshader",
+	"res://game/feedback/boons/shade.gdshader",
+	"res://game/feedback/boons/light_crown.gdshader",
+	"res://game/feedback/boons/light_thread.gdshader",
+	"res://game/feedback/pistol/tracer.gdshader",
+	"res://game/feedback/pistol/muzzle_flash.gdshader",
+	"res://game/feedback/pistol/great_beam.gdshader",
 ]
 
 

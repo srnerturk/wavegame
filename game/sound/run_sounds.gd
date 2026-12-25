@@ -392,11 +392,13 @@ func follow_lessons(course: LessonCourse) -> void:
 
 
 func follow_screens(
-	swords: SwordSelectScreen, shop: ShopScreen, reward: RewardScreen, spells: SpellScreen
+	swords: SwordSelectScreen, shop: ShopScreen, reward: RewardScreen, spells: SpellScreen,
+	boons: BoonScreen
 ) -> void:
 	swords.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	reward.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	spells.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
+	boons.chosen.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.left.connect(_board.play.bind(CONFIRM).unbind(1))
 	shop.rerolled.connect(_board.play.bind(CONFIRM))
 	shop.item_bought.connect(_board.play.bind(ITEM_BOUGHT))

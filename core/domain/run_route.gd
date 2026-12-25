@@ -10,6 +10,8 @@ const ROOMS_BEFORE_SHOPS: Array[int] = [3, 7]
 const ROOM_BEFORE_SPELL := 2
 ## A cursed chest shows itself once these are cleared.
 const ROOMS_WITH_CHEST: Array[int] = [4, 6]
+## The candle maker has a boon to give once these are cleared.
+const ROOMS_WITH_BOON: Array[int] = [1, 4, 6]
 const ROOMS_WITH_HARD_VERSION: Array[int] = [5, 8]
 
 

@@ -127,6 +127,7 @@ var swing_step: int:
 var _series: SwingSeries
 var _dash_blow := DashBlow.new()
 var _inventory: Inventory
+var _boons: BoonSet
 var _walls: WallProbe
 ## Null when nothing is left to chance.
 var _critical: CriticalLight
@@ -136,9 +137,13 @@ var _enemies: Dictionary[int, Combatant] = {}
 var _boss: Combatant
 
 
-func _init(sword: Sword, inventory: Inventory, walls: WallProbe, critical: CriticalLight = null) -> void:
+func _init(
+	sword: Sword, inventory: Inventory, walls: WallProbe, critical: CriticalLight = null,
+	boons := BoonSet.new()
+) -> void:
 	_series = SwingSeries.new(sword)
 	_inventory = inventory
+	_boons = boons
 	_walls = walls
 	_critical = critical
 
@@ -200,9 +205,13 @@ func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeR
 				StrikeReport.Blast.critical(target.position, _critical.blast_radius, target.id))
 		if hit.died and _inventory.blast and swing.kind != Swing.Kind.ECHO:
 			report.blasts.append(StrikeReport.Blast.new(target.position, _element_on(enemy)))
+		if hit.died and swing.kind != Swing.Kind.ECHO:
+			_burst_if_burning(enemy, target.position, report)
 	if _inventory.has(ItemCatalog.CHAIN_SPARK):
 		_chain(targets, report)
 	_explode_all(targets, report)
+	# Last, so that no blow shatters what its own boon has frozen.
+	_imbue(_boons.behind(swing), StrikeReport.Source.BEAM, targets, report)
 	return report
 
 
@@ -214,6 +223,31 @@ func damage_enemies(
 	for id in ids:
 		if _enemies.has(id):
 			report.hits.append(_hit(id, amount, source))
+	return report
+
+
+## The path of a dash: the light trail strikes everybody on it, and so does a boon on the dash.
+func pass_through(ids: Array[int], targets: Array[Target], trail_damage: int) -> StrikeReport:
+	var report := StrikeReport.new()
+	if trail_damage > 0:
+		report = damage_enemies(ids, trail_damage, StrikeReport.Source.TRAIL)
+	var boon := _boons.on(Boon.Move.DASH)
+	if boon:
+		var harm := damage_enemies(ids, Boon.PATH_DAMAGE, StrikeReport.Source.BOON)
+		if not harm.hits.is_empty():
+			report.hits.append_array(harm.hits)
+			report.boon_worked(boon.id)
+			_imbue(boon, StrikeReport.Source.BOON, targets, report)
+	return report
+
+
+## Slows everybody whose body reaches into this circle.
+func slow_around(center: Vector2, radius: float, targets: Array[Target]) -> StrikeReport:
+	var report := StrikeReport.new()
+	for target in targets:
+		var is_near := center.distance_to(target.position) <= radius + target.radius
+		if is_near and _enemies.has(target.id) and _slow(_enemies[target.id]):
+			report.slowed.append(target.id)
 	return report
 
 
@@ -257,6 +291,11 @@ func frozen_seconds_of(id: int) -> float:
 	return _enemies[id].frozen_seconds
 
 
+## How long this enemy still walks slowly.
+func slow_seconds_of(id: int) -> float:
+	return _enemies[id].slow_seconds
+
+
 ## Whoever stands as a statue is back at once, and may rise once more. Returns who that was.
 func wake_statues() -> Array[int]:
 	var ids: Array[int] = []
@@ -290,6 +329,8 @@ func burn(delta: float, targets: Array[Target]) -> StrikeReport:
 			if hit.died and _inventory.blast:
 				report.blasts.append(
 					StrikeReport.Blast.new(target.position, EnemyKind.Element.FIRE))
+			if hit.died:
+				_burst(target.position, report)
 	_explode_all(targets, report)
 	return report
 
@@ -378,7 +419,7 @@ func _enchant(enemy: Combatant, spell: Spell) -> bool:
 		return false
 	match spell.id:
 		Spell.ICE_WAVE:
-			return _freeze(enemy)
+			return _freeze(enemy, Frost.SECONDS)
 		Spell.FLAME_WAVE:
 			if enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
 				return false
@@ -387,18 +428,27 @@ func _enchant(enemy: Combatant, spell: Spell) -> bool:
 
 
 ## Returns whether the ice took hold.
-func _freeze(enemy: Combatant) -> bool:
+func _freeze(enemy: Combatant, seconds: float) -> bool:
 	if enemy.kind.is_boss:
 		return false
-	enemy.frozen_seconds = Frost.SECONDS * enemy.kind.share_of(EnemyKind.Element.ICE)
+	enemy.frozen_seconds = seconds * enemy.kind.share_of(EnemyKind.Element.ICE)
 	return enemy.is_frozen
 
 
+## Returns whether the cold took hold.
+func _slow(enemy: Combatant) -> bool:
+	var seconds := Chill.SECONDS * enemy.kind.share_of(EnemyKind.Element.ICE)
+	if enemy.kind.is_image or seconds == 0.0:
+		return false
+	enemy.slow_seconds = maxf(enemy.slow_seconds, seconds)
+	return true
+
+
 ## A fire that was passed on does not leap any further. Returns whether a new one began.
-func _catch_fire(enemy: Combatant) -> bool:
+func _catch_fire(enemy: Combatant, leaps := false) -> bool:
 	if enemy.burn or enemy.kind.is_image or enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
 		return false
-	enemy.burn = Burn.new(false)
+	enemy.burn = Burn.new(leaps)
 	return true
 
 
@@ -470,9 +520,105 @@ func _chain(targets: Array[Target], report: StrikeReport) -> void:
 func _explode_all(targets: Array[Target], report: StrikeReport) -> void:
 	for blast in report.blasts:
 		_explode(blast, targets, report)
+	_forget_the_fallen(report)
+
+
+func _forget_the_fallen(report: StrikeReport) -> void:
 	var is_alive := func(id: int) -> bool: return _enemies.has(id)
 	report.froze = report.froze.filter(is_alive)
 	report.caught_fire = report.caught_fire.filter(is_alive)
+
+
+func _burst_if_burning(enemy: Combatant, place: Vector2, report: StrikeReport) -> void:
+	if enemy.burn:
+		_burst(place, report)
+
+
+## The ember heart. Whoever falls to its burst does not burst in turn.
+func _burst(place: Vector2, report: StrikeReport) -> void:
+	if _boons.has(BoonCatalog.EMBER_HEART):
+		report.blasts.append(StrikeReport.Blast.of_ember_heart(place))
+		report.boon_worked(BoonCatalog.EMBER_HEART)
+
+
+## Hands the element of a boon to everybody who survived a wound of this source.
+## What it does itself sets off no other boon, blast or chain.
+func _imbue(
+	boon: Boon, source: StrikeReport.Source, targets: Array[Target], report: StrikeReport
+) -> void:
+	if boon == null:
+		return
+	var ids := _survivors_of(source, report)
+	var is_paired := _boons.is_paired(boon.element)
+	var took_hold := false
+	match boon.element:
+		Boon.Element.FIRE:
+			var caught := ids.filter(func(id: int) -> bool: return _catch_fire(_enemies[id], is_paired))
+			report.caught_fire.append_array(caught)
+			took_hold = not caught.is_empty()
+		Boon.Element.ICE:
+			took_hold = _chill(ids, _frost_of(boon, is_paired), report)
+		Boon.Element.SPARK:
+			took_hold = _let_sparks_leap(
+				ids, targets, Boon.PAIRED_SPARK_LEAPS if is_paired else Boon.SPARK_LEAPS, report)
+			_forget_the_fallen(report)
+	if took_hold:
+		report.boon_worked(boon.id)
+
+
+## Whoever has just turned to ice is not among them.
+func _survivors_of(source: StrikeReport.Source, report: StrikeReport) -> Array[int]:
+	var ids: Array[int] = []
+	for hit in report.hits:
+		var is_wounded := hit.source == source and not (hit.blocked or hit.was_image or hit.became_statue)
+		if is_wounded and _enemies.has(hit.enemy_id):
+			ids.append(hit.enemy_id)
+	return ids
+
+
+## How long this boon of ice freezes. Zero when it only slows.
+func _frost_of(boon: Boon, is_paired: bool) -> float:
+	if boon.move == Boon.Move.SPECIAL:
+		return Frost.SECONDS
+	return Boon.FROST_SECONDS if is_paired else 0.0
+
+
+## Whoever does not freeze is slowed. Returns whether the ice took hold of anybody.
+func _chill(ids: Array[int], frost_seconds: float, report: StrikeReport) -> bool:
+	var took_hold := false
+	for id in ids:
+		if frost_seconds > 0.0 and _freeze(_enemies[id], frost_seconds):
+			report.froze.append(id)
+			took_hold = true
+		elif _slow(_enemies[id]):
+			report.slowed.append(id)
+			took_hold = true
+	return took_hold
+
+
+## From each of these to those nearest to it. Nobody is struck by two sparks of one blow.
+func _let_sparks_leap(
+	ids: Array[int], targets: Array[Target], most: int, report: StrikeReport
+) -> bool:
+	var statues := {}
+	for hit in report.hits:
+		if hit.became_statue:
+			statues[hit.enemy_id] = true
+	var places: Dictionary[int, Vector2] = {}
+	var others: Dictionary[int, Vector2] = {}
+	for target in targets:
+		places[target.id] = target.position
+		if _enemies.has(target.id) and not statues.has(target.id):
+			others[target.id] = target.position
+	for id in ids:
+		var in_reach := others.duplicate()
+		in_reach.erase(id)
+		var frozen := in_reach.keys().filter(func(other: int) -> bool: return _enemies[other].is_frozen)
+		for link in Chain.leaps({id: places[id]}, in_reach, frozen, most):
+			others.erase(link.target_id)
+			report.sparks.append(link)
+			report.hits.append(_hit(link.target_id, Boon.SPARK_DAMAGE, StrikeReport.Source.BOON))
+	return not report.sparks.is_empty()
 
 
 func _explode(blast: StrikeReport.Blast, targets: Array[Target], report: StrikeReport) -> void:
@@ -490,7 +636,7 @@ func _explode(blast: StrikeReport.Blast, targets: Array[Target], report: StrikeR
 		var enemy := _enemies[target.id]
 		match blast.element:
 			EnemyKind.Element.ICE:
-				if not target.id in report.froze and _freeze(enemy):
+				if not target.id in report.froze and _freeze(enemy, Frost.SECONDS):
 					report.froze.append(target.id)
 			EnemyKind.Element.FIRE:
 				if _catch_fire(enemy):
@@ -529,6 +675,7 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		enemy.settle_shield()
 	var hit := _hit_of(enemy, id, damage, source)
 	hit.shattered = enemy.is_frozen
+	hit.broke_statue = enemy.is_statue
 	hit.was_brittle = is_brittle
 	hit.became_statue = becomes_statue
 	if becomes_statue:
@@ -553,6 +700,7 @@ func _hit_of(
 
 func _slay(enemy: Combatant, hit: StrikeReport.Hit) -> void:
 	hit.died = true
+	hit.was_elite = enemy.kind.is_elite
 	hit.cost = enemy.kind.cost
 	hit.points_awarded = _score.add(enemy.kind.points, hit.multiplier, _greed())
 	hit.gold = roundi(enemy.kind.gold * _combo.gold_factor * _greed())

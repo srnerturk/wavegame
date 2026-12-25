@@ -572,24 +572,46 @@ func test_the_pause_explains_every_power_of_this_run() -> void:
 		assert_has(texts, key)
 
 
-func test_even_all_powers_fit_beside_the_choices() -> void:
+func _full_boons(count: int) -> Array[Boon]:
+	return BoonCatalog.basic().slice(0, count - 4) + BoonCatalog.rare()
+
+
+## Everything there is, and what a usual run brings.
+func test_the_powers_fit_beside_the_choices(
+	counts: Array = use_parameters([[ItemCatalog.all().size(), 7], [8, 4], [PowerList.FEW, 7]])
+) -> void:
 	var window := SubViewport.new()
 	window.size = SCREEN
 	add_child_autofree(window)
 	var screen: PauseScreen = load(PAUSE).instantiate()
 	window.add_child(screen)
-	screen.show_powers(ItemCatalog.all(), null)
+	screen.show_powers(ItemCatalog.all().slice(-counts[0]), Spell.find(Spell.FLAME_WAVE), _full_boons(counts[1]))
 	screen.open()
 	var choices: Control = screen.get_node("%Choices")
-	var powers: Control = screen.get_node("%Powers")
 	for language in Settings.LANGUAGES:
 		TranslationServer.set_locale(language)
 		await wait_process_frames(3)
-		var place := powers.get_global_rect()
-		assert_gt(place.position.x, choices.get_global_rect().end.x, language)
-		assert_lte(place.end.x, SCREEN.x - 20.0, language)
-		assert_gte(place.position.y, 0.0, language)
-		assert_lte(place.end.y, SCREEN.y, language)
+		for side: String in ["%Powers", "%Gifts"]:
+			var rows := screen.get_node(side).get_children()
+			var place := (rows[0] as Control).get_global_rect().merge((rows[-1] as Control).get_global_rect())
+			var what := "%s %s in %s" % [side, counts, language]
+			assert_true(Rect2(Vector2.ZERO, SCREEN).grow(-10.0).encloses(place), "%s %s" % [what, place])
+			assert_false(place.intersects(choices.get_global_rect()), "%s %s %s" % [what, place, choices.get_global_rect()])
+
+
+func test_the_pause_explains_the_boons() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	var gifts: Control = screen.get_node("%Gifts")
+	screen.show_powers([], null)
+	screen.open()
+	assert_false(gifts.visible, "there are none yet")
+	screen.close()
+	screen.show_powers([], null, [BoonCatalog.find(&"dash_fire")])
+	screen.open()
+	assert_true(gifts.visible)
+	var texts := gifts.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	for key: String in ["BOON_DASH_FIRE", "BOON_DASH_FIRE_EFFECT"]:
+		assert_has(texts, key)
 
 
 ## The button is heard although its screen has already made way for the next one.
@@ -604,3 +626,34 @@ func test_a_choice_is_heard_even_if_the_screen_is_gone() -> void:
 	button.pressed.emit()
 	assert_signal_emitted_with_parameters(ScreenBoard, "played", [RunSounds.CONFIRM])
 	screen.free()
+
+
+func test_the_chosen_level_shows_what_it_brings() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 1)
+	var screen := _open_chapters(progress)
+	var texts := func() -> Array:
+		return _levels(screen).get_child(1).find_children("*", "Label", true, false).map(
+			func(label: Label) -> String: return label.text)
+	assert_eq(texts.call(), ["LEVEL_REWARD", "BOON_EMBER_HEART"])
+	await _press(&"ui_down")
+	assert_eq(texts.call(), ["REWARD_WON", "ITEM_ECHO"])
+
+
+func test_the_reward_covers_no_card(language: String = use_parameters(["tr", "en"])) -> void:
+	TranslationServer.set_locale(language)
+	var picture := SubViewport.new()
+	picture.size = SCREEN
+	add_child_autofree(picture)
+	var screen: ChapterScreen = load("res://game/menu/chapter_screen.tscn").instantiate()
+	picture.add_child(screen)
+	screen.open_for(Progress.complete())
+	for card: ItemCard in _chapter_cards(screen):
+		card.grab_focus()
+		for level in range(1, Difficulty.HIGHEST + 1):
+			_levels(screen).asked_for.emit(level)
+			await wait_process_frames(2)
+			var row := _levels(screen).get_global_rect()
+			assert_gte(row.position.y, card.get_global_rect().end.y)
+			assert_lte(row.end.y, SCREEN.y - 10.0)
+			assert_lte(row.size.x, SCREEN.x - 80.0)

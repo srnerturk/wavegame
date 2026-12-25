@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/swords/sword_select_screen.gd" id="1"]
 
+[ext_resource type="Script" path="res://game/hud/shrinking_shelf.gd" id="shelf"]
+[ext_resource type="Script" path="res://game/swords/look_row.gd" id="looks"]
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 
 [node name="SwordSelectScreen" type="CanvasLayer"]
@@ -36,7 +38,18 @@ mouse_filter = 2
 texture = ExtResource("ornament")
 expand_mode = 1
 
-[node name="Cards" type="HBoxContainer" parent="Center/Column"]
+[node name="Shelf" type="Container" parent="Center/Column"]
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("shelf")
+
+[node name="Cards" type="HBoxContainer" parent="Center/Column/Shelf"]
 unique_name_in_owner = true
 theme_override_constants/separation = 24
 alignment = 1
+
+[node name="Looks" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+theme_override_constants/separation = 18
+script = ExtResource("looks")

@@ -55,7 +55,9 @@ func _first_choice() -> Control:
 func _point_at(chapter: Chapter) -> void:
 	_pointed_at = chapter
 	if _progress.is_open(chapter):
-		_level_row.show_level(_levels[chapter.id], _progress.open_level(chapter))
+		var level := _levels[chapter.id]
+		_level_row.show_level(level, _progress.open_level(chapter))
+		_level_row.show_reward(LevelRewards.of(chapter.id, level), level <= _progress.beaten_level(chapter))
 	else:
 		_level_row.show_nothing()
 

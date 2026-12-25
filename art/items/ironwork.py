@@ -352,6 +352,87 @@ def slim(is_lit):
         lily(trim, k * (a + .12), 0, .13, -k * PI / 2)
 
 
+def slot(half, tall):
+    """A long narrow opening with pointed ends."""
+    return [(half, -tall), (half + tall, 0), (half, tall), (-half, tall), (-half - tall, 0), (-half, -tall)]
+
+
+def rail():
+    """Shows how far a goal has come. Its ends are 20 pixels wide, the middle stretches."""
+    shape = slot(.84, .075)
+    pane("lead", shape, .06)
+    moulding("iron", shape, stepped(.05, .07), .03)
+    moulding("old_gold", shape, half_round(.014, .03, -.012), .02)
+    for k in (-1, 1):
+        lathe("old_gold", [(.05, 0), (.04, .04), (.0005, .06)], (k * .955, -.04, 0), FLAT, n=4)
+
+
+def rail_light():
+    """The light in the rail, cut like a gem."""
+    pane(glass((1.0, .50, .10)), slot(.84, .062), .02)
+    pane(glass((1.0, .74, .34)), [(.84, .004), (.84, .05), (-.84, .05), (-.84, .004)], .0)
+
+
+def card_rays():
+    """Shine from behind the arch of a rare card."""
+    middle = .75
+    for i in range(23):
+        a = PI * (i + .5) / 23
+        is_long = i % 2 == 1
+        far = 1.62 if is_long else 1.55
+        spike("bright_gold" if is_long else "old_gold", far * math.cos(a), middle + 1.16 * far * math.sin(a) - .18,
+              .50 if is_long else .27, .075 if is_long else .05, a - PI / 2, .1)
+
+
+def stub(x, floor, tall, wide):
+    """A little candle that has burned for a while."""
+    lathe("warm_wax", [(wide * 1.8, floor), (wide * 1.4, floor + .03), (wide, floor + .06), (wide * .96, floor + tall), (wide * .5, floor + tall - .02)], (x, -.12, 0), n=16)
+    for turn, long in ((-.7, .45), (.4, .6)):
+        side = x + wide * math.sin(turn)
+        ball("warm_wax", (side, -.12 - wide * .9, floor + tall * (1 - long)), .026, n=8)
+        box("warm_wax", (side, -.12 - wide * .85, floor + tall * (1 - long / 2)), (.035, .035, tall * long), bevel=.012)
+    fire = [(0, 0), (.05, .06), (.055, .12), (.02, .22), (0, .30), (-.02, .22), (-.055, .12), (-.05, .06)]
+    pane(glass((1.0, .48, .10)), moved(fire, x, floor + tall + .01), -.2)
+    pane(glass((1.0, .86, .48)), moved(fire, x, floor + tall + .02, 0, .55), -.24)
+
+
+def ledge():
+    """A shelf in the candle maker's place. Wax of many nights hangs over its edge."""
+    chance = random.Random(5)
+    half, top = 6.3, -.12
+    box("iron", (0, 0, top - .07), (2 * half, .5, .14), bevel=.03)
+    box("dark_slate", (0, .05, top - .24), (2 * half - .3, .3, .22), bevel=.02)
+    box("old_gold", (0, -.26, top - .07), (2 * half - .04, .03, .03), bevel=.01)
+    box("iron", (0, -.05, top - .37), (2 * half - .5, .36, .06), bevel=.02)
+    for i in range(29):
+        lily("old_gold", (i - 14) * .42, top - .24, .17, 0, -.12)
+    for k in (-1, 1):
+        ball("old_gold", (k * (half + .06), -.05, top - .07), .09, n=12)
+        spike("iron", k * (half - .5), top - .4, .26, .1, PI, -.05)
+        for x, tall, wide in ((.12, .34, .075), (.34, .2, .09), (.55, .48, .06)):
+            stub(k * (half - x), top, tall, wide)
+        for i in range(7):
+            x, long = k * (half - .05 - i * .1 - chance.uniform(0, .03)), chance.uniform(.08, .30) * (1 - i * .08)
+            box("warm_wax", (x, -.29, top - long / 2 + .01), (.06, .05, long + .04), bevel=.024)
+            ball("warm_wax", (x, -.29, top - long), .036, n=8)
+
+
+def wax():
+    """A cake of beeswax, still with the pattern of its comb, and the sun pressed into it."""
+    cake = [(.42 * math.cos(PI / 3 * i), .42 * math.sin(PI / 3 * i)) for i in range(6)]
+    pane("warm_wax", cake, .1)
+    moulding("warm_wax", shrunk(cake, .03), half_round(.09, .1), .06)
+    for i in range(6):
+        a = PI / 3 * i + PI / 6
+        cell = moved([(.105 * math.cos(PI / 3 * j), .105 * math.sin(PI / 3 * j)) for j in range(6)], .215 * math.cos(a), .215 * math.sin(a))
+        moulding("honey", cell, half_round(.022, .04), .06)
+    for i in range(12):
+        spike("bright_gold", .085 * math.cos(PI / 6 * i), .085 * math.sin(PI / 6 * i), .075 if i % 2 else .05, .02, PI / 6 * i - PI / 2, -.02)
+    lathe("bright_gold", [(.085, 0), (.07, .04), (.0005, .06)], (0, 0, 0), FLAT, n=24)
+
+
+PALETTE["warm_wax"] = ("matte", (.74, .52, .25))
+PALETTE["honey"] = ("matte", (.80, .36, .05))
 PALETTE["key_face"] = ("matte", (.016, .016, .028))
 PALETTE["ink"] = ("matte", (.004, .004, .010))
 PALETTE["moonlight"] = ("glow", (.80, .90, 1.0))
@@ -388,6 +469,11 @@ PARTS = {
     "signboard": (signboard, 376, 212),
     "slim": (lambda: slim(False), 268, 56),
     "slim_lit": (lambda: slim(True), 268, 56),
+    "rail": (rail, 208, 32),
+    "rail_light": (rail_light, 208, 32),
+    "card_rays": (card_rays, 480, 640),
+    "ledge": (ledge, 1320, 170),
+    "wax": (wax, 96, 96),
     "ornament": (ornament, 640, 72),
     "pointer": (pointer, 128, 128),
     "reticle": (reticle, 128, 128),

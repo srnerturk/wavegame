@@ -8,9 +8,11 @@
 #        and an odd seed slays everybody before it does what a lesson asks for)
 # SWORD 0 dawn, 1 spear, 2 hammer, 3 daggers, 4 whip. An even seed takes the ice wave, an odd one the flame wave.
 # In front of the command: CRITICAL=never for runs without critical blows, BUYS=nothing for empty-handed ones,
-# PUSH=1 for bots that strike towards broken edges.
+# PUSH=1 for bots that strike towards broken edges, BOONS=none for runs without boons,
+# BOONS=finisher_ice,throw_ice for runs with these from the start and no others, SPELL=never for runs without spells,
+# CANDLES=all for a knight with every lasting strength; without it he has none.
 source "$(dirname "$0")/env.sh"
-[ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 1; }
+[ $# -gt 0 ] || { sed -n 2,14p "$0"; exit 1; }
 for run in "$@"; do
 	IFS=: read -r mode seed sword level <<<"$run"
 	MODE=$mode SEED=$seed SWORD=$sword LEVEL=${level:-1} timeout 100 "$GODOT" --headless --fixed-fps 60 --path . \

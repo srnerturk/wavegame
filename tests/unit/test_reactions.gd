@@ -118,7 +118,7 @@ func test_the_trail_sets_fire_only_with_the_flame_spell(
 	if params[0]:
 		run.spells.learn(Spell.find(params[0]))
 	run.add_enemy(1, EnemyCatalog.SHIELDBEARER)
-	var report := run.trail_struck([1])
+	var report := run.path_struck([1])
 	assert_eq(report.caught_fire, ([1] if params[1] else []) as Array[int])
 	assert_eq(run.is_trail_burning, params[1])
 

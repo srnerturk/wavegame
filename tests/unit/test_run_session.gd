@@ -375,9 +375,9 @@ func test_trap_master_strengthens_traps_but_not_bombers() -> void:
 
 func test_light_trail_hurts_only_for_its_owner() -> void:
 	var id := _enter(EnemyCatalog.EMBER_MAGE).id
-	assert_eq(run.trail_struck([id]).hits.size(), 0)
+	assert_eq(run.path_struck([id]).hits.size(), 0)
 	run.inventory.add(ItemCatalog.find(ItemCatalog.LIGHT_TRAIL))
-	assert_eq(run.trail_struck([id]).hits[0].damage, 8)
+	assert_eq(run.path_struck([id]).hits[0].damage, 8)
 
 
 func test_wind_boots_shorten_the_dash_cooldown() -> void:

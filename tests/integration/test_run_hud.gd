@@ -363,6 +363,8 @@ func test_a_power_flares_up_when_it_works_and_calms_down() -> void:
 func test_even_all_powers_leave_the_middle_free() -> void:
 	for item in ItemCatalog.all():
 		run.inventory.add(item)
+	for boon in BoonCatalog.rare():
+		run.boons.add(boon)
 	_show()
 	await wait_process_frames(2)
 	for power: Control in _powers():
@@ -370,3 +372,54 @@ func test_even_all_powers_leave_the_middle_free() -> void:
 		assert_lt(place.end.x, 480.0)
 		assert_lt(place.end.y, 700.0)
 		assert_false(place.intersects((hud.get_node("Curse") as Control).get_global_rect()))
+
+
+func test_boons_stand_beside_the_items() -> void:
+	_own([ItemCatalog.ECHO])
+	run.boons.add(BoonCatalog.find(&"dash_fire"))
+	_show()
+	_show()
+	assert_eq(_powers().size(), 2)
+	var glow: CanvasItem = _powers()[1].get_node("Glow")
+	assert_almost_eq(glow.modulate.a, PowerSeal.BOON_GLOW, 0.01, "a gift never stops glowing")
+	hud.show_power_at_work(&"dash_fire")
+	assert_almost_eq(glow.modulate.a, 1.0, 0.01)
+
+
+func test_only_a_weapon_that_reloads_shows_its_shots() -> void:
+	var shots: ShotRing = hud.get_node("Shots")
+	assert_false(shots.visible)
+	hud.show_shots(6, 6, false)
+	assert_true(shots.visible)
+	assert_eq(shots.lights.size(), 6)
+
+
+func test_a_light_goes_out_with_every_shot() -> void:
+	var shots: ShotRing = hud.get_node("Shots")
+	hud.show_shots(6, 6, false)
+	hud.show_shots(6, 4, false)
+	await wait_seconds(ShotRing.SPEND_SECONDS + 0.1)
+	var lit := shots.lights.map(func(light: TextureRect) -> bool: return light.modulate.is_equal_approx(ShotRing.LIT))
+	assert_eq(lit, [true, true, true, true, false, false])
+
+
+func test_reloading_is_said_and_ends_with_every_light() -> void:
+	var shots: ShotRing = hud.get_node("Shots")
+	hud.show_shots(6, 0, false)
+	hud.show_shots(6, 0, true)
+	assert_true(shots._reloading.visible)
+	hud.show_shots(6, 6, false)
+	assert_false(shots._reloading.visible)
+	await wait_seconds(ShotRing.SPEND_SECONDS + 0.1)
+	for light in shots.lights:
+		assert_almost_eq(light.modulate.r, ShotRing.LIT.r, 0.02)
+
+
+func test_the_shots_cover_no_seal() -> void:
+	hud.show_shots(6, 6, true)
+	await wait_process_frames(2)
+	for light in (hud.get_node("Shots") as ShotRing).lights:
+		var middle := light.global_position + light.size.rotated(light.rotation) / 2.0
+		for seal: String in ["Dash", "Special"]:
+			var rect := (hud.get_node(seal) as Control).get_global_rect()
+			assert_gt(middle.distance_to(rect.get_center()), rect.size.x / 2.0 + 15.0, seal)

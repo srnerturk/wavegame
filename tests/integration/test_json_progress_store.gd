@@ -104,6 +104,26 @@ func test_opened_levels_are_kept() -> void:
 	assert_eq(loaded.open_level(ChapterCatalog.first()), 1)
 
 
+func test_the_last_level_and_the_look_of_the_knight_are_kept() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), Difficulty.HIGHEST)
+	progress.wear(&"look_ember")
+	store.save_progress(progress)
+	var loaded := JsonProgressStore.new(path).load_progress()
+	assert_eq(loaded.beaten_level(ChapterCatalog.first()), Difficulty.HIGHEST)
+	assert_eq(loaded.look, &"look_ember")
+
+
+func test_wax_and_candles_are_kept() -> void:
+	var progress := Progress.new()
+	progress.earn_wax(40)
+	progress.light(StrengthCatalog.HEART)
+	store.save_progress(progress)
+	var loaded := JsonProgressStore.new(path).load_progress()
+	assert_eq(loaded.wax, 10)
+	assert_eq(loaded.strengths.step_of(StrengthCatalog.HEART), 1)
+
+
 func test_a_file_from_before_the_levels_opens() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string('{"version": 1, "best_score": 70, "tallies": {"boss_slain": 1}}')

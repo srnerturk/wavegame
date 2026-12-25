@@ -499,3 +499,92 @@ PAUSE_SKIP_PROLOGUE,Prologu geç,Skip the prologue
 LESSON_SPELL,"Büyün hazır, düşmanlar yaklaşınca kullan.",Your spell is ready. Use it when enemies come close.
 SPEAKER_GRAVEDIGGER,Mezarcı,Gravedigger
 PAUSE_POWERS,Güçlerin,Your powers
+BOON_TITLE,Mumcu'nun hediyesi,A gift from the candle maker
+BOON_RARE,Nadir hediye,Rare gift
+BOON_MOVE_FINISHER,Üçüncü vuruş,Third blow
+BOON_MOVE_DASH,Atılma,Dash
+BOON_MOVE_THROW,Sağ tık,Right click
+BOON_MOVE_SPECIAL,Özel saldırı,Special
+BOON_FINISHER_FIRE,Alevli Vuruş,Burning Blow
+BOON_FINISHER_FIRE_EFFECT,Üçüncü vuruşun düşmanı yakar,Your third blow sets enemies on fire
+BOON_FINISHER_ICE,Buzlu Vuruş,Icy Blow
+BOON_FINISHER_ICE_EFFECT,Üçüncü vuruşun düşmanı yavaşlatır,Your third blow slows enemies down
+BOON_FINISHER_SPARK,Şimşekli Vuruş,Lightning Blow
+BOON_FINISHER_SPARK_EFFECT,Üçüncü vuruşundan yakındaki 2 düşmana şimşek sıçrar,Lightning leaps from your third blow to 2 enemies nearby
+BOON_DASH_FIRE,Alevli Atılma,Burning Dash
+BOON_DASH_FIRE_EFFECT,Atılırken içinden geçtiğin düşman yanar,Enemies you dash through catch fire
+BOON_DASH_ICE,Buzlu Atılma,Icy Dash
+BOON_DASH_ICE_EFFECT,Atılırken içinden geçtiğin düşman yavaşlar,Enemies you dash through slow down
+BOON_DASH_SPARK,Şimşekli Atılma,Lightning Dash
+BOON_DASH_SPARK_EFFECT,Atılırken içinden geçtiğin düşmandan 2 düşmana şimşek sıçrar,Lightning leaps from enemies you dash through to 2 others
+BOON_THROW_FIRE,Yakan Işık,Burning Light
+BOON_THROW_FIRE_EFFECT,Sağ tıkla vurduğun düşman yanar,Enemies you hit with right click catch fire
+BOON_THROW_ICE,Soğuk Işık,Cold Light
+BOON_THROW_ICE_EFFECT,Sağ tıkla vurduğun düşman yavaşlar,Enemies you hit with right click slow down
+BOON_THROW_SPARK,Çarpan Işık,Shocking Light
+BOON_THROW_SPARK_EFFECT,Sağ tıkla vurduğun düşmandan 2 düşmana şimşek sıçrar,Lightning leaps from enemies you hit with right click to 2 others
+BOON_SPECIAL_FIRE,Ateş Patlaması,Fire Burst
+BOON_SPECIAL_FIRE_EFFECT,Özel saldırın düşmanları yakar,Your special sets enemies on fire
+BOON_SPECIAL_ICE,Buz Patlaması,Ice Burst
+BOON_SPECIAL_ICE_EFFECT,Özel saldırın düşmanları dondurur. Donmuş düşman tek vuruşta kırılır,Your special freezes enemies. The frozen shatter in one blow
+BOON_SPECIAL_SPARK,Şimşek Fırtınası,Lightning Storm
+BOON_SPECIAL_SPARK_EFFECT,Özel saldırının vurduğu her düşmandan 2 düşmana şimşek sıçrar,Lightning leaps from every enemy your special hits to 2 others
+BOON_EMBER_HEART,Kor Yürek,Ember Heart
+BOON_EMBER_HEART_EFFECT,Yanarken ölen düşman patlar,Enemies that die burning explode
+BOON_STILL_SNOW,Sessiz Kar,Still Snow
+BOON_STILL_SNOW_EFFECT,Tam darbe inerken atılırsan yakındaki düşmanlar yavaşlar,Dash just as a blow lands and nearby enemies slow down
+BOON_SHADOW_STEP,Gölge Adımı,Shadow Step
+BOON_SHADOW_STEP_EFFECT,Atılır atılmaz bir düşman öldürürsen hemen yeniden atılabilirsin,Slay an enemy right after a dash and you can dash again at once
+BOON_CROWN_LIGHT,Taç Işığı,Crownlight
+BOON_CROWN_LIGHT_EFFECT,Özel saldırın en az 5 düşman öldürürse yeniden %25 dolu başlar,If your special slays 5 or more enemies it starts again 25% full
+BOON_PAIR,İki güç birleşir!,Two powers combine!
+BOON_PAIR_FIRE,Ateşin yakındaki düşmana da sıçrar,Your fire also leaps to a nearby enemy
+BOON_PAIR_ICE,Buzun düşmanı 1 saniye dondurur,Your ice freezes enemies for 1 second
+BOON_PAIR_SPARK,Şimşeğin 2 yerine 4 düşmana sıçrar,Your lightning leaps to 4 enemies instead of 2
+ITEM_SCRIBE_QUILL,Kâtibin Kalemi,Scribe's Quill
+ITEM_SCRIBE_QUILL_EFFECT,Sağ tık %35 daha çabuk hazır olur,Right click is ready again 35% sooner
+ITEM_CRACKED_CROWN,Kırık Taç,Cracked Crown
+ITEM_CRACKED_CROWN_EFFECT,Seçkin düşman öldürünce özel saldırın %15 dolar,Slaying an elite fills your special by 15%
+ITEM_GOLEM_HEART,Golem Kalbi,Golem Heart
+ITEM_GOLEM_HEART_EFFECT,Bir kalbin daha olur,Gives you one more heart
+ITEM_WOLF_FANG,Kurt Dişi,Wolf Fang
+ITEM_WOLF_FANG_EFFECT,Tam darbe inerken atılırsan sonraki 3 vuruşun %50 daha sert olur,Dash just as a blow lands and your next 3 blows hit 50% harder
+ITEM_TWIN_SHADOW,İkiz Gölge,Twin Shadow
+ITEM_TWIN_SHADOW_EFFECT,Her üçüncü sağ tıktan sonra beklemeden yine kullanırsın,After every third right click you can use it again at once
+ITEM_KINGS_SEAL,Kralın Mührü,King's Seal
+ITEM_KINGS_SEAL_EFFECT,Dükkânda her şey %20 ucuz olur,Everything in the shop costs 20% less
+GOAL_GOLEM_FLAWLESS,Kor Golemi'ni hiç kalp kaybetmeden yen,Defeat the Ember Golem without losing a heart
+GOAL_UNTOUCHED_ROOMS,Sönen Katedral'de toplam 10 odayı hiç kalp kaybetmeden bitir,Clear 10 rooms of the Fading Cathedral in total without losing a heart
+GOAL_COMMANDER_FLAWLESS,Şafaksız Komutan'ı hiç kalp kaybetmeden yen,Defeat the Dawnless Commander without losing a heart
+GOAL_STATUES_BROKEN,Donmuş Surlar'da toplam 40 buz heykeli kır,Break 40 ice statues on the Frozen Ramparts in total
+GOAL_SAGE_FLAWLESS,Gölge Bilge'yi hiç kalp kaybetmeden yen,Defeat the Shadow Sage without losing a heart
+GOAL_TRUTHS_FOUND,Batık Kütüphane'de kopyaların içinden gerçeğini 20 kez bul,Find the real one among the copies 20 times in the Sunken Library
+GOAL_KING_FLAWLESS,Taçlı Kral'ı hiç kalp kaybetmeden yen,Defeat the Crowned King without losing a heart
+GOAL_PUSHED_OVER,Kopuk Saray'da toplam 30 düşmanı kenardan aşağı düşür,Knock 30 enemies off the edge in the Broken Palace in total
+PART_PISTOL_BARREL,Tabanca Namlusu,Pistol Barrel
+PART_PISTOL_LOCK,Tabanca Tetiği,Pistol Lock
+PART_PISTOL_GRIP,Tabanca Kabzası,Pistol Grip
+PART_PISTOL_POWDER,Işık Barutu,Light Powder
+PART_EFFECT,Dört parça birleşince Antik Tabanca olur,Four parts make the Antique Pistol
+SWORD_ANTIQUE_PISTOL,Antik Tabanca,Antique Pistol
+SWORD_ANTIQUE_PISTOL_STYLE,"Uzaktan vurur. Altıncı atışı en serti, sonra doldurur",Strikes from afar. The sixth shot hits hardest. Then it reloads
+SWORD_ANTIQUE_PISTOL_SPECIAL,Işık Seli,Flood of Light
+SWORD_ANTIQUE_PISTOL_WAY,Her bölümü 3. seviyede bitir ve dört parçayı topla,Beat every chapter on level 3 and collect the four parts
+SWORD_ANTIQUE_PISTOL_READY,Dört parça da sende. Tabancayı koşuya başlarken seçebilirsin,You have all four parts. Choose the pistol when you start a run
+LOOK_USUAL,Eski Zırh,Old Armour
+LOOK_EMBER,Kor Zırhı,Ember Armour
+LOOK_FROST,Buz Zırhı,Frost Armour
+LOOK_INK,Mürekkep Zırhı,Ink Armour
+LOOK_MARBLE,Mermer Zırh,Marble Armour
+LOOK_DAWN,Şafak Zırhı,Dawn Armour
+LOOK_CANDLE,Mum Işığı Zırhı,Candlelight Armour
+LOOK_EFFECT,Şövalyenin yeni zırhı ve pelerini. Gücünü değiştirmez,A new armour and cape for your knight. It does not change your strength
+MENU_ACHIEVEMENTS,Başarımlar,Achievements
+ACHIEVEMENTS_GENERAL,Genel hedefler,General goals
+WAY_LEVEL,"%s, seviye %d","%s, level %d"
+REWARD_WON,Kazandın,Won
+REWARD_NEXT,Sıradaki,Next
+LEVEL_REWARD,Bu seviyenin ödülü,Reward of this level
+RUN_NEXT_REWARD,Seviye %d ödülü,Level %d reward
+HUD_RELOADING,Dolduruyor,Reloading
+PAUSE_GIFTS,Mumcu'nun hediyeleri,The candle maker's gifts

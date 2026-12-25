@@ -25,6 +25,10 @@ const HUES: Dictionary[StringName, StringName] = {
 	ChapterCatalog.FROZEN_RAMPARTS: &"ice",
 	ChapterCatalog.SUNKEN_LIBRARY: &"gold",
 	ChapterCatalog.BROKEN_PALACE: &"violet",
+	ItemCatalog.GOLEM_HEART: &"ember",
+	ItemCatalog.WOLF_FANG: &"ice",
+	ItemCatalog.TWIN_SHADOW: &"violet",
+	ItemCatalog.KINGS_SEAL: &"rose",
 	&"heart": &"rose",
 }
 const SWORD_HUE := &"violet"
@@ -40,10 +44,26 @@ const REACTION_COLORS: Dictionary[StringName, Color] = {
 	Spell.ICE_WAVE: Color(0.6, 0.85, 1.0),
 	Spell.FLAME_WAVE: Color(1.0, 0.86, 0.5),
 }
+const MOVE_KEYS: Dictionary[Boon.Move, String] = {
+	Boon.Move.NONE: "BOON_RARE",
+	Boon.Move.FINISHER: "BOON_MOVE_FINISHER",
+	Boon.Move.DASH: "BOON_MOVE_DASH",
+	Boon.Move.THROW: "BOON_MOVE_THROW",
+	Boon.Move.SPECIAL: "BOON_MOVE_SPECIAL",
+}
+const RAYS := preload("res://content/interface/card_rays.png")
+## How far the rays of a rare card reach beyond its sides.
+const RAYS_REACH := 70.0
+const RARE_GLOW := 0.35
+const RAYS_DIM := Color(0.72, 0.72, 0.78)
+const RAYS_BRIGHT := Color(1.35, 1.25, 1.05)
+const BREATH_SECONDS := 1.3
 const PICTURE_PATH := "res://content/icons/%s.png"
 
 var _is_pointed_at := false
 var _glowing: Tween
+## What is left of the glow while the card is not chosen.
+var _resting_glow := 0.0
 
 @onready var _glow: TextureRect = $Glow
 @onready var _glass: TextureRect = $Glass
@@ -78,12 +98,6 @@ static func picture_of(id: StringName) -> Texture2D:
 	return load(PICTURE_PATH % id)
 
 
-## The name of a sword or an item.
-static func key_of(content_id: StringName) -> String:
-	var kind := "ITEM_" if ItemCatalog.find(content_id) else "SWORD_"
-	return kind + String(content_id).to_upper()
-
-
 static func chapter_key(chapter: Chapter) -> String:
 	return "CHAPTER_" + String(chapter.id).to_upper()
 
@@ -91,7 +105,7 @@ static func chapter_key(chapter: Chapter) -> String:
 static func create_picture(content_id: StringName, side: float) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.texture = picture_of(content_id)
-	picture.tooltip_text = key_of(content_id)
+	picture.tooltip_text = Keepsake.name_key(content_id)
 	picture.custom_minimum_size = Vector2.ONE * side
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	return picture
@@ -132,9 +146,27 @@ func show_sword(sword: SwordResource) -> void:
 ## Only its outline, and what it takes to open it.
 func show_locked_sword(sword: SwordResource, goal: Goal, tally: int) -> void:
 	var count := GoalRow.count_of(goal, tally) if goal.target > 1 else "LOCKED"
-	_show(key_of(sword.id), GoalRow.key_of(goal), count, false)
+	_show(Keepsake.name_key(sword.id), GoalRow.key_of(goal), count, false)
 	modulate = LOCKED
 	_show_model(SwordPreview.create(sword).as_silhouette())
+
+
+## A weapon that has to be put together first.
+func show_sword_in_parts(sword: SwordResource, found: int, needed: int) -> void:
+	var key := Keepsake.name_key(sword.id)
+	_show(key, key + "_WAY", "%d / %d" % [found, needed], false)
+	modulate = LOCKED
+	_show_model(SwordPreview.create(sword).as_silhouette())
+
+
+## Its colour tells the element, its last line the move it goes with.
+func show_boon(boon: Boon) -> void:
+	_picture.texture = picture_of(boon.id)
+	_show_glass(Keepsake.hue_of(boon.id))
+	_show(Keepsake.name_key(boon.id), Keepsake.effect_key(boon.id), MOVE_KEYS[boon.move], true)
+	_effect.add_theme_color_override("font_color", Keepsake.light_of(boon.id))
+	if boon.is_rare:
+		_crown_with_rays()
 
 
 func show_chapter(chapter: Chapter, number: int, is_open: bool) -> void:
@@ -166,6 +198,25 @@ func _tell_effect(item: Item, spell: Spell) -> String:
 	if spell and Reactions.exists(spell.id, item.id):
 		_effect.add_theme_color_override("font_color", REACTION_COLORS[spell.id])
 	return effect_key(item, spell)
+
+
+func _crown_with_rays() -> void:
+	var rays := TextureRect.new()
+	rays.name = "Rays"
+	rays.texture = RAYS
+	rays.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rays)
+	move_child(rays, _glow.get_index() + 1)
+	rays.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rays.offset_left = -RAYS_REACH
+	rays.offset_right = RAYS_REACH
+	rays.modulate = RAYS_DIM
+	var breathing := rays.create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ignore_time_scale(true)
+	breathing.tween_property(rays, "modulate", RAYS_BRIGHT, BREATH_SECONDS)
+	breathing.tween_property(rays, "modulate", RAYS_DIM, BREATH_SECONDS)
+	_resting_glow = RARE_GLOW
+	_refresh_light()
 
 
 func _show_model(preview: SwordPreview) -> void:
@@ -210,4 +261,4 @@ func _refresh_light() -> void:
 	if not is_inside_tree():
 		return
 	_glowing = create_tween().set_ignore_time_scale(true)
-	_glowing.tween_property(_glow, "modulate:a", GLOW_ALPHA if is_chosen else 0.0, GLOW_SECONDS)
+	_glowing.tween_property(_glow, "modulate:a", GLOW_ALPHA if is_chosen else _resting_glow, GLOW_SECONDS)

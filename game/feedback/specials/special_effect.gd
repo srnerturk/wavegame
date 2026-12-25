@@ -33,6 +33,8 @@ static func create(sword_id: StringName, beam: Beam, bearer: Player) -> SpecialE
 			effect = ThousandCutsEffect.new()
 		&"whip":
 			effect = CometTailEffect.new()
+		&"antique_pistol":
+			effect = MeridianEffect.new()
 		_:
 			effect = SunriseEffect.new()
 	effect._beam = beam
@@ -57,7 +59,12 @@ func release(placed: PlacedBeam) -> void:
 	_show_release()
 	add_child(ScreenRipple.create(global_position))
 	_leave_scar()
-	_real_tween().tween_callback(queue_free).set_delay(SECONDS)
+	_real_tween().tween_callback(queue_free).set_delay(_seconds_shown())
+
+
+## How long it stays after the blow has landed.
+func _seconds_shown() -> float:
+	return SECONDS
 
 
 @abstract func _show_windup() -> void

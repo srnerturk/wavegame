@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://game/hud/purse.tscn" id="purse"]
 [ext_resource type="Texture2D" path="res://game/hud/halo.tres" id="halo"]
 [ext_resource type="Script" path="res://game/hud/power_row.gd" id="power_row"]
+[ext_resource type="Script" path="res://game/hud/shot_ring.gd" id="shots"]
 [ext_resource type="Texture2D" path="res://content/interface/rose.png" id="rose"]
 [ext_resource type="Texture2D" path="res://content/interface/socket.png" id="socket"]
 [ext_resource type="Texture2D" path="res://content/interface/socket_crowned.png" id="socket_crowned"]
@@ -380,6 +381,20 @@ offset_bottom = 16
 mouse_filter = 2
 texture = ExtResource("mouse")
 expand_mode = 1
+
+[node name="Shots" type="Control" parent="."]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -252
+offset_top = -174
+offset_right = -136
+offset_bottom = -58
+mouse_filter = 2
+script = ExtResource("shots")
 
 [node name="Special" type="TextureProgressBar" parent="."]
 anchors_preset = 7

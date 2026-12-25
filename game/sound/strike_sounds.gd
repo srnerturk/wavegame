@@ -78,10 +78,10 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(BLOCK)
 	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.broke_shield):
 		sounds.append(BROKEN_SHIELD)
-	if report.hits.any(func(blow: StrikeReport.Hit) -> bool:
+	if report.slowed or report.hits.any(func(blow: StrikeReport.Hit) -> bool:
 		return blow.slow_seconds > 0.0 and not blow.died and not blow.became_statue):
 		sounds.append(CHILL)
-	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.became_statue):
+	if report.froze or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.became_statue):
 		sounds.append(FREEZE)
 	if report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.shattered):
 		sounds.append(SHATTER)
@@ -90,7 +90,7 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(TRAIL)
 	if not report.clung.is_empty():
 		sounds.append(CLING)
-	if not report.chain_links.is_empty():
+	if report.chain_links or report.sparks:
 		sounds.append(CHAIN)
 	if report.exposed or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.was_image):
 		sounds.append(REFLECTION)
