@@ -73,6 +73,11 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 | Atılma | Boşluk | A / Çarpı |
 | Duraklatma | Esc | Start |
 
+- **Bakış [T]:** Şövalye koştuğu yöne bakar. Vuruşta ve büyüde nişana döner, 0,4 sn sonra yeniden koştuğu yöne bakar;
+  atılırken atıldığı yöne, özel saldırıda nişana bakar.
+- **Nişan yardımı [T]:** Fare düşmanın gövdesini gösterir, arkasındaki zemini değil. Vuruş, menzildeki düşmanlardan
+  nişana en yakın olana en çok 25° kayar. Özel saldırıya ve büyülere yardım yoktur.
+
 - **Can [T]:** 5 kalp. Normal saldırı ve tuzaklar 1, boss'un ağır saldırısı 2 kalp götürür.
   Hasardan sonra 1 sn dokunulmazlık vardır.
 - **Atılma [T]:** 0,25 sn sürer, bu sırada hasar alınmaz, bekleme süresi 2,5 sn'dir ve ekranda gösterilir.
