@@ -24,6 +24,10 @@ var pack := EnemyCatalog.SWARMLING
 var elites: Array[StringName] = [
 	EnemyCatalog.ELITE_RUNNER, EnemyCatalog.ELITE_ARCHER, EnemyCatalog.ELITE_SHIELDBEARER
 ]
+## Waits in every room behind a hard door. Empty when nobody does.
+var lurker := &""
+## Rooms that do not come before this number.
+var late_layouts: Dictionary[StringName, int] = {}
 ## The first rooms are over sooner.
 var short_rooms := 0
 ## Specials may take up to this share of a budget, so the crowd never disappears.
@@ -80,5 +84,7 @@ func specials_known_in(room_number: int) -> Array[EnemyKind]:
 func layouts_suited_for(room_number: int) -> Array[StringName]:
 	var introduced: Variant = _hazards.find_key(room_number)
 	return layouts.filter(func(layout: StringName) -> bool:
+		if late_layouts.get(layout, 1) > room_number:
+			return false
 		var hazard := LayoutCatalog.HAZARDS[layout]
 		return hazard == introduced if introduced != null else _hazards[hazard] <= room_number)

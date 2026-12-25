@@ -2,7 +2,7 @@ class_name LayoutCatalog
 extends RefCounted
 ## The hand-made rooms and the hazard each one is known for.
 
-enum HazardKind { NONE, SPIKES, FLAMES, FIRE_BARS, ICE, ICICLES }
+enum HazardKind { NONE, SPIKES, FLAMES, FIRE_BARS, ICE, ICICLES, SHELVES }
 
 const HAZARDS: Dictionary[StringName, HazardKind] = {
 	&"open_hall": HazardKind.NONE,
@@ -24,4 +24,13 @@ const HAZARDS: Dictionary[StringName, HazardKind] = {
 	&"guarded_dais": HazardKind.ICICLES,
 	&"last_watch": HazardKind.ICICLES,
 	&"commander_yard": HazardKind.NONE,
+	&"reading_hall": HazardKind.NONE,
+	&"drowned_aisles": HazardKind.NONE,
+	&"spiked_stacks": HazardKind.SPIKES,
+	&"spiked_reading_room": HazardKind.SPIKES,
+	&"falling_shelves": HazardKind.SHELVES,
+	&"leaning_stacks": HazardKind.SHELVES,
+	&"dark_archive": HazardKind.SHELVES,
+	&"black_water": HazardKind.SPIKES,
+	&"sage_hall": HazardKind.NONE,
 }

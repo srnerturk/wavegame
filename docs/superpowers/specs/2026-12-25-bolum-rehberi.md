@@ -24,11 +24,16 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
   Dil günlük konuşma Türkçesidir, devrik cümle yoktur. Yazım kuralları: `2026-12-24-hikaye.md`.
 
 ## 3. Zorluk
-- Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün katı planında kararlaştırılır.
+- Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün hedefi
+  Bölüm 2'nin 1,3 katı (bugün 1,05; botlar aldatılmadığı için son ayar oyun sahibinin denemesinden sonra).
 - Ölçüm: beş kılıç, kılıç başına en az dört oyun, iki tarafta aynı tohumlar.
 - Eşya fiyatı düşman bütçesiyle artar; dükkânda bir ya da iki eşya alınabilir, hepsi değil.
 - Yeni bir güç eklenince `BUYS=nothing` ile eşyasız koşular ölçülür; oyunu en çok %10 kolaylaştırabilir.
 - Botlar kaçmaz ve kamçının ucunu kullanmaz. Son sözü oyun günlüğü (`tools/diary.sh`) ve oyun sahibi söyler.
+
+- Yeni bir numaranın görünür bir sebebi, büyük bir ipucu ve bir sonucu olur, ilk seferinde tek cümleyle açıklanır.
+  Uyarılar asla yalan söylemez. (Bölüm 3'ün ilk denemesinde küçük ipucu hiç anlaşılmadı.)
+- Bir oda bölümün başına uygun değilse `Chapter.late_layouts` ile geciktirilir.
 
 ## 4. Görünüş
 - Koyu gotik, ortaçağ, çizgi film oranları. Zengin ve dövülmüş demir; sade ya da deneme gibi duran çizim kabul edilmez.

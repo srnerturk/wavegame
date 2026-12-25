@@ -24,6 +24,11 @@ var breaks_shields: bool:
 	get:
 		return is_finisher or _kind == Kind.SPECIAL
 
+## Whether somebody who cannot see hears it.
+var is_loud: bool:
+	get:
+		return _kind == Kind.SPECIAL or (is_finisher and _kind == Kind.SLASH)
+
 var is_critical: bool:
 	get:
 		return _is_critical

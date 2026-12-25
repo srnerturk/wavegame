@@ -14,6 +14,7 @@ const PICTURES := preload("res://game/cinematics/picture_scene.tscn")
 ## How high above the floor their words appear.
 const BOSS_HEIGHTS: Dictionary[StringName, float] = {
 	EnemyCatalog.EMBER_GOLEM: 3.4, EnemyCatalog.DAWNLESS_COMMANDER: 3.0,
+	EnemyCatalog.SHADOW_SAGE: 3.2,
 }
 const KNIGHT_HEIGHT := 2.1
 const SHARD_HEIGHT := 0.7
@@ -48,16 +49,20 @@ func prepare(progress: Progress, store: ProgressStore) -> void:
 	_store = store
 
 
+## A chapter without a tale is only played.
 func tell_opening(chapter: StringName, then: Callable) -> void:
+	if not TALES.has(chapter):
+		then.call()
+		return
 	_take_stage(then)
 	_show_pictures(TALES[chapter].opening)
 
 
 ## The boss may enter when it rises. It talks before it fights.
 func tell_entrance(chapter: StringName, room: Room, rise: Callable, then: Callable) -> void:
-	var tale := TALES[chapter]
-	if not _is_new(tale.entrance_id):
-		_have_met = true
+	var tale: ChapterTale = TALES.get(chapter)
+	if tale == null or not _is_new(tale.entrance_id):
+		_have_met = tale != null
 		rise.call()
 		then.call()
 		return
@@ -91,6 +96,9 @@ func boss_arrived(boss: Boss, kind: StringName) -> void:
 
 ## Its light rises where the boss fell, and still speaks with its voice.
 func tell_ending(chapter: Chapter, place: Vector3, then: Callable) -> void:
+	if not TALES.has(chapter.id):
+		then.call()
+		return
 	var tale := TALES[chapter.id]
 	if not _begin(tale.ending_id, then):
 		return

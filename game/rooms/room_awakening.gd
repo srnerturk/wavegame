@@ -2,8 +2,6 @@ class_name RoomAwakening
 extends Node3D
 ## A hall that begins in the dark and lights up while its fight is won. It only shows, and decides nothing.
 
-## How high the fires burn then.
-const LOWEST_FIRE := 0.55
 ## From the first candle to the last, if everything fell at once.
 const SECONDS := 1.6
 ## Absorbs floating point drift, so that a full share lights every candle.
@@ -18,6 +16,8 @@ const BLAZE := 0.7
 
 ## How much of the usual light is left when the fight begins.
 @export var darkest := 0.26
+## How high the fires burn then.
+@export var lowest_fire := 0.55
 ## Leaded glass near the fight, if the room has any.
 @export var glass: Node3D
 ## What stands around the room, far away in the mist.
@@ -37,6 +37,8 @@ const BLAZE := 0.7
 var brightness: float:
 	get:
 		return _brightness
+## They stand in the fight and wait for a blow of light, not for a victory.
+var standing: Array[VotiveCandles] = []
 ## How much of the usual light there is.
 var light_share: float:
 	get:
@@ -97,7 +99,7 @@ func fall_dark() -> void:
 	_brightness = 0.0
 	_wanted = 0.0
 	_awaited.clear()
-	for votive in votives():
+	for votive in votives() + standing:
 		votive.snuff()
 	_show()
 
@@ -141,10 +143,10 @@ func _show() -> void:
 	# Whatever no light flies to catches fire by itself.
 	for votive in _unclaimed().slice(0, maxi(0, _missing(_brightness))):
 		votive.kindle()
-	for votive in votives():
+	for votive in votives() + standing:
 		votive.strength = hush
 	for fire in fires:
-		fire.strength = lerpf(LOWEST_FIRE, 1.0, _brightness) * hush
+		fire.strength = lerpf(lowest_fire, 1.0, _brightness) * hush
 	for material in _glowing:
 		material.set_shader_parameter("awake", (_brightness + blaze * BLAZE + _flood) * hush)
 

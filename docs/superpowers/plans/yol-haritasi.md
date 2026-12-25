@@ -78,3 +78,6 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 ## Kararlar
 - Bölüm 2 ayrı başlanır: Kor Golemi yenilince açılır ve menüden seçilir. Bir koşu yaklaşık 10 dakika kalır.
 - Merdivenler yalnızca yolu değiştirir, isabeti değiştirmez.
+
+## Aşama 6: Bölüm 3
+- [ ] Batık Kütüphane ve Gölge Bilge: `2026-12-25-faz-6a-bolum-3.md` (birinci ve ikinci kısım hazır, oyun sahibi deneyecek)

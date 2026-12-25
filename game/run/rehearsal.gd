@@ -11,6 +11,7 @@ const LONGEST_SECONDS := 5.0
 const LAST_SECONDS := 0.7
 const CROWD_RADIUS := 3.0
 const REACH := 2.0
+const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
 
 static var is_done := false
 ## Lights made on the spot forget what was prepared for them once the last of their kind is gone.
@@ -71,7 +72,10 @@ func _cues() -> Array[Callable]:
 	cues.append(func() -> void: add_child(SoulLight.create(global_position + Vector3.RIGHT, func() -> void: pass)))
 	cues.append(func() -> void: add_child(LightFlood.create(Room.USUAL_SIZE)))
 	cues.append(func() -> void: add_child(DangerMark.new()))
+	cues.append(_show_blow_mark)
 	cues.append(_show_candle_maker)
+	cues.append(_show_hollow_image)
+	cues.append(func() -> void: add_child(CANDELABRUM.instantiate()))
 	return cues
 
 
@@ -86,9 +90,21 @@ func _show_enemy(index: int) -> void:
 	_enemies.append(enemy)
 
 
+func _show_hollow_image() -> void:
+	(_enemies[EnemySpawner.SCENES.keys().find(EnemyCatalog.MIRAGE)] as Mirage).is_seen_through = true
+
+
 func _show_blow(beam: Beam) -> void:
 	add_child(BeamEffect.create(_placed(beam), 0, 1.0))
 	add_child(BeamEffect.create(_placed(beam), 0, 1.0).as_critical())
+
+
+func _show_blow_mark() -> void:
+	var mark := BlowMark.new()
+	add_child(mark)
+	var placed := _placed(ArcBeam.new(REACH, 90.0, 0))
+	mark.announce(placed)
+	add_child(BeamEffect.create(placed, 0, 1.0).as_hostile())
 
 
 func _gather(sword_id: StringName, beam: Beam) -> void:

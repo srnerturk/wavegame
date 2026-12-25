@@ -17,13 +17,15 @@ var is_cleared: bool:
 var cleared_share: float:
 	get:
 		var all: int = _waves.reduce(func(sum: int, wave: Array) -> int: return sum + wave.size(), 0)
-		return minf(1.0, float(_deaths) / all)
+		return minf(1.0, float(_deaths) / (all + _joined))
 
 var _waves: Array[Array]
 var _next_wave := 0
 var _enemies_in_started_waves := 0
 var _waiting: Array[StringName] = []
 var _deaths := 0
+## Came to life in the room, and belong to no wave.
+var _joined := 0
 var _deaths_for_next_wave := 0
 var _wave_seconds := 0.0
 var _seconds_until_spawn := SECONDS_BETWEEN_SPAWNS
@@ -35,6 +37,13 @@ func _init(waves: Array[Array]) -> void:
 
 func enemy_died() -> void:
 	_deaths += 1
+
+
+## They have to fall too before the room is cleared.
+func enemies_joined(count: int) -> void:
+	_joined += count
+	_enemies_in_started_waves += count
+	_deaths_for_next_wave += count
 
 
 ## Takes how many of each kind are alive, returns the kinds that come out now.

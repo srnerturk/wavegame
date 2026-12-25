@@ -14,6 +14,7 @@ const ACTION_FADE_OUT_SECONDS := 0.1
 const GAIT_CHANGES_PER_SECOND := 9.0
 ## Short enough to read as a blow and not as a change of colour.
 const FLASH_SECONDS := 0.12
+const HOLLOW := preload("res://game/characters/hollow.tres")
 const RIGHT_HAND := "hand.R"
 const LEFT_HAND := "hand.L"
 ## From the wrist to the middle of the fist.
@@ -24,6 +25,8 @@ const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
 @export var whole_body_actions: Array[StringName] = [&"dash"]
 ## Flows from one action into the next, and steps into its actions while it stands.
 @export var is_fluid := false
+## How many times as fast it steps, for clips made with short steps.
+@export var stride_rate := 1.0
 ## Carried from the start, like a shield.
 @export var in_left_hand: PackedScene
 
@@ -71,6 +74,11 @@ func _process(delta: float) -> void:
 		_tree.set("parameters/retreat/blend_amount", _retreat)
 
 
+## What it does while it stands and nothing else is asked of it.
+func rest_in(loop: StringName) -> void:
+	((_tree.tree_root as AnimationNodeBlendTree).get_node(IDLE) as AnimationNodeAnimation).animation = loop
+
+
 ## The movement as the body sees it: x is ahead, y is to its right, full speed is 1 long.
 func move(movement: Vector2) -> void:
 	var stride := Stride.towards(movement)
@@ -78,7 +86,7 @@ func move(movement: Vector2) -> void:
 	_wanted_gait = minf(1.0, absf(stride.pace))
 	if stride.pace != 0.0:
 		_wanted_retreat = 1.0 if stride.pace < 0.0 else 0.0
-		_tree.set("parameters/pace/scale", absf(stride.pace) if _has_back_steps else stride.pace)
+		_tree.set("parameters/pace/scale", (absf(stride.pace) if _has_back_steps else stride.pace) * stride_rate)
 	if is_fluid:
 		_give_legs_to_run(stride.pace != 0.0)
 
@@ -153,6 +161,17 @@ func flash() -> void:
 ## A pale edge around the whole body, from 0 to 1.
 func stand_out(share: float) -> void:
 	_set_on_meshes(&"presence", share)
+
+
+## Whether water shows it.
+func show_reflection(is_shown: bool) -> void:
+	_set_on_meshes(&"reflected", 1.0 if is_shown else 0.0)
+
+
+## One can look through it, everything it carries included.
+func turn_hollow(is_hollow: bool) -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = HOLLOW if is_hollow else null
 
 
 ## Puts something in a hand, instead of what was there.

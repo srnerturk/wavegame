@@ -36,11 +36,11 @@ static var _small_talk: Array[Talk] = _words("small_talk", M, SMALL_TALKS)
 
 
 static func greetings(chapter: StringName) -> Array[Talk]:
-	return _greetings[chapter]
+	return _greetings.get(chapter, [] as Array[Talk])
 
 
 static func chats(chapter: StringName) -> Array[Talk]:
-	return _chats[chapter]
+	return _chats.get(chapter, [] as Array[Talk])
 
 
 static func small_talk() -> Array[Talk]:

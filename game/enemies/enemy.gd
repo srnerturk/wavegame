@@ -28,6 +28,7 @@ const SIZE_SPREAD := 0.12
 ## Between the head and the crown.
 const CROWN_GAP := 0.2
 const INSTANT_TURN := 0.0
+const IMAGES := &"images"
 const ATTACK := &"attack"
 const HURT := &"hurt"
 
@@ -40,6 +41,8 @@ var prey: Node3D
 ## The ground it walks on. Set it before the enemy enters the tree.
 var relief := Relief.new()
 var facing := Vector2.RIGHT
+## It only looks like the others of its kind, and harms nobody.
+var is_image := false
 
 ## Of the body one sees. The body others bump into stays the same, or it could get stuck.
 var _size := 1.0
@@ -155,6 +158,17 @@ func make_elite() -> void:
 	add_child(crown)
 
 
+func become_image() -> void:
+	is_image = true
+	add_to_group(IMAGES)
+	_body.show_reflection(false)
+
+
+## Somebody saw through its trick. Only those who split have one.
+func stagger() -> void:
+	pass
+
+
 ## Whether its blow lands within this time, if the prey stays where it is.
 func is_about_to_strike(seconds: float) -> bool:
 	return _ice == null and _strikes_within(seconds)
@@ -264,10 +278,15 @@ func _find_heading(delta: float) -> Vector2:
 	_seconds_until_repath -= delta
 	if _seconds_until_repath <= 0.0:
 		_seconds_until_repath = REPATH_SECONDS
-		_navigation.target_position = prey.global_position
+		_navigation.target_position = _goal()
 	var waypoint := Ground.to_plane(_navigation.get_next_path_position() - global_position)
-	var direction := _offset_to_prey() if waypoint.length() < 0.05 else waypoint
+	var direction := Ground.to_plane(_goal() - global_position) if waypoint.length() < 0.05 else waypoint
 	return direction.normalized()
+
+
+## Where it wants to go.
+func _goal() -> Vector3:
+	return prey.global_position
 
 
 func _offset_to_prey() -> Vector2:

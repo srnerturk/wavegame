@@ -4,6 +4,13 @@ class_name ToonLook
 const SHADER := preload("res://game/characters/toon.gdshader")
 const STONE_SHADER := preload("res://game/rooms/stone.gdshader")
 
+## Drawn once more over every body while there is water to reflect it. Stone has none.
+static var mirror: Material:
+	set(value):
+		mirror = value
+		for surface in _materials:
+			_reflect(surface)
+
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 
 
@@ -33,4 +40,10 @@ static func _material(surface: String) -> ShaderMaterial:
 			material.set_shader_parameter("metal", 1.0 if surface.begins_with("metal") else 0.0)
 			material.set_shader_parameter("glow", 1.0 if surface.begins_with("glow") else 0.0)
 		_materials[surface] = material
+		_reflect(surface)
 	return _materials[surface]
+
+
+static func _reflect(surface: String) -> void:
+	if not surface.begins_with("stone"):
+		_materials[surface].next_pass = mirror

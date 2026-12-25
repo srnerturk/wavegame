@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/feedback/summoning_seal.gd" id="summoning_seal"]
+[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/enemies/mirage.gd" id="1"]
+[ext_resource type="Script" path="res://game/characters/character_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://content/models/shadow_sage.glb" id="3"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 2.4
+radius = 0.5
+
+[node name="SageImage" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 21
+motion_mode = 1
+script = ExtResource("1")
+body_radius = 0.5
+speed = 4.0
+attack_range = 1.6
+windup_seconds = 0.6
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("3")
+whole_body_actions = Array[StringName]([&"attack"])
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+script = ExtResource("danger_mark")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("summoning_seal")
+size = Vector2(1.90, 1.90)
+
+[node name="Navigation" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.7
+target_desired_distance = 0.7
+radius = 0.5

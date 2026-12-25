@@ -23,6 +23,7 @@ const HUES: Dictionary[StringName, StringName] = {
 	Spell.FLAME_WAVE: &"ember",
 	ChapterCatalog.FADING_CATHEDRAL: &"ember",
 	ChapterCatalog.FROZEN_RAMPARTS: &"ice",
+	ChapterCatalog.SUNKEN_LIBRARY: &"gold",
 	&"heart": &"rose",
 }
 const SWORD_HUE := &"violet"

@@ -28,6 +28,10 @@ class Combatant:
 	var is_statue := false
 	## Null for everyone but a boss.
 	var stages: BossStages
+	## Null unless it has drunk the light of the room.
+	var swallowed: SwallowedLight
+	## Null for everyone but a scribe.
+	var book: BlowBook
 
 	var health_ratio: float:
 		get:
@@ -35,7 +39,10 @@ class Combatant:
 
 	var is_untouchable: bool:
 		get:
-			return stages != null and stages.is_changing
+			return (
+				(stages != null and stages.is_changing)
+				or (swallowed != null and swallowed.protects)
+			)
 
 	var is_frozen: bool:
 		get:
@@ -50,6 +57,8 @@ class Combatant:
 			shield = Shield.new()
 		if kind.is_boss:
 			stages = BossStages.new(kind.stage_thresholds)
+		if kind.pages > 0:
+			book = BlowBook.new(kind.pages)
 
 
 ## Where an enemy stands and looks on the ground plane at the moment of a strike.
@@ -137,6 +146,9 @@ func try_swing(origin: Vector2, direction: Vector2) -> Swing:
 	var beam := _series.try_swing(_combo.tier)
 	if beam == null:
 		return null
+	for enemy: Combatant in _enemies.values():
+		if enemy.book:
+			enemy.book.write(beam)
 	var swing := Swing.single(beam, origin, direction)
 	if _critical and _critical.strikes(_combo.multiplier):
 		swing = swing.as_critical()
@@ -156,6 +168,8 @@ func strike(swing: Swing, targets: Array[Target], power: float = 1.0) -> StrikeR
 		var enemy := _enemies[target.id]
 		var hit := _hit_with_beams(target, beams, swing.breaks_shields, power)
 		report.hits.append(hit)
+		if hit.was_image:
+			continue
 		if swing.is_critical and not report.is_critical and not hit.blocked:
 			report.is_critical = true
 			report.blasts.append(
@@ -238,6 +252,53 @@ func burn(delta: float, targets: Array[Target]) -> StrikeReport:
 	return report
 
 
+## The shapes it can give back, the oldest first.
+func blows_written_by(id: int) -> Array[Beam]:
+	var blows: Array[Beam] = []
+	if _enemies[id].book:
+		blows.assign(_enemies[id].book.blows)
+	return blows
+
+
+func kind_of(enemy_id: int) -> EnemyKind:
+	return _enemies[enemy_id].kind
+
+
+## Whoever strikes the real one among its images sees them vanish, as they do when it dies.
+## Whoever strikes an image with the sword instead makes all of them real.
+func settle_images(report: StrikeReport) -> void:
+	var images: Dictionary[StringName, Array] = {}
+	var casters: Dictionary[StringName, int] = {}
+	for id in _enemies:
+		var kind := _enemies[id].kind
+		if kind.is_image:
+			images.get_or_add(kind.id, []).append(id)
+		elif kind.images > 0:
+			casters[kind.image] = id
+	for image in images:
+		if not casters.has(image) or _is_seen_through(casters[image], report):
+			report.vanished.append_array(images[image])
+			for id: int in images[image]:
+				_enemies.erase(id)
+			if casters.has(image):
+				report.exposed.append(casters[image])
+		elif images[image].any(_is_struck_by_sword.bind(report)):
+			report.awakened.append_array(images[image])
+			for id: int in images[image]:
+				_enemies[id] = Combatant.new(EnemyCatalog.find(EnemyCatalog.find(image).wakes_as), 1.0)
+
+
+## Fire that burns on it since before it split betrays nobody.
+func _is_seen_through(caster: int, report: StrikeReport) -> bool:
+	return _enemies[caster].is_untouchable or report.hits.any(func(hit: StrikeReport.Hit) -> bool:
+		return hit.enemy_id == caster and hit.source != StrikeReport.Source.BURN)
+
+
+func _is_struck_by_sword(id: int, report: StrikeReport) -> bool:
+	return report.hits.any(func(hit: StrikeReport.Hit) -> bool:
+		return hit.enemy_id == id and hit.source == StrikeReport.Source.BEAM)
+
+
 func break_combo() -> void:
 	_combo.break_combo()
 
@@ -252,12 +313,16 @@ func tick(delta: float, is_combo_running: bool) -> void:
 		enemy.is_statue = enemy.is_statue and enemy.is_frozen
 		if enemy.stages:
 			enemy.stages.tick(delta)
+		if enemy.swallowed:
+			enemy.swallowed.tick(delta)
 	if is_combo_running:
 		_combo.tick(delta)
 
 
 ## Returns whether the spell took hold.
 func _enchant(enemy: Combatant, spell: Spell) -> bool:
+	if enemy.kind.is_image:
+		return false
 	match spell.id:
 		Spell.ICE_WAVE:
 			return _freeze(enemy)
@@ -278,7 +343,7 @@ func _freeze(enemy: Combatant) -> bool:
 
 ## A fire that was passed on does not leap any further. Returns whether a new one began.
 func _catch_fire(enemy: Combatant) -> bool:
-	if enemy.burn or enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
+	if enemy.burn or enemy.kind.is_image or enemy.kind.share_of(EnemyKind.Element.FIRE) == 0:
 		return false
 	enemy.burn = Burn.new(false)
 	return true
@@ -390,6 +455,8 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 	var enemy := _enemies[id]
 	if enemy.is_untouchable:
 		return _block(id)
+	if enemy.kind.is_image:
+		return _pass_through(id, source)
 	if enemy.slow_seconds > TIME_TOLERANCE and _inventory.has(ItemCatalog.BRITTLE_ICE):
 		damage = roundi(damage * BRITTLE_FACTOR)
 	if enemy.is_frozen:
@@ -416,6 +483,15 @@ func _hit(id: int, damage: int, source: StrikeReport.Source) -> StrikeReport.Hit
 		_combo.register_kill()
 	else:
 		_combo.register_hit()
+	return hit
+
+
+func _pass_through(id: int, source: StrikeReport.Source) -> StrikeReport.Hit:
+	var hit := StrikeReport.Hit.new()
+	hit.enemy_id = id
+	hit.source = source
+	hit.multiplier = _combo.multiplier
+	hit.was_image = true
 	return hit
 
 

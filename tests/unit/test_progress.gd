@@ -97,3 +97,10 @@ func test_every_chapter_that_was_won_brought_a_piece_of_the_sun() -> void:
 	progress.beat_level(ChapterCatalog.first(), 2)
 	assert_eq(progress.sun_pieces, 1)
 	assert_eq(Progress.complete().sun_pieces, ChapterCatalog.all().size())
+
+
+func test_a_chapter_without_a_goal_can_be_won_too() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	assert_eq(progress.open_level(library), 1)
+	assert_true(progress.beat_level(library, 1))
+	assert_eq(progress.open_level(library), 2)

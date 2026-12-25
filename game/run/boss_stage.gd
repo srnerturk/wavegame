@@ -30,7 +30,7 @@ func enter(boss: Boss, kind: StringName) -> void:
 	hud.announce_boss("ENEMY_" + kind.to_upper())
 	camera_shake.shake(ROAR_SHAKE)
 	boss.roared.connect(camera_shake.shake.bind(ROAR_SHAKE))
-	boss.ground_shaken.connect(_show_impact)
+	boss.ground_shaken.connect(show_impact)
 	boss.wall_struck.connect(_show_crash)
 
 
@@ -50,7 +50,8 @@ func _on_burst() -> void:
 	camera_shake.shake(BURST_SHAKE)
 
 
-func _show_impact(place: Vector3, radius: float) -> void:
+## A heavy blow on the ground, a boss or not.
+func show_impact(place: Vector3, radius: float) -> void:
 	camera_shake.shake(FIST_SHAKE)
 	_add(BlastEffect.create(radius, BlastEffect.DANGER_COLOR), place + Vector3.UP * 0.1)
 	_add(ShatterEffect.create(Vector2.ZERO, RUBBLE_COLOR, RUBBLE), place)

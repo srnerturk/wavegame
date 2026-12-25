@@ -209,11 +209,17 @@ kritiği %35 sınırına bağlı değildir.
 | Kar Kurdu (Bölüm 2) | 3'lü gelir, 0,45 sn çöküp 4 m sıçrar, terastan atlar | 10 | 25 | 1 | 1 |
 | Sur Okçusu (Bölüm 2) | Terastan inmez, 1 sn nişan alıp uzağa hızlı ok atar | 15 | 70 | 2,5 | 2 |
 | Çancı (Bölüm 2) | Dövüşmez; 1,2 sn savurup çalar, heykeller hemen kalkar | 25 | 120 | 3 | 4 |
+| Yansıma (Bölüm 3) | Üçe bölünür; gerçeğe vurulursa sahteler ölür, sahteye vurulursa üçü de gerçek olur (uyanan 20 can) | 30 | 170 | 6 | 1 |
+| Sayfa yaratığı (Bölüm 3) | Kalabalık, tek vuruşluk, hızlı | 10 | 30 | 1 | 1 |
+| Kopuk sayfa (Bölüm 3) | 5'li gelir | 5 | 15 | 0,5 | 1 |
+| Kâtip (Bölüm 3) | Son vuruşunun biçimiyle vurur, 0,95 sn uyarı | 40 | 120 | 4 | 4 |
+| Kör Kütüphaneci (Bölüm 3) | Atılma, üçüncü vuruş ve özel saldırıyı duyar; oraya 2 canlık vuruş, 0,9 sn uyarı | 70 | 180 | 6 | 6 |
+| Mimik (Bölüm 3) | Zor kapı odasında sandık gibi bekler, arada nefes alır | 60 | 300 | - | zor kapı |
 
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
 
-Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Bölüm 2: 40, 46, 60, 68, 80, 91, 99, 110; eşya fiyatları 1,5 kat. Ekranda aynı anda en fazla 40 düşman bulunur;
+Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Bölüm 2: 40, 46, 60, 68, 80, 91, 99, 110; eşya fiyatları 1,5 kat. Bölüm 3: 54, 62, 80, 92, 108, 122, 134, 148; 2 kat. Ekranda aynı anda en fazla 40 düşman bulunur;
 fazlası yer açıldıkça gelir.
 
 | Engel | Davranış | İlk oda |
@@ -223,6 +229,7 @@ fazlası yer açıldıkça gelir.
 | Dönen ateş çubuğu | Sürekli ve sabit hızda döner | 7 |
 | Buz zemini (Bölüm 2) | Hasar vermez; oyuncu da düşman da kayar (hız saniyede 9 m/sn değişir), itilen düşman uzağa savrulur, atılma kaymayı bitirir | 3 |
 | Düşen buz (Bölüm 2) | 1 sn uyarı, 1,3 m yarıçapa düşer, 2,2 sn ara | 5 |
+| Devrilen raf (Bölüm 3) | 1 sn uyarı, 1,6 × 5 m şeride düşer, 3,4 sn ara | 5 |
 
 Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyordu); böylece oyuncu onları silah gibi kullanabilir.
 İlk odadan sonra her oda bir ya da iki yeni tehdit tanıtır: O1 Koşucu ve son dalgada Sürü, O2 diken,
@@ -239,6 +246,10 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 1. %100-50: Peş peşe iki kesik (uyarılı daireler) ve dar bir şerit boyunca hamle.
 2. %50-0: Üç kesik, üç kola ayrılan buz hilalleri, Donmuş Asker çağırır.
 3. Canı bitince 3 sn buz heykeli olur, zarar görmez; %35 canla kalkar. Kar fırtınası başlar, hızlanır ve üst üste üç hamle yapar.
+
+**Bölüm 3'ün boss'u: Gölge Bilge, 2.000 can, 10.000 puan.** %65'e kadar üçe bölünür. %65-30 arasında altı mumun ışığını
+yutar ve hasar almaz; mumlar yakılınca 5 saniye açık kalır, 20 saniyede yakılmazsa fırsat kaçar. Sonra şövalyenin gölgesi
+olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-6a-bolum-3.md`.
 
 ## 8. Görsel şölen ve okunabilirlik
 

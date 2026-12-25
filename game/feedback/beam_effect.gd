@@ -26,6 +26,9 @@ const CREST_RISE := 1.3
 const CRITICAL_CORE := Color(1.0, 0.97, 0.86)
 const CRITICAL_RIM := Color(1.0, 0.76, 0.26)
 const CRITICAL_STRENGTH := 1.9
+## A blow against the knight has the colours of danger.
+const HOSTILE_CORE := Color(0.85, 0.1, 0.04)
+const HOSTILE_RIM := BlastEffect.DANGER_COLOR
 const SPECIAL_FADE_SECONDS := 0.45
 const LIGHT_ENERGY := 3.0
 const LIGHT_HEIGHT := 2.2
@@ -42,6 +45,7 @@ var _tier: int
 var _sweep_sign: float
 var _delay: float
 var _is_special := false
+var _is_hostile := false
 
 
 ## The delay lets a reflected beam follow the one that hit the wall.
@@ -59,6 +63,11 @@ static func create(
 
 func as_special() -> BeamEffect:
 	_is_special = true
+	return self
+
+
+func as_hostile() -> BeamEffect:
+	_is_hostile = true
 	return self
 
 
@@ -127,10 +136,14 @@ static func rim_color(tier: int) -> Color:
 
 
 func _core() -> Color:
+	if _is_hostile:
+		return HOSTILE_CORE
 	return CRITICAL_CORE if is_critical else core_color(_tier)
 
 
 func _rim() -> Color:
+	if _is_hostile:
+		return HOSTILE_RIM
 	return CRITICAL_RIM if is_critical else rim_color(_tier)
 
 

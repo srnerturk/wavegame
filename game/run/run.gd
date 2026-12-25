@@ -22,10 +22,20 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"guarded_dais": preload("res://game/rooms/guarded_dais.tscn"),
 	&"last_watch": preload("res://game/rooms/last_watch.tscn"),
 	&"commander_yard": preload("res://game/rooms/commander_yard.tscn"),
+	&"reading_hall": preload("res://game/rooms/reading_hall.tscn"),
+	&"drowned_aisles": preload("res://game/rooms/drowned_aisles.tscn"),
+	&"spiked_stacks": preload("res://game/rooms/spiked_stacks.tscn"),
+	&"spiked_reading_room": preload("res://game/rooms/spiked_reading_room.tscn"),
+	&"falling_shelves": preload("res://game/rooms/falling_shelves.tscn"),
+	&"leaning_stacks": preload("res://game/rooms/leaning_stacks.tscn"),
+	&"dark_archive": preload("res://game/rooms/dark_archive.tscn"),
+	&"black_water": preload("res://game/rooms/black_water.tscn"),
+	&"sage_hall": preload("res://game/rooms/sage_hall.tscn"),
 }
 const LOOKS: Dictionary[StringName, ChapterLook] = {
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/chapters/fading_cathedral.tres"),
 	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/chapters/frozen_ramparts.tres"),
+	ChapterCatalog.SUNKEN_LIBRARY: preload("res://content/chapters/sunken_library.tres"),
 }
 const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/safak.tres"),
@@ -48,6 +58,7 @@ const REFLECTION_FLASH_RADIUS := 0.8
 ## Long enough to see the knight fall.
 const DEFEAT_PAUSE_SECONDS := 1.5
 const STEEL_COLOR := Color(0.8, 0.9, 1.0)
+const IMAGE_COLOR := Color(0.45, 0.95, 0.8)
 const CURSE_COLOR := Color(0.6, 0.3, 1.0)
 const SPARKS := 5
 const THREAT_GROUP := "threats"
@@ -61,8 +72,16 @@ const SPECIAL_FREEZE := 0.12
 const ROOM_END_SECONDS := 0.8
 const ROOM_END_TIME_SCALE := 0.4
 const ICE_SHARDS := 20
+const GLASS_SHARDS := 24
 const DODGE_SECONDS := 0.5
 const DODGE_TIME_SCALE := 0.3
+const CANDLE_CLEARING := 2.0
+const HINT_SECONDS := 6.0
+## What somebody who cannot see hears.
+const NOISE_RADIUS := 2.5
+const NOISE_COLOR := Color(0.75, 0.95, 0.85)
+const SNUFFERS := 3
+const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
 const PULL_REACH := 8.0
 const PULL_NEAREST := 2.0
 ## In game time, which runs slow during a special attack.
@@ -96,6 +115,12 @@ var _enemies: Dictionary[int, Enemy] = {}
 var _boss: Boss
 var _are_doors_open := false
 var _is_pulling := false
+## Each is explained only once in a run.
+var _explained: Array[String] = []
+## The shadow of the knight has taken the light of the room for good.
+var _is_light_gone := false
+## Stands among the candles of the boss and is none. Null without one.
+var _false_candle: VotiveCandles
 var _special_effect: SpecialEffect
 var _struck_by_dash: Dictionary[int, bool] = {}
 
@@ -241,6 +266,8 @@ func _process(_delta: float) -> void:
 	_hud.show_run(_session, BeamEffect.rim_color(_session.fight.tier))
 	_hud.show_dash(_player.dash_ratio)
 	_show_light()
+	_show_truth()
+	_show_swallowed_light()
 	_player.is_charged = _session.is_counter_ready
 	_sounds.watch(_session)
 
@@ -248,11 +275,33 @@ func _process(_delta: float) -> void:
 ## The room lights up as it is won, and the knight's own light makes up for the dark.
 func _show_light() -> void:
 	var awakening := _room.awakening
-	awakening.follow(_session.room_progress)
+	if not _is_light_gone:
+		awakening.follow(_session.room_progress)
 	awakening.hush = _special_stage.stage_light
 	awakening.blaze = float(_session.fight.tier) / (BeamEffect.CORE_COLORS.size() - 1)
 	_special_stage.room_light = awakening.light_share
 	_player.lantern = 1.0 - minf(awakening.brightness, _special_stage.stage_light)
+
+
+## Images turn hollow where a candle burns.
+func _show_truth() -> void:
+	for enemy: Enemy in _enemies.values():
+		if enemy.is_image:
+			(enemy as Mirage).is_seen_through = _room.is_in_candle_light(enemy.global_position)
+
+
+func _show_swallowed_light() -> void:
+	_room.show_candles()
+	if _false_candle == null:
+		return
+	if _session.fight.boss.swallowed.trap == SwallowedLight.NOWHERE:
+		_shatter(_false_candle.global_position, Vector2.ZERO, IMAGE_COLOR)
+		_false_candle.queue_free()
+		_false_candle = null
+		return
+	var is_revealed := _room.is_in_candle_light(_false_candle.global_position)
+	for mesh: MeshInstance3D in _false_candle.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = CharacterModel.HOLLOW if is_revealed else null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -396,14 +445,118 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 		(enemy as Bomber).exploded.connect(_on_bomber_exploded.bind(enemy))
 	elif enemy is BellRinger:
 		(enemy as BellRinger).bell_rung.connect(_on_bell_rung.bind(enemy))
+	elif enemy is Mirage:
+		(enemy as Mirage).split.connect(_on_split.bind(id))
+	elif enemy is Scribe:
+		var scribe := enemy as Scribe
+		scribe.show_sign(_sword.model)
+		scribe.blow_struck.connect(_on_blow_struck)
+	elif enemy is BlindLibrarian:
+		(enemy as BlindLibrarian).prey_crushed.connect(_hurt_player.bind(kind, true))
+		(enemy as BlindLibrarian).ground_struck.connect(_on_ground_struck.bind(id))
+	elif enemy is Snuffer:
+		(enemy as Snuffer).stands = _room.candelabra()
+		(enemy as Snuffer).candle_snuffed.connect(_room.snuff_candle)
 	elif enemy is Boss:
 		_boss = enemy
 		_boss.prey_crushed.connect(_hurt_player.bind(kind, true))
 		_boss.guards_called.connect(func() -> void: _spawner.spawn(_session.call_guards()))
+		if _boss is ShadowSage:
+			_follow_sage(_boss as ShadowSage, id)
 		_boss_stage.enter(_boss, kind)
 		if _story.is_telling:
 			_boss.stay(INF)
 		_story.boss_arrived(_boss, kind)
+
+
+func _on_split(places: Array[Vector3], id: int) -> void:
+	var images := _session.split(id)
+	for i in images.size():
+		_spawner.spawn_at(images[i], places[i])
+	_explain("CANDLES_SHOW_IMAGES")
+
+
+func _explain(hint: String) -> void:
+	if hint not in _explained:
+		_explained.append(hint)
+		_hud.announce(hint, HINT_SECONDS)
+
+
+func _follow_sage(sage: ShadowSage, id: int) -> void:
+	sage.split.connect(_on_split.bind(id))
+	sage.blow_struck.connect(_on_blow_struck)
+	sage.light_drawn.connect(_on_light_drawn.bind(sage))
+	sage.light_burst.connect(_on_light_burst.bind(sage))
+	sage.snuffers_called.connect(func() -> void:
+		var snuffers: Array[StringName] = []
+		snuffers.resize(SNUFFERS)
+		snuffers.fill(EnemyCatalog.SNUFFER)
+		_spawner.spawn(snuffers))
+	sage.false_candle_set.connect(_set_false_candle.bind(sage))
+	sage.shape_taken.connect(_on_shape_taken.bind(sage))
+
+
+func _on_light_drawn(sage: ShadowSage) -> void:
+	_session.swallow_light(_room.dark_candles)
+	sage.light = _session.fight.boss.swallowed
+	_hud.announce("LIGHT_SWALLOWED", HINT_SECONDS)
+	for stand in _room.candelabra():
+		var flame := SoulLight.create(sage.global_position + Vector3.UP * BossFall.HEART_HEIGHT, func() -> void: pass)
+		flame.position = stand.global_position + Vector3.UP * SHATTER_HEIGHT
+		_room.add_child(flame)
+
+
+func _on_light_burst(sage: ShadowSage) -> void:
+	_hud.announce("LIGHT_TAKEN_BACK")
+	_camera_shake.shake(FINISHER_SHAKE)
+	_add_effect(
+		BlastEffect.create(PULL_REACH, SpecialEffect.GOLD), sage.global_position + Vector3.UP * BEAM_HEIGHT)
+	_add_effect(LightFlood.create(_room.size), sage.global_position)
+
+
+func _set_false_candle(sage: ShadowSage) -> void:
+	_false_candle = CANDELABRUM.instantiate()
+	_false_candle.position = _room.place_between_candles()
+	add_child(_false_candle)
+	_false_candle.snuff()
+	sage.light.trap = Ground.to_plane(_false_candle.global_position)
+
+
+func _on_shape_taken(sage: ShadowSage) -> void:
+	_is_light_gone = true
+	_room.dark_candles.go_all_out()
+	_room.awakening.fall_dark()
+	sage.take_shape(_sword)
+
+
+func _on_blow_struck(placed: PlacedBeam) -> void:
+	_add_effect(BeamEffect.create(placed, 0, 1.0).as_hostile(), _room.relief.on_ground(placed.origin))
+
+
+## Its blow spares nobody but itself.
+func _on_ground_struck(center: Vector2, radius: float, id: int) -> void:
+	_boss_stage.show_impact(_room.relief.on_ground(center), radius)
+	var victims := _find_enemies_within(center, radius)
+	victims.erase(id)
+	_show_hits(_session.librarian_struck(victims), _session.fight.tier)
+
+
+func _make_noise() -> void:
+	var place := Ground.to_plane(_player.global_position)
+	var listeners := _enemies.values().filter(func(enemy: Enemy) -> bool: return enemy is BlindLibrarian)
+	if listeners.is_empty():
+		return
+	for librarian: BlindLibrarian in listeners:
+		librarian.hear(place)
+	_add_effect(BlastEffect.create(NOISE_RADIUS, NOISE_COLOR), _room.relief.on_ground(place, BEAM_HEIGHT))
+	_explain("LIBRARIAN_HEARS")
+
+
+func _teach_scribes() -> void:
+	for id in _enemies:
+		if _enemies[id] is Scribe:
+			(_enemies[id] as Scribe).learn(_session.fight.blows_written_by(id))
+			_explain("SCRIBE_WRITES")
 
 
 func _on_threat_released(threat: Threat, kind: StringName) -> void:
@@ -485,6 +638,7 @@ func _on_slash_requested() -> void:
 	if swing == null:
 		return
 	_player.clear_slash_request()
+	_teach_scribes()
 	_release(swing, tier)
 	var echo := _session.echo_of(swing)
 	if echo:
@@ -499,7 +653,19 @@ func _release_echo(echo: Swing, tier: int) -> void:
 
 func _release(swing: Swing, tier: int) -> void:
 	_show_swing(swing, tier)
+	_light_candles(swing)
+	if swing.is_loud:
+		_make_noise()
 	_show_report(_session.strike(swing, _targets()), tier)
+
+
+func _light_candles(swing: Swing) -> void:
+	var lit := _room.light_candles(swing)
+	if lit.is_empty():
+		return
+	_sounds.candles_lit()
+	for stand in lit:
+		_room.haze.part(Ground.to_plane(stand.global_position), CANDLE_CLEARING)
 
 
 func _on_special_requested() -> void:
@@ -531,6 +697,8 @@ func _release_special() -> void:
 		BeamEffect.create(swing.main, tier, 1.0).as_special(), _room.relief.on_ground(origin)
 	)
 	_special_effect.release(swing.main)
+	_light_candles(swing)
+	_make_noise()
 	_room.haze.follow_blow(swing.main)
 	_sounds.special_released(_sword.id)
 	_time.freeze(SPECIAL_FREEZE)
@@ -579,6 +747,7 @@ func _on_dash_started(direction: Vector2) -> void:
 	_struck_by_dash.clear()
 	_session.dash_began()
 	_sounds.dash()
+	_make_noise()
 	add_child(DashEffect.create(_player, direction))
 	if not _player.is_protected and _is_harm_close():
 		_reward_dodge()
@@ -677,6 +846,16 @@ func _show_hits(report: StrikeReport, tier: int) -> void:
 		_enemies[id].freeze(_session.fight.frozen_seconds_of(id))
 	for hit in report.hits:
 		_show_hit(hit, tier, report)
+	for id in report.vanished:
+		_dispel(_enemies[id])
+	for id in report.exposed:
+		_shatter(_enemies[id].global_position, _away_from_player(_enemies[id]), IMAGE_COLOR, GLASS_SHARDS)
+		_enemies[id].stagger()
+	for id in report.awakened:
+		_shatter(_enemies[id].global_position, Vector2.ZERO, IMAGE_COLOR)
+		(_enemies[id] as Mirage).awaken()
+	if report.awakened:
+		_hud.announce("IMAGES_AWAKE")
 	if _boss:
 		_follow_boss(report, tier)
 	_open_doors_if_cleared()
@@ -691,6 +870,11 @@ func _follow_boss(report: StrikeReport, tier: int) -> void:
 
 func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 	_player.set_active(false)
+	_is_light_gone = false
+	if _false_candle:
+		_false_candle.queue_free()
+		_false_candle = null
+	_room.dark_candles.light_all()
 	get_tree().call_group(THREAT_GROUP, "queue_free")
 	for enemy: Enemy in _enemies.values():
 		if enemy != _boss:
@@ -738,7 +922,7 @@ func _welcome_candle_maker() -> void:
 
 func _celebrate_room() -> void:
 	_time.slow(ROOM_END_SECONDS, ROOM_END_TIME_SCALE)
-	_room.awakening.flood()
+	_room.celebrate()
 	_add_effect(LightFlood.create(_room.size), _player.global_position)
 
 
@@ -748,6 +932,9 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 	var away := _away_from_player(enemy)
 	if hit.blocked:
 		_shatter(place, -away, STEEL_COLOR, SPARKS)
+		return
+	if hit.was_image:
+		_shatter(place, away, IMAGE_COLOR, SPARKS)
 		return
 	if not (hit.died and enemy == _boss):
 		_numbers.show_hit(hit, place, away, tier, _is_critical(hit, report))
@@ -772,6 +959,13 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 	# A boss has a fall of its own.
 	if hit.became_statue and enemy != _boss:
 		enemy.freeze(Frost.STATUE_SECONDS)
+
+
+## An image was never there: no number, no gold, no light that flies away.
+func _dispel(enemy: Enemy) -> void:
+	_enemies.erase(enemy.get_instance_id())
+	_add_effect(RemainsEffect.create(enemy.give_up_body(), Vector2.ZERO, IMAGE_COLOR), enemy.global_position)
+	enemy.queue_free()
 
 
 func _color_of_death(hit: StrikeReport.Hit, tier: int) -> Color:

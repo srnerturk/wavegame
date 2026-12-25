@@ -20,7 +20,8 @@ func _open() -> Run:
 
 func test_a_key_leads_to_each_chapter_and_its_boss(
 	params: Array = use_parameters([
-		[KEY_1, ChapterCatalog.FADING_CATHEDRAL], [KEY_2, ChapterCatalog.FROZEN_RAMPARTS]])
+		[KEY_1, ChapterCatalog.FADING_CATHEDRAL], [KEY_2, ChapterCatalog.FROZEN_RAMPARTS],
+		[KEY_3, ChapterCatalog.SUNKEN_LIBRARY]])
 ) -> void:
 	assert_true(Demo.choose(params[0]))
 	assert_true(Demo.choose(KEY_B))

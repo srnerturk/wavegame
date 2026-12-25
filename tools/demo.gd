@@ -2,11 +2,13 @@ class_name Demo
 extends Node
 ## Plays any chapter, level or boss at once, for trying them out. The game itself never leads here,
 ## and nothing that happens here is written into the player's progress or diary.
-##   1, 2  chapter      B  straight to the boss and back      L  next level
+##   1, 2  chapter      3  the library
+##      B  straight to the boss and back      L  next level
 
 const CHAPTERS: Dictionary[Key, StringName] = {
 	KEY_1: ChapterCatalog.FADING_CATHEDRAL,
 	KEY_2: ChapterCatalog.FROZEN_RAMPARTS,
+	KEY_3: ChapterCatalog.SUNKEN_LIBRARY,
 }
 
 ## Survives the reload that starts another run.

@@ -66,6 +66,33 @@ PALETTE = {
     "snow_worn": ("matte", (0.170, 0.210, 0.285)),
     "icicle": ("matte", (0.30, 0.42, 0.56)),
     "window_glow": ("glow", (0.34, 0.23, 0.09)),
+    # The sunken library: green stone, old wood and thousands of books.
+    "library_stone": ("matte", (0.050, 0.074, 0.068)),
+    "library_pale": ("matte", (0.110, 0.142, 0.122)),
+    "library_tile": ("matte", (0.034, 0.055, 0.051)),
+    "library_wood": ("matte", (0.085, 0.048, 0.026)),
+    "book_green": ("matte", (0.045, 0.115, 0.080)),
+    "book_brown": ("matte", (0.175, 0.090, 0.045)),
+    "book_blue": ("matte", (0.040, 0.072, 0.135)),
+    "book_plum": ("matte", (0.105, 0.050, 0.095)),
+    "book_ochre": ("matte", (0.230, 0.160, 0.060)),
+    "drowned": ("matte", (0.044, 0.140, 0.130)),
+    "drowned_pale": ("matte", (0.120, 0.260, 0.225)),
+    "mirror": ("glow", (0.150, 0.360, 0.300)),
+    "mirror_edge": ("glow", (0.340, 0.700, 0.580)),
+    "page": ("matte", (0.400, 0.370, 0.270)),
+    # Those who drowned in it: wet paper, ink, and flesh that has not seen the sun.
+    "paper": ("matte", (0.580, 0.545, 0.410)),
+    "ink": ("matte", (0.014, 0.026, 0.032)),
+    "ink_smoke": ("matte", (0.070, 0.118, 0.122)),
+    "habit": ("matte", (0.105, 0.088, 0.050)),
+    "skin_drowned": ("matte", (0.270, 0.350, 0.280)),
+    "eye_drowned": ("glow", (0.480, 0.900, 0.480)),
+    "gullet": ("matte", (0.070, 0.016, 0.052)),
+    "tongue": ("matte", (0.330, 0.105, 0.240)),
+    "glass_deep": ("glow", (0.006, 0.050, 0.052)),
+    "glass_sea": ("glow", (0.016, 0.130, 0.115)),
+    "glass_jade": ("glow", (0.060, 0.300, 0.220)),
     "wine_dark": ("matte", (0.10, 0.008, 0.018)),
     "wax": ("matte", (0.50, 0.44, 0.31)),
     "candle": ("glow", (0.60, 0.375, 0.11)),
@@ -88,7 +115,8 @@ PALETTE = {
 }
 
 # These wear the game's stone shader in models that ask for it.
-STONE = {"stone", "stone_pale", "slab", "mortar", "rampart", "rampart_pale", "flagstone"}
+STONE = {"stone", "stone_pale", "slab", "mortar", "rampart", "rampart_pale", "flagstone",
+         "library_stone", "library_pale", "library_tile"}
 
 _parts = []
 _bone = None

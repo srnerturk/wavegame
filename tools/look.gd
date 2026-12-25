@@ -15,7 +15,7 @@ func _initialize() -> void:
 	await _shoot("menu")
 	var run_script: GDScript = load("res://game/run/run.gd")
 	run_script._sword = run_script.SWORDS[0]
-	for chapter: StringName in [&"fading_cathedral", &"frozen_ramparts"]:
+	for chapter: StringName in [&"fading_cathedral", &"frozen_ramparts", &"sunken_library"]:
 		run_script._chapter = chapter
 		seed(7)
 		await _begin_run()

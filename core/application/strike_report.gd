@@ -21,6 +21,8 @@ class Hit:
 	var shattered := false
 	## It would have died, but turned to ice and will rise again.
 	var became_statue := false
+	## It never was there. Nobody was slain.
+	var was_image := false
 	## Zero unless the enemy was slowed.
 	var slow_seconds := 0.0
 
@@ -58,6 +60,12 @@ var blasts: Array[Blast] = []
 var chain_links: Array[Chain.Link] = []
 ## Enemies that have just caught fire, and are still alive.
 var caught_fire: Array[int] = []
+## Images that fade because the blow found the truth, or because their caster is gone.
+var vanished: Array[int] = []
+## Casters that were struck among their images. They stagger.
+var exposed: Array[int] = []
+## Images that have become real, because one of them was struck instead of their caster.
+var awakened: Array[int] = []
 ## Enemies that a blast has just frozen, and are still alive.
 var froze: Array[int] = []
 var is_finisher: bool

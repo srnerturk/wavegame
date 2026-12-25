@@ -20,6 +20,8 @@ const CHEST_SCENE := preload("res://game/rooms/cursed_chest.tscn")
 @export var size := USUAL_SIZE
 
 var relief: Relief
+## Which of its candles burn.
+var dark_candles: DarkCandles
 var hazards: Array[Hazard]:
 	get:
 		return _hazards
@@ -50,6 +52,8 @@ func _ready() -> void:
 	relief = Relief.new(rises, ice)
 	for hazard in _hazards:
 		hazard.stand_at(relief.height_at(Ground.to_plane(hazard.global_position)))
+	awakening.standing = candelabra()
+	dark_candles = DarkCandles.new(_places_of(candelabra()))
 	_bake_paths()
 
 
@@ -82,6 +86,63 @@ func candles() -> Array[CandleLight]:
 	return lights
 
 
+## The candles that stand in the fight.
+func candelabra() -> Array[VotiveCandles]:
+	var stands: Array[VotiveCandles] = []
+	stands.assign(find_children("*", "VotiveCandles", false, false))
+	return stands
+
+
+## Returns those that a blow has just lit.
+func light_candles(swing: Swing) -> Array[VotiveCandles]:
+	var lit: Array[VotiveCandles] = []
+	for index in dark_candles.light(swing):
+		lit.append(candelabra()[index])
+		lit.back().kindle()
+	return lit
+
+
+## The boss and its shadows put candles out and light them again. Here they look the way the rules say.
+func show_candles() -> void:
+	var stands := candelabra()
+	for i in stands.size():
+		if stands[i].is_lit and not dark_candles.is_lit(i):
+			stands[i].snuff()
+		elif not stands[i].is_lit and dark_candles.is_lit(i):
+			stands[i].kindle()
+
+
+func snuff_candle(stand: VotiveCandles) -> void:
+	dark_candles.go_out(candelabra().find(stand))
+
+
+## Halfway between two candles that stand next to each other.
+func place_between_candles() -> Vector3:
+	var stands := candelabra()
+	var first := randi() % stands.size()
+	var others := stands.filter(func(stand: VotiveCandles) -> bool: return stand != stands[first])
+	others.sort_custom(func(a: VotiveCandles, b: VotiveCandles) -> bool:
+		return (
+			a.global_position.distance_to(stands[first].global_position)
+			< b.global_position.distance_to(stands[first].global_position)))
+	return (stands[first].global_position + (others[0] as VotiveCandles).global_position) / 2.0
+
+
+## Whether a candle that the knight has lit tells the truth here.
+func is_in_candle_light(place: Vector3) -> bool:
+	return dark_candles.shine_on(Ground.to_plane(place))
+
+
+## The fight is won.
+func celebrate() -> void:
+	awakening.flood()
+	dark_candles.light_all()
+	for stand in candelabra():
+		stand.kindle()
+	for water: ShallowWater in find_children("*", "ShallowWater", true, false):
+		water.drain()
+
+
 func offer_chest() -> void:
 	var chest: CursedChest = CHEST_SCENE.instantiate()
 	chest.opened.connect(chest_opened.emit)
@@ -92,6 +153,13 @@ func _adopt(hazard: Hazard) -> void:
 	_hazards.append(hazard)
 	hazard.player_struck.connect(player_struck.emit)
 	hazard.enemies_struck.connect(enemies_struck.emit)
+
+
+func _places_of(stands: Array[VotiveCandles]) -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	places.assign(stands.map(
+		func(stand: VotiveCandles) -> Vector2: return Ground.to_plane(stand.global_position)))
+	return places
 
 
 func _bake_paths() -> void:
