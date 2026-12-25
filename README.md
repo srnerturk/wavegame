@@ -1,7 +1,7 @@
 # Işık Kılıcı
 
 İzometrik, dark gothic bir zindanda geçen roguelike. Üzerine koşan düşmanları ışık hüzmesi salan
-kılıcınla biçer, kombo yapar, topladığın altınla eşya alır ve sekiz odanın sonunda Kor Golemi'yle
+kılıcınla biçer, kombo yapar, topladığın altınla eşya alır ve sekiz odanın sonunda bölümün boss'uyla
 dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 
 ## Çalıştırma
@@ -19,10 +19,9 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 | Büyü | Q | B |
 | Duraklat | Esc | Start |
 
-Oyun Türkçe ve İngilizcedir; dil, sesler, sarsıntı ve parlama ana menüdeki **Ayarlar**'dan değişir.
+Oyun Türkçe ve İngilizcedir; dil, sesler, sarsıntı, parlama, çözünürlük ve kare hızı ana menüdeki **Ayarlar**'dan değişir.
 
-Geliştirme sürümünde, koşu sırasında **R** baştan başlatır. **B** tuşu rastgele eşyalar ve bir büyüyle doğrudan boss'a götürür; yeniden basınca normal koşuya döner.
-**U** tuşu bütün kılıç ve eşyaları açar; **L** tuşu koşuyu bir sonraki zorluk seviyesinde baştan başlatır. Üçü de oyuncunun kaydına dokunmaz.
+Oyunda bölüm, boss ya da eşya açan bir tuş yoktur; ilerlemek için oynamak gerekir.
 
 ## Geliştirme
 
@@ -52,8 +51,8 @@ altındadır ve yalnızca gerektiğinde açılır.
 
 ## Durum
 
-Üç kılıç, 15 eşya, iki büyü, sekiz düşman türü, 10 oda düzeni ve boss oynanabilir durumda. Sıradaki
-işler [Faz 4C planında](docs/superpowers/plans/2026-12-24-faz-4c-denge-ve-buyuler.md).
+İki bölüm (Sönen Katedral ve Donmuş Surlar), beş kılıç, 19 eşya, iki büyü, iki boss ve bölüm başına beş zorluk seviyesi
+oynanabilir durumda. Sıradaki işler [yol haritasında](docs/superpowers/plans/yol-haritasi.md).
 
 Sesler ve müzik yapay zekâ ile üretildi; kaynakları `art/sounds/sources.csv` dosyasında. Oyun
 yayımlanmadan önce bu servislerin ticari kullanım koşulları doğrulanmalı.

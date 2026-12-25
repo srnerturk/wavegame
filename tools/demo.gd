@@ -1,0 +1,50 @@
+class_name Demo
+extends Node
+## Plays any chapter, level or boss at once, for trying them out. The game itself never leads here,
+## and nothing that happens here is written into the player's progress or diary.
+##   1, 2  chapter      B  straight to the boss and back      L  next level
+
+const CHAPTERS: Dictionary[Key, StringName] = {
+	KEY_1: ChapterCatalog.FADING_CATHEDRAL,
+	KEY_2: ChapterCatalog.FROZEN_RAMPARTS,
+}
+
+## Survives the reload that starts another run.
+static var goes_to_boss := false
+
+var run: Run
+
+
+func _ready() -> void:
+	if get_tree().current_scene == self:
+		Preferences.keep_in(JsonSettingsStore.new(PreferenceKeeper.PATH))
+	run = (load(MainMenu.RUN_PATH) as PackedScene).instantiate()
+	run.progress_store = MemoryProgressStore.new()
+	add_child(run)
+	if not goes_to_boss:
+		return
+	if Run._sword:
+		BossTrial.begin(run)
+	else:
+		run._sword_screen.chosen.connect(func(_sword: SwordResource) -> void: BossTrial.begin(run))
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key.pressed and not key.echo and choose(key.physical_keycode):
+		get_tree().reload_current_scene()
+
+
+## Whether the key asks for another run.
+static func choose(key: Key) -> bool:
+	if key in CHAPTERS:
+		Run._chapter = CHAPTERS[key]
+	elif key == KEY_B:
+		goes_to_boss = not goes_to_boss
+	elif key == KEY_L:
+		Run._level = Run._level % Difficulty.HIGHEST + 1
+	else:
+		return false
+	if Run._sword == null:
+		Run._sword = Run.SWORDS[0]
+	return true

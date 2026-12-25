@@ -26,16 +26,15 @@ func test_every_chapter_has_soft_corners_a_faint_glow_and_its_own_grading() -> v
 		assert_true(sky.fog_enabled, "%s: the depth below the walls fades away" % tale)
 
 
-func test_the_same_soft_sun_shines_in_the_run_and_in_the_menu() -> void:
-	for path: String in ["res://game/run/run.tscn", "res://game/menu/main_menu.tscn"]:
-		var scene: Node = load(path).instantiate()
-		var sun: DirectionalLight3D = scene.get_node("Sun")
-		assert_eq(sun.scene_file_path, SUN.resource_path, path)
-		assert_true(sun.shadow_enabled)
-		assert_gt(sun.shadow_blur, 1.0, "the edge of a shadow is soft")
-		assert_eq(sun.light_angular_distance, 0.0, "a wide sun washes the shadows of small bodies away")
-		assert_eq(sun.shadow_opacity, 1.0, "a shadow keeps the feet on the ground")
-		scene.free()
+func test_a_soft_sun_shines_in_the_run() -> void:
+	var scene: Node = load("res://game/run/run.tscn").instantiate()
+	var sun: DirectionalLight3D = scene.get_node("Sun")
+	assert_eq(sun.scene_file_path, SUN.resource_path)
+	assert_true(sun.shadow_enabled)
+	assert_gt(sun.shadow_blur, 1.0, "the edge of a shadow is soft")
+	assert_eq(sun.light_angular_distance, 0.0, "a wide sun washes the shadows of small bodies away")
+	assert_eq(sun.shadow_opacity, 1.0, "a shadow keeps the feet on the ground")
+	scene.free()
 
 
 ## Whatever lies further away than this casts no shadow, and the camera looks from afar.

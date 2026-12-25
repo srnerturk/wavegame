@@ -3,8 +3,8 @@ extends SettingsStore
 ## Keeps the choices in a file of their own, so that a damaged one never costs any progress.
 
 const VERSION := 1
-const NUMBERS: Array[StringName] = [&"music_volume", &"effects_volume", &"interface_volume", &"shake"]
-const SWITCHES: Array[StringName] = [&"has_soft_flashes", &"is_fullscreen"]
+const NUMBERS: Array[StringName] = [&"music_volume", &"effects_volume", &"interface_volume", &"shake", &"picture_height"]
+const SWITCHES: Array[StringName] = [&"has_soft_flashes", &"is_fullscreen", &"has_free_frame_rate"]
 
 var _file: JsonFile
 

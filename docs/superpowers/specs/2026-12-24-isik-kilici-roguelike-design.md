@@ -257,6 +257,14 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman
   ölürse donma bir kez uygulanır.
 - **Rahatlık ayarları:** Sarsıntı kapatılabilir ya da azaltılabilir. Az parlama ani ışıkları %30'a indirir.
+- **Çözünürlük ve kare hızı:** 720p, 1080p, 2K ve 4K seçilir; ekrandan büyük olan gösterilmez, ilk değer en fazla 2K'dır.
+  Yalnızca oyun dünyasının çizimi değişir, yazılar keskin kalır. Kare hızı 60 ya da sınırsızdır; sınırsız, ekranın yenileme
+  hızında durur ve hareket de en fazla saniyede 144 adımla ona uyar.
+- **Sayılar:** Her vuruşun hasarı düşmandan fırlar, büyür, yana savrulur ve düşerek söner. Öldüren vuruşta hasar yerine
+  yaldızlı ve daha büyük skor çıkar. Kritik en büyüğüdür; skor ve kritik gotik
+  rakamlı ve altın çerçevelidir. Sayılar akkor doğar, kendi rengine soğur, gövdelerden küçük kalır. Aynı anda en fazla 12 hasar sayısı görünür, yanma tek sayıda toplanır.
+- **Yön:** Şövalyenin önünde, zemine yatan soluk bir ışık yayı durur; uyarılar hep onun üstüne çizilir.
+- **İmleç:** Menüde dövülmüş bir uç, dövüşte küçük bir nişan. Oyun kolu kullanılınca gizlenir.
 - **Kamera:** Sabit izometrik açı, ortografik, oyuncuyu yumuşak izler, dönmez.
 - **Yumuşak görüntü:** Kenarlar pürüzsüz, ışık geçişleri ve gölge kenarları yumuşaktır; görüntü bulanıklaştırılmaz.
   Her bölümün kendi renk ayarı vardır.
@@ -264,7 +272,7 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 
 Dövüşürken göz ortada kalır. Sol üstte kalpler ve bölümün yolu (her oda için ışığı yanan bir pencere, sonunda boss),
 sağ üstte altın ve skor, altta atılma, özel saldırı ve büyü mühürleri tuşlarıyla durur. Kombo yalnızca x2'den sonra
-sağda bir gül pencere olarak belirir; yaprakları süresi azaldıkça söner. Kontroller ekranda anlatılmaz. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
+sağda bir gül pencere olarak belirir; yaprakları süresi azaldıkça söner, rengi değişince ışığı halka gibi açılır. Oyunda ilerlemeyi atlatan hiçbir tuş yoktur. Kontroller ekranda anlatılmaz. Diğer ekranlar: ana menü, kılıç seçimi, dükkân, duraklatma, ayarlar, koşu
 sonu ve açılacak hedeflerin listesi. Arayüz Türkçe ve İngilizcedir; ilk açılışta bilgisayarın dili Türkçe
 değilse İngilizce başlar. "Blade of Light" geçici bir kod adıdır.
 

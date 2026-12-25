@@ -24,7 +24,10 @@ const KNIGHT_LAYER := 2
 const BODY_RADIUS := 0.4
 const UPRIGHT_SECONDS := 0.2
 
-var aim := Vector2.RIGHT
+var aim := Vector2.RIGHT:
+	set(value):
+		aim = value
+		_aim_arc.point(value)
 ## True while a special attack plays out.
 var is_protected := false
 ## The ground it walks on.
@@ -65,6 +68,7 @@ var _sword: SwordResource
 ## Only the whip has one.
 var _lash: ChainLash
 var _sway := BodySway.new()
+var _aim_arc := AimArc.create()
 
 @onready var _body: CharacterModel = $Body
 @onready var _footing := Footing.new(self, $Shape)
@@ -77,8 +81,14 @@ var _sway := BodySway.new()
 
 func _ready() -> void:
 	add_child(ContactShadow.create(BODY_RADIUS))
+	add_child(_aim_arc)
+	Pointer.is_aiming = true
 	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = KNIGHT_LAYER
+
+
+func _exit_tree() -> void:
+	Pointer.is_aiming = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -108,6 +118,8 @@ func _physics_process(delta: float) -> void:
 ## Holds the player still while a screen or a fade is in the way.
 func set_active(is_active: bool) -> void:
 	set_physics_process(is_active)
+	_aim_arc.visible = is_active
+	Pointer.is_aiming = is_active
 	_body.move(Vector2.ZERO)
 	_slash_buffer_seconds = 0.0
 	_body.show()

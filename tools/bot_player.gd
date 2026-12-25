@@ -29,13 +29,15 @@ func _ready() -> void:
 	seed(int(OS.get_environment("SEED")))
 	_is_hard = OS.get_environment("MODE") == "hard"
 	Run._sword = Run.SWORDS[int(OS.get_environment("SWORD"))]
-	Run._is_boss_trial = OS.get_environment("MODE") in ["boss", "commander"]
-	Run._is_chapter_trial = OS.get_environment("MODE") in ["ramparts", "commander"]
+	if OS.get_environment("MODE") in ["ramparts", "commander"]:
+		Run._chapter = ChapterCatalog.FROZEN_RAMPARTS
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	if OS.get_environment("CRITICAL") == "never":
 		_run.fortune = NeverLucky.new()
 	add_child(_run)
+	if OS.get_environment("MODE") in ["boss", "commander"]:
+		BossTrial.begin(_run)
 	_session = _run._session
 	_run._player._aims_with_mouse = false
 	# Frozen moments last real time, which means nothing here.

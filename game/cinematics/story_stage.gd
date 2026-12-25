@@ -19,8 +19,6 @@ const PROMPT := preload("res://game/cinematics/skip_prompt.tscn")
 @export var hud: RunHud
 @export var player: Player
 
-## Tells every scene again, for trying them out.
-var repeats := false
 var is_telling: bool:
 	get:
 		return _prompt != null
@@ -81,7 +79,7 @@ func tell_ending(chapter: StringName, place: Vector3, then: Callable) -> void:
 
 
 func _is_new(scene: StringName) -> bool:
-	return repeats or not _progress.has_seen(scene)
+	return not _progress.has_seen(scene)
 
 
 ## Goes straight on when the scene is known, and returns whether it is to be told.

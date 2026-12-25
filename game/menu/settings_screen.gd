@@ -4,6 +4,7 @@ extends MenuScreen
 
 const MUSIC_ROW := 1
 const SHAKE_ROW := 4
+const PICTURE_NAMES: Dictionary[int, String] = {720: "720p", 1080: "1080p", 1440: "2K", 2160: "4K"}
 
 @onready var _rows: VBoxContainer = %Rows
 @onready var _back: Button = %Back
@@ -23,6 +24,8 @@ func _ready() -> void:
 	_rows.add_child(_choice("SETTINGS_SHAKE", &"shake", Settings.Shake.FULL))
 	_rows.add_child(_choice("SETTINGS_FLASHES", &"has_soft_flashes", 1))
 	_rows.add_child(_choice("SETTINGS_WINDOW", &"is_fullscreen", 1))
+	_rows.add_child(_picture())
+	_rows.add_child(_choice("SETTINGS_FRAMES", &"has_free_frame_rate", 1))
 	var choices: Array[Control] = []
 	choices.assign(_rows.get_children())
 	choices.append(_back)
@@ -42,6 +45,16 @@ func _choice(name_key: String, choice: StringName, last: int) -> SettingRow:
 	return SettingRow.of_choice(
 		name_key, last, _reader(choice), _writer(choice),
 		func(value: int) -> String: return "%s_%d" % [name_key, value])
+
+
+## Offers only what this screen can show.
+func _picture() -> SettingRow:
+	var heights := Settings.picture_heights_on(Preferences.screen_height())
+	return SettingRow.of_choice(
+		"SETTINGS_PICTURE", heights.size() - 1,
+		func() -> int: return maxi(0, heights.find(mini(Preferences.settings.picture_height, heights.back()))),
+		func(value: int) -> void: Preferences.settings.picture_height = heights[value],
+		func(value: int) -> String: return PICTURE_NAMES[heights[value]])
 
 
 func _reader(choice: StringName) -> Callable:

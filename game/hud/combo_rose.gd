@@ -10,6 +10,10 @@ const PETAL_SIZE := Vector2(32, 48)
 ## From the middle of the window to the middle of a petal.
 const PETAL_DISTANCE := 76.5
 const POP_SCALE := 1.18
+## Every level of the combo leaps a little further.
+const POP_PER_LEVEL := 0.03
+const BURST_SCALE := 1.9
+const BURST_SECONDS := 0.45
 const POP_SECONDS := 0.2
 const FADE_SECONDS := 0.25
 
@@ -20,6 +24,7 @@ var _shown_multiplier := 1
 var _fade: Tween
 
 @onready var _number: Label = %Number
+@onready var _burst: CanvasItem = $Burst
 @onready var _halo: CanvasItem = $Halo
 
 
@@ -31,7 +36,9 @@ func show_combo(multiplier: int, time_left_ratio: float, color: Color) -> void:
 	if (multiplier > 1) != (_shown_multiplier > 1):
 		_come_or_go(multiplier > 1)
 	if multiplier > _shown_multiplier:
-		_pop()
+		_pop(multiplier)
+		if color != _color:
+			_open_ring(color)
 	_shown_multiplier = multiplier
 	if multiplier == 1:
 		return
@@ -67,6 +74,21 @@ func _come_or_go(is_coming: bool) -> void:
 		_fade.tween_callback(hide)
 
 
-func _pop() -> void:
-	scale = Vector2.ONE * POP_SCALE
-	create_tween().tween_property(self, "scale", Vector2.ONE, POP_SECONDS)
+static func pop_scale(multiplier: int) -> float:
+	return POP_SCALE + POP_PER_LEVEL * multiplier
+
+
+func _pop(multiplier: int) -> void:
+	scale = Vector2.ONE * pop_scale(multiplier)
+	create_tween().tween_property(self, "scale", Vector2.ONE, POP_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+
+## The light of the window leaps out of its frame.
+func _open_ring(color: Color) -> void:
+	_burst.show()
+	_burst.scale = Vector2.ONE
+	_burst.modulate = color
+	var opening := create_tween().set_parallel()
+	opening.tween_property(_burst, "scale", Vector2.ONE * BURST_SCALE, BURST_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	opening.tween_property(_burst, "modulate:a", 0.0, BURST_SECONDS)
+	opening.chain().tween_callback(_burst.hide)

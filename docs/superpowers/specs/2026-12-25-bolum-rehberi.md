@@ -30,6 +30,8 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Koyu gotik, ortaçağ, çizgi film oranları. Zengin ve dövülmüş demir; sade ya da deneme gibi duran çizim kabul edilmez.
 - Görüntü yumuşak ama asla bulanık değildir. Dövüş ekranında tuş bilgisi yoktur.
 - Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
+- Sayılar, yön yayı, imleçler ve çözünürlük bütün bölümlerde ortaktır; yeni bölümde ek iş istemez.
+- Oyuna deneme tuşu konmaz. Bölüm `Run._chapter` ile, boss `tools/boss_trial.gd` ile oyunun dışından denenir.
 - Yeni görünüm önce tek odada denenir, öncesi ve sonrası resimlerle onaylanır, sonra yayılır.
 
 ### Karanlığı sen aydınlatıyorsun (Faz 5G; iki bölümde de var)

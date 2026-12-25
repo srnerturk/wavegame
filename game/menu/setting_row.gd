@@ -2,7 +2,7 @@ class_name SettingRow
 extends ForgedButton
 ## One thing to choose. Left and right step through its values, accepting goes round.
 
-const ROW_SIZE := Vector2(980, 84)
+const ROW_SIZE := Vector2(980, 76)
 const MARGIN := 64.0
 const FONT_SIZE := 28
 const VALUE_COLOR := Color(1.0, 0.82, 0.45)

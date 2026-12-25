@@ -136,6 +136,10 @@ SETTINGS_FLASHES_1,Az,Soft
 SETTINGS_WINDOW,Görüntü,Display
 SETTINGS_WINDOW_0,Pencere,Window
 SETTINGS_WINDOW_1,Tam ekran,Full screen
+SETTINGS_PICTURE,Çözünürlük,Resolution
+SETTINGS_FRAMES,Kare hızı,Frame rate
+SETTINGS_FRAMES_0,60 FPS,60 FPS
+SETTINGS_FRAMES_1,Sınırsız,Unlimited
 HOW_TO_KEYS,Tuşlar,Controls
 HOW_TO_SURVIVE,Hayatta kal,Stay alive
 HOW_TO_GROW,Güçlen,Grow stronger

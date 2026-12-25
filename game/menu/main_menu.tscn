@@ -2,15 +2,8 @@
 
 [ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
 [ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
-[ext_resource type="PackedScene" path="res://game/rooms/sun.tscn" id="sun"]
 [ext_resource type="Script" path="res://game/menu/main_menu.gd" id="1"]
-[ext_resource type="Texture2D" path="res://content/interface/rose.png" id="rose"]
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
-[ext_resource type="Environment" path="res://game/rooms/dungeon_environment.tres" id="environment"]
-[ext_resource type="PackedScene" path="res://game/rooms/open_hall.tscn" id="room"]
-[ext_resource type="PackedScene" path="res://content/models/knight.glb" id="knight"]
-[ext_resource type="Script" path="res://game/characters/character_model.gd" id="character"]
-[ext_resource type="Resource" path="res://content/swords/safak.tres" id="sword"]
 [ext_resource type="PackedScene" path="res://game/menu/settings_screen.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://game/menu/how_to_play_screen.tscn" id="how_to"]
 [ext_resource type="PackedScene" path="res://game/menu/chapter_screen.tscn" id="chapters"]
@@ -18,62 +11,61 @@
 [ext_resource type="Script" path="res://game/sound/soundboard.gd" id="board"]
 [ext_resource type="Resource" path="res://content/sounds/library.tres" id="library"]
 
+[ext_resource type="Script" path="res://game/menu/title_picture.gd" id="title_picture"]
+[ext_resource type="Shader" path="res://game/menu/title_picture.gdshader" id="alive"]
+[ext_resource type="Texture2D" path="res://content/story/raised_light.jpg" id="picture"]
+
+[sub_resource type="ShaderMaterial" id="living_picture"]
+shader = ExtResource("alive")
+
+[sub_resource type="Gradient" id="spark_fade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 0.8, 0.45, 0, 1, 0.8, 0.45, 0.9, 1, 0.5, 0.2, 0)
+
 [sub_resource type="Gradient" id="shade"]
-colors = PackedColorArray(0.018, 0.014, 0.045, 0.92, 0.018, 0.014, 0.045, 0)
+colors = PackedColorArray(0.018, 0.014, 0.045, 0.6, 0.018, 0.014, 0.045, 0)
 
 [sub_resource type="GradientTexture2D" id="shade_picture"]
 gradient = SubResource("shade")
 
-[node name="MainMenu" type="Node3D"]
+[node name="MainMenu" type="Node"]
 script = ExtResource("1")
-sword = ExtResource("sword")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = ExtResource("environment")
-
-[node name="Sun" parent="." instance=ExtResource("sun")]
-light_energy = 0.55
-
-[node name="Room" parent="." instance=ExtResource("room")]
-
-[node name="Knight" type="Node3D" parent="."]
-position = Vector3(-0.95, 0, -3.1)
-rotation_degrees = Vector3(0, -75, 0)
-script = ExtResource("character")
-model = ExtResource("knight")
-
-[node name="KnightLight" type="OmniLight3D" parent="."]
-position = Vector3(0.4, 2.3, -1.3)
-light_color = Color(1, 0.78, 0.5, 1)
-light_energy = 2.2
-omni_range = 5.0
-
-[node name="Camera" type="Camera3D" parent="."]
-position = Vector3(-2.2, 1.35, 0.9)
-rotation_degrees = Vector3(1, 0, 0)
-fov = 42.0
-current = true
 
 [node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Picture" type="TextureRect" parent="Interface"]
+unique_name_in_owner = true
+material = SubResource("living_picture")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("picture")
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("title_picture")
+
+[node name="Sparks" type="CPUParticles2D" parent="Interface/Picture"]
+position = Vector2(1300, 1120)
+amount = 34
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(720, 20)
+direction = Vector2(-0.25, -1)
+spread = 16.0
+gravity = Vector2(-4, -6)
+initial_velocity_min = 50.0
+initial_velocity_max = 130.0
+scale_amount_min = 1.5
+scale_amount_max = 4.0
+color_ramp = SubResource("spark_fade")
 
 [node name="Shade" type="TextureRect" parent="Interface"]
 anchor_right = 0.55
 anchor_bottom = 1.0
 mouse_filter = 2
 texture = SubResource("shade_picture")
-expand_mode = 1
-
-[node name="Window" type="TextureRect" parent="Interface"]
-modulate = Color(1, 1, 1, 0.13)
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 0.0
-offset_top = -480.0
-offset_right = 960.0
-offset_bottom = 480.0
-mouse_filter = 2
-texture = ExtResource("rose")
 expand_mode = 1
 
 [node name="Column" type="VBoxContainer" parent="Interface"]

@@ -30,7 +30,7 @@ Every chapter starts from the same picture. Change it in these shared places, ne
 | Stone | `rooms/stone.gdshader` | stains and grain from the place in the world, no textures |
 | Firelight | `rooms/golden_fire.tscn` on a `fire_basket` | four in a room, two with shadows, at the walls and outside every trap (`test_firelight.gd`); golden, never orange |
 | Feet | `characters/contact_shadow.tres` | one shade for every body |
-| Sun and shadows | `rooms/sun.tscn`, used by the run and the menu | blur 2, full opacity, no angular size: a wide sun washed small shadows away and made them grainy |
+| Sun and shadows | `rooms/sun.tscn`, used by the run | blur 2, full opacity, no angular size: a wide sun washed small shadows away and made them grainy |
 | Corners, glow, colours | `rooms/*_environment.tres`, one per chapter | ambient occlusion, faint glow, a grading strip: cool shadows, nearly neutral lights; height fog hides the depth below the walls. Cold ambient light against warm fires. Snow needs saturation below 1 |
 
 A new chapter gets its own environment with all of these; `test_picture_quality.gd` checks it.
@@ -48,6 +48,7 @@ Every shell (`game/rooms/*_shell.tscn`) needs `Haze` (`PartingMist`, two sheets:
 
 - Warnings on the floor: `DangerMark` (circle, square, lane; `progress` 0 to 1). Lanes have no frame, only
   embers streaming the way of the blow.
+- Numbers: `HitNumbers` (at most 12 blows at once, points always) throws `LeapingNumber`s. `AimArc` is the faint arc before the knight.
 - Light: `BlastEffect` ring, `LightDust` motes, `SparkEffect`, `ShatterEffect` shards, `RemainsEffect` for
   the dead, `GroundScar`, `ScreenRipple`.
 - `specials/` the three special attacks, `spells/` ice and flame, `IceCrystals` for anything icy.
@@ -64,6 +65,8 @@ Every shell (`game/rooms/*_shell.tscn`) needs `Haze` (`PartingMist`, two sheets:
 - Screens share `CanvasLayer > Dim (backdrop.tscn), Center > Column > Title, Ornament, Cards`. `Backdrop` fades them;
   titles use `GildedLabel`, buttons `ForgedButton`, cards `ItemCard` with a glass from `ItemCard.HUES`.
 - Fight: `RouteRow`, `ComboRose`, `ForgedSeal` (dash, special, spell), `BossBar`, `CountLabel`. No control hints there.
+- The resolution setting scales only the 3D world (`PicturePlan`, FSR); texts keep the sharpness of the window.
+- Main menu: one drawn picture, brought to life by `title_picture.gdshader`. Its sword and sun places are uniforms: change them with the picture.
 - They must fit 1920x1080 (`test_screens.gd`, `test_item_card.gd`).
 - Every text is a key in `content/text/strings.csv`, Turkish and English.
 

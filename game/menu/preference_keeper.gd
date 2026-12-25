@@ -17,11 +17,14 @@ var flash_share: float:
 		return SOFT_FLASH_SHARE if settings.has_soft_flashes else 1.0
 
 var _store: SettingsStore
+## The window as it was last asked for. The player may have pulled it to another size since.
+var _window_choice := []
 
 
 ## Until something is kept, nothing changes and nothing is written: tests and bots stay on their own.
 func _ready() -> void:
 	settings.changed.connect(_on_changed)
+	get_window().size_changed.connect(_fit_world)
 
 
 ## Takes over what the store holds and keeps every later change in it.
@@ -33,9 +36,14 @@ func keep_in(store: SettingsStore) -> void:
 		settings = kept
 	else:
 		settings.language = Settings.language_for(OS.get_locale())
+		settings.picture_height = Settings.picture_height_for(screen_height())
 	settings.changed.connect(_on_changed)
 	_store = store
 	_apply()
+
+
+func screen_height() -> int:
+	return DisplayServer.screen_get_size(get_window().current_screen).y
 
 
 func _on_changed() -> void:
@@ -53,11 +61,36 @@ func _apply() -> void:
 		AudioServer.set_bus_mute(index, volume == 0)
 		if volume > 0:
 			AudioServer.set_bus_volume_db(index, linear_to_db(float(volume) / Settings.LOUDEST))
-	_apply_window()
+	_apply_frame_rate()
+	if DisplayServer.get_name() != "headless":
+		_apply_window()
+		_fit_world()
+
+
+func _apply_frame_rate() -> void:
+	var is_free := settings.has_free_frame_rate
+	Engine.max_fps = PicturePlan.most_frames(is_free)
+	Engine.physics_ticks_per_second = PicturePlan.steps_per_second(is_free, DisplayServer.screen_get_refresh_rate())
 
 
 func _apply_window() -> void:
-	var mode := Window.MODE_FULLSCREEN if settings.is_fullscreen else Window.MODE_WINDOWED
-	var is_shown := DisplayServer.get_name() != "headless" and not Engine.is_embedded_in_editor()
-	if is_shown and get_window().mode != mode:
-		get_window().mode = mode
+	var choice := [settings.is_fullscreen, settings.picture_height]
+	if choice == _window_choice or Engine.is_embedded_in_editor():
+		return
+	_window_choice = choice
+	var window := get_window()
+	if settings.is_fullscreen:
+		window.mode = Window.MODE_FULLSCREEN
+		return
+	window.mode = Window.MODE_WINDOWED
+	window.size = PicturePlan.window_size(
+		settings.picture_height, DisplayServer.screen_get_usable_rect(window.current_screen).size)
+	window.move_to_center()
+
+
+func _fit_world() -> void:
+	var window := get_window()
+	var share := PicturePlan.world_scale(settings.picture_height, window.size.y)
+	# The sharper way to enlarge works only on a smaller picture.
+	window.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if share < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	window.scaling_3d_scale = share

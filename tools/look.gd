@@ -15,12 +15,10 @@ func _initialize() -> void:
 	await _shoot("menu")
 	var run_script: GDScript = load("res://game/run/run.gd")
 	run_script._sword = run_script.SWORDS[0]
-	# Keeps the pictures away from the player's own progress.
-	run_script._is_everything_open = true
 	for chapter: StringName in [&"fading_cathedral", &"frozen_ramparts"]:
 		run_script._chapter = chapter
 		seed(7)
-		await _show(RUN)
+		await _begin_run()
 		await _wait(3.0)
 		await _shoot(chapter + "_fight")
 		current_scene._player.slash_requested.emit()
@@ -80,6 +78,16 @@ func _protect_player() -> void:
 		current_scene._session.hearts.raise_shield()
 		if current_scene._pause_screen.visible:
 			current_scene._pause_screen.close()
+
+
+## With progress of its own, so that the pictures stay away from the player's.
+func _begin_run() -> void:
+	var run: Node = (load(RUN) as PackedScene).instantiate()
+	run.progress_store = (load("res://adapters/memory_progress_store.gd") as GDScript).new()
+	current_scene.free()
+	root.add_child(run)
+	current_scene = run
+	await _wait(1.2)
 
 
 func _show(path: String) -> void:

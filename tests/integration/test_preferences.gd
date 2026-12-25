@@ -100,3 +100,12 @@ func test_soft_flashes_are_dimmer_but_not_gone() -> void:
 	add_child_autofree(beam)
 	var light: OmniLight3D = beam.find_children("*", "OmniLight3D", true, false)[0]
 	assert_almost_eq(light.light_energy, BeamEffect.LIGHT_ENERGY * Preferences.flash_share, 0.01)
+
+
+func test_the_frame_rate_follows_the_choice() -> void:
+	preferences.settings.has_free_frame_rate = true
+	assert_eq(Engine.max_fps, 0)
+	preferences.settings.has_free_frame_rate = false
+	assert_eq(Engine.max_fps, 60)
+	assert_eq(Engine.physics_ticks_per_second, 60)
+	Engine.max_fps = 0

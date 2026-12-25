@@ -184,6 +184,21 @@ func test_the_main_menu_starts_with_start() -> void:
 	assert_eq(_focus(), menu.get_node("%Settings"))
 
 
+func test_the_main_menu_shows_a_picture_that_covers_every_screen(
+	size: Vector2i = use_parameters([Vector2i(1920, 1080), Vector2i(1728, 1117), Vector2i(2560, 1080)])
+) -> void:
+	var screen := SubViewport.new()
+	screen.size = size
+	add_child_autofree(screen)
+	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
+	screen.add_child(menu)
+	await wait_process_frames(2)
+	assert_eq(menu.find_children("*", "CharacterModel", true, false).size(), 0)
+	var picture: TextureRect = menu.get_node("%Picture")
+	assert_true(picture.get_global_rect().encloses(Rect2(Vector2.ZERO, size)))
+	assert_eq(picture.stretch_mode, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+
+
 func test_the_opening_can_be_watched_again_from_the_main_menu() -> void:
 	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
 	add_child_autofree(menu)

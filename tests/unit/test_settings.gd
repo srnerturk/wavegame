@@ -46,3 +46,27 @@ func test_a_change_is_told_once_and_only_when_it_is_one() -> void:
 	settings.has_soft_flashes = true
 	settings.music_volume = 99
 	assert_signal_emit_count(settings, "changed", 1)
+
+
+func test_the_picture_starts_sharp_but_not_costly(
+	params: Array = use_parameters([[720, 720], [768, 720], [1080, 1080], [1440, 1440], [2160, 1440], [2880, 1440], [600, 720]])
+) -> void:
+	assert_eq(Settings.picture_height_for(params[0]), params[1])
+
+
+func test_no_picture_finer_than_the_screen_is_offered() -> void:
+	assert_eq(Settings.picture_heights_on(1080), [720, 1080] as Array[int])
+	assert_eq(Settings.picture_heights_on(2880), [720, 1080, 1440, 2160] as Array[int])
+	assert_eq(Settings.picture_heights_on(600), [720] as Array[int])
+
+
+func test_an_unknown_picture_height_becomes_the_nearest_one() -> void:
+	var settings := Settings.new()
+	settings.picture_height = 5000
+	assert_eq(settings.picture_height, 2160)
+	settings.picture_height = 0
+	assert_eq(settings.picture_height, 720)
+
+
+func test_sixty_pictures_a_second_are_enough_at_first() -> void:
+	assert_false(Settings.new().has_free_frame_rate)
