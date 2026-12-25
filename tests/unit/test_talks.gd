@@ -1,7 +1,7 @@
 extends GutTest
 ## Who says what, in which order, and how the candle maker's story goes on from run to run.
 
-const CHAPTERS := [ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS]
+const CHAPTERS := [ChapterCatalog.FADING_CATHEDRAL, ChapterCatalog.FROZEN_RAMPARTS, ChapterCatalog.SUNKEN_LIBRARY]
 const FIRST_ROOM := 1
 const LATER_ROOM := 4
 ## Longer ones do not fit into a bubble.
@@ -46,10 +46,8 @@ func test_when_all_is_told_only_a_few_words_are_left(room: int = use_parameters(
 	assert_false(words.is_story)
 
 
-## The Shadow Sage does not speak yet: his words wait for the story of the library.
 func test_every_boss_has_something_to_say() -> void:
-	for id: StringName in CHAPTERS:
-		var chapter := ChapterCatalog.find(id)
+	for chapter in ChapterCatalog.all():
 		assert_same(TalkCatalog.meeting(chapter.boss).lines[0].speaker, chapter.boss)
 		assert_gt(TalkCatalog.farewell(chapter.boss).lines.size(), 1)
 		assert_eq(TalkCatalog.greeting_again(chapter.boss, random).lines.size(), 1)

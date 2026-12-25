@@ -4,6 +4,7 @@ extends GutTest
 const SHADERS := [
 	"res://game/cinematics/ember_cracks.gdshader",
 	"res://game/cinematics/creeping_frost.gdshader",
+	"res://game/cinematics/creeping_ink.gdshader",
 	"res://game/characters/toon.gdshader",
 	"res://game/feedback/afterimage.gdshader",
 	"res://game/feedback/dissolve.gdshader",

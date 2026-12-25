@@ -2,6 +2,8 @@ class_name Mimic
 extends Charger
 ## Stands behind a hard door as if it were a chest. Now and then it cannot help breathing.
 
+signal woke
+
 const WAKING_DISTANCE := 1.9
 const WAKE_SECONDS := 0.6
 const BREATH_PAUSE := 3.5
@@ -59,3 +61,4 @@ func _wake() -> void:
 		is_asleep = false
 		_body.rest_in(AWAKE)
 		_body.play(WAKE)
+		woke.emit()

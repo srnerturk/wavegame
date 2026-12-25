@@ -6,31 +6,38 @@ const K := Talk.KNIGHT
 const M := Talk.CANDLE_MAKER
 const G := EnemyCatalog.EMBER_GOLEM
 const C := EnemyCatalog.DAWNLESS_COMMANDER
+const S := EnemyCatalog.SHADOW_SAGE
 const WAYS_TO_GREET_AGAIN := 3
 const SMALL_TALKS := 5
 
 static var _greetings: Dictionary[StringName, Array] = {
 	ChapterCatalog.FADING_CATHEDRAL: _series("cathedral_greeting", [[M, K, M, K], [M, K, M], [K, M, K], [M, K, M, K], [M, K, M]]),
 	ChapterCatalog.FROZEN_RAMPARTS: _series("ramparts_greeting", [[K, M, K], [M, K, M], [M, K, M], [K, M, K, M]]),
+	ChapterCatalog.SUNKEN_LIBRARY: _series("library_greeting", [[M, K, M], [K, M, K], [M, K, M], [K, M, K]]),
 }
 static var _chats: Dictionary[StringName, Array] = {
 	ChapterCatalog.FADING_CATHEDRAL: _series("cathedral_chat", [
 		[K, M, K, M], [K, M, K, M], [M, K, M], [K, M, K, M], [M, K, M, K], [M, K, M, K]]),
 	ChapterCatalog.FROZEN_RAMPARTS: _series("ramparts_chat", [
 		[K, M, K], [M, K, M], [K, M, K, M], [M, K, M, K], [K, M, K, M]]),
+	ChapterCatalog.SUNKEN_LIBRARY: _series("library_chat", [
+		[K, M, K, M], [M, K, M], [K, M, K, M], [K, M, K, M], [M, K, M]]),
 }
 ## By boss.
 static var _meetings: Dictionary[StringName, Talk] = {
 	G: Talk.new(Story.GOLEM_RISES, [G, K, G, K, G, K]),
 	C: Talk.new(Story.COMMANDER_RISES, [C, K, C, K, C, K]),
+	S: Talk.new(Story.SAGE_RISES, [S, K, S, K, S, K]),
 }
 static var _farewells: Dictionary[StringName, Talk] = {
 	G: Talk.new(Story.GOLEM_FALLS, [G, K, G, K, G, K]),
 	C: Talk.new(Story.COMMANDER_FALLS, [C, K, C, K, C, C]),
+	S: Talk.new(Story.SAGE_FALLS, [S, K, S, K, S, S]),
 }
 static var _greetings_again: Dictionary[StringName, Array] = {
 	G: _words("ember_golem_again", G, WAYS_TO_GREET_AGAIN),
 	C: _words("dawnless_commander_again", C, WAYS_TO_GREET_AGAIN),
+	S: _words("shadow_sage_again", S, WAYS_TO_GREET_AGAIN),
 }
 static var _small_talk: Array[Talk] = _words("small_talk", M, SMALL_TALKS)
 

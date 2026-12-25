@@ -16,13 +16,13 @@ const WINDUPS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.BOMBER: &"bomber_fuse",
 	EnemyCatalog.MIRAGE: &"runner_windup",
 	EnemyCatalog.DAWNLESS_COMMANDER: &"commander_windup",
-	# Borrowed until the library has sounds of its own.
-	EnemyCatalog.PAGE_CREATURE: &"swarm_windup",
-	EnemyCatalog.SCRIBE: &"archer_aim",
-	EnemyCatalog.BLIND_LIBRARIAN: &"shieldbearer_windup",
-	EnemyCatalog.MIMIC: &"wolf_growl",
-	EnemyCatalog.SAGE_IMAGE: &"runner_windup",
-	EnemyCatalog.SHADOW_SAGE: &"commander_windup",
+	EnemyCatalog.PAGE_CREATURE: &"page_windup",
+	EnemyCatalog.SCRIBE: &"scribe_windup",
+	EnemyCatalog.BLIND_LIBRARIAN: &"librarian_windup",
+	EnemyCatalog.MIMIC: &"mimic_windup",
+	# Whoever listens must not be able to tell them apart.
+	EnemyCatalog.SAGE_IMAGE: &"sage_windup",
+	EnemyCatalog.SHADOW_SAGE: &"sage_windup",
 }
 ## For those whose own ice breaks, and not the player's.
 const ICE_BREAKS: Dictionary[StringName, StringName] = {
@@ -65,7 +65,18 @@ const CRESCENT := &"ice_crescent"
 const CRASH := &"golem_crash"
 const KNEELING := &"commander_freeze"
 const STORM := &"snowstorm"
-const SHELF := &"golem_crash"
+const SHELF_WARNING := &"shelf_warning"
+const SHELF := &"shelf_crash"
+const WRITING := &"scribe_notes"
+const COPIED_BLOW := &"commander_cut"
+const PRICKED_EARS := &"librarian_listens"
+const BOOK_HAMMER := &"librarian_slam"
+const MIMIC_WAKES := &"mimic_wake"
+const SPLIT := &"mirage_split"
+const LIGHT_SWALLOWED := &"light_swallowed"
+const LIGHT_BURSTS := &"light_bursts"
+const INK_WARNING := &"sage_windup"
+const INK := &"ink_splash"
 const FIRE_BAR := &"fire_bar_loop"
 const SPECIAL_WINDUP := &"special_windup"
 const PULL := &"black_hole_pull"
@@ -75,11 +86,11 @@ const ITEM_BOUGHT := &"shop_buy"
 const HEART_BOUGHT := &"heart_buy"
 const ROARS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar",
-	EnemyCatalog.SHADOW_SAGE: &"commander_roar"
+	EnemyCatalog.SHADOW_SAGE: &"sage_roar"
 }
 const BURSTS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall",
-	EnemyCatalog.SHADOW_SAGE: &"commander_fall"
+	EnemyCatalog.SHADOW_SAGE: &"sage_fall"
 }
 const DEATH_INTERVAL := 0.04
 const DEFEAT_FADE_SECONDS := 0.3
@@ -208,6 +219,16 @@ func follow(enemy: Enemy, kind: StringName) -> void:
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(
 			func() -> void: _board.play_at(BLAST, enemy.global_position))
+	if enemy is Scribe:
+		(enemy as Scribe).written.connect(_warn.bind(WRITING, enemy))
+		(enemy as Scribe).blow_struck.connect(_warn.bind(COPIED_BLOW, enemy).unbind(1))
+	if enemy is BlindLibrarian:
+		(enemy as BlindLibrarian).ears_pricked.connect(_warn.bind(PRICKED_EARS, enemy))
+		(enemy as BlindLibrarian).ground_struck.connect(_warn.bind(BOOK_HAMMER, enemy).unbind(2))
+	if enemy is Mimic:
+		(enemy as Mimic).woke.connect(_warn.bind(MIMIC_WAKES, enemy))
+	if enemy is Mirage:
+		(enemy as Mirage).split.connect(_warn.bind(SPLIT, enemy).unbind(1))
 
 
 func _follow_boss(boss: Boss, roar: StringName) -> void:
@@ -223,6 +244,11 @@ func _follow_boss(boss: Boss, roar: StringName) -> void:
 		var commander := boss as DawnlessCommander
 		commander.knelt.connect(_warn.bind(KNEELING, boss))
 		commander.storm_rose.connect(_follow_storm)
+	if boss is ShadowSage:
+		var sage := boss as ShadowSage
+		sage.split.connect(_warn.bind(SPLIT, boss).unbind(1))
+		sage.light_drawn.connect(_warn.bind(LIGHT_SWALLOWED, boss))
+		sage.light_burst.connect(_warn.bind(LIGHT_BURSTS, boss))
 
 
 func _follow_fire_bar(bar: GolemFireBar) -> void:
@@ -248,6 +274,10 @@ func follow_threat(threat: Threat) -> void:
 		_board.play_at(CRESCENT, threat.global_position)
 	elif threat is Arrow:
 		_board.play_at(ARROW, threat.global_position)
+	elif threat is InkDrop:
+		_warn(INK_WARNING, threat)
+		(threat as InkDrop).ignited.connect(
+			func() -> void: _board.play_at(INK, threat.global_position))
 	elif threat is BurningGround:
 		_warn(EMBERS, threat)
 		(threat as BurningGround).ignited.connect(_warn.bind(FIRE, threat))
@@ -290,13 +320,17 @@ func _on_phase_changed(phase: HazardCycle.Phase, trap: TimedHazard) -> void:
 		HazardCycle.Phase.OPEN:
 			if trap is FallingIcicle:
 				_board.play_at(ICICLE, trap.global_position)
+			elif trap is FallingShelf:
+				_board.play_at(SHELF, trap.global_position)
 			else:
-				_warn(SHELF if trap is FallingShelf else SPIKES if trap is Spikes else FIRE, trap)
+				_warn(SPIKES if trap is Spikes else FIRE, trap)
 
 
 func _warning_of(trap: TimedHazard) -> StringName:
 	if trap is FlameJet:
 		return FLAME_WARNING
+	if trap is FallingShelf:
+		return SHELF_WARNING
 	return ICICLE_WARNING if trap is FallingIcicle else SPIKES_WARNING
 
 

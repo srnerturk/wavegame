@@ -216,13 +216,16 @@ func test_a_trap_is_heard_warning_and_striking(params: Array = use_parameters([
 
 
 ## It lies there in pieces long after the danger is over.
-func test_an_icicle_goes_on_shattering_when_it_has_become_harmless() -> void:
-	var icicle: TimedHazard = _enter_trap("res://game/hazards/falling_icicle.tscn")
-	sounds.follow_hazards([icicle])
+func test_what_has_fallen_goes_on_shattering_when_it_has_become_harmless(params: Array = use_parameters([
+	["res://game/hazards/falling_icicle.tscn", &"icicle_warning", &"icicle_fall"],
+	["res://game/hazards/falling_shelf.tscn", &"shelf_warning", &"shelf_crash"],
+])) -> void:
+	var trap: TimedHazard = _enter_trap(params[0])
+	sounds.follow_hazards([trap])
 	for phase: HazardCycle.Phase in [
 		HazardCycle.Phase.WARNING, HazardCycle.Phase.OPEN, HazardCycle.Phase.CLOSED]:
-		icicle.phase_changed.emit(phase)
-	assert_eq(_played(), [&"icicle_warning", &"icicle_fall"])
+		trap.phase_changed.emit(phase)
+	assert_eq(_played(), [params[1], params[2]])
 	await _assert_soon(board.get_child_count, 1)
 
 
@@ -488,6 +491,7 @@ func test_the_music_of_the_ramparts_follows_a_run_there() -> void:
 
 func test_a_boss_has_music_of_its_own_until_it_is_over(params: Array = use_parameters([
 	[ChapterCatalog.FADING_CATHEDRAL, "Golem"], [ChapterCatalog.FROZEN_RAMPARTS, "Commander"],
+	[ChapterCatalog.SUNKEN_LIBRARY, "Sage"],
 ])) -> void:
 	var session := RunSession.new(
 		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), [], ChapterCatalog.find(params[0]))
@@ -505,3 +509,68 @@ func test_the_golem_bursts_loudly() -> void:
 	(run.get_node("BossStage") as BossStage).burst.emit(EnemyCatalog.EMBER_GOLEM)
 	assert_has(_played(), &"golem_burst")
 
+
+func test_the_enemies_of_the_library_warn_in_voices_of_their_own(params: Array = use_parameters([
+	[EnemyCatalog.PAGE_CREATURE, &"page_windup"], [EnemyCatalog.SCRIBE, &"scribe_windup"],
+	[EnemyCatalog.BLIND_LIBRARIAN, &"librarian_windup"], [EnemyCatalog.MIMIC, &"mimic_windup"],
+	[EnemyCatalog.SAGE_IMAGE, &"sage_windup"], [EnemyCatalog.SHADOW_SAGE, &"sage_windup"],
+])) -> void:
+	var enemy := _enter_kind(params[0])
+	enemy.attack_started.emit()
+	assert_has(_played(), params[1])
+
+
+func _enter_kind(kind: StringName) -> Enemy:
+	return _enter_follower(EnemySpawner.SCENES[EnemyCatalog.find(kind).body].resource_path, kind)
+
+
+func test_a_scribe_is_heard_writing_and_striking() -> void:
+	var scribe: Scribe = _enter_kind(EnemyCatalog.SCRIBE)
+	var beam := ArcBeam.new(4.0, 120.0, 10)
+	scribe.learn([])
+	assert_does_not_have(_played(), RunSounds.WRITING, "nothing to write down")
+	scribe.learn([beam])
+	assert_has(_played(), RunSounds.WRITING)
+	scribe.blow_struck.emit(PlacedBeam.new(beam, Vector2.ZERO, Vector2.RIGHT))
+	assert_has(_played(), RunSounds.COPIED_BLOW)
+
+
+func test_the_librarian_is_heard_pricking_its_ears_and_striking() -> void:
+	var librarian: BlindLibrarian = _enter_kind(EnemyCatalog.BLIND_LIBRARIAN)
+	librarian.hear(Vector2(5.0, 0.0))
+	librarian.hear(Vector2(5.0, 1.0))
+	assert_eq(_played().count(RunSounds.PRICKED_EARS), 1, "it is on its way already")
+	librarian.ground_struck.emit(Vector2.ZERO, BlindLibrarian.RADIUS)
+	assert_has(_played(), RunSounds.BOOK_HAMMER)
+
+
+func test_a_mimic_is_heard_waking_only_once() -> void:
+	var mimic: Mimic = _enter_kind(EnemyCatalog.MIMIC)
+	mimic.knock_back(Vector2.RIGHT)
+	mimic.knock_back(Vector2.RIGHT)
+	assert_eq(_played().count(RunSounds.MIMIC_WAKES), 1)
+
+
+func test_whoever_splits_is_heard(kind: StringName = use_parameters(
+	[EnemyCatalog.MIRAGE, EnemyCatalog.SHADOW_SAGE])) -> void:
+	_enter_kind(kind).emit_signal(&"split", [] as Array[Vector3])
+	assert_has(_played(), RunSounds.SPLIT)
+
+
+func test_the_sage_is_heard_drinking_the_light_and_losing_it() -> void:
+	var sage: ShadowSage = _enter_kind(EnemyCatalog.SHADOW_SAGE)
+	assert_has(_played(), &"sage_roar")
+	sage.light_drawn.emit()
+	assert_has(_played(), &"light_swallowed")
+	sage.light_burst.emit()
+	assert_has(_played(), &"light_bursts")
+	(run.get_node("BossStage") as BossStage).burst.emit(EnemyCatalog.SHADOW_SAGE)
+	assert_has(_played(), &"sage_fall")
+
+
+func test_ink_does_not_sound_like_fire() -> void:
+	var drop := InkDrop.create(Vector3.ZERO, run.get_node("Player"))
+	run.add_child(drop)
+	sounds.follow_threat(drop)
+	drop.ignited.emit()
+	assert_eq(_played(), [&"sage_windup", &"ink_splash"])

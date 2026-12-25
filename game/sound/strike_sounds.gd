@@ -17,6 +17,7 @@ const CHAIN := &"chain_spark"
 const BLAST := &"ember_seed_blast"
 ## The glass of a reflection rings for a critical blow too.
 const CRITICAL := &"mirror_flash"
+const IMAGES_AWAKE := &"images_awake"
 const DEATH := &"enemy_death"
 const CROWD_DEATH := &"enemy_death_crowd"
 ## From this many deaths on, one great shatter replaces the single ones.
@@ -69,6 +70,8 @@ static func aftermath(report: StrikeReport) -> Array[StringName]:
 		sounds.append(CHAIN)
 	if report.exposed or report.hits.any(func(blow: StrikeReport.Hit) -> bool: return blow.was_image):
 		sounds.append(REFLECTION)
+	if not report.awakened.is_empty():
+		sounds.append(IMAGES_AWAKE)
 	if report.is_critical:
 		sounds.append(CRITICAL)
 	if report.blasts.any(func(blast: StrikeReport.Blast) -> bool: return not blast.is_critical):

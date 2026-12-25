@@ -9,7 +9,9 @@ const OPENING := preload("res://content/story/opening.tres")
 const FIRST_LIGHT := preload("res://content/story/first_light.tres")
 const RAMPARTS := preload("res://content/story/ramparts_opening.tres")
 const AWAKENING := preload("res://content/story/awakening.tres")
-const REELS: Array[StoryReel] = [OPENING, FIRST_LIGHT, RAMPARTS, AWAKENING]
+const LIBRARY := preload("res://content/story/library_opening.tres")
+const LIGHT_RETURNS := preload("res://content/story/light_returns.tres")
+const REELS: Array[StoryReel] = [OPENING, FIRST_LIGHT, RAMPARTS, AWAKENING, LIBRARY, LIGHT_RETURNS]
 
 var scene: PictureScene
 
@@ -136,6 +138,18 @@ func test_the_second_picture_comes_with_the_music() -> void:
 	assert_almost_eq(FIRST_LIGHT.shots[0].seconds, 6.25, 0.01)
 	assert_almost_eq(RAMPARTS.shots[0].seconds, 6.0, 0.01)
 	assert_almost_eq(AWAKENING.shots[0].seconds, 7.0, 0.01)
+	assert_almost_eq(LIBRARY.shots[0].seconds, 6.95, 0.01)
+	assert_almost_eq(LIGHT_RETURNS.shots[0].seconds, 7.75, 0.01)
+
+
+func test_every_part_of_the_story_has_pictures_and_music_of_its_own() -> void:
+	var seen: Array[Resource] = []
+	for reel: StoryReel in REELS:
+		assert_does_not_have(seen, reel.music)
+		seen.append(reel.music)
+		for shot in reel.shots:
+			assert_does_not_have(seen, shot.picture, shot.text)
+			seen.append(shot.picture)
 
 
 func test_there_is_time_to_read_every_picture() -> void:

@@ -3,6 +3,8 @@ extends RangedEnemy
 ## Writes down how the knight strikes, and strikes back in the same shape. An elite gives back two blows.
 
 signal blow_struck(placed: PlacedBeam)
+## It has just put something down in its book.
+signal written
 
 enum State { WATCHING, WINDING_UP, RECOVERING }
 
@@ -36,6 +38,8 @@ var _has_swung := false
 func learn(blows: Array[Beam]) -> void:
 	_written = blows
 	_body.rest_in(WRITE)
+	if not blows.is_empty():
+		written.emit()
 
 
 ## Shows above its book which weapon it has copied.
