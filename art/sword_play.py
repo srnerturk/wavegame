@@ -3,6 +3,7 @@
 The rules strike the moment the button is pressed, so a blow has no time to wind up. Its weight comes after:
 the way back from one blow is the wind-up of the next, and the last pose of a clip's pace is the first
 pose of the next clip. Whoever stops striking settles into rest.
+Spells, the gathering before a special and the defeat are told with the same stances.
 """
 from dataclasses import dataclass, replace
 
@@ -11,6 +12,8 @@ from biped import *  # noqa: F403
 # A body is not a board: the hips lead, the arms follow, the blade comes last. In frames.
 BODY_LEADS, BLADE_LAGS = 1.2, 0.8
 HOLD, SETTLE = 9, 20
+# A special slows time down: its 0.4 seconds of gathering are this many frames of the game.
+GATHER = 7
 
 
 @dataclass(frozen=True)
@@ -99,13 +102,28 @@ class SwordPlay:
             start = blows[(i + 1) % len(blows)][0][1]
             spun = blow[-1][1].spin
             keys = [*blow, (pace - 1, replace(start, spin=spun)), (pace + HOLD, replace(start, spin=spun))]
-            keys = [(frame, flat(stance)) for frame, stance in keys]
-            frames = pace + HOLD + SETTLE
+            self.act(f"{weapon}_{i + 1}", keys, two_handed, paired)
+        self._gather(weapon, blows[-1][0][1], two_handed, paired)
 
-            def pose(p, keys=keys, frames=frames):
-                self._pose(keys, p * frames, ease((p * frames - pace - HOLD) / SETTLE), two_handed, paired)
+    def _gather(self, weapon, start, two_handed, paired):
+        """Sinks under the light it draws in, and rises into the last blow of the series."""
+        low = replace(start, hips=start.hips * 0.3, twist=start.twist * 0.2, lean=start.lean + 14, drop=start.drop + 0.12,
+                      arm=(20, 0.8, 0.42), blade=(10, -25))
+        self.act(f"{weapon}_gather", [(0, low), (GATHER, start), (30, start)], two_handed, paired)
 
-            self.rig.clip(f"{weapon}_{i + 1}", frames, pose)
+    def act(self, name, keys, two_handed=False, paired=False, settles=True, more=None):
+        """keys: (frame, stance). After the last one the knight goes back to rest, unless it is not to settle."""
+        keys = [(frame, flat(stance)) for frame, stance in keys]
+        last = keys[-1][0]
+        frames = last + (SETTLE if settles else 0)
+
+        def pose(p):
+            frame = p * frames
+            self._pose(keys, frame, ease((frame - last) / SETTLE) if settles else 0, two_handed, paired)
+            if more:
+                more(frame)
+
+        self.rig.clip(name, frames, pose)
 
     def _pose(self, keys, frame, rest, two_handed, paired):
         body, arms = raised(flow(keys, frame + BODY_LEADS * ease(frame / 3))), raised(flow(keys, frame))
@@ -289,6 +307,40 @@ def whip(play):
     ])
 
 
+# --- beside the sword ---------------------------------------------------------------------------
+
+
+def spells(play):
+    """The free hand throws them, and the sword keeps out of the way."""
+    away = Stance(hips=-8, twist=-10, arm=(96, 0.86, 0.5), blade=(140, -8), off=(-40, 1.5, 0.4), lean=-4, drop=0.03)
+    down = replace(away, hips=22, twist=30, lean=34, drop=0.24, ahead=0.06, off=(-4, 0.5, 0.5), arm=(112, 0.9, 0.5), blade=(150, 12),
+                   left=(0.34, 0, 0), right=(-0.28, 0.07, 40))
+    play.act("ice_wave", [(0, away), (4, down), (7, replace(down, drop=0.27)), (18, replace(down, drop=0.25))])
+    drawn = replace(away, hips=26, twist=34, lean=4, ahead=-0.04, off=(24, 1.02, 0.4))
+    thrown = replace(away, hips=18, twist=26, lean=16, ahead=0.1, drop=0.11, off=(-6, 1.14, 0.66), arm=(116, 0.88, 0.5), blade=(158, -4),
+                     left=(0.34, 0, 0), right=(-0.28, 0.06, 32))
+    swept = replace(thrown, hips=4, twist=2, off=(-52, 1.16, 0.64))
+    play.act("flame_wave", [(0, drawn), (4, thrown), (11, swept), (18, swept)])
+
+
+def defeat(play):
+    """The blow throws it back, the knees give way, and at last the head sinks."""
+    knees = {"left": (-0.27, 0.0, 78.0), "right": (-0.3, 0.0, 78.0)}
+    struck = Stance(lean=-16, ahead=-0.08, drop=0.05, twist=14, arm=(80, 1.2, 0.52), blade=(100, 40), off=(-85, 1.2, 0.5),
+                    left=(0.12, 0.03, -8), right=(-0.2, 0, 10))
+    giving = replace(struck, lean=6, ahead=0.0, drop=0.2, arm=(70, 0.9, 0.5), blade=(70, 5), off=(-80, 0.85, 0.5),
+                     left=(0.0, 0.0, 20), right=(-0.24, 0.02, 45))
+    fallen = Stance(lean=14, drop=0.315, ahead=0.0, twist=4, arm=(48, 0.5, 0.48), blade=(40, -16), off=(-62, 0.5, 0.42), **knees)
+    upright = replace(fallen, lean=6, drop=0.3)
+    sunk = replace(fallen, lean=30, twist=8, drop=0.33, arm=(44, 0.36, 0.46), blade=(38, -9), off=(-40, 0.34, 0.4))
+
+    def bow(frame):
+        play.rig.turn("head", x=mix(-8, 26, ease((frame - 34) / 34)), z=-6)
+
+    keys = [(0, struck), (7, struck), (18, giving), (27, fallen), (34, upright), (66, sunk), (100, sunk)]
+    play.act("defeat", keys, settles=False, more=bow)
+
+
 def record_all(moves):
     play = SwordPlay(moves)
     dawn(play)
@@ -296,3 +348,5 @@ def record_all(moves):
     hammer(play)
     daggers(play)
     whip(play)
+    spells(play)
+    defeat(play)

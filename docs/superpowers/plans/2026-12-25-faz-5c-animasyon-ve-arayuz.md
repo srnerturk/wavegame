@@ -33,8 +33,10 @@ Durum: onaylandı; görev 1-4 kodlandı, oyun sahibinin denemesi bekleniyor; gö
 - [x] **4b. Zincir kamçı** (oyun sahibinin isteği): Kamçı gerçek fizikle sallanan bir ışık zinciridir (`ChainPhysics`).
       Asılı durur, yere serilir, koşarken sürüklenir; vuruşta hüzmenin ucuna kadar uçar ve geri toplanır.
       Kimin vurulduğuna yine hüzme karar verir; menzil, hasar ve hız değişmedi.
-- [ ] **5. Eksik hareketler:** büyü atışı, özel saldırıya hazırlanma, dizlerin üstüne düşerek yenilgi, atılmadan
-      koşuya yumuşak çıkış, arada bir kılıcına bakan canlı duruş.
+- [x] **5. Eksik hareketler:** büyü atışı (buz için el yere iner, alev için öne savrulur), özel saldırıya hazırlanma
+      (her silahın kendi pozu), dizlerin üstüne düşerek yenilgi, atılmadan koşuya yumuşak çıkış, arada bir kılıcına
+      bakan canlı duruş. Sonuç ekranı düşüş görülsün diye 0,6 yerine 1,5 saniye sonra açılır. Atılmada gövde kurallardaki
+      yerinin en çok yaklaşık 0,3 m arkasında kalır ve kayarak yetişir; kurallardaki yer değişmez.
 
 Kontrol: her hareket oyun açısından kare kare çizilir; testler vuruş anının kaymadığını, ayakların yere bastığını ve her
 silahın kendi serisini oynadığını sınar. Akıcılığın son kararı oynayan kişinindir.

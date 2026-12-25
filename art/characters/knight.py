@@ -10,6 +10,7 @@ HIP, KNEE, ANKLE = (0.13, 0.0, 0.70), (0.15, -0.025, 0.41), (0.155, 0.0, 0.10)
 SHOULDER, ELBOW, WRIST = (0.30, 0.0, 1.07), (0.40, 0.03, 0.85), (0.43, -0.06, 0.64)
 BUILD = Build(HIP, KNEE, ANKLE, 0.19, SHOULDER, ELBOW, WRIST, waist=0.76, chest=0.95, neck=1.2, crown=1.5)
 GAIT = Gait(speed=6.0, frames=24, stance=0.27, front=-0.25)
+REST_SECONDS = 12
 
 
 def plume(t):
@@ -215,18 +216,34 @@ class Moves(Biped):
     # Loops
 
     def idle(self, p):
-        rig, breath = self.rig, math.sin(p * 2 * PI)
-        rig.moved["pelvis"] = (0, 0, -0.035 + 0.008 * breath)
-        rig.turn("pelvis", z=-12)
-        rig.turn("hips", z=4)
-        self.leg("L", (-0.13, 0.1), wide=0.1)
-        self.leg("R", (0.13, 0.1), wide=0.14)
-        rig.turn("spine", x=4)
-        rig.turn("chest", x=2 + 1.5 * breath)
-        rig.turn("head", x=-4 - breath, z=12)
-        self.arm("R", heading(50, -1.1), heading(8, 0.0 + 0.03 * breath), heading(-14, 0.75 + 0.04 * breath), heading(-90))
+        """Breathes, shifts its weight, and after a while holds up the sword to look at it."""
+        rig, seconds = self.rig, p * REST_SECONDS
+        breath = math.sin(seconds * PI)
+        weight = math.sin(2 * PI * p * 2) * (1 - math.cos(2 * PI * p)) * 0.5
+        look = ease((seconds - 6.0) / 0.9) * (1 - ease((seconds - 9.2) / 1.1))
+        rig.moved["pelvis"] = (0.035 * weight, 0, -0.035 + 0.009 * breath - 0.008 * abs(weight))
+        rig.turn("pelvis", y=2.5 * weight, z=-12)
+        rig.turn("hips", y=-2.5 * weight, z=4)
+        lean = 0.035 * weight / (self.thigh + self.shin)
+        self.leg("L", (-0.13, 0.1), wide=0.1 - lean)
+        self.leg("R", (0.13, 0.1), wide=0.14 + lean)
+        rig.turn("spine", x=4 - 3 * look, y=-3 * weight)
+        rig.turn("chest", x=2 + 2 * breath, y=-1.5 * weight, z=8 * look)
+        rig.turn("head", x=-4 - breath + 9 * look, y=2 * weight + 7 * look, z=12 + 9 * weight * (1 - look) - 32 * look)
+        turning = 14 * math.sin((seconds - 6.6) * 2.2) * look
+
+        def between(rest, raised):
+            return rest.lerp(raised, look)
+
+        self.arm(
+            "R",
+            between(heading(50, -1.1), heading(42, -0.75)),
+            between(heading(8, 0.03 * breath), heading(2, 0.75)),
+            between(heading(-14, 0.75 + 0.04 * breath), heading(-30, 2.6)),
+            between(heading(-90), heading(-90 + turning)),
+        )
         self.arm("L", heading(-75, -1.9), heading(-20, -0.5 + 0.03 * breath))
-        self.cape(12, 15 + 2 * breath, 18 + 4 * math.sin(p * 2 * PI - 1), sway=0.05 * math.sin(p * 2 * PI - 0.6))
+        self.cape(12, 15 + 2 * breath, 18 + 4 * math.sin(seconds * PI - 1), sway=0.05 * math.sin(seconds * PI - 0.6) - 0.06 * weight)
         self.skirt(5, 6)
 
     def run(self, p):
@@ -263,19 +280,55 @@ class Moves(Biped):
     # Actions
 
     def dash(self, p):
-        rig, out = self.rig, ease((p - 0.7) / 0.3)
-        rig.moved["pelvis"] = (0, 0, mix(-0.17, -0.06, out))
-        rig.turn("pelvis", x=mix(24, 8, out))
-        self.leg("L", (mix(-0.32, -0.2, out), mix(0.13, 0.1, out)), -6)
-        self.leg("R", (mix(0.44, 0.25, out), mix(0.3, 0.16, out)), 55)
-        rig.turn("spine", x=mix(20, 8, out))
-        rig.turn("chest", x=mix(12, 4, out), z=-14)
-        rig.turn("head", x=mix(-42, -14, out), z=14)
+        self._rush(6 * math.sin(p * 6 * PI))
+
+    def _rush(self, flutter=0.0):
+        rig = self.rig
+        rig.moved["pelvis"] = (0, 0, -0.17)
+        rig.turn("pelvis", x=24)
+        self.leg("L", (-0.32, 0.13), -6)
+        self.leg("R", (0.44, 0.3), 55)
+        rig.turn("spine", x=20)
+        rig.turn("chest", x=12, z=-14)
+        rig.turn("head", x=-42, z=14)
         self.arm("L", heading(-150, -0.7), heading(-165, -0.3))
         self.arm("R", heading(140, -0.5), heading(160, -0.15), heading(172, 0.05), heading(0, 1))
-        flutter = 6 * math.sin(p * 6 * PI)
         self.cape(76, 84 + flutter, 88 - flutter)
         self.skirt(38, 55)
+
+    def _brake(self):
+        """Low behind the front foot, the weight already back."""
+        rig = self.rig
+        rig.moved["pelvis"] = (0, 0, -0.2)
+        rig.turn("pelvis", x=-4, z=-20)
+        self.leg("L", (-0.36, 0.12), -14, wide=0.12)
+        self.leg("R", (0.2, 0.13), 22, wide=0.2)
+        rig.turn("spine", x=2)
+        rig.turn("chest", x=6, z=-6)
+        rig.turn("head", x=-6, z=24)
+        self.arm("L", heading(-80, -0.5), heading(-45, 0.1))
+        self.arm("R", heading(110, -0.7), heading(75, -0.2), heading(60, 0.05), heading(0, 1))
+        self.cape(20, 8, -6)
+        self.skirt(4, 30)
+
+    def dash_end(self, p):
+        self._through([(0.0, self._rush), (0.3, self._brake), (0.45, self._brake), (1.0, lambda: self.idle(0))], p)
+
+    def _through(self, poses, p):
+        """Turns every bone from one whole pose to the next."""
+        rig = self.rig
+        for (begin, first), (end, second) in zip(poses, poses[1:]):
+            if p <= end:
+                break
+        share = ease((p - begin) / (end - begin))
+        first()
+        turned, moved = rig.turned, rig.moved
+        rig.clear()
+        second()
+        for bone in set(turned) | set(rig.turned):
+            goal = rig.turned.get(bone, Quaternion())
+            rig.turned[bone] = turned.get(bone, Quaternion()).slerp(goal, share)
+        rig.moved["pelvis"] = Vector(moved["pelvis"]).lerp(Vector(rig.moved["pelvis"]), share)
 
     def hurt(self, p):
         self.idle(0)
@@ -292,10 +345,11 @@ def main():
     for part in (legs, torso, tabard, arms, cape, helmet):
         part()
     moves = Moves(rig, BUILD)
-    rig.clip("idle", 120, moves.idle, loops=True, every=4)
+    rig.clip("idle", REST_SECONDS * FPS, moves.idle, loops=True, every=4)
     rig.clip("run", GAIT.frames, moves.run, loops=True)
     rig.clip("run_back", GAIT.frames, moves.run_back, loops=True)
     rig.clip("dash", 16, moves.dash)
+    rig.clip("dash_end", 26, moves.dash_end)
     record_all(moves)
     rig.clip("hurt", 16, moves.hurt)
     finish("knight", rig)

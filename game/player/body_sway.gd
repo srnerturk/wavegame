@@ -12,11 +12,17 @@ const DAMPING := 21.0
 const TURNS_PER_SECOND := 22.0
 const HURRIED_TURNS_PER_SECOND := 70.0
 const HURRY_SECONDS := 0.12
+## Faster than a run, the body falls behind by this share of what is too fast,
+const TRAILING := 0.2
+## and it comes gliding after in about this time.
+const GLIDE_SECONDS := 0.12
 
 ## Where the body looks, as an angle on the ground plane.
 var facing := 0.0
 ## Which way it leans on the ground plane, and how far in radians.
 var lean := Vector2.ZERO
+## How far the body is from its place in the rules, on the ground plane.
+var behind := Vector2.ZERO
 
 var _momentum := Vector2.ZERO
 var _lean_speed := Vector2.ZERO
@@ -31,6 +37,8 @@ func tick(delta: float, velocity: Vector2, aim: float) -> void:
 	var wanted := ((velocity - _momentum) / Player.SPEED).limit_length() * MOST_LEAN
 	_lean_speed += ((wanted - lean) * STIFFNESS - _lean_speed * DAMPING) * delta
 	lean += _lean_speed * delta
+	var too_fast := velocity - velocity.limit_length(Player.SPEED)
+	behind = (behind - too_fast * TRAILING * delta) * exp(-delta / GLIDE_SECONDS)
 
 
 ## Looks there without turning.
