@@ -45,7 +45,7 @@ static func _fading_cathedral() -> Chapter:
 static func _frozen_ramparts() -> Chapter:
 	var chapter := Chapter.new(
 		FROZEN_RAMPARTS,
-		[40, 46, 53, 59, 70, 79, 86, 96],
+		[40, 46, 60, 68, 80, 91, 99, 110],
 		[
 			&"rampart_terrace", &"grand_stairs", &"spiked_yard", &"frozen_yard", &"frozen_stairs",
 			&"icicle_walk", &"guarded_dais", &"last_watch",
@@ -66,7 +66,7 @@ static func _frozen_ramparts() -> Chapter:
 	]
 	chapter.special_share = 0.62
 	chapter.first_room_with_elites = 3
-	chapter.price_factor = 1.35
+	chapter.price_factor = 1.5
 	chapter.opened_by = GoalCatalog.BOSS_SLAIN
 	chapter.entry_goal = GoalCatalog.RAMPARTS_ENTERED
 	chapter.victory_goal = GoalCatalog.COMMANDER_SLAIN

@@ -48,7 +48,7 @@ func test_every_item_has_its_own_picture() -> void:
 
 func test_a_heart_and_points_have_pictures_too() -> void:
 	var heart := _add_card()
-	heart.show_heart(true)
+	heart.show_heart(Shop.HEART_PRICE, true)
 	assert_not_null(_picture(heart))
 	var points := _add_card()
 	points.show_reward(null)
@@ -100,7 +100,7 @@ func test_an_item_that_does_not_react_reads_as_always() -> void:
 
 func test_a_chosen_card_turns_to_gold() -> void:
 	var card := _add_card()
-	card.show_heart(true)
+	card.show_heart(Shop.HEART_PRICE, true)
 	var frame: TextureRect = card.get_node("Frame")
 	assert_eq(frame.texture, ItemCard.FRAME)
 	card.grab_focus()
@@ -116,7 +116,7 @@ func test_every_glass_that_is_asked_for_exists() -> void:
 
 func test_only_prices_show_the_purse() -> void:
 	var card := _add_card()
-	card.show_heart(true)
+	card.show_heart(Shop.HEART_PRICE, true)
 	assert_true((card.get_node("%Purse") as Control).visible)
 	card.show_reward(ItemCatalog.find(ItemCatalog.ECHO))
 	assert_false((card.get_node("%Purse") as Control).visible)

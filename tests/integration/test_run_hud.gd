@@ -28,20 +28,20 @@ func _slay(count: int) -> void:
 
 
 func test_every_heart_is_a_ruby() -> void:
-	assert_eq(_hearts(HeartsHud.RUBY), RunSession.HEARTS)
+	assert_eq(_hearts(HeartsHud.RUBY), Difficulty.USUAL_HEARTS)
 
 
 func test_a_lost_heart_leaves_its_cracked_setting() -> void:
 	run.player_was_hit()
 	_show()
-	assert_eq(_hearts(HeartsHud.RUBY), RunSession.HEARTS - 1)
+	assert_eq(_hearts(HeartsHud.RUBY), Difficulty.USUAL_HEARTS - 1)
 	assert_eq(_hearts(HeartsHud.LOST), 1)
 
 
 func test_an_item_can_take_a_heart_away_for_good() -> void:
 	run.hearts.lower_maximum()
 	_show()
-	assert_eq(_hearts(HeartsHud.RUBY) + _hearts(HeartsHud.LOST), RunSession.HEARTS - 1)
+	assert_eq(_hearts(HeartsHud.RUBY) + _hearts(HeartsHud.LOST), Difficulty.USUAL_HEARTS - 1)
 
 
 func test_the_seal_lights_up_as_enemies_fall() -> void:

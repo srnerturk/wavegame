@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/menu/chapter_screen.gd" id="1"]
+[ext_resource type="Script" path="res://game/menu/level_row.gd" id="levels"]
 
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 
@@ -40,3 +41,7 @@ expand_mode = 1
 unique_name_in_owner = true
 theme_override_constants/separation = 24
 alignment = 1
+
+[node name="Levels" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+script = ExtResource("levels")

@@ -198,5 +198,13 @@ CHAPTER_FROZEN_RAMPARTS,Donmuş Surlar,The Frozen Ramparts
 CHAPTER_FROZEN_RAMPARTS_STORY,Sabahı bekleyen orduyu uyandır. Daha zor,Wake the army that waits for morning. Harder
 CHAPTER_NUMBER,Bölüm %d,Chapter %d
 CHAPTER_OPENED,Yeni bölüm açıldı: %s,New chapter opened: %s
+LEVEL_NUMBER,Seviye %d,Level %d
+LEVEL_OPENED,Seviye %d açıldı!,Level %d opened!
+LEVEL_NEXT,Sonraki seviye için bu seviyenin bossunu yen,Defeat the boss on this level to open the next one
+LEVEL_1_RULE,Işığın ilk yolculuğu,The first journey of the light
+LEVEL_2_RULE,Daha çok ve daha hızlı düşman. Seçkin düşmanlar erken gelir,More and faster enemies. Elites come sooner
+LEVEL_3_RULE,Düşmanlar güçlenir. Dükkânda can yenileme pahalanır,Enemies grow stronger. Hearts cost more in the shop
+LEVEL_4_RULE,Düşmanlar daha da güçlenir. Seçkin düşmanlar sık çıkar,Enemies grow stronger still. Elites are frequent
+LEVEL_5_RULE,En zor yol. Bir kalp eksik başlarsın,The hardest way. You begin with one heart less
 HUD_SCORE,Skor,Score
 HUD_COMBO,Kombo,Combo

@@ -18,12 +18,18 @@ var is_best_score: bool:
 	get:
 		return _is_best_score
 
+## The level that this run has opened, or 0.
+var opened_level: int:
+	get:
+		return _opened_level
+
 var _run: RunSession
 var _progress: Progress
 var _store: ProgressStore
 var _reached: Array[Goal] = []
 var _is_best_score := false
 var _ice_kills := 0
+var _opened_level := 0
 
 
 func _init(run: RunSession, p_progress: Progress, store: ProgressStore) -> void:
@@ -62,6 +68,9 @@ func _on_room_survived() -> void:
 
 func _on_run_ended() -> void:
 	if _run.did_win:
+		# Before the goal, which counts as a victory on the first level.
+		if _progress.beat_level(_run.chapter, _run.difficulty.level):
+			_opened_level = _progress.open_level(_run.chapter)
 		_reach(_run.chapter.victory_goal)
 	_is_best_score = _progress.offer_score(_run.total_score)
 	_store.save_progress(_progress)

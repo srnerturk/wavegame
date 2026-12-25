@@ -56,8 +56,10 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 - **Dükkân:** Koşuda henüz alınmamış, açılmış eşyalardan 4 tanesi ve can yenileme satılır.
 - **Ölüm:** Can bitince koşu biter. Skor, ulaşılan oda ve yeni açılan içerik gösterilir.
   "Tekrar" düğmesi 3 saniye içinde yeni koşuyu başlatır.
-- **Zafer:** Boss ölünce bir üst zorluk seviyesi açılır (toplam 5 seviye). Her seviye düşman
-  bütçesini %15, düşman hızını %5 artırır [T].
+- **Zafer:** Boss ölünce o bölümün bir üst zorluk seviyesi açılır (bölüm başına 5 seviye). Her seviye düşman
+  bütçesini ve eşya fiyatlarını %15, düşman hızını %5, boss canını %10 artırır [T]. 2. seviyeden itibaren seçkinler iki
+  oda erken gelir, 3.'den itibaren can yenileme 1,5 kat pahalıdır, 4.'den itibaren seçkinler sıklaşır, 5. seviye
+  4 kalple başlar. Uyarı süreleri hiç kısalmaz.
 
 ## 4. Oyuncu ve kontroller
 
@@ -196,7 +198,7 @@ patlama ya da yankı başlatmaz; sonsuz zincir böylece engellenir.
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
 
-Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Ekranda aynı anda en fazla 40 düşman bulunur;
+Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Bölüm 2: 40, 46, 60, 68, 80, 91, 99, 110; eşya fiyatları 1,5 kat. Ekranda aynı anda en fazla 40 düşman bulunur;
 fazlası yer açıldıkça gelir.
 
 | Engel | Davranış | İlk oda |

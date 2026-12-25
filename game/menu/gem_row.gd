@@ -7,11 +7,18 @@ const GAP := 8.0
 const IRON := Color(0.3, 0.27, 0.26)
 const SOCKET := Color(0.035, 0.03, 0.045)
 const LIGHT_FACET := Color(1.0, 0.86, 0.5)
+const LOCKED_ALPHA := 0.35
 const DARK_FACET := Color(0.78, 0.5, 0.16)
 
 var amount := 0:
 	set(value):
 		amount = value
+		queue_redraw()
+
+## Gems beyond it cannot be had yet, and only their faint sockets show.
+var available := 0:
+	set(value):
+		available = value
 		queue_redraw()
 
 var _count: int
@@ -20,6 +27,7 @@ var _count: int
 static func create(count: int) -> GemRow:
 	var row := GemRow.new()
 	row._count = count
+	row.available = count
 	row.custom_minimum_size = Vector2(count * (GEM.x + GAP) - GAP, GEM.y)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return row
@@ -33,8 +41,9 @@ func amount_at(x: float) -> int:
 func _draw() -> void:
 	for i in _count:
 		var middle := Vector2(i * (GEM.x + GAP) + GEM.x / 2.0, size.y / 2.0)
-		draw_colored_polygon(_diamond(middle, 1.0), IRON)
-		draw_colored_polygon(_diamond(middle, 0.8), SOCKET)
+		var alpha := 1.0 if i < available else LOCKED_ALPHA
+		draw_colored_polygon(_diamond(middle, 1.0), Color(IRON, alpha))
+		draw_colored_polygon(_diamond(middle, 0.8), Color(SOCKET, alpha))
 		if i < amount:
 			_draw_gem(middle)
 

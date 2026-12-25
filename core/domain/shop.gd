@@ -1,6 +1,6 @@
 class_name Shop
 extends RefCounted
-## One visit's offers. Items get pricier in later shops, hearts do not.
+## One visit's offers. Items get pricier in later shops, hearts only on harder levels.
 
 const MAX_OFFERS := 4
 const HEART_PRICE := 1000
@@ -25,6 +25,10 @@ var reroll_price: int:
 	get:
 		return _reroll_price
 
+var heart_price: int:
+	get:
+		return _heart_price
+
 var _wallet: Wallet
 var _hearts: Hearts
 var _inventory: Inventory
@@ -35,11 +39,12 @@ var _price_factor: float
 ## Everything it may offer.
 var _items: Array[Item]
 var _reroll_price := REROLL_PRICE
+var _heart_price: int
 
 
 func _init(
 	wallet: Wallet, hearts: Hearts, inventory: Inventory, random: RandomSource, price_factor: float,
-	items: Array[Item] = ItemCatalog.all()
+	items: Array[Item] = ItemCatalog.all(), heart_price_factor := 1.0
 ) -> void:
 	_wallet = wallet
 	_hearts = hearts
@@ -47,6 +52,7 @@ func _init(
 	_random = random
 	_price_factor = price_factor
 	_items = items
+	_heart_price = roundi(HEART_PRICE * heart_price_factor)
 	for item in ItemCatalog.pick_unowned(items, inventory, MAX_OFFERS, random):
 		_offers.append(_offer(item))
 
@@ -81,13 +87,13 @@ func reroll() -> bool:
 
 
 func can_buy_heart() -> bool:
-	return not _hearts.is_full and _hearts_sold < MAX_HEARTS and _wallet.balance >= HEART_PRICE
+	return not _hearts.is_full and _hearts_sold < MAX_HEARTS and _wallet.balance >= _heart_price
 
 
 func buy_heart() -> bool:
 	if not can_buy_heart():
 		return false
-	_wallet.try_spend(HEART_PRICE)
+	_wallet.try_spend(_heart_price)
 	_hearts_sold += 1
 	_hearts.heal(1)
 	return true

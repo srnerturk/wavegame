@@ -22,7 +22,7 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 Oyun Türkçe ve İngilizcedir; dil, sesler, sarsıntı ve parlama ana menüdeki **Ayarlar**'dan değişir.
 
 Geliştirme sürümünde, koşu sırasında **R** baştan başlatır. **B** tuşu rastgele eşyalar ve bir büyüyle doğrudan boss'a götürür; yeniden basınca normal koşuya döner.
-**U** tuşu bütün kılıç ve eşyaları açar; ikisi de oyuncunun kaydına dokunmaz.
+**U** tuşu bütün kılıç ve eşyaları açar; **L** tuşu koşuyu bir sonraki zorluk seviyesinde baştan başlatır. Üçü de oyuncunun kaydına dokunmaz.
 
 ## Geliştirme
 
@@ -30,6 +30,7 @@ Geliştirme sürümünde, koşu sırasında **R** baştan başlatır. **B** tuş
 tools/test.sh all                     # bütün testler
 tools/test.sh shop screens            # yalnızca adı verilen test dosyaları
 tools/bot.sh normal:1:0 boss:3:2      # botlar koşu oynar, denge sayılarını yazar
+tools/diary.sh                        # bu bilgisayarda oynanan koşuları özetler
 art/build.sh                          # modelleri ve resimleri Blender ile yeniden üretir
 ```
 

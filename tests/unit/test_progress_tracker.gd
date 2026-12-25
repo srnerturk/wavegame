@@ -139,7 +139,7 @@ func test_the_end_of_a_room_saves() -> void:
 
 func test_death_saves_and_settles_the_best_score() -> void:
 	_slay(2)
-	for i in RunSession.HEARTS:
+	for i in Difficulty.USUAL_HEARTS:
 		run.player_was_hit()
 	assert_eq(store.progress.best_score, run.total_score)
 	assert_true(tracker.is_best_score)
@@ -148,7 +148,7 @@ func test_death_saves_and_settles_the_best_score() -> void:
 
 func test_a_run_that_beats_nothing_is_not_the_best() -> void:
 	store.progress.offer_score(1_000_000)
-	for i in RunSession.HEARTS:
+	for i in Difficulty.USUAL_HEARTS:
 		run.player_was_hit()
 	assert_false(tracker.is_best_score)
 

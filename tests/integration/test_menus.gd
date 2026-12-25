@@ -279,7 +279,7 @@ func test_an_open_chapter_can_be_chosen_with_the_keys() -> void:
 	await _press(&"ui_right")
 	assert_eq(_focus(), _chapter_cards(screen)[1])
 	_chapter_cards(screen)[1].pressed.emit()
-	assert_signal_emitted_with_parameters(screen, "chosen", [ChapterCatalog.FROZEN_RAMPARTS])
+	assert_signal_emitted_with_parameters(screen, "chosen", [ChapterCatalog.FROZEN_RAMPARTS, Difficulty.HIGHEST])
 	await _assert_fits(screen, "open chapters")
 
 
@@ -304,3 +304,75 @@ func test_a_run_plays_the_chosen_chapter() -> void:
 	Run._sword = null
 	Run._chapter = ChapterCatalog.FADING_CATHEDRAL
 	ReliefMap.publish(Relief.new(), Vector2.ONE)
+
+
+func _levels(screen: ChapterScreen) -> LevelRow:
+	return screen.get_node("%Levels")
+
+
+func test_the_highest_open_level_is_offered_first() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 2)
+	var screen := _open_chapters(progress)
+	assert_eq(_levels(screen).level, 3)
+	assert_eq(_levels(screen).highest, 3)
+
+
+func test_up_and_down_choose_among_the_open_levels() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 1)
+	var screen := _open_chapters(progress)
+	watch_signals(screen)
+	screen.chosen.disconnect((screen.get_parent() as MainMenu)._begin)
+	await _press(&"ui_up")
+	assert_eq(_levels(screen).level, 2, "the third is not open yet")
+	await _press(&"ui_down")
+	assert_eq(_levels(screen).level, 1)
+	await _press(&"ui_down")
+	assert_eq(_levels(screen).level, 1)
+	assert_eq(_focus(), _chapter_cards(screen)[0], "the card keeps the focus")
+	_chapter_cards(screen)[0].pressed.emit()
+	assert_signal_emitted_with_parameters(screen, "chosen", [ChapterCatalog.FADING_CATHEDRAL, 1])
+
+
+func test_every_chapter_has_levels_of_its_own() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 3)
+	progress.advance(GoalCatalog.find(GoalCatalog.BOSS_SLAIN), 1)
+	var screen := _open_chapters(progress)
+	await _press(&"ui_right")
+	assert_eq(_levels(screen).level, 1)
+	await _press(&"ui_left")
+	assert_eq(_levels(screen).level, 4)
+
+
+func test_a_locked_chapter_shows_no_levels() -> void:
+	var screen := _open_chapters(Progress.new())
+	assert_eq(_levels(screen).modulate.a, 1.0)
+	await _press(&"ui_right")
+	assert_eq(_levels(screen).modulate.a, 0.0)
+
+
+func test_a_gem_chooses_its_level_but_never_a_locked_one() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 2)
+	var screen := _open_chapters(progress)
+	_levels(screen).asked_for.emit(2)
+	assert_eq(_levels(screen).level, 2)
+	_levels(screen).asked_for.emit(5)
+	assert_eq(_levels(screen).level, 3)
+
+
+func test_the_menu_starts_the_run_on_the_chosen_level() -> void:
+	assert_eq(Run._level, 1)
+	MainMenu.prepare_run(ChapterCatalog.FROZEN_RAMPARTS, 4)
+	assert_eq(Run._chapter, ChapterCatalog.FROZEN_RAMPARTS)
+	assert_eq(Run._level, 4)
+	MainMenu.prepare_run(ChapterCatalog.FADING_CATHEDRAL, 1)
+
+
+func test_every_level_says_what_is_new(language: String = use_parameters(["tr", "en"])) -> void:
+	TranslationServer.set_locale(language)
+	for level in range(1, Difficulty.HIGHEST + 1):
+		var key := LevelRow.rule_key(level)
+		assert_ne(tr(key), key)

@@ -31,6 +31,9 @@ const BOSS_PLACE := Vector2(0.0, -3.0)
 @export var prey: Node3D
 @export var safe_distance := 6.0
 
+## Enemies walk this many times as fast as usual.
+var pace := 1.0
+
 var _half_extents := Room.USUAL_SIZE / 2.0 - Vector2.ONE * WALL_DISTANCE
 var _relief := Relief.new()
 var _pack_place := Vector2.ZERO
@@ -47,6 +50,7 @@ func spawn(kinds: Array[StringName]) -> void:
 		var kind := EnemyCatalog.find(id)
 		var enemy: Enemy = SCENES[kind.body].instantiate()
 		enemy.prey = prey
+		enemy.speed *= pace
 		enemy.relief = _relief
 		enemy.position = Ground.to_world(_pick_place(kind))
 		add_child(enemy)
