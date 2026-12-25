@@ -283,9 +283,14 @@ func test_an_enemy_that_destroys_itself_pays_nothing_but_counts_as_gone() -> voi
 	assert_eq(run.total_score, 0)
 
 
-func _charge_fully() -> void:
-	for i in SpecialCharge.KILLS_NEEDED:
+## Slays as much as the enemies of so many rooms.
+func _slay_rooms(rooms: float) -> void:
+	for i in ceili(rooms * run.room_budget / EnemyCatalog.find(EnemyCatalog.RUNNER).cost):
 		_slay()
+
+
+func _charge_fully() -> void:
+	_slay_rooms(SpecialCharge.ROOMS_NEEDED)
 
 
 func _use_special(target_count: int) -> StrikeReport:
@@ -295,14 +300,27 @@ func _use_special(target_count: int) -> StrikeReport:
 	return run.strike(run.try_special(Vector2.ZERO, Vector2.RIGHT), targets)
 
 
-func test_the_special_needs_twenty_five_kills() -> void:
-	for i in 24:
-		_slay()
+func test_the_special_needs_more_than_one_room() -> void:
+	_slay_rooms(1.0)
 	assert_false(run.is_special_ready)
 	assert_null(run.try_special(Vector2.ZERO, Vector2.RIGHT))
-	_slay()
+	_slay_rooms(SpecialCharge.ROOMS_NEEDED - 1.0)
 	assert_true(run.is_special_ready)
 	assert_eq(run.special_ratio, 1.0)
+
+
+func test_a_crowd_of_small_ones_fills_the_special_no_faster() -> void:
+	_slay(EnemyCatalog.SWARMLING)
+	var small := run.special_ratio
+	_slay(EnemyCatalog.RUNNER)
+	assert_almost_eq(
+		small / (run.special_ratio - small),
+		EnemyCatalog.find(EnemyCatalog.SWARMLING).cost / EnemyCatalog.find(EnemyCatalog.RUNNER).cost, 0.001)
+
+
+func test_a_perfect_dodge_feeds_the_special() -> void:
+	run.dodge_perfectly()
+	assert_gt(run.special_ratio, 0.0)
 
 
 func test_using_the_special_empties_it_and_its_kills_do_not_refill_it() -> void:
@@ -363,9 +381,9 @@ func test_light_trail_hurts_only_for_its_owner() -> void:
 
 
 func test_wind_boots_shorten_the_dash_cooldown() -> void:
-	assert_eq(run.dash_cooldown_seconds, 2.5)
-	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
 	assert_eq(run.dash_cooldown_seconds, 1.5)
+	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
+	assert_eq(run.dash_cooldown_seconds, 1.0)
 
 
 func test_a_free_spell_follows_the_second_room() -> void:

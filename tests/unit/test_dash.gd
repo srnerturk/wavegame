@@ -16,9 +16,9 @@ func test_is_active_for_a_quarter_second() -> void:
 	assert_false(dash.is_active)
 
 
-func test_needs_two_and_a_half_seconds_to_return() -> void:
+func test_needs_one_and_a_half_seconds_to_return() -> void:
 	dash.try_start()
-	dash.tick(2.4)
+	dash.tick(1.4)
 	assert_false(dash.try_start())
 	dash.tick(0.1)
 	assert_true(dash.try_start())
@@ -28,7 +28,7 @@ func test_tells_how_far_it_has_returned() -> void:
 	assert_eq(dash.ratio, 1.0)
 	dash.try_start()
 	assert_eq(dash.ratio, 0.0)
-	dash.tick(1.25)
+	dash.tick(0.75)
 	assert_almost_eq(dash.ratio, 0.5, 0.001)
 	dash.tick(5.0)
 	assert_eq(dash.ratio, 1.0)

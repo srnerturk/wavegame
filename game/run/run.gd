@@ -44,9 +44,9 @@ const SWORDS: Array[SwordResource] = [
 	preload("res://content/swords/ikiz_hancer.tres"),
 	preload("res://content/swords/isik_kamcisi.tres"),
 ]
-const HIT_FREEZE := 0.03
-const CRITICAL_FREEZE := 0.08
-const FINISHER_FREEZE := 0.06
+const HIT_FREEZE := 0.045
+const CRITICAL_FREEZE := 0.1
+const FINISHER_FREEZE := 0.08
 const DEATH_FREEZE := 0.25
 const HIT_SHAKE := 0.05
 const FINISHER_SHAKE := 0.15
@@ -123,6 +123,10 @@ var _is_light_gone := false
 var _false_candle: VotiveCandles
 var _special_effect: SpecialEffect
 var _struck_by_dash: Dictionary[int, bool] = {}
+## Which of the sword's blows fell last. An echo is only its light once more.
+var _blow := 0
+## On their way through the room.
+var _crescents: Array[LightCrescent] = []
 
 @onready var _player: Player = $Player
 @onready var _numbers := _add_numbers()
@@ -149,6 +153,7 @@ func _ready() -> void:
 	run_diary = _choose_diary()
 	_progress = progress_store.load_progress()
 	_player.slash_requested.connect(_on_slash_requested)
+	_player.throw_requested.connect(_on_throw_requested)
 	_player.special_requested.connect(_on_special_requested)
 	_player.spell_requested.connect(_on_spell_requested)
 	_player.dash_started.connect(_on_dash_started)
@@ -258,6 +263,7 @@ func _physics_process(delta: float) -> void:
 	_spawner.spawn(_session.tick(delta))
 	_chronicler.tick(delta)
 	_burn_enemies(delta)
+	_fly(delta)
 	if _is_pulling:
 		_pull_enemies(delta)
 
@@ -350,6 +356,9 @@ func _enter_room() -> void:
 	_room.player_struck.connect(_hurt_player.bind(TRAP))
 	_room.enemies_struck.connect(_on_enemies_struck)
 	_are_doors_open = false
+	for crescent in _crescents:
+		crescent.queue_free()
+	_crescents.clear()
 	add_child(_room)
 	_room.awakening.fall_dark()
 	ReliefMap.publish(_room.relief, _room.size)
@@ -630,19 +639,64 @@ func _on_slash_requested() -> void:
 	var tier := _session.fight.tier
 	if _session.is_counter_ready:
 		tier = BeamEffect.CORE_COLORS.size() - 1
-	var origin := Ground.to_plane(_player.global_position)
-	var enemies: Array[Vector2] = []
-	for target in _targets():
-		enemies.append(target.position - origin)
-	var swing := _session.fight.try_swing(origin, _player.aim_blow(enemies))
+	var enemies := _enemies_around()
+	var swing := _session.fight.try_swing(Ground.to_plane(_player.global_position), _player.aim_blow(enemies))
 	if swing == null:
 		return
 	_player.clear_slash_request()
+	var is_leap := swing.is_finisher or swing.kind == Swing.Kind.DASH
+	_player.lunge(swing.main.direction, Player.LEAP_AHEAD if is_leap else Player.STEP_AHEAD, enemies)
 	_teach_scribes()
 	_release(swing, tier)
 	var echo := _session.echo_of(swing)
 	if echo:
 		create_tween().tween_callback(_release_echo.bind(echo, tier)).set_delay(ECHO_DELAY)
+
+
+## Where they stand as seen from the knight.
+func _enemies_around() -> Array[Vector2]:
+	var origin := Ground.to_plane(_player.global_position)
+	var places: Array[Vector2] = []
+	for target in _targets():
+		places.append(target.position - origin)
+	return places
+
+
+func _on_throw_requested() -> void:
+	if _player.is_protected:
+		return
+	var direction := _player.aim_blow(_enemies_around())
+	var flight := _session.try_throw(Ground.to_plane(_player.global_position), direction)
+	if flight == null:
+		return
+	_player.play_throw(direction)
+	_sounds.thrown(_sword.id)
+	var crescent := LightCrescent.create(flight, _room.relief, _session.fight.tier)
+	add_child(crescent)
+	_crescents.append(crescent)
+
+
+func _fly(delta: float) -> void:
+	for crescent: LightCrescent in _crescents.duplicate():
+		var flight := crescent.flight
+		if _session.state == RunSession.State.FIGHTING:
+			var swing := flight.advance(delta)
+			_light_candles(swing)
+			var report := _session.strike(swing, flight.unstruck(_targets()))
+			flight.remember(report)
+			crescent.follow()
+			if not report.hits.is_empty():
+				_show_crescent_strike(report)
+		if flight.is_over or _session.state != RunSession.State.FIGHTING:
+			_crescents.erase(crescent)
+			crescent.burn_out()
+
+
+## It cuts through a whole row, so time does not stop for each of them.
+func _show_crescent_strike(report: StrikeReport) -> void:
+	_camera_shake.shake(HIT_SHAKE)
+	_sounds.slash_landed(report, _session.fight.tier)
+	_show_strike(report, _session.fight.tier)
 
 
 ## The fight may have ended since the finisher.
@@ -790,15 +844,22 @@ func _targets() -> Array[ArenaSession.Target]:
 
 
 func _show_swing(swing: Swing, tier: int) -> void:
-	var sweep_sign := _player.play_swing(
-		_session.fight.swing_step, swing.main.beam.reach, swing.main.direction)
+	match swing.kind:
+		Swing.Kind.SLASH:
+			_blow = _player.play_swing(
+				_session.fight.swing_step, swing.main.beam.reach, swing.main.direction)
+		Swing.Kind.DASH:
+			_player.play_dash_blow(swing.main.beam.reach, swing.main.direction)
+	var is_from_dash := swing.kind == Swing.Kind.DASH
+	var sweep_sign := Player.DASH_SWEEP if is_from_dash else _sword.sweeps[_blow]
+	var slope := 0.0 if is_from_dash else _sword.slopes[_blow]
 	_sounds.swing(_sword.id, swing)
 	for placed in swing.beams:
 		_room.haze.follow_blow(placed)
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
 		var place := _room.relief.on_ground(placed.origin)
-		var effect := BeamEffect.create(placed, tier, sweep_sign, delay)
+		var effect := BeamEffect.create(placed, tier, sweep_sign, delay).sloping(slope)
 		_add_effect(effect.as_critical() if swing.is_critical else effect, place)
 		if is_reflected:
 			_add_effect(

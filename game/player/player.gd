@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Turns input into movement, aim and slash intent. The arena decides what a slash does.
 
 signal slash_requested
+signal throw_requested
 signal special_requested
 signal spell_requested
 ## One step of a dash, on the ground plane.
@@ -15,8 +16,12 @@ const INVULNERABLE_SECONDS := 1.0
 ## A click this long before the sword recovers still counts.
 const SLASH_BUFFER_SECONDS := 0.15
 const BLINK_SECONDS := 0.1
-## The second blow comes back from the other side.
-const BACKHAND_STEP := 1
+## How long the blade leaves light in the air.
+const GLOWING_SECONDS := 0.2
+const DASH_SWEEP := -1.0
+## How far a blow carries the knight, and the last one of a series or one out of a dash.
+const STEP_AHEAD := 0.35
+const LEAP_AHEAD := 0.8
 const CHARGED_LIGHT := SpecialEffect.GOLD
 const CHARGED_ENERGY := 4.0
 ## The second render layer. The sword's own light leaves it out, or the armour would burn white.
@@ -75,6 +80,11 @@ var _sword: SwordResource
 ## Only the whip has one.
 var _lash: ChainLash
 var _sway := BodySway.new()
+var _lunge := Lunge.new()
+var _movement := Vector2.ZERO
+## Which of the weapon's series is under way.
+var _series := -1
+var _trail := BladeTrail.new()
 var _aim_arc := AimArc.create()
 
 @onready var _body: CharacterModel = $Body
@@ -89,6 +99,7 @@ var _aim_arc := AimArc.create()
 func _ready() -> void:
 	add_child(ContactShadow.create(BODY_RADIUS))
 	add_child(_aim_arc)
+	add_child(_trail)
 	Pointer.is_aiming = true
 	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = KNIGHT_LAYER
@@ -109,12 +120,15 @@ func _physics_process(delta: float) -> void:
 	_tick_dash(delta)
 	_invulnerable_seconds = maxf(0.0, _invulnerable_seconds - delta)
 	var movement := _read_movement()
+	_movement = movement
 	_update_aim(movement)
 	_look(movement, delta)
 	_update_dash(movement)
 	_move(movement, delta)
 	_sway.tick(delta, Ground.to_plane(velocity), look.angle())
 	_update_slash(delta)
+	if Input.is_action_pressed("throw") and not _dash.is_active:
+		throw_requested.emit()
 	if Input.is_action_just_pressed("special"):
 		special_requested.emit()
 	if Input.is_action_just_pressed("spell"):
@@ -135,7 +149,10 @@ func set_active(is_active: bool) -> void:
 
 func equip(sword: SwordResource) -> void:
 	_sword = sword
-	_lash = _body.hold(sword.carried_model()).get_node_or_null("Lash")
+	_series = -1
+	var held := _body.hold(sword.carried_model())
+	_lash = held.get_node_or_null("Lash")
+	_trail.follow(held)
 	if _lash:
 		_lash.relief = relief
 	if sword.second_model:
@@ -181,20 +198,43 @@ func aim_blow(enemies: Array[Vector2]) -> Vector2:
 	return AimAssist.bend(aim, enemies, _sword.reach)
 
 
-## Every weapon has its own series of blows. Step 0 is the first of them.
-## Returns the sweep's sign so the beam can follow the blade: positive goes to the right.
-func play_swing(step: int, reach: float, direction: Vector2) -> float:
+## Every weapon has series of blows of its own, and each step 0 begins the next of them.
+## Returns which of all its blows this is, so that the beam can follow the blade.
+func play_swing(step: int, reach: float, direction: Vector2) -> int:
+	if step == 0:
+		_series = (_series + 1) % (_sword.sweeps.size() / SwingSeries.LENGTH)
+	var blow := maxi(0, _series) * SwingSeries.LENGTH + step
+	_strike(swing_clip(_sword.id, blow), reach, direction, _sword.sweeps[blow])
+	return blow
+
+
+## The last blow it knows is its mightiest.
+func play_finisher() -> void:
+	var blow := _sword.sweeps.size() - 1
+	_strike(swing_clip(_sword.id, blow), _sword.reach, aim, _sword.sweeps[blow])
+
+
+func play_dash_blow(reach: float, direction: Vector2) -> void:
+	_strike(dash_clip(_sword.id), reach, direction, DASH_SWEEP)
+
+
+func play_throw(direction: Vector2) -> void:
+	_strike(throw_clip(_sword.id), _sword.reach, direction, 1.0)
+
+
+## A step towards what it strikes. Enemies are seen from the knight.
+func lunge(direction: Vector2, distance: float, enemies: Array[Vector2]) -> void:
+	_lunge.start(direction, distance, _movement, enemies)
+
+
+func _strike(clip: StringName, reach: float, direction: Vector2, sweep_sign: float) -> void:
 	_turn_to(direction)
-	var sweep_sign := 1.0 if step == BACKHAND_STEP else -1.0
-	_body.play(swing_clip(_sword.id, step))
+	_body.play(clip, Lunge.SLOWED_SECONDS)
 	_sway.hurry()
 	if _lash:
 		_lash.strike(direction, reach, sweep_sign)
-	return sweep_sign
-
-
-func play_finisher() -> void:
-	play_swing(SwingSeries.LENGTH - 1, _sword.reach, aim)
+	else:
+		_trail.glow(GLOWING_SECONDS)
 
 
 ## Draws the light in, until the finisher lets it go.
@@ -221,8 +261,16 @@ static func gather_clip(sword: StringName) -> StringName:
 	return "%s_gather" % sword
 
 
-static func swing_clip(sword: StringName, step: int) -> StringName:
-	return "%s_%d" % [sword, step + 1]
+static func swing_clip(sword: StringName, blow: int) -> StringName:
+	return "%s_%d" % [sword, blow + 1]
+
+
+static func dash_clip(sword: StringName) -> StringName:
+	return "%s_dash" % sword
+
+
+static func throw_clip(sword: StringName) -> StringName:
+	return "%s_throw" % sword
 
 
 func _read_movement() -> Vector2:
@@ -281,6 +329,7 @@ func _update_dash(movement: Vector2) -> void:
 	if Input.is_action_just_pressed("dash") and _dash.try_start():
 		_dash_direction = aim if movement.is_zero_approx() else movement.normalized()
 		_turn_to(_dash_direction)
+		_lunge.stop()
 		_body.play(&"dash")
 		dash_started.emit(_dash_direction)
 
@@ -291,8 +340,9 @@ func _move(movement: Vector2, delta: float) -> void:
 		_drift = Vector2.ZERO
 		velocity = Ground.to_world(_dash_direction * DASH_SPEED)
 	else:
-		_drift = Slide.towards(_drift, movement * SPEED, delta) if is_gliding else movement * SPEED
-		velocity = Ground.to_world(_drift)
+		var run_speed := SPEED * _lunge.run_share
+		_drift = Slide.towards(_drift, movement * SPEED, delta) if is_gliding else movement * run_speed
+		velocity = Ground.to_world(_drift + _lunge.advance(delta))
 	_body.move(movement.rotated(-_sway.facing))
 	var from := Ground.to_plane(global_position)
 	move_and_slide()
@@ -305,7 +355,8 @@ func _update_slash(delta: float) -> void:
 	_slash_buffer_seconds = maxf(0.0, _slash_buffer_seconds - delta)
 	if Input.is_action_pressed("slash") or Input.is_action_just_pressed("slash"):
 		_slash_buffer_seconds = SLASH_BUFFER_SECONDS
-	if _slash_buffer_seconds > 0.0 and not _dash.is_active:
+	# Whoever holds the button strikes when the dash ends, whoever presses it anew strikes at once.
+	if _slash_buffer_seconds > 0.0 and (not _dash.is_active or Input.is_action_just_pressed("slash")):
 		slash_requested.emit()
 
 

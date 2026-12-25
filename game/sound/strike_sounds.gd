@@ -29,12 +29,17 @@ const MOST_SEMITONES := 3
 
 static func swing(sword_id: StringName, released: Swing) -> Array[StringName]:
 	var sounds: Array[StringName] = [StringName(SWING % sword_id)]
-	if released.is_finisher:
+	if released.is_finisher or released.kind == Swing.Kind.DASH:
 		sounds.append(FINISHER_SWING)
 	if released.beams.any(
 		func(placed: PlacedBeam) -> bool: return placed.origin != released.main.origin):
 		sounds.append(REFLECTION)
 	return sounds
+
+
+## The light leaves the blade with a ring.
+static func throw(sword_id: StringName) -> Array[StringName]:
+	return [StringName(SWING % sword_id), REFLECTION]
 
 
 static func swing_boost_db(released: Swing) -> float:

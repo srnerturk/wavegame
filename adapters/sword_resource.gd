@@ -16,6 +16,12 @@ enum Shape { ARC, LINE, BURST, TWIN, WHIP }
 @export var width := 1.0
 @export var damage := 10
 
+@export_group("Second move")
+## Zero for a weapon that throws nothing.
+@export var thrown_reach := 0.0
+@export var thrown_width := 2.4
+@export var thrown_damage := 15
+
 @export_group("Special")
 @export var special_shape := Shape.BURST
 @export var special_reach := 7.0
@@ -24,6 +30,11 @@ enum Shape { ARC, LINE, BURST, TWIN, WHIP }
 @export var special_damage := 40
 
 @export_group("Looks")
+## For every blow it knows, in order: 1 goes to the right, -1 to the left. Three make a series,
+## and one series follows another.
+@export var sweeps: Array[float] = [-1.0, 1.0, -1.0]
+## How far each blow rises to the left, in degrees.
+@export var slopes: Array[float] = [0.0, 0.0, 0.0]
 @export var model: PackedScene
 ## Carried in the other hand, by those who come in pairs.
 @export var second_model: PackedScene
@@ -39,7 +50,8 @@ func to_sword() -> Sword:
 	return Sword.new(
 		_create_beam(shape, reach, width, damage),
 		swings_per_second,
-		_create_beam(special_shape, special_reach, special_width, special_damage)
+		_create_beam(special_shape, special_reach, special_width, special_damage),
+		ThrownLight.new(thrown_reach, thrown_width, thrown_damage) if thrown_reach > 0.0 else null
 	)
 
 

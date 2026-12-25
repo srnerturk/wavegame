@@ -87,7 +87,7 @@ func test_the_pause_knows_the_run() -> void:
 ## Bosses, chapters, levels and items are reached by playing, and in no other way.
 func test_no_key_leads_past_the_game() -> void:
 	var known: Array[String] = ["move_left", "move_right", "move_up", "move_down", "aim_left", "aim_right", "aim_up", "aim_down",
-		"slash", "dash", "special", "spell", "pause"]
+		"slash", "dash", "throw", "special", "spell", "pause"]
 	var actions: Array[String] = []
 	for action in InputMap.get_actions():
 		if not action.begins_with("ui_"):

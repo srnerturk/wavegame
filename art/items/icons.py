@@ -165,6 +165,26 @@ def ward_seal():
         ball("gold", (x, -0.03 + 0.2 * x * x, z), 0.05, n=8)
 
 
+def crescent():
+    """A sickle of light on its way, with streaks behind it."""
+
+    def sickle(u, v):
+        a = (u - 0.5) * 2.5
+        thick = 0.3 * max(0.02, math.cos(a * 1.25)) ** 0.8
+        r = 0.72 - v * thick
+        return r * math.cos(a) - 0.28, 0.0, r * math.sin(a)
+
+    def edge(u, v):
+        a = (u - 0.5) * 2.46
+        r = 0.75 - v * 0.05
+        return r * math.cos(a) - 0.28, -0.04, r * math.sin(a)
+
+    sheet("light", sickle, 28, 4, 0.08)
+    sheet("ice_pale", edge, 28, 2, 0.05)
+    for z, long in ((0.3, 0.34), (0.1, 0.52), (-0.12, 0.44), (-0.32, 0.26)):
+        tube("light", (0.02, 0, z), (0.02 - long, 0, z), 0.035, 0.002, 7)
+
+
 def wind_boots():
     """A boot with wings."""
     lathe("leather", [(0.2, -0.32), (0.18, -0.1), (0.21, 0.25)], (0.14, 0, 0), n=14)
@@ -626,7 +646,7 @@ def draw(name, halo, view):
 os.makedirs(ICONS, exist_ok=True)
 for make, halo in (
     (mirror_shard, COLD), (forked_light, COLD), (ice_core, COLD), (ember_seed, WARM), (long_horizon, WARM), (ward_seal, WARM),
-    (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
+    (crescent, COLD), (wind_boots, COLD), (light_trail, COLD), (chain_spark, COLD), (echo, WARM), (black_hole, VIOLET), (brittle_ice, COLD),
     (greedy_light, WARM), (last_breath, WARM), (trap_master, COLD), (sharp_light, WARM), (rising_light, WARM), (blind_spot, VIOLET), (glare, WARM), (heart, (1.0, 0.25, 0.4)), (points, WARM),
     (ice_wave, COLD), (flame_wave, WARM), (spear, COLD), (hammer, WARM), (daggers, COLD), (whip, COLD),
     (fading_cathedral, WARM), (frozen_ramparts, COLD), (sunken_library, WARM),

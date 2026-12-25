@@ -69,6 +69,7 @@ func _cues() -> Array[Callable]:
 	cues.append(_show_numbers)
 	cues.append(func() -> void: add_child(DashEffect.create(_player, Vector2.RIGHT)))
 	cues.append(func() -> void: add_child(TrailEffect.create(Vector2.RIGHT)))
+	cues.append(_show_crescent)
 	cues.append(func() -> void: add_child(SoulLight.create(global_position + Vector3.RIGHT, func() -> void: pass)))
 	cues.append(func() -> void: add_child(LightFlood.create(Room.USUAL_SIZE)))
 	cues.append(func() -> void: add_child(DangerMark.new()))
@@ -115,6 +116,14 @@ func _gather(sword_id: StringName, beam: Beam) -> void:
 func _release(beam: Beam) -> void:
 	_special.release(_placed(beam))
 	add_child(BeamEffect.create(_placed(beam), 0, 1.0).as_special())
+
+
+## The knight's own blade leaves its trail during the blows of the rehearsal.
+func _show_crescent() -> void:
+	var light := ThrownLight.new(REACH, REACH, 0)
+	add_child(LightCrescent.create(
+		FlyingBeam.new(light, Ground.to_plane(global_position), Vector2.RIGHT, PhysicsWallProbe.new(get_world_3d())), _player.relief, 0))
+	_player.play_throw(Vector2.RIGHT)
 
 
 func _show_hit() -> void:

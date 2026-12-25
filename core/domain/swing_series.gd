@@ -5,6 +5,8 @@ extends RefCounted
 const LENGTH := 3
 const FINISHER_BONUS := 1.5
 const WIDTH_BONUS_PER_TIER := 0.1
+const DASH_BONUS := 1.5
+const DASH_REACH := 1.25
 ## How long after recovering the series still waits for its next swing.
 const PATIENCE_SECONDS := 0.4
 ## Absorbs floating point drift when frame times are summed.
@@ -40,6 +42,15 @@ func try_swing(combo_tier: int) -> Beam:
 	_next_swing = (_next_swing + 1) % LENGTH
 	_seconds_since_swing = 0.0
 	return _create_beam(is_finisher, combo_tier)
+
+
+## The blow of a dash waits for nobody, and the series begins anew after it.
+func swing_from_dash(combo_tier: int) -> Beam:
+	_last_step = 0
+	_next_swing = 0
+	_seconds_since_swing = 0.0
+	var beam := _sword.beam.widened(1.0 + WIDTH_BONUS_PER_TIER * combo_tier).lengthened(DASH_REACH)
+	return beam.with_damage(roundi(beam.damage * DASH_BONUS))
 
 
 func _create_beam(is_finisher: bool, combo_tier: int) -> Beam:

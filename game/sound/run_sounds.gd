@@ -128,6 +128,12 @@ func swing(sword_id: StringName, released: Swing) -> void:
 		_board.play(sound, StrikeSounds.swing_boost_db(released))
 
 
+## The second move of a weapon leaves its blade.
+func thrown(sword_id: StringName) -> void:
+	for sound in StrikeSounds.throw(sword_id):
+		_board.play(sound)
+
+
 func slash_landed(report: StrikeReport, tier: int) -> void:
 	if StrikeSounds.is_hit_heard(report):
 		_board.play(StrikeSounds.hit(report), 0.0, StrikeSounds.hit_pitch(tier))

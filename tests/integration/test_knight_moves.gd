@@ -27,11 +27,11 @@ func test_casts_with_its_free_hand(id: StringName = use_parameters([Spell.ICE_WA
 
 
 func test_gathers_before_a_special_breaks_loose() -> void:
-	run._session._charge.add_kills(999)
+	run._session._charge.add_rooms(9.0)
 	run._on_special_requested()
 	await wait_process_frames(2)
 	assert_true(body.is_playing(&"dawn_gather"))
-	assert_true(await wait_until(func() -> bool: return body.is_playing(&"dawn_3"), 2.0))
+	assert_true(await wait_until(func() -> bool: return body.is_playing(&"dawn_9"), 2.0))
 	assert_false(body.is_playing(&"dawn_gather"))
 
 
@@ -47,7 +47,7 @@ func test_a_blow_after_a_dash_does_not_wait_for_the_slide() -> void:
 	await wait_until(func() -> bool: return body.is_playing(&"dash_end"), 1.0)
 	run._on_slash_requested()
 	await wait_process_frames(2)
-	assert_true(body.is_playing(&"dawn_1"))
+	assert_true(body.is_playing(&"dawn_dash"))
 	assert_false(body.is_playing(&"dash_end"))
 
 

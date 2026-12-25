@@ -45,6 +45,8 @@ var _has_back_steps := false
 ## The actions that leave the legs alone while it runs.
 var _upper_body_actions: Array[AnimationNodeOneShot] = []
 var _is_running := true
+## A blow keeps the legs that long, even in the middle of a run.
+var _busy_legs_seconds := 0.0
 
 
 func _ready() -> void:
@@ -67,6 +69,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_busy_legs_seconds = maxf(0.0, _busy_legs_seconds - delta)
 	_gait = move_toward(_gait, _wanted_gait, GAIT_CHANGES_PER_SECOND * delta)
 	_tree.set("parameters/gait/blend_amount", _gait)
 	if _has_back_steps:
@@ -88,15 +91,17 @@ func move(movement: Vector2) -> void:
 		_wanted_retreat = 1.0 if stride.pace < 0.0 else 0.0
 		_tree.set("parameters/pace/scale", (absf(stride.pace) if _has_back_steps else stride.pace) * stride_rate)
 	if is_fluid:
-		_give_legs_to_run(stride.pace != 0.0)
+		_give_legs_to_run(stride.pace != 0.0 and _busy_legs_seconds == 0.0)
 
 
-## Plays an action from its first frame, cutting off the one before.
-func play(action: StringName) -> void:
+## Plays an action from its first frame, cutting off the one before. It may take the legs away from a run
+## for a moment.
+func play(action: StringName, legs_seconds := 0.0) -> void:
+	_busy_legs_seconds = legs_seconds
 	if is_fluid:
 		_carry.begin()
 		_begin_rest()
-		_give_legs_to_run(_wanted_gait > 0.0)
+		_give_legs_to_run(_wanted_gait > 0.0 and legs_seconds == 0.0)
 	for other in _actions:
 		var request := AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
 		if other == action:

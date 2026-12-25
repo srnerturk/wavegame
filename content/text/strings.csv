@@ -160,8 +160,13 @@ KEYS_DASH,Atıl,Dash
 KEYS_DASH_MOUSE,Boşluk,Space
 KEYS_DASH_PAD,A / Çarpı,A / Cross
 KEYS_SPECIAL,Özel saldırı,Special
-KEYS_SPECIAL_MOUSE,Sağ tık,Right click
-KEYS_SPECIAL_PAD,Y / Üçgen,Y / Triangle
+KEYS_SPECIAL_MOUSE,R,R
+KEYS_SPECIAL_PAD,RB / R1,RB / R1
+KEYS_THROW,Işık hilali,Light crescent
+KEYS_THROW_MOUSE,Sağ tık,Right click
+KEYS_THROW_PAD,Y / Üçgen,Y / Triangle
+TIP_THROW,Sağ tıkla ışık hilali fırlat. Önündeki herkesi keser ve hemen geri dolar,Right click throws a light crescent. It cuts everyone in its path and comes back quickly
+TIP_DASH_BLOW,Atılırken vur: ileri fırlayıp daha uzağa ve daha sert vurursun,Strike while you dash: you leap ahead and hit farther and harder
 KEYS_SPELL,Büyü,Spell
 KEYS_SPELL_MOUSE,Q,Q
 KEYS_SPELL_PAD,B / Daire,B / Circle
@@ -172,7 +177,7 @@ TIP_DANGER,Yerdeki kırmızı mühür dolunca darbe iner. Dolmadan içinden çı
 TIP_DASH,Atılırken hasar almazsın. Tam darbe inerken atılırsan sonraki vuruşun iki kat güçlü olur,Nothing hurts you while you dash. Dash just as a blow lands and your next one hits twice as hard
 TIP_TRAPS,Dikenler ve alevler düşmanları da yakar. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
 TIP_COMBO,"Darbe almadan kestikçe kombo büyür: ışığın renk değiştirir, skorun ve altının artar","Keep cutting without being hit and your combo grows: brighter light, more score, more gold"
-TIP_SPECIAL,25 düşmanda özel saldırın dolar. Kalabalığın ortasında kullan,Your special is ready after 25 enemies. Save it for a crowd
+TIP_SPECIAL,Özel saldırın yaklaşık iki odada bir dolar. En zor anda R ile kullan,Your special takes about two rooms to fill. Press R when it matters most
 TIP_SPELL,2. odadan sonra bir büyü öğrenirsin. Renkli yazılı eşyalar büyünle birleşir,You learn a spell after room 2. Items with coloured text combine with it
 TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
 TIP_GOALS,Hedefleri tamamladıkça yeni kılıçlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new swords and items for good

@@ -31,7 +31,8 @@ const HEAVY_HIT_HEARTS := 2
 ## The boss calls this many at once, as long as no more than the limit are alive.
 const GUARDS := 6
 const MOST_GUARDS := 10
-const WIND_BOOTS_COOLDOWN_SECONDS := 1.5
+const WIND_BOOTS_COOLDOWN_SECONDS := 1.0
+const THROW_COOLDOWN_SECONDS := 2.5
 
 var state: State:
 	get:
@@ -90,6 +91,16 @@ var is_special_ready: bool:
 var special_ratio: float:
 	get:
 		return _charge.ratio
+
+## Whether this weapon has a second move.
+var can_throw: bool:
+	get:
+		return _sword.thrown != null
+
+## How far the second move has returned.
+var throw_ratio: float:
+	get:
+		return _throw.ratio
 
 var pulls_before_special: bool:
 	get:
@@ -150,9 +161,10 @@ var shop: Shop
 var reward: Reward
 
 var _sword: Sword
+var _walls: WallProbe
 var _charge := SpecialCharge.new()
 var _counter := CounterBlow.new()
-var _critical: CriticalLight
+var _throw := Cooldown.new(THROW_COOLDOWN_SECONDS)
 var _random: RandomSource
 ## Everything shops and rewards may offer.
 var _items: Array[Item]
@@ -182,12 +194,12 @@ func _init(
 	hearts = Hearts.new(difficulty.hearts)
 	_items = items
 	_sword = sword
+	_walls = walls
 	_random = random
 	inventory.item_added.connect(_on_item_added)
 	_route = RunRoute.new(random, chapter)
-	if fortune:
-		_critical = CriticalLight.new(inventory, fortune)
-	fight = ArenaSession.new(sword, inventory, walls, _critical)
+	var critical := CriticalLight.new(inventory, fortune) if fortune else null
+	fight = ArenaSession.new(sword, inventory, walls, critical)
 	_advance()
 
 
@@ -197,6 +209,7 @@ func tick(delta: float) -> Array[StringName]:
 	fight.tick(delta, is_fighting)
 	spells.tick(delta)
 	_counter.tick(delta)
+	_throw.tick(delta)
 	if not is_fighting:
 		return []
 	return _waves.tick(delta, fight.count_alive())
@@ -218,13 +231,20 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 	if report.is_critical:
 		critical_landed.emit()
 	if not is_special:
-		_charge.add_kills(report.kill_count)
+		_fill_special(report)
 	return report
 
 
 ## Returns null until enough enemies have been slain.
 func try_special(origin: Vector2, direction: Vector2) -> Swing:
 	return Swing.special(_sword.special, origin, direction) if _charge.try_spend() else null
+
+
+## Returns null while the second move has not returned, or when the weapon has none.
+func try_throw(origin: Vector2, direction: Vector2) -> FlyingBeam:
+	if _state != State.FIGHTING or not can_throw or not _throw.try_spend():
+		return null
+	return FlyingBeam.new(_sword.thrown, origin, direction, _walls)
 
 
 ## Returns null when there is no spell, or it has not returned yet.
@@ -282,13 +302,13 @@ func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
 
 
 func dash_began() -> void:
-	if _critical:
-		_critical.dash_began()
+	fight.dash_began()
 
 
 ## A blow was escaped at the very last moment.
 func dodge_perfectly() -> void:
 	_counter.earn()
+	_charge.add_dodge()
 
 
 ## An enemy that destroys itself is gone, but nobody is paid for it.
@@ -379,8 +399,12 @@ func skip_to_boss() -> void:
 
 
 func _settle_with_charge(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
-	_charge.add_kills(report.kill_count)
+	_fill_special(report)
 	return _settle(report, cause)
+
+
+func _fill_special(report: StrikeReport) -> void:
+	_charge.add_rooms(report.slain_cost / _room_budget)
 
 
 func _beam_power() -> float:

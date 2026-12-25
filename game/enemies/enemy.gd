@@ -14,6 +14,9 @@ signal ice_broken
 
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
+## How far a blow throws the body back for a moment, and how soon it is home.
+const JOLT_DISTANCE := 0.24
+const JOLT_SECONDS := 0.22
 const KNOCKBACK_DISTANCE := 0.5
 ## On ice a push does not end where it would on stone.
 const KNOCKBACK_GLIDE_SPEED := 6.0
@@ -46,6 +49,8 @@ var is_image := false
 
 ## Of the body one sees. The body others bump into stays the same, or it could get stuck.
 var _size := 1.0
+## Null until something has struck it.
+var _jolting: Tween
 var _emerging_seconds := 0.0
 var _slow_seconds := 0.0
 var _frozen_seconds := 0.0
@@ -105,9 +110,24 @@ func knock_back(direction: Vector2) -> void:
 	if _is_on_ice():
 		_drift = direction * KNOCKBACK_GLIDE_SPEED
 	_body.flash()
+	_jolt(direction)
 	# An attack goes on whatever hits it, so its body must not pretend otherwise.
 	if not _body.is_playing(ATTACK):
 		_body.play(HURT)
+
+
+## Only the look: the body is thrown back and swings home.
+func _jolt(direction: Vector2) -> void:
+	if _jolting:
+		_jolting.kill()
+	_lean_away(JOLT_DISTANCE, direction)
+	_jolting = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_jolting.tween_method(_lean_away.bind(direction), JOLT_DISTANCE, 0.0, JOLT_SECONDS)
+
+
+func _lean_away(distance: float, direction: Vector2) -> void:
+	_body.position.x = direction.x * distance
+	_body.position.z = direction.y * distance
 
 
 ## Slides towards a point without passing the given distance from it.
@@ -182,6 +202,8 @@ func lose_shield() -> void:
 ## Hands the body over to whoever shows the end of this enemy.
 func give_up_body() -> Node3D:
 	set_physics_process(false)
+	if _jolting:
+		_jolting.kill()
 	_body.position = Vector3.ZERO
 	remove_child(_body)
 	return _body

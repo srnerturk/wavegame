@@ -1,26 +1,40 @@
 class_name SpecialCharge
 extends RefCounted
-## Fills up with kills until the special attack can be released.
+## Fills up with the enemies slain until the special attack can be released. It is measured in rooms,
+## so that it comes equally often in small and in crowded chapters.
 
-const KILLS_NEEDED := 25
+const ROOMS_NEEDED := 1.6
+## What a dash at the very last moment adds, as a share of the whole.
+const DODGE_SHARE := 0.05
+## Absorbs floating point drift when many small shares are summed.
+const TOLERANCE := 0.0001
 
 var is_ready: bool:
 	get:
-		return _kills == KILLS_NEEDED
+		return _ratio >= 1.0 - TOLERANCE
 
 var ratio: float:
 	get:
-		return float(_kills) / KILLS_NEEDED
+		return _ratio
 
-var _kills := 0
+var _ratio := 0.0
 
 
-func add_kills(count: int) -> void:
-	_kills = mini(KILLS_NEEDED, _kills + count)
+## The share of a room's enemies that was slain.
+func add_rooms(count: float) -> void:
+	_add(count / ROOMS_NEEDED)
+
+
+func add_dodge() -> void:
+	_add(DODGE_SHARE)
 
 
 func try_spend() -> bool:
 	if not is_ready:
 		return false
-	_kills = 0
+	_ratio = 0.0
 	return true
+
+
+func _add(share: float) -> void:
+	_ratio = minf(1.0, _ratio + share)

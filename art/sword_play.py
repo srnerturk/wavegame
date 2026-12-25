@@ -1,4 +1,4 @@
-"""How the knight fights: a series of three blows for every weapon.
+"""How the knight fights: series of three blows for every weapon, and one blow out of a dash.
 
 The rules strike the moment the button is pressed, so a blow has no time to wind up. Its weight comes after:
 the way back from one blow is the wind-up of the next, and the last pose of a clip's pace is the first
@@ -186,30 +186,90 @@ class SwordPlay:
 
 
 def dawn(play):
-    """A dance of wide cuts: down to the left, up to the right, once around."""
-    right = Stance(hips=22, twist=38, arm=(88, 1.12, 0.56), blade=(112, 30), off=(-35, 1.02, 0.42), ahead=-0.03)
-    left = Stance(hips=-24, twist=-46, lean=13, drop=0.1, ahead=0.05, arm=(-48, 0.86, 0.42), blade=(-112, -10),
-                  off=(-105, 0.85, 0.42), left=(0.24, 0, 0), right=(-0.24, 0.05, 25))
-    wide = Stance(hips=26, twist=44, lean=9, drop=0.11, arm=(82, 1.0, 0.6), blade=(108, 8), off=(-50, 1.0, 0.45),
-                  left=(0.2, 0, 0), right=(-0.22, 0.02, 12))
+    """Three series that follow each other: a dance, a rise and a lunge. The feet change with every blow."""
+    ahead_l = {"left": (0.36, 0, 0), "right": (-0.32, 0.06, 32)}
+    ahead_r = {"left": (-0.3, 0.06, 32), "right": (0.34, 0, 0)}
+    right = Stance(hips=26, twist=42, arm=(92, 1.14, 0.58), blade=(118, 32), off=(-35, 1.02, 0.42), ahead=-0.06, drop=0.09, **ahead_l)
+    left = Stance(hips=-28, twist=-48, lean=15, drop=0.14, ahead=0.07, arm=(-48, 0.86, 0.44), blade=(-114, -12),
+                  off=(-105, 0.85, 0.42), **ahead_r)
+    wide = Stance(hips=30, twist=46, lean=10, drop=0.15, arm=(84, 1.0, 0.6), blade=(110, 8), off=(-50, 1.0, 0.45), **ahead_l)
+    # The rise: from the floor to the sky, over the shoulder, and down with the whole weight.
+    low = Stance(hips=32, twist=44, lean=22, drop=0.22, ahead=-0.05, arm=(98, 0.62, 0.54), blade=(128, -26), off=(-30, 0.8, 0.42), **ahead_l)
+    risen = Stance(hips=-24, twist=-34, lean=-12, drop=0.0, ahead=0.08, arm=(-28, 1.46, 0.46), blade=(-96, 46), off=(-100, 0.95, 0.44), **ahead_r)
+    cleft = Stance(hips=22, twist=30, lean=26, drop=0.2, ahead=0.1, arm=(58, 0.74, 0.56), blade=(84, -28), off=(-62, 1.05, 0.44), **ahead_l)
+    leap = Stance(hips=14, twist=30, lean=-14, drop=-0.24, ahead=0.02, arm=(52, 1.52, 0.4), blade=(118, 54), off=(-60, 1.3, 0.42),
+                  left=(0.1, 0.34, 30), right=(-0.22, 0.42, 50))
+    crash = Stance(hips=-14, twist=-24, lean=38, drop=0.3, ahead=0.18, arm=(-6, 0.58, 0.56), blade=(-52, -24), off=(-110, 0.8, 0.5),
+                   left=(0.44, 0, 0), right=(-0.34, 0.08, 44))
+    # The lunge: across, low around, and far ahead behind the blade.
+    over = Stance(hips=22, twist=36, lean=-4, drop=0.05, ahead=-0.05, arm=(76, 1.42, 0.5), blade=(112, 52), off=(-40, 1.05, 0.42), **ahead_l)
+    felled = replace(left, lean=22, drop=0.2, arm=(-44, 0.68, 0.46), blade=(-110, -28))
+    swept = Stance(hips=26, twist=40, lean=14, drop=0.24, ahead=0.05, arm=(86, 0.78, 0.6), blade=(118, -6), off=(-60, 1.0, 0.46), **ahead_l)
+    drawn = Stance(hips=38, twist=46, lean=2, drop=0.18, ahead=-0.16, arm=(104, 0.96, 0.5), blade=(136, 4), off=(-14, 1.05, 0.48),
+                   left=(0.12, 0.02, -8), right=(-0.3, 0, 0))
+    far = Stance(hips=-30, twist=-40, lean=26, drop=0.26, ahead=0.32, arm=(-14, 1.0, 0.66), blade=(-58, 0), off=(-96, 1.0, 0.5),
+                 left=(0.58, 0, 0), right=(-0.4, 0.09, 50))
     play.record("dawn", 24, [
         [
             (0, right),
-            (4, replace(left, hips=-14, twist=-26, ahead=0.07, arm=(-15, 0.94, 0.5), blade=(-72, 2))),
-            (9, replace(left, twist=-52, blade=(-134, -16))),
+            (4, replace(left, hips=-14, twist=-26, ahead=0.1, arm=(-15, 0.94, 0.54), blade=(-72, 2))),
+            (9, replace(left, twist=-56, blade=(-138, -18))),
         ],
         [
             (0, left),
-            (4, replace(right, hips=12, twist=24, lean=10, ahead=0.06, drop=0.05, arm=(45, 1.04, 0.6), blade=(72, 18))),
-            (9, replace(right, twist=48, lean=2, drop=0.02, ahead=0.04, arm=(86, 1.24, 0.58), blade=(128, 44))),
+            (4, replace(right, hips=12, twist=24, lean=11, ahead=0.09, arm=(45, 1.04, 0.62), blade=(72, 18))),
+            (9, replace(right, twist=52, lean=0, drop=0.05, ahead=0.06, arm=(88, 1.26, 0.6), blade=(132, 46))),
         ],
         [
             (0, wide),
-            (4, replace(wide, spin=-62, drop=0.15, arm=(45, 0.95, 0.62), blade=(4, 0), ahead=0.05)),
-            (9, replace(wide, spin=-225, drop=0.13, twist=-6, arm=(8, 0.92, 0.6), blade=(-26, -4))),
-            (15, replace(left, spin=-345, drop=0.14, ahead=0.09, blade=(-66, -8), arm=(-28, 0.9, 0.46))),
-            (18, replace(left, spin=-360, drop=0.11, twist=-30, blade=(-60, 30), arm=(-10, 1.05, 0.46))),
+            (4, replace(wide, spin=-62, drop=0.18, arm=(45, 0.95, 0.62), blade=(4, 0), ahead=0.05)),
+            (9, replace(wide, spin=-225, drop=0.16, twist=-6, arm=(8, 0.92, 0.6), blade=(-26, -4), **ahead_r)),
+            (15, replace(left, spin=-345, drop=0.17, ahead=0.1, blade=(-66, -8), arm=(-28, 0.9, 0.46))),
+            (18, replace(left, spin=-360, drop=0.14, twist=-30, blade=(-60, 30), arm=(-10, 1.05, 0.46))),
         ],
+        [
+            (0, low),
+            (4, replace(risen, hips=-8, twist=-14, lean=2, drop=0.08, arm=(2, 1.16, 0.6), blade=(-52, 22))),
+            (10, replace(risen, arm=(-30, 1.5, 0.46), blade=(-104, 54))),
+        ],
+        [
+            (0, risen),
+            (4, replace(cleft, hips=8, twist=10, arm=(36, 0.96, 0.62), blade=(62, -8))),
+            (9, replace(cleft, twist=36, blade=(98, -32))),
+            (15, replace(cleft, drop=0.26, lean=18, arm=(70, 0.86, 0.54), blade=(112, -4))),
+        ],
+        [
+            (0, leap),
+            (4, replace(crash, drop=0.18, lean=26, arm=(2, 0.86, 0.6), blade=(-50, -6), left=(0.4, 0, 0))),
+            (7, crash),
+            (15, replace(crash, drop=0.27, lean=32)),
+        ],
+        [
+            (0, over),
+            (4, replace(felled, hips=-12, twist=-22, arm=(-8, 0.94, 0.58), blade=(-62, -8))),
+            (9, replace(felled, twist=-54, blade=(-128, -30))),
+        ],
+        [
+            (0, replace(left, drop=0.2, arm=(-52, 0.78, 0.46))),
+            (4, replace(swept, hips=10, twist=18, arm=(44, 0.8, 0.62), blade=(68, -4))),
+            (10, replace(swept, twist=48, blade=(134, -2))),
+        ],
+        [
+            (0, drawn),
+            (4, replace(far, ahead=0.26, drop=0.21, arm=(6, 1.02, 0.68), blade=(-36, 2))),
+            (9, replace(far, twist=-50, blade=(-92, -4))),
+            (17, replace(far, ahead=0.28, drop=0.22, blade=(-84, 6))),
+        ],
+    ])
+    whirl = replace(far, lean=18, drop=0.24, twist=-16, arm=(6, 0.92, 0.66), blade=(-30, -4))
+    play.act("dawn_dash", [
+        (0, drawn), (4, replace(far, spin=-20)), (8, replace(whirl, spin=-170)), (13, replace(whirl, spin=-330)),
+        (18, replace(far, spin=-360, twist=-50, blade=(-92, -4))),
+    ])
+    play.act("dawn_throw", [
+        (0, replace(left, hips=-34, twist=-54, arm=(-60, 1.0, 0.42), blade=(-124, 6))),
+        (4, replace(right, hips=14, twist=26, lean=16, ahead=0.14, drop=0.14, arm=(40, 1.12, 0.68), blade=(62, 12))),
+        (12, replace(right, twist=50, lean=8, ahead=0.1, drop=0.11, arm=(84, 1.24, 0.6), blade=(122, 30))),
     ])
 
 
@@ -228,6 +288,7 @@ def spear(play):
         [(0, high), (4, replace(out, arm=(14, 1.08, 0.62), blade=(0, -5))), (10, replace(out, ahead=0.17, arm=(14, 1.06, 0.62), blade=(0, -7)))],
         [(0, deep), (4, replace(lunge, ahead=0.24)), (9, lunge), (17, replace(lunge, ahead=0.27, drop=0.17))],
     ], two_handed=True)
+    play.act("spear_dash", [(0, deep), (4, lunge), (14, replace(lunge, ahead=0.28))], two_handed=True)
 
 
 def hammer(play):
@@ -257,6 +318,7 @@ def hammer(play):
              replace(tall, lean=8, drop=0.13, arm=(30, 0.98, 0.46), blade=(60, 20))),
         fall(tall, crash, replace(right, lean=10, drop=0.16, arm=(48, 0.92, 0.48), blade=(92, -6))),
     ], two_handed=True)
+    play.act("hammer_dash", [(0, right), (5, crash), (20, replace(crash, lean=34, drop=0.27))], two_handed=True)
 
 
 def daggers(play):
@@ -275,6 +337,9 @@ def daggers(play):
             (8, replace(open_, ahead=0.1, drop=0.13, lean=18, arm=(20, 0.94, 0.5), blade=(-20, 4), off=(-20, 0.9, 0.5), off_blade=(20, 4))),
         ],
     ], paired=True)
+    crossed = replace(open_, ahead=0.24, drop=0.22, lean=28, arm=(-10, 0.96, 0.56), blade=(-58, -4), off=(10, 0.86, 0.56),
+                      off_blade=(58, -4), left=(0.5, 0, 0), right=(-0.36, 0.08, 44))
+    play.act("daggers_dash", [(0, open_), (4, crossed), (12, crossed)], paired=True)
 
 
 def whip(play):
@@ -305,6 +370,8 @@ def whip(play):
             (18, replace(crack, lean=22, ahead=0.12, drop=0.12, arm=(24, 0.84, 0.54), blade=(30, -24))),
         ],
     ])
+    play.act("whip_dash", [(0, over), (4, replace(crack, lean=28, ahead=0.26, drop=0.2, blade=(0, 4), left=(0.5, 0, 0))),
+                           (14, replace(crack, lean=22, ahead=0.2, drop=0.16))])
 
 
 # --- beside the sword ---------------------------------------------------------------------------

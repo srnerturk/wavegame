@@ -2,7 +2,7 @@ class_name Swing
 extends RefCounted
 ## Every beam released by one swing. The first one is the sword's own.
 
-enum Kind { SLASH, ECHO, SPECIAL }
+enum Kind { SLASH, ECHO, SPECIAL, DASH, THROWN }
 
 var beams: Array[PlacedBeam]:
 	get:

@@ -14,6 +14,8 @@ class Hit:
 	var gold: int
 	var multiplier: int
 	var died: bool
+	## What the slain one took of its room's budget.
+	var cost := 0.0
 	var source: Source
 	var blocked := false
 	var broke_shield := false
@@ -79,6 +81,10 @@ var points_awarded: int:
 var gold: int:
 	get:
 		return hits.reduce(func(sum: int, hit: Hit) -> int: return sum + hit.gold, 0)
+
+var slain_cost: float:
+	get:
+		return hits.reduce(func(sum: float, hit: Hit) -> float: return sum + hit.cost, 0.0)
 
 var kill_count: int:
 	get:
