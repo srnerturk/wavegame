@@ -42,6 +42,13 @@ var is_charged := false:
 		_sword_light.light_color = CHARGED_LIGHT if value else _calm_light
 		_sword_light.light_energy = CHARGED_ENERGY if value else _calm_energy
 
+## How much of its own light the knight needs, from 0 to 1. In the dark it also stands out from the crowd.
+var lantern := 0.0:
+	set(value):
+		lantern = value
+		_lantern.light_energy = _lantern_energy * value
+		_body.stand_out(value)
+
 ## How far the dash has returned.
 var dash_ratio: float:
 	get:
@@ -61,6 +68,8 @@ var _sway := BodySway.new()
 
 @onready var _body: CharacterModel = $Body
 @onready var _footing := Footing.new(self, $Shape)
+@onready var _lantern: OmniLight3D = $Lantern
+@onready var _lantern_energy := _lantern.light_energy
 @onready var _sword_light: OmniLight3D = $SwordLight
 @onready var _calm_light := _sword_light.light_color
 @onready var _calm_energy := _sword_light.light_energy

@@ -8,7 +8,10 @@
 [ext_resource type="PackedScene" path="res://content/models/dungeon/passage.glb" id="passage"]
 [ext_resource type="PackedScene" path="res://game/rooms/golden_fire.tscn" id="fire"]
 [ext_resource type="PackedScene" path="res://content/models/dungeon/fire_basket.glb" id="fire_basket"]
-[ext_resource type="Shader" path="res://game/rooms/mist.gdshader" id="mist"]
+[ext_resource type="PackedScene" path="res://game/rooms/snow_haze.tscn" id="haze"]
+[ext_resource type="PackedScene" path="res://game/rooms/far_town.tscn" id="town"]
+[ext_resource type="PackedScene" path="res://game/rooms/frozen_lantern.tscn" id="lantern"]
+[ext_resource type="Script" path="res://game/rooms/room_awakening.gd" id="awakening"]
 [ext_resource type="Script" path="res://game/rooms/raised_ground.gd" id="raised_ground"]
 [ext_resource type="Script" path="res://game/rooms/snowfall.gd" id="snowfall"]
 [ext_resource type="Shader" path="res://game/rooms/snow_cover.gdshader" id="snow_cover"]
@@ -33,13 +36,6 @@ size = Vector3(0.3, 1, 4)
 [sub_resource type="BoxShape3D" id="door_zone"]
 size = Vector3(2.4, 1, 1)
 
-[sub_resource type="ShaderMaterial" id="mist_material"]
-render_priority = -1
-shader = ExtResource("mist")
-shader_parameter/mist_color = Color(0.5, 0.6, 0.78, 1)
-shader_parameter/thickness = 0.14
-shader_parameter/drift = 0.7
-
 [sub_resource type="ShaderMaterial" id="yard_snow"]
 render_priority = -2
 shader = ExtResource("snow_cover")
@@ -57,10 +53,6 @@ shader_parameter/size = Vector2(30, 7)
 [sub_resource type="PlaneMesh" id="terrace_plane"]
 material = SubResource("terrace_snow")
 size = Vector2(30, 7)
-
-[sub_resource type="PlaneMesh" id="mist_plane"]
-material = SubResource("mist_material")
-size = Vector2(30, 20)
 
 [node name="Shell" type="Node3D"]
 
@@ -228,11 +220,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.22, 3.1, -4.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
 script = ExtResource("scenery")
 
-[node name="Mist" type="MeshInstance3D" parent="Decoration"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-cast_shadow = 0
-mesh = SubResource("mist_plane")
-
 [node name="YardSnow" type="MeshInstance3D" parent="Decoration"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 3.5)
 cast_shadow = 0
@@ -245,3 +232,53 @@ mesh = SubResource("terrace_plane")
 
 [node name="Snowfall" type="CPUParticles3D" parent="Decoration"]
 script = ExtResource("snowfall")
+
+[node name="Haze" parent="." instance=ExtResource("haze")]
+
+[node name="FarTown" parent="." instance=ExtResource("town")]
+
+[node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("nave", "fires")]
+script = ExtResource("awakening")
+darkest = 0.42
+nave = NodePath("../FarTown/Town")
+haze_color = Color(0.27, 0.33, 0.45, 1)
+haze_depth = Vector2(-7, 2.5)
+far_glow = 6.0
+near_shade = 0.24
+fires = [NodePath("../Decoration/NorthWestFire"), NodePath("../Decoration/NorthEastFire"), NodePath("../Decoration/WestFire"), NodePath("../Decoration/TerraceFire")]
+
+[node name="SouthMiddle" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.57, 0.6, 10.28)
+
+[node name="NorthWest" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 1.6, -9.6)
+
+[node name="EastFront" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.22, 0.6, 5.5)
+
+[node name="WestFront" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.65, 0, 1.5)
+
+[node name="SouthEast" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.29, 0.6, 10.28)
+
+[node name="NorthEast" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 1.6, -9.6)
+
+[node name="SouthWest" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.43, 0.6, 10.28)
+
+[node name="EastBack" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.22, 2.2, -7.25)
+
+[node name="NorthMiddle" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.6, -9.6)
+
+[node name="WestCorner" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.65, 0, 8.8)
+
+[node name="NorthCorner" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 1.6, -9.6)
+
+[node name="SouthCorner" parent="Awakening" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.58, 0.6, 10.28)

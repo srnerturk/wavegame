@@ -9,6 +9,9 @@ const SPARK_SECONDS := 1.8
 ## Pale, because orange is kept for fire that hurts.
 const SPARK_COLOR := Color(1.0, 0.86, 0.55)
 
+## How high it burns when it is lit.
+var strength := 1.0
+
 var _seconds := randf() * 100.0
 ## How far it is lit.
 var _share := 1.0
@@ -52,7 +55,7 @@ func light_up() -> void:
 func _process(delta: float) -> void:
 	_seconds += delta
 	var waver := sin(_seconds * 7.3) * 0.5 + sin(_seconds * 12.7 + 1.3) * 0.3 + sin(_seconds * 23.1) * 0.2
-	light_energy = _energy * _share * (1.0 + WAVER * waver)
+	light_energy = _energy * strength * _share * (1.0 + WAVER * waver)
 
 
 func _fade_to(share: float) -> void:

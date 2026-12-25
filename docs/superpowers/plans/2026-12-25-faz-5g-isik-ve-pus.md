@@ -1,6 +1,6 @@
 # Faz 5G Uygulama Planı: Karanlığı Sen Aydınlatıyorsun
 
-Durum: onay bekliyor (25 Aralık 2026)
+Durum: onaylandı (25 Aralık 2026)
 
 ## 1. Amaç
 Oyunu benzerlerinden ayıran tek ve güçlü bir fikir: oda karanlık ve puslu başlar, dövüştükçe aydınlanır. Görsel şölen
@@ -54,12 +54,12 @@ Ses: önce var olan sesler denenir. Uymazsa yeni ses için ayrıca fiyat sorulur
 - **Ayar:** Ayarlar'daki parlama seçeneği kritik ve oda sonu ışığını da kısar.
 
 ## 6. Görevler (kurallarda önce test)
-- [ ] **1. Deneme odası:** Bölüm 1'in açık salonunda karanlık, pus, yanan mumlar ve şövalyenin ışığı; oda dışı ve vitray.
-- [ ] **2. Durak:** oyun sahibi `tools/look.sh` ile öncesini ve sonrasını görür. Beğenmeden devam edilmez.
-- [ ] **3. Dövüş:** pusu yaran vuruş, yeni hüzme uçları, muma uçan ışık, oda sonu ve özel saldırı anı.
+- [x] **1. Deneme odası:** Bölüm 1'in açık salonunda karanlık, pus, yanan mumlar ve şövalyenin ışığı; oda dışı ve vitray.
+- [x] **2. Durak:** oyun sahibi `tools/look.sh` ile öncesini ve sonrasını görür. Beğenmeden devam edilmez.
+- [x] **3. Dövüş:** pusu yaran vuruş, yeni hüzme uçları, muma uçan ışık, oda sonu ve özel saldırı anı.
 - [ ] **4. Kritik vuruş:** kural, dört eşya, iki hedef, resimler, Türkçe ve İngilizce metinler, günlüğe kritik sayısı.
 - [ ] **5. Düşman çeşitliliği.**
-- [ ] **6. Yayma:** Bölüm 1'in bütün odaları, sonra Bölüm 2. Orada mumun yerini donmuş fenerler, pusun yerini kar dumanı alır.
+- [x] **6. Yayma:** Bölüm 1'in bütün odaları, sonra Bölüm 2. Orada mumun yerini donmuş fenerler, pusun yerini kar dumanı alır.
 - [ ] **7. Ölçüm:** botlarla kritik öncesi ve sonrası denge, boss süreleri, kare süresi, bütün testler.
 - [ ] **8. Belgeler:** bölüm rehberi, tasarım belgesi ve ilgili skill dosyaları güncellenir; Bölüm 3 bunlarla başlar.
 - [ ] **9. Durak:** oyun sahibi oynar.

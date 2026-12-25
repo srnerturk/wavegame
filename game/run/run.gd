@@ -58,6 +58,8 @@ const SPECIAL_TIME_SCALE := 0.3
 const SPECIAL_WINDUP_SECONDS := SpecialEffect.WINDUP_SECONDS
 const SPECIAL_SHAKE := 0.45
 const SPECIAL_FREEZE := 0.12
+const ROOM_END_SECONDS := 0.8
+const ROOM_END_TIME_SCALE := 0.4
 const ICE_SHARDS := 20
 const DODGE_SECONDS := 0.5
 const DODGE_TIME_SCALE := 0.3
@@ -245,8 +247,19 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_hud.show_run(_session, BeamEffect.rim_color(_session.fight.tier))
 	_hud.show_dash(_player.dash_ratio)
+	_show_light()
 	_player.is_charged = _session.is_counter_ready
 	_sounds.watch(_session)
+
+
+## The room lights up as it is won, and the knight's own light makes up for the dark.
+func _show_light() -> void:
+	var awakening := _room.awakening
+	awakening.follow(_session.room_progress)
+	awakening.hush = _special_stage.stage_light
+	awakening.blaze = float(_session.fight.tier) / (BeamEffect.CORE_COLORS.size() - 1)
+	_special_stage.room_light = awakening.light_share
+	_player.lantern = 1.0 - minf(awakening.brightness, _special_stage.stage_light)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -313,6 +326,7 @@ func _enter_room() -> void:
 	_room.enemies_struck.connect(_on_enemies_struck)
 	_are_doors_open = false
 	add_child(_room)
+	_room.awakening.fall_dark()
 	ReliefMap.publish(_room.relief, _room.size)
 	_spawner.move_into(_room)
 	_player.relief = _room.relief
@@ -536,6 +550,7 @@ func _release_special() -> void:
 		BeamEffect.create(swing.main, tier, 1.0).as_special(), _room.relief.on_ground(origin)
 	)
 	_special_effect.release(swing.main)
+	_room.haze.follow_blow(swing.main)
 	_sounds.special_released(_sword.id)
 	_time.freeze(SPECIAL_FREEZE)
 	_camera_shake.shake(SPECIAL_SHAKE)
@@ -627,6 +642,7 @@ func _show_swing(swing: Swing, tier: int) -> void:
 	var sweep_sign := _player.play_swing(_session.fight.swing_step, swing.main.beam.reach)
 	_sounds.swing(_sword.id, swing)
 	for placed in swing.beams:
+		_room.haze.follow_blow(placed)
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
 		var place := _room.relief.on_ground(placed.origin)
@@ -653,6 +669,7 @@ func _show_strike(report: StrikeReport, tier: int) -> void:
 			LightningEffect.create(link.to - link.from), _room.relief.on_ground(link.from, BEAM_HEIGHT)
 		)
 	for blast in report.blasts:
+		_room.haze.part(blast.center, DeathBlast.RADIUS)
 		_add_effect(
 			BlastEffect.create(DeathBlast.RADIUS, BlastEffect.ELEMENT_COLORS[blast.element]),
 			_room.relief.on_ground(blast.center, BEAM_HEIGHT)
@@ -710,6 +727,13 @@ func _open_doors_if_cleared() -> void:
 	if _session.offers_chest:
 		_room.offer_chest()
 	_hud.announce("DOOR_OPEN")
+	_celebrate_room()
+
+
+func _celebrate_room() -> void:
+	_time.slow(ROOM_END_SECONDS, ROOM_END_TIME_SCALE)
+	_room.awakening.flood()
+	_add_effect(LightFlood.create(_room.size), _player.global_position)
 
 
 func _show_hit(hit: StrikeReport.Hit, tier: int, is_finisher: bool) -> void:
@@ -768,6 +792,12 @@ func _show_remains(enemy: Enemy, away: Vector2, color: Color) -> void:
 	_shatter(place, away, color)
 	_add_effect(RemainsEffect.create(enemy.give_up_body(), away, color), place)
 	enemy.queue_free()
+	_room.awakening.follow(_session.room_progress)
+	var candles := _room.awakening.call_light(place)
+	var light := SoulLight.create(candles.global_position, candles.kindle)
+	light.position = place + Vector3.UP * SHATTER_HEIGHT
+	# Whoever leaves the room leaves the lights behind that still fly there.
+	_room.add_child(light)
 
 
 func _shatter(

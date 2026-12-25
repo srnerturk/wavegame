@@ -102,7 +102,7 @@ def pillar(wall, u, sconce=True, beast=False):
         arm = wall.at(u, 1.62, 0.3), wall.at(u, 1.52, 0.42)
         tube("dark_steel", *arm, 0.025, 0.025, 5)
         lathe("dark_steel", [(0.03, -0.1), (0.13, 0), (0.15, 0.04), (0.12, 0.03)], wall.at(u, 1.6, 0.40), n=8)
-        candles(wall.at(u, 1.62, 0.40), 3, chance, 0.07)
+        candles(wall.at(u, 1.62, 0.40), 3, chance, 0.07, False)
 
 
 def ribs(stones, wall, begin, end):
@@ -116,8 +116,8 @@ def ribs(stones, wall, begin, end):
     arch(stones, wall, ((begin + end) / 2, 0), inner, outer, -0.02, 0.2, 0.8)
 
 
-def lancet(stones, wall, u, low, half, tall, colours):
-    """A narrow window with a pointed top and leaded glass."""
+def lancet(stones, wall, u, low, half, tall):
+    """A narrow window with a pointed top. The glass is made in nave.py."""
     spring = tall - half * 1.5
     glass = pointed(half, spring, half * 1.5, 5)
     frame = pointed(half + 0.13, spring, half * 1.5 + 0.17, 5, -0.12)
@@ -125,31 +125,14 @@ def lancet(stones, wall, u, low, half, tall, colours):
     stones.solid(wall.outline([(u - half - 0.2, low - 0.14), (u + half + 0.2, low - 0.14), (u + half + 0.2, low), (u - half - 0.2, low)], 0),
                  wall.outline([(u - half - 0.17, low - 0.12), (u + half + 0.17, low - 0.12), (u + half + 0.17, low - 0.04), (u - half - 0.17, low - 0.04)], 0.28), 1.3)
     pane("black", wall, shifted(glass, u, low), 0.055)
-    # Diamond panes, cut off by the arch.
-    rows = max(3, round(spring / 0.3))
-    step = spring / rows
-    for row in range(rows):
-        for column in range(2):
-            a, b = u - half + column * half + 0.018, u - half + (column + 1) * half - 0.018
-            lo, hi = low + row * step + 0.018, low + (row + 1) * step - 0.018
-            pane(colours[(row * 2 + column + row // 2) % len(colours)], wall, [(a, lo), (b, lo), (b, hi), (a, hi)], 0.075)
-    tip = [(p * 0.86, spring + 0.02 + (h - spring) * 0.86) for p, h in glass[1:-1]]
-    pane(colours[1], wall, shifted(tip, u, low), 0.075)
-    pane(colours[2], wall, [(u + 0.09 * math.cos(a), low + spring + 0.17 + 0.09 * math.sin(a)) for a in (i * PI / 4 for i in range(8))], 0.1)
 
 
 def rose(stones, wall, u, h, r):
-    """A round window with petals of glass."""
+    """A round window."""
     n = 16
     circle = lambda size: [(size * math.cos(2 * PI * i / n), size * math.sin(2 * PI * i / n)) for i in range(n + 1)]
     arch(stones, wall, (u, h), circle(r), circle(r + 0.17), 0.0, 0.22, 1.2)
     pane("black", wall, shifted(circle(r)[:-1], u, h), 0.055)
-    for i in range(8):
-        a = i * PI / 4
-        petal = [(0.3, -0.16), (0.62, -0.31), (0.9, -0.14), (0.9, 0.14), (0.62, 0.31), (0.3, 0.16)]
-        turned = [(r * (p * math.cos(a) - q * math.sin(a)), r * (p * math.sin(a) + q * math.cos(a))) for p, q in petal]
-        pane("glass_violet" if i % 2 else "glass_blue", wall, shifted(turned, u, h), 0.075)
-    pane("glass_pale", wall, [(u + r * 0.22 * math.cos(i * PI / 4), h + r * 0.22 * math.sin(i * PI / 4)) for i in range(8)], 0.09)
 
 
 def banner(wall, u, top, half, long):
@@ -169,7 +152,16 @@ def banner(wall, u, top, half, long):
 CANDLES = ((NORTH, -6.2, 5), (NORTH, 8.6, 5), (WEST, 5.6, 4))
 
 
+# The lancets: wall, place along it, foot, half width, height.
+WINDOWS = tuple((NORTH, u, 1.25, 0.36, tall) for u, tall in ((-5.55, 2.5), (-4.5, 3.0), (-3.45, 2.5))) + tuple(
+    (WEST, u, 1.55, 0.34, 2.4) for u in (-5.0, -3.95, 3.85, 4.9))
+ROSE = (0, 3.95, 0.62)
+# Where the candles hang on the pillars.
+SCONCES = ((NORTH, -6.9), (NORTH, -2.1), (NORTH, 2.1), (NORTH, 7.7), (WEST, -2.4), (WEST, 2.4))
+
+
 def walls():
+    """With bare candles and empty windows: the game itself lights them."""
     stones = Stones("stone", 5)
     trim = Stones("stone_pale", 6)
     tall_wall(stones, NORTH, HALF_X + 0.5)
@@ -179,17 +171,16 @@ def walls():
     # The low walls are hollow, and a chipped corner would let light through.
     box("mortar", (0, -HALF_Y - 0.25, 0.05), (2 * HALF_X + 0.9, 0.46, 1.3), bevel=0)
     box("mortar", (HALF_X + 0.25, 0, 0.05), (0.46, 2 * HALF_Y - 0.1, 1.3), bevel=0)
-    glass = ("glass_violet", "glass_blue", "glass_pale", "glass_blue", "glass_violet")
 
     # North: a great window, the door under a rose, room for the hard door, and a banner.
     north = (-9.45, -6.9, -2.1, 2.1, 7.7)
     for u, beast in zip(north, (False, True, False, False, True)):
-        pillar(NORTH, u, sconce=u != -9.45, beast=beast)
+        pillar(NORTH, u, sconce=(NORTH, u) in SCONCES, beast=beast)
     for begin, end in zip(north, north[1:]):
         ribs(trim, NORTH, begin, end)
-    for u, tall in ((-5.55, 2.5), (-4.5, 3.0), (-3.45, 2.5)):
-        lancet(trim, NORTH, u, 1.25, 0.36, tall, glass)
-    rose(trim, NORTH, 0, 3.95, 0.62)
+    for window in WINDOWS:
+        lancet(trim, *window)
+    rose(trim, NORTH, *ROSE)
     banner(NORTH, -8.2, 3.3, 0.5, 1.9)
     banner(NORTH, 8.85, 3.5, 0.42, 1.8)
     for u in (3.0, 6.95):
@@ -197,11 +188,9 @@ def walls():
 
     west = (-6.5, -2.4, 2.4, 6.4)
     for u, beast in zip(west, (True, False, True, False)):
-        pillar(WEST, u, sconce=abs(u) < 6, beast=beast)
+        pillar(WEST, u, sconce=(WEST, u) in SCONCES, beast=beast)
     for begin, end in zip(west, west[1:]):
         ribs(trim, WEST, begin, end)
-    for u in (-5.0, -3.95, 3.85, 4.9):
-        lancet(trim, WEST, u, 1.55, 0.34, 2.4, glass)
     banner(WEST, 0, 3.75, 0.62, 2.0)
     for u in (-1.55, 1.55):
         chain(WEST.at(u, 4.5, 0.14), WEST.at(u, 2.6, 0.14), 0.055)
@@ -213,10 +202,10 @@ def walls():
     stones.build()
     trim.build()
     for wall, u, count in CANDLES:
-        candles(wall.at(u, 0, 0.22), count, chance, 0.13)
+        candles(wall.at(u, 0, 0.22), count, chance, 0.13, False)
 
 
-for name, build in (("floor", floor), ("walls", walls)):
+if __name__ == "__main__":
     start(has_stone=True)
-    build()
-    finish("dungeon/" + name)
+    floor()
+    finish("dungeon/floor")

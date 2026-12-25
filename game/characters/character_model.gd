@@ -144,6 +144,11 @@ func flash() -> void:
 	_set_flash(Preferences.flash_share)
 
 
+## A pale edge around the whole body, from 0 to 1.
+func stand_out(share: float) -> void:
+	_set_on_meshes(&"presence", share)
+
+
 ## Puts something in a hand, instead of what was there.
 func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> Node3D:
 	drop(hand)

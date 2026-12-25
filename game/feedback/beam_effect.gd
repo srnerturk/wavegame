@@ -121,6 +121,7 @@ func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	material.set_shader_parameter("sweep", 0.0)
 	material.set_shader_parameter("size", BeamMesh.size_of(_beam))
 	material.set_shader_parameter("has_tip", 0.0 if _beam is BurstBeam or _beam is RingBeam else 1.0)
+	material.set_shader_parameter("is_straight", 1.0 if _beam is LineBeam or _beam is TwinBeam else 0.0)
 	var layer := MeshInstance3D.new()
 	layer.mesh = mesh
 	layer.material_override = material

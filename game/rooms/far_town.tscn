@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/models/dungeon/far_town.glb" id="town"]
+[ext_resource type="Shader" path="res://game/rooms/mist_sea.gdshader" id="sea"]
+
+[sub_resource type="ShaderMaterial" id="deep_material"]
+render_priority = -6
+shader = ExtResource("sea")
+shader_parameter/crest = Color(0.2, 0.25, 0.35, 1)
+shader_parameter/trough = Color(0.07, 0.09, 0.15, 1)
+shader_parameter/seed = 0.0
+shader_parameter/thickness = 1.0
+
+[sub_resource type="PlaneMesh" id="deep_plane"]
+material = SubResource("deep_material")
+size = Vector2(130, 130)
+
+[node name="FarTown" type="Node3D"]
+
+[node name="Town" parent="." instance=ExtResource("town")]
+
+[node name="Deep" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 0)
+cast_shadow = 0
+mesh = SubResource("deep_plane")

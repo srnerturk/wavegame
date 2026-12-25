@@ -25,6 +25,8 @@ func _ready() -> void:
 		progress_store = JsonProgressStore.new(Run.SAVE_PATH)
 	elif progress_store == null:
 		progress_store = MemoryProgressStore.new()
+	# A run may have left the shape of another room behind.
+	ReliefMap.publish(Relief.new(), Room.USUAL_SIZE)
 	Music.play(MusicPlayer.Mood.CALM)
 	_knight.hold(sword.model)
 	_start.pressed.connect(_choose_chapter)

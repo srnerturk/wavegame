@@ -2,7 +2,7 @@ extends SceneTree
 ## Takes the pictures for tools/look.sh and measures how long a frame takes.
 
 const RUN := "res://game/run/run.tscn"
-const FRAMES := 120
+const FRAMES := 60
 
 var _folder := OS.get_environment("LOOK_FOLDER")
 
@@ -26,11 +26,36 @@ func _initialize() -> void:
 		current_scene._player.slash_requested.emit()
 		await _wait(0.06)
 		await _shoot(chapter + "_blow", 1)
+		await _show_awakening(chapter)
+		await _show_victory(chapter)
 		current_scene._session.skip_to_boss()
 		current_scene._enter_room()
 		await _wait(2.5)
 		await _shoot(chapter + "_boss")
 	quit()
+
+
+## A hall that lights up during the fight, half won and all won. Older versions have none.
+func _show_awakening(chapter: StringName) -> void:
+	var room: Node = current_scene._room
+	if not "awakening" in room or not room.awakening:
+		return
+	for stage: Array in [[0.5, "_half"], [1.0, "_lit"]]:
+		room.awakening.follow(stage[0])
+		await _wait(2.0)
+		await _shoot(chapter + stage[1])
+
+
+## The moment after the last enemy fell. Older versions let it pass in silence.
+func _show_victory(chapter: StringName) -> void:
+	if not current_scene.has_method("_celebrate_room"):
+		return
+	for enemy: Node3D in current_scene._enemies.values():
+		current_scene._show_remains(enemy, Vector2.RIGHT, Color.WHITE)
+	current_scene._enemies.clear()
+	current_scene._celebrate_room()
+	await _wait(0.25)
+	await _shoot(chapter + "_won", 1)
 
 
 ## Nobody dies or turns red in a picture, and a window that loses the focus does not pause it.

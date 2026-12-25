@@ -410,3 +410,27 @@ func test_deaths_by_fire_pay_and_charge_the_special() -> void:
 		run.burn(1.0 / 60.0, [target])
 	assert_eq(run.wallet.balance, 27)
 	assert_gt(run.special_ratio, 0.0)
+
+
+func test_a_room_is_won_step_by_step() -> void:
+	assert_eq(run.room_progress, 0.0)
+	run.tick(0.15)
+	run.add_enemy(700, EnemyCatalog.SWARMLING)
+	run.hazard_struck([700])
+	assert_between(run.room_progress, 0.01, 0.99)
+
+
+func test_a_room_with_an_open_door_is_won() -> void:
+	_clear_room()
+	assert_eq(run.room_progress, 1.0)
+
+
+func test_against_a_boss_its_health_tells_how_far_the_fight_is() -> void:
+	run.skip_to_boss()
+	assert_eq(run.room_progress, 0.0, "it has not come yet")
+	run.tick(0.15)
+	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
+	run.tick(BossStages.CHANGE_SECONDS)
+	run.bomber_struck([1])
+	assert_almost_eq(run.room_progress, 1.0 - run.fight.boss.health_ratio, 0.0001)
+	assert_gt(run.room_progress, 0.0)

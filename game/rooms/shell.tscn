@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/rooms/door.gd" id="1"]
 
@@ -22,9 +22,15 @@
 
 [ext_resource type="PackedScene" path="res://content/models/dungeon/fire_bowl.glb" id="fire_bowl"]
 
-[ext_resource type="Shader" path="res://game/rooms/mist.gdshader" id="mist"]
+[ext_resource type="Shader" path="res://game/rooms/low_mist.gdshader" id="mist"]
+[ext_resource type="Shader" path="res://game/rooms/mist_sea.gdshader" id="sea"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/glass.glb" id="glass"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/nave.glb" id="nave"]
+[ext_resource type="Script" path="res://game/rooms/room_awakening.gd" id="awakening"]
+[ext_resource type="Script" path="res://game/rooms/parting_mist.gd" id="haze"]
+[ext_resource type="PackedScene" path="res://game/rooms/votive_candles.tscn" id="votive"]
 
-[ext_resource type="Shader" path="res://game/rooms/window_light.gdshader" id="window_light"]
+[ext_resource type="Shader" path="res://game/rooms/stained_light.gdshader" id="window_light"]
 
 [ext_resource type="Shader" path="res://game/rooms/window_shaft.gdshader" id="window_shaft"]
 
@@ -40,47 +46,101 @@ size = Vector3(0.5, 1, 14)
 [sub_resource type="BoxShape3D" id="door_zone"]
 size = Vector3(2.4, 1, 1)
 
-[sub_resource type="ShaderMaterial" id="mist_material"]
-render_priority = -1
+[sub_resource type="ShaderMaterial" id="mist_material_1"]
+resource_local_to_scene = true
+render_priority = -4
 shader = ExtResource("mist")
-shader_parameter/mist_color = Color(0.4, 0.47, 0.66, 1)
-shader_parameter/thickness = 0.13
+shader_parameter/seed = 0.0
+shader_parameter/thickness = 0.4
+shader_parameter/drift = 0.16
+shader_parameter/middle = 0.55
 
-[sub_resource type="PlaneMesh" id="mist_plane"]
-material = SubResource("mist_material")
+[sub_resource type="PlaneMesh" id="mist_plane_1"]
+resource_local_to_scene = true
+subdivide_width = 40
+subdivide_depth = 28
+material = SubResource("mist_material_1")
 size = Vector2(20, 14)
 
+[sub_resource type="ShaderMaterial" id="mist_material_2"]
+resource_local_to_scene = true
+render_priority = -3
+shader = ExtResource("mist")
+shader_parameter/seed = 13.7
+shader_parameter/thickness = 0.34
+shader_parameter/drift = 0.24
+shader_parameter/middle = 0.42
+
+[sub_resource type="PlaneMesh" id="mist_plane_2"]
+resource_local_to_scene = true
+subdivide_width = 40
+subdivide_depth = 28
+material = SubResource("mist_material_2")
+size = Vector2(20, 14)
+
+[sub_resource type="ShaderMaterial" id="deep_material"]
+render_priority = -6
+shader = ExtResource("sea")
+shader_parameter/seed = 0.0
+shader_parameter/thickness = 1.0
+
+[sub_resource type="PlaneMesh" id="deep_plane"]
+material = SubResource("deep_material")
+size = Vector2(110, 110)
+
+[sub_resource type="ShaderMaterial" id="veil_material"]
+render_priority = -5
+shader = ExtResource("sea")
+shader_parameter/seed = 23.5
+shader_parameter/thickness = 0.55
+
+[sub_resource type="PlaneMesh" id="veil_plane"]
+material = SubResource("veil_material")
+size = Vector2(110, 110)
+
 [sub_resource type="ShaderMaterial" id="great_light"]
+resource_local_to_scene = true
 shader = ExtResource("window_light")
 shader_parameter/windows = 3.0
 
 [sub_resource type="PlaneMesh" id="great_pool"]
+resource_local_to_scene = true
 material = SubResource("great_light")
 size = Vector2(3.4, 4.2)
 
 [sub_resource type="ShaderMaterial" id="small_light"]
+resource_local_to_scene = true
 shader = ExtResource("window_light")
 shader_parameter/windows = 2.0
 
 [sub_resource type="PlaneMesh" id="small_pool"]
+resource_local_to_scene = true
 material = SubResource("small_light")
 size = Vector2(2.1, 3.2)
 
 [sub_resource type="ShaderMaterial" id="great_moonlight"]
+resource_local_to_scene = true
+shader_parameter/violet = Color(1, 0.8, 0.52, 1)
+shader_parameter/blue = Color(0.6, 0.42, 1, 1)
 render_priority = -1
 shader = ExtResource("window_shaft")
 shader_parameter/windows = 3.0
 
 [sub_resource type="PlaneMesh" id="great_shaft"]
+resource_local_to_scene = true
 material = SubResource("great_moonlight")
 size = Vector2(3.4, 4.501)
 
 [sub_resource type="ShaderMaterial" id="small_moonlight"]
+resource_local_to_scene = true
+shader_parameter/violet = Color(1, 0.8, 0.52, 1)
+shader_parameter/blue = Color(0.6, 0.42, 1, 1)
 render_priority = -1
 shader = ExtResource("window_shaft")
 shader_parameter/windows = 2.0
 
 [sub_resource type="PlaneMesh" id="small_shaft"]
+resource_local_to_scene = true
 material = SubResource("small_moonlight")
 size = Vector2(2.1, 4.070)
 
@@ -246,7 +306,64 @@ transform = Transform3D(0, 0.67572, 0.73715, 0, 0.73715, -0.67572, -1, 0, 0, -8.
 cast_shadow = 0
 mesh = SubResource("small_shaft")
 
-[node name="Mist" type="MeshInstance3D" parent="Decoration"]
+[node name="Haze" type="Node3D" parent="." node_paths=PackedStringArray("sheets")]
+script = ExtResource("haze")
+sheets = [NodePath("Mist1"), NodePath("Mist2")]
+
+[node name="Mist1" type="MeshInstance3D" parent="Haze"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+cast_shadow = 0
+mesh = SubResource("mist_plane_1")
+
+[node name="Mist2" type="MeshInstance3D" parent="Haze"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 cast_shadow = 0
-mesh = SubResource("mist_plane")
+mesh = SubResource("mist_plane_2")
+
+[node name="Deep" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.6, 0)
+cast_shadow = 0
+mesh = SubResource("deep_plane")
+
+[node name="Veil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+cast_shadow = 0
+mesh = SubResource("veil_plane")
+
+[node name="Glass" parent="." instance=ExtResource("glass")]
+
+[node name="Nave" parent="." instance=ExtResource("nave")]
+
+[node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("glass", "nave", "fires", "moonlight")]
+script = ExtResource("awakening")
+glass = NodePath("../Glass")
+nave = NodePath("../Nave")
+fires = [NodePath("../Decoration/DoorWestFire"), NodePath("../Decoration/DoorEastFire"), NodePath("../Decoration/WestFire"), NodePath("../Decoration/EastFire")]
+moonlight = [NodePath("../Decoration/GreatPool"), NodePath("../Decoration/NorthPool"), NodePath("../Decoration/SouthPool"), NodePath("../Decoration/GreatShaft"), NodePath("../Decoration/NorthShaft"), NodePath("../Decoration/SouthShaft")]
+
+[node name="WestSouth" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.58, 1.98, 2.4)
+
+[node name="NorthDoorWest" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.98, -6.58)
+
+[node name="FloorEast" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.36, -6.75)
+
+[node name="NorthWest" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.98, -6.58)
+
+[node name="WestNorth" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.58, 1.98, -2.4)
+
+[node name="NorthDoorEast" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.98, -6.58)
+
+[node name="FloorNorth" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.36, -6.75)
+
+[node name="NorthEast" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 1.98, -6.58)
+
+[node name="FloorWest" parent="Awakening" instance=ExtResource("votive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 0.36, -5.6)

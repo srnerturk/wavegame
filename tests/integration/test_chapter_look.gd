@@ -41,7 +41,8 @@ func test_a_special_gives_the_chapters_own_light_back() -> void:
 	assert_lt(run.get_node("Sun").light_energy, 0.3)
 	stage.restore()
 	await wait_seconds(SpecialStage.RESTORE_SECONDS + 0.1)
-	assert_almost_eq(run.get_node("Sun").light_energy, Run.LOOKS[ChapterCatalog.FROZEN_RAMPARTS].sun_energy, 0.01)
+	var whole: float = Run.LOOKS[ChapterCatalog.FROZEN_RAMPARTS].sun_energy
+	assert_almost_eq(run.get_node("Sun").light_energy, whole * run._room.awakening.light_share, 0.01)
 
 
 func test_it_snows_all_over_the_ramparts() -> void:

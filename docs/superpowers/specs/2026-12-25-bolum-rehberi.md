@@ -30,9 +30,14 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
 - Yeni görünüm önce tek odada denenir, öncesi ve sonrası resimlerle onaylanır, sonra yayılır.
 
-### Karanlığı sen aydınlatıyorsun (Faz 5G; onay ve deneme bekliyor)
+### Karanlığı sen aydınlatıyorsun (Faz 5G; iki bölümde de var)
 - Oda karanlık ve puslu başlar, düşmanlar öldükçe aydınlanır, oda bitince ışıkla dolar.
 - Her bölümün kendi ışığı ve pusu olur: Bölüm 1'de mum ve vitray, Bölüm 2'de donmuş fener ve kar dumanı.
+- Her oda kabuğunda (`*_shell.tscn`) üç düğüm bulunur: `Haze` (`PartingMist`, iki pus katmanı), `Awakening` (`RoomAwakening`,
+  en az altı `VotiveCandles` ve odanın ateşleri) ve oda dışını gösteren uzak model. `test_awakening.gd` hepsini denetler.
+- Oda dışı boşluk kalmaz: Bölüm 1'de sisli katedral (`art/dungeon/nave.py`), Bölüm 2'de surların dibindeki karlı kasaba
+  (`art/dungeon/far_town.py`). Uzak parçalar gölgesiz ve çarpışmasızdır, dövüşü örtmez, ondan koyu kalır.
+- Işığın başlangıç payı bölüme göre seçilir (`darkest`): katedral 0,26, surlar 0,42.
 - En parlak şey hep kılıçtır. Pus dizin altında kalır, uyarıları ve düşmanları örtmez.
 - Odanın dışı siyah boşluk değildir; bölümün dünyası orada devam eder.
 

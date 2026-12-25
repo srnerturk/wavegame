@@ -1,6 +1,8 @@
 // Bends flat meshes over terraces and stairs. ReliefMap sets both; without a size all is flat.
 global uniform sampler2D relief_map : filter_linear, repeat_disable;
 global uniform vec2 relief_size;
+// From wall to wall, also in rooms that are flat.
+global uniform vec2 room_size;
 
 float ground_height(vec2 place) {
 	return textureLod(relief_map, place / relief_size + 0.5, 0.0).r;
