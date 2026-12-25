@@ -33,10 +33,12 @@ func _initialize() -> void:
 	quit()
 
 
-## Nobody dies or turns red in a picture.
+## Nobody dies or turns red in a picture, and a window that loses the focus does not pause it.
 func _protect_player() -> void:
 	if current_scene and current_scene.scene_file_path == RUN and current_scene._session:
 		current_scene._session.hearts.raise_shield()
+		if current_scene._pause_screen.visible:
+			current_scene._pause_screen.close()
 
 
 func _show(path: String) -> void:
@@ -56,4 +58,10 @@ func _shoot(title: String, frames := FRAMES) -> void:
 	var began := Time.get_ticks_usec()
 	for i in frames:
 		await process_frame
-	print("LOOK %-24s %.2f ms, %s" % [title, (Time.get_ticks_usec() - began) / 1000.0 / frames, root.size])
+	var shown := (Time.get_ticks_usec() - began) / 1000.0 / frames
+	# Drawn but not shown, a frame does not wait for the screen.
+	began = Time.get_ticks_usec()
+	for i in frames:
+		RenderingServer.force_draw(false, 1.0 / 60.0)
+	print("LOOK %-24s %.2f ms, only drawn %.2f ms, %s" % [
+		title, shown, (Time.get_ticks_usec() - began) / 1000.0 / frames, root.size])

@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://content/models/dungeon/hard_portal.glb" id="hard_portal"]
 [ext_resource type="PackedScene" path="res://content/models/dungeon/gate.glb" id="gate"]
 [ext_resource type="PackedScene" path="res://content/models/dungeon/passage.glb" id="passage"]
-[ext_resource type="Script" path="res://game/rooms/candle_light.gd" id="candle_light"]
+[ext_resource type="PackedScene" path="res://game/rooms/golden_fire.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/fire_basket.glb" id="fire_basket"]
 [ext_resource type="Shader" path="res://game/rooms/mist.gdshader" id="mist"]
 [ext_resource type="Script" path="res://game/rooms/snowfall.gd" id="snowfall"]
 [ext_resource type="Shader" path="res://game/rooms/snow_cover.gdshader" id="snow_cover"]
@@ -28,7 +29,8 @@ size = Vector3(2.4, 1, 1)
 [sub_resource type="ShaderMaterial" id="mist_material"]
 render_priority = -1
 shader = ExtResource("mist")
-shader_parameter/mist_color = Color(0.5, 0.62, 0.86, 1)
+shader_parameter/mist_color = Color(0.5, 0.6, 0.78, 1)
+shader_parameter/thickness = 0.14
 shader_parameter/drift = 0.7
 
 [sub_resource type="ShaderMaterial" id="yard_snow"]
@@ -147,33 +149,35 @@ text = "HARD_DOOR"
 
 [node name="Decoration" type="Node3D" parent="."]
 
-[node name="NorthWestLantern" type="OmniLight3D" parent="Decoration"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 1.7, -9.1)
-light_color = Color(1, 0.76, 0.46, 1)
-light_energy = 4.0
-omni_range = 7.5
-script = ExtResource("candle_light")
+[node name="NorthWestFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 1.5, -9.22)
 
-[node name="NorthEastLantern" type="OmniLight3D" parent="Decoration"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.7, -9.1)
-light_color = Color(1, 0.76, 0.46, 1)
-light_energy = 4.0
-omni_range = 7.5
-script = ExtResource("candle_light")
+[node name="Stand" parent="Decoration/NorthWestFire" instance=ExtResource("fire_basket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
+script = ExtResource("scenery")
 
-[node name="WestLantern" type="OmniLight3D" parent="Decoration"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 1.7, 7.2)
-light_color = Color(1, 0.76, 0.46, 1)
-light_energy = 4.0
-omni_range = 7.5
-script = ExtResource("candle_light")
+[node name="NorthEastFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 1.5, -9.22)
+shadow_enabled = true
 
-[node name="TerraceLantern" type="OmniLight3D" parent="Decoration"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 1.3, -6.2)
-light_color = Color(1, 0.76, 0.46, 1)
-light_energy = 4.0
-omni_range = 7.5
-script = ExtResource("candle_light")
+[node name="Stand" parent="Decoration/NorthEastFire" instance=ExtResource("fire_basket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
+script = ExtResource("scenery")
+
+[node name="WestFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.22, 1.5, 5)
+shadow_enabled = true
+
+[node name="Stand" parent="Decoration/WestFire" instance=ExtResource("fire_basket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
+script = ExtResource("scenery")
+
+[node name="TerraceFire" parent="Decoration" instance=ExtResource("fire")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.22, 1.5, -4.8)
+
+[node name="Stand" parent="Decoration/TerraceFire" instance=ExtResource("fire_basket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
+script = ExtResource("scenery")
 
 [node name="Mist" type="MeshInstance3D" parent="Decoration"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

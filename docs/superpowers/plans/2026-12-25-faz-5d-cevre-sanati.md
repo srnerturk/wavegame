@@ -1,6 +1,6 @@
-# Faz 5D Uygulama Planı: Çevre Sanatı (önce tek oda)
+# Faz 5D Uygulama Planı: Çevre Sanatı
 
-Durum: onaylandı · Sırası: yeni arayüzden (5C, görev 7-11) sonra · Ücretli üretim yok
+Durum: kodlandı, oyun sahibinin oynaması bekleniyor · Sırası: yeni arayüzden (5C, görev 7-11) sonra · Ücretli üretim yok
 
 ## 1. İstek
 Oyun sahibinin sözü: "Hedefimiz daha fazla poligon değil, daha kaliteli bir sanat yönetimi." Örnek: Minecraft Dungeons ve
@@ -33,26 +33,32 @@ araları koyu çizgi değil, yumuşak gölge; zemin tek renk değil.
   duvar diplerinde durur ve yolu kapatmaz; uyarılar kırmızıya çekilir. Böylece ikisi karışmaz.
 
 ## 4. Görevler
-- [ ] **1. Karşılaştırma aracı:** `tools/look.sh` aynı sürümde eski ve yeni odayı aynı kamera, aynı düşmanlarla çeker.
-- [ ] **2. Taş işçiliği:** Taş araları siyah boşluk yerine koyu harç; kenarlar iki adımlı yumuşak pah; birkaç aşınmış köşe.
+- [x] **1. Karşılaştırma aracı:** `tools/look.sh hall` aynı sürümde eski ve yeni odayı aynı kamera, aynı düşmanlarla çeker.
+- [x] **2. Taş işçiliği:** Taş araları siyah boşluk yerine koyu harç; kenarlar iki adımlı yumuşak pah; birkaç aşınmış köşe.
       Zemin yüksekliği ve çarpışma alanları aynı kalır.
-- [ ] **3. Taş gölgelendiricisi:** dünya konumuna bağlı hafif doku, taştan taşa ve büyük lekeler halinde renk farkı,
+- [x] **3. Taş gölgelendiricisi:** dünya konumuna bağlı hafif doku, taştan taşa ve büyük lekeler halinde renk farkı,
       kenarda hafif aşınma, yumuşak ton geçişi. Kaplama dosyası kullanılmaz.
-- [ ] **4. Işık:** soğuk ortam biraz kısılır; dört mangal ve mumlar zemine sıcak havuzlar düşürür. Dövüş alanının ortası
+- [x] **4. Işık:** soğuk ortam biraz kısılır; dört mangal ve mumlar zemine sıcak havuzlar düşürür. Dövüş alanının ortası
       okunur kalır. Gölge veren mangal en fazla iki.
-- [ ] **5. Gölge ve temas:** daha yumuşak karakter gölgesi, ayak altında hafif temas gölgesi, duvar diplerinde ve
+- [x] **5. Gölge ve temas:** daha yumuşak karakter gölgesi, ayak altında hafif temas gölgesi, duvar diplerinde ve
       eşya birleşimlerinde koyulaşma.
-- [ ] **6. Sis:** odanın dışına doğru koyu mavi derinlik sisi, zeminde ince pus, mangal çevresinde sıcak parıltı.
-- [ ] **7. Uyarılar:** yarı saydam kor, yumuşak ve piksel boyuna göre düzgün kenar, daha ince rünler. Şekil, boyut ve
+- [x] **6. Sis:** odanın dışına doğru koyu mavi derinlik sisi, zeminde ince pus, mangal çevresinde sıcak parıltı.
+- [x] **7. Uyarılar:** yarı saydam kor, yumuşak ve piksel boyuna göre düzgün kenar, daha ince rünler. Şekil, boyut ve
       zamanlama değişmez; uyarı yeni zeminde de ilk bakışta görünmelidir. Önce yalnızca deneme odasında.
-- [ ] **8. Durak:** önce/sonra resimleri ve kare süreleri. **Oyun sahibi onaylar.**
-- [ ] **9. Yayma** (ancak onaydan sonra, ayrı plan): Bölüm 1'in bütün odaları, sonra Donmuş Surlar'ın soğuk karşılığı.
+- [x] **8. Durak:** oyun sahibi gerçek resimleri gördü: "çok güzel olmuş, genele yayıp eskileri çöpe atabilirsin."
+- [x] **9. Yayma:** yeni görünüm iki bölümün bütün odalarında ve menüde. Eski salon, eski gölgelendirici, eski modeller,
+      L tuşu ve `look.sh hall` silindi; ayrı bir "yeni görünüm" seçeneği yok.
+- [ ] **10. Son bakış:** `tools/look.sh 97589c2` ile önce/sonra resimleri ve çizim süreleri; ışık gerekirse ayarlanır.
 
-Kontrol: testler zeminin yüksekliğini, geçiş yollarını, gölgelendiricilerin derlendiğini ve uyarı alanının vurulan alanla
-aynı kaldığını sınar. Görünüş gerçek pencere resimlerinden yakın bakılarak değerlendirilir.
+Yayarken verilen kararlar:
+- **Taş:** `masonry.py` içinde tek taş türü kaldı (`Stones`), zeminler için `Slabs`. Sütun, lahit, gargoyl, kapı ve surlar da
+  aynı aşınmış taştan. Modeller bunu `start(has_stone=True)` ile ister; Zangoç aynı rengi giydiği için bu seçim modelde kaldı.
+- **Donmuş Surlar:** dört fenerin yerine karların içinde dört altın mangal; gökyüzü ve ay ışığı biraz kısıldı ki ateş görünsün.
+- **Batıdaki mangal** yarım metre kaydı: `flame_gates` odasında alev püskürten heykelin içinde kalıyordu.
+- **Üçgen sınırı** 60 binden 80 bine çıktı. En kalabalık oda (`split_hall`) 79 bin; yumuşak kenarların bedeli.
+- Testler: `test_firelight.gd` her odada ateşlerin altın renkli, duvar dibinde ve tuzakların dışında olduğunu sınar.
 
 ## 5. Riskler
-- **Hız:** gölgeli ışık ve sis pahalıdır. Bugünkü ölçüm ekranın 60 kare sınırına takılıyor, gerçek pay bilinmiyor; araç
-  bunu ölçebilir hale gelmeli. Yavaşlarsa önce gölgeli mangal sayısı iner.
+- **Hız:** gölgeli ışık ve sis pahalıdır. Araç artık ekrana bağlı olmayan çizim süresini de yazar ("only drawn"). Yavaşlarsa önce gölgeli mangal sayısı iner.
 - **Okunurluk:** sıcak ışık ve doku düşmanları gizleyebilir. Zeminin parlaklığı karakterlerin altında tutulur.
 - **Atmosfer:** sıcaklık dark gothic havayı bozmamalı; vitray ışığı ve koyu köşeler kalır.

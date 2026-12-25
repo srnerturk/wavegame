@@ -17,8 +17,10 @@ chance = random.Random(7)
 
 
 def floor():
-    box("black", (0, 0, -0.16), (21, 15, 0.2), bevel=0)
-    slabs = Stones("slab", 3)
+    """Slabs lie in mortar, a little uneven, just above its bed."""
+    box("mortar", (0, 0, -0.072), (20, 14, 0.09), bevel=0)
+    slabs = Slabs("slab", 3)
+    shade = slab_shade(HALF_X, HALF_Y)
     y = -HALF_Y
     while y < HALF_Y - 0.01:
         deep = min(chance.uniform(0.85, 1.25), HALF_Y - y)
@@ -29,28 +31,24 @@ def floor():
             wide = chance.uniform(0.8, 1.7)
             if HALF_X - x - wide < 0.6:
                 wide = HALF_X - x
-            slab(slabs, x, y, wide, deep)
+            edge = max(abs(x + wide / 2) / HALF_X, abs(y + deep / 2) / HALF_Y)
+            high = -chance.uniform(0.0, 0.014)
+            for piece in broken(x, y, wide, deep, 0.016):
+                slabs.solid([(*p, -0.07) for p in piece], [(*p, high) for p in piece], 1.2 - 0.3 * edge**3, 0.17, shade)
             x += wide
         y += deep
     slabs.build()
 
 
-def slab(stones, x, y, wide, deep):
-    """Sometimes broken in two. Darker towards the walls, so the middle draws the eye."""
-    edge = max(abs(x + wide / 2) / HALF_X, abs(y + deep / 2) / HALF_Y)
-    tone = 1.12 - 0.5 * edge**3
-    low, high, gap, cut = -0.08, -chance.uniform(0.0, 0.014), 0.012, 0.022
+def broken(x, y, wide, deep, gap):
+    """The outline of a slab. Sometimes it is broken in two."""
     corners = [(x + gap, y + gap), (x + wide - gap, y + gap), (x + wide - gap, y + deep - gap), (x + gap, y + deep - gap)]
-    pieces = [corners]
-    if chance.random() < 0.16:
-        s, t = chance.uniform(0.3, 0.7), chance.uniform(0.3, 0.7)
-        a = Vector(corners[0]).lerp(Vector(corners[1]), s)
-        b = Vector(corners[3]).lerp(Vector(corners[2]), t)
-        pieces = [[corners[0], a, b, corners[3]], [a, corners[1], corners[2], b]]
-    for piece in pieces:
-        middle = sum((Vector(p) for p in piece), Vector((0, 0))) / 4
-        top = [Vector(p) + (middle - Vector(p)).normalized() * cut for p in piece]
-        stones.solid([(p[0], p[1], low) for p in piece], [(p[0], p[1], high) for p in top], tone, 0.13)
+    if chance.random() >= 0.16:
+        return [corners]
+    s, t = chance.uniform(0.3, 0.7), chance.uniform(0.3, 0.7)
+    a = Vector(corners[0]).lerp(Vector(corners[1]), s)
+    b = Vector(corners[3]).lerp(Vector(corners[2]), t)
+    return [[corners[0], a, b, corners[3]], [a, corners[1], corners[2], b]]
 
 
 def fade(_u, h):
@@ -61,7 +59,7 @@ def fade(_u, h):
 def tall_wall(stones, wall, half):
     wall.face(stones, -half, half, 0.0, HIGH, tone=fade, ragged=0.35)
     behind = [wall.at(u, h, d) for d in (-0.5, -0.02) for u, h in ((-half, -0.3), (half, -0.3), (half, HIGH - 0.35), (-half, HIGH - 0.35))]
-    mesh("black", behind, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    mesh("mortar", behind, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
 
 
 def low_wall(stones, inside, outside, half):
@@ -167,6 +165,10 @@ def banner(wall, u, top, half, long):
     pane("rag", wall, sun, 0.185, 0.012)
 
 
+# Candles that somebody left along the far walls, where nobody can step on them.
+CANDLES = ((NORTH, -6.2, 5), (NORTH, 8.6, 5), (WEST, 5.6, 4))
+
+
 def walls():
     stones = Stones("stone", 5)
     trim = Stones("stone_pale", 6)
@@ -174,6 +176,9 @@ def walls():
     tall_wall(stones, WEST, HALF_Y)
     low_wall(stones, SOUTH_INSIDE, SOUTH_OUTSIDE, HALF_X + 0.5)
     low_wall(stones, EAST_INSIDE, EAST_OUTSIDE, HALF_Y)
+    # The low walls are hollow, and a chipped corner would let light through.
+    box("mortar", (0, -HALF_Y - 0.25, 0.05), (2 * HALF_X + 0.9, 0.46, 1.3), bevel=0)
+    box("mortar", (HALF_X + 0.25, 0, 0.05), (0.46, 2 * HALF_Y - 0.1, 1.3), bevel=0)
     glass = ("glass_violet", "glass_blue", "glass_pale", "glass_blue", "glass_violet")
 
     # North: a great window, the door under a rose, room for the hard door, and a banner.
@@ -207,15 +212,11 @@ def walls():
         stump(trim, HALF_X + 0.25, y, chance.uniform(0.96, 1.03))
     stones.build()
     trim.build()
-    # Candles that somebody left along the far walls, where nobody can step on them.
-    for wall, u, count in ((NORTH, -6.2, 5), (NORTH, -2.75, 4), (NORTH, 2.75, 3), (NORTH, 8.6, 5), (WEST, 5.6, 4), (WEST, -1.7, 3)):
+    for wall, u, count in CANDLES:
         candles(wall.at(u, 0, 0.22), count, chance, 0.13)
 
 
-start()
-floor()
-finish("dungeon/floor")
-
-start()
-walls()
-finish("dungeon/walls")
+for name, build in (("floor", floor), ("walls", walls)):
+    start(has_stone=True)
+    build()
+    finish("dungeon/" + name)

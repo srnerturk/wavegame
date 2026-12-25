@@ -26,8 +26,11 @@ Every chapter starts from the same picture. Change it in these shared places, ne
 |---|---|---|
 | Edges | `project.godot` | MSAA 4x. No TAA and no FXAA: they blur |
 | Light on bodies and stone | `characters/toon.gdshader` | two wide steps that melt into each other |
-| Sun and shadows | `rooms/sun.tscn`, used by the run and the menu | blur just above 1, full opacity, no angular size: a wide sun washed small shadows away and made them grainy |
-| Corners, glow, colours | `rooms/*_environment.tres`, one per chapter | ambient occlusion, faint glow, a grading strip: cool shadows, nearly neutral lights. Snow needs saturation below 1 |
+| Stone | `rooms/stone.gdshader` | stains and grain from the place in the world, no textures |
+| Firelight | `rooms/golden_fire.tscn` on a `fire_basket` | four in a room, two with shadows, at the walls and outside every trap (`test_firelight.gd`); golden, never orange |
+| Feet | `characters/contact_shadow.tres` | one shade for every body |
+| Sun and shadows | `rooms/sun.tscn`, used by the run and the menu | blur 2, full opacity, no angular size: a wide sun washed small shadows away and made them grainy |
+| Corners, glow, colours | `rooms/*_environment.tres`, one per chapter | ambient occlusion, faint glow, a grading strip: cool shadows, nearly neutral lights; height fog hides the depth below the walls. Cold ambient light against warm fires. Snow needs saturation below 1 |
 
 A new chapter gets its own environment with all of these; `test_picture_quality.gd` checks it.
 
@@ -57,8 +60,8 @@ A new chapter gets its own environment with all of these; `test_picture_quality.
 ## Checking without a window
 
 The owner can take real pictures: hand over `! tools/look.sh COMMIT`. It opens the game twice, and leaves
-the same seven scenes of that commit and of now in `.godot/look/before` and `now`, with frame times (limited
-by the screen). Join the pairs with Blender's Python and look at close-ups, not only at the whole picture.
+the same seven scenes of that commit and of now in `.godot/look/before` and `now`, with frame times ("only
+drawn" is not limited by the screen). Join the pairs with Blender's Python and look at close-ups, not only at the whole picture.
 
 For a single shader: headless Godot draws nothing. Port the fragment shader to numpy, draw a few moments side by side with
 Blender's Python (it has numpy), save a PNG in `$TMPDIR` and look at it with Read. This has caught square

@@ -62,6 +62,6 @@ def fire_bar():
 
 
 for name, build in (("grate", grate), ("stakes", stakes), ("fire_gargoyle", fire_gargoyle), ("fire_bar", fire_bar)):
-    start()
+    start(has_stone=True)
     build()
     finish("dungeon/" + name)

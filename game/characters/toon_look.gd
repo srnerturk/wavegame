@@ -1,7 +1,8 @@
 class_name ToonLook
-## Dresses models in the game's own shader. Blender names three surfaces: matte, metal and glow.
+## Dresses models in the game's own shaders. Blender names the surfaces: matte, metal, glow and stone.
 
 const SHADER := preload("res://game/characters/toon.gdshader")
+const STONE_SHADER := preload("res://game/rooms/stone.gdshader")
 
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 
@@ -25,8 +26,11 @@ static func dressed(mesh: Mesh) -> Mesh:
 static func _material(surface: String) -> ShaderMaterial:
 	if not _materials.has(surface):
 		var material := ShaderMaterial.new()
-		material.shader = SHADER
-		material.set_shader_parameter("metal", 1.0 if surface.begins_with("metal") else 0.0)
-		material.set_shader_parameter("glow", 1.0 if surface.begins_with("glow") else 0.0)
+		if surface.begins_with("stone"):
+			material.shader = STONE_SHADER
+		else:
+			material.shader = SHADER
+			material.set_shader_parameter("metal", 1.0 if surface.begins_with("metal") else 0.0)
+			material.set_shader_parameter("glow", 1.0 if surface.begins_with("glow") else 0.0)
 		_materials[surface] = material
 	return _materials[surface]

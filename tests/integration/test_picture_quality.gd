@@ -16,13 +16,14 @@ func test_edges_are_smoothed_without_blurring_the_picture() -> void:
 
 
 func test_every_chapter_has_soft_corners_a_faint_glow_and_its_own_grading() -> void:
-	for tale: StringName in Run.LOOKS:
-		var sky: Environment = Run.LOOKS[tale].environment
+	for tale in Run.LOOKS:
+		var sky := Run.LOOKS[tale].environment
 		assert_true(sky.ssao_enabled, tale)
 		assert_true(sky.glow_enabled, tale)
 		assert_lt(sky.glow_intensity, 0.9, tale)
 		assert_true(sky.adjustment_enabled, tale)
 		assert_not_null(sky.adjustment_color_correction, tale)
+		assert_true(sky.fog_enabled, "%s: the depth below the walls fades away" % tale)
 
 
 func test_the_same_soft_sun_shines_in_the_run_and_in_the_menu() -> void:

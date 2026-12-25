@@ -85,6 +85,6 @@ def sleeper(middle):
 
 
 for name, build in (("pillar", broken_pillar), ("post", post), ("divider", tombs)):
-    start()
+    start(has_stone=True)
     build()
     finish("dungeon/" + name)
