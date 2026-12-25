@@ -11,6 +11,8 @@ const CHAPTERS: Dictionary[Key, StringName] = {
 
 ## Survives the reload that starts another run.
 static var goes_to_boss := false
+## Everything is open and the story is new. It goes on from run to run until the window closes.
+static var store: MemoryProgressStore
 
 var run: Run
 
@@ -19,7 +21,10 @@ func _ready() -> void:
 	if get_tree().current_scene == self:
 		Preferences.keep_in(JsonSettingsStore.new(PreferenceKeeper.PATH))
 	run = (load(MainMenu.RUN_PATH) as PackedScene).instantiate()
-	run.progress_store = MemoryProgressStore.new()
+	if store == null:
+		store = MemoryProgressStore.new()
+		store.load_progress().seen_scenes.clear()
+	run.progress_store = store
 	add_child(run)
 	if not goes_to_boss:
 		return

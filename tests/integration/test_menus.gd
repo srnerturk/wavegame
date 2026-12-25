@@ -315,6 +315,11 @@ func test_a_run_plays_the_chosen_chapter() -> void:
 	ReliefMap.publish(Relief.new(), Vector2.ONE)
 
 
+func test_the_chapters_tell_how_much_of_the_sun_is_found() -> void:
+	var screen := _open_chapters(Progress.complete())
+	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [2, 4])
+
+
 func _levels(screen: ChapterScreen) -> LevelRow:
 	return screen.get_node("%Levels")
 

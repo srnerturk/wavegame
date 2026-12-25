@@ -10,7 +10,7 @@ const PICTURE_SIZE := 84.0
 const NAME_SIZE := 26
 const GOALS_SHOWN := 3
 const DEFEAT_LINES: Array[String] = [
-	"STORY_DEFEAT_1", "STORY_DEFEAT_2", "STORY_DEFEAT_3", "STORY_DEFEAT_4"
+	"STORY_DEFEAT_1", "STORY_DEFEAT_2", "STORY_DEFEAT_3", "STORY_DEFEAT_4", "STORY_DEFEAT_5",
 ]
 
 @onready var _title: Label = %Title
@@ -36,8 +36,9 @@ func _ready() -> void:
 
 func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_title.text = "RUN_WON" if run.did_win else "RUN_LOST"
-	_line.visible = not run.did_win
 	_line.text = DEFEAT_LINES.pick_random()
+	if run.did_win:
+		_line.text = tr("SUN_PIECES") % [tracker.progress.sun_pieces, Story.SUN_PIECES]
 	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
 	_room.text = "%s     %s" % [tr("LEVEL_NUMBER") % run.difficulty.level, _describe_end(run)]
 	_opened.text = _describe_opened(tracker)

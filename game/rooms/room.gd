@@ -13,6 +13,7 @@ const FLOOR_LAYER := 8
 const EDGE_LAYER := 16
 const USUAL_SIZE := Vector2(20.0, 14.0)
 const AGENT_RADIUS := 0.5
+const GUEST_OFFSET := Vector3(-2.8, 0.0, 1.5)
 const CHEST_SCENE := preload("res://game/rooms/cursed_chest.tscn")
 
 ## From wall to wall.
@@ -62,6 +63,13 @@ func open_doors(offers_hard_door: bool) -> void:
 
 func entrance() -> Vector3:
 	return _entrance.global_position
+
+
+## Beside the door, out of the way.
+func guest_place() -> Vector3:
+	var place := _door.global_position + GUEST_OFFSET
+	place.y = relief.height_at(Ground.to_plane(place - global_position)) + global_position.y
+	return place
 
 
 func chest_place() -> Vector3:

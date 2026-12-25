@@ -69,6 +69,7 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 - [ ] Zorluk seviyeleri ve iki bölümün son dengesi: `2026-12-25-faz-5f-zorluk-ve-denge.md` (kodlandı, oynanıyor)
 - [ ] Karanlıktan aydınlığa odalar, pus, kritik vuruş: `2026-12-25-faz-5g-isik-ve-pus.md` (kodlandı, oynanacak)
 - [ ] Arkadaşlara dağıtılacak sürüm: `2026-12-25-faz-5h-arkadas-surumu.md` (başladı)
+- [x] Anlaşılır hikâye, Mumcu ve boss konuşmaları: `2026-12-25-faz-5i-hikaye-anlatimi.md` (bitti, 0.1.4)
 - [ ] Oyunun final sahnesi: son bölümle birlikte. Bölüm açılışları, boss girişleri ve kapanışlar zaten var
 - [ ] Ses ve müzik servislerinin ticari koşulları
 - [ ] Oyunun adı ve yayın yeri

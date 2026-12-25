@@ -1,25 +1,22 @@
 class_name StorySubtitle
 extends Control
-## The narrator's words at the bottom of the screen, and their voice.
+## The words of the story at the bottom of the screen.
 
 const FADE_SECONDS := 0.5
 
 var _tween: Tween
 
 @onready var _text: Label = %Text
-@onready var _voice: AudioStreamPlayer = $Voice
 
 
 func _ready() -> void:
 	modulate.a = 0.0
 
 
-func say(line: StoryLine) -> void:
-	_text.text = line.text
+func say(text: String) -> void:
+	_text.text = text
 	modulate.a = 0.0
 	_fade_to(1.0)
-	_voice.stream = line.voices.get(Preferences.settings.language)
-	_voice.play()
 
 
 func clear() -> void:

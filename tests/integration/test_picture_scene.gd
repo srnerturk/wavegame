@@ -3,6 +3,8 @@ extends GutTest
 
 const SCREEN := Vector2(1920, 1080)
 const SHOT_SECONDS := 0.6
+## A calm reader.
+const LETTERS_PER_SECOND := 18.0
 const OPENING := preload("res://content/story/opening.tres")
 const FIRST_LIGHT := preload("res://content/story/first_light.tres")
 const RAMPARTS := preload("res://content/story/ramparts_opening.tres")
@@ -29,8 +31,7 @@ func _reel(shots: int) -> StoryReel:
 		var shot := StoryShot.new()
 		shot.picture = PlaceholderTexture2D.new()
 		shot.seconds = SHOT_SECONDS
-		shot.line = StoryLine.new()
-		shot.line.text = "STORY_OPENING_%d" % (i + 1)
+		shot.text = "STORY_OPENING_%d" % (i + 1)
 		reel.shots.append(shot)
 	return reel
 
@@ -86,17 +87,15 @@ func test_nothing_of_it_stays_once_it_has_left() -> void:
 	assert_false(is_instance_valid(scene))
 
 
-func test_the_narrator_speaks_the_language_of_the_player() -> void:
-	var before := Preferences.settings.language
-	var reel := _reel(1)
-	for language in Settings.LANGUAGES:
-		reel.shots[0].line.voices[language] = AudioStreamWAV.new()
-	Preferences.settings.language = "tr"
-	_tell(reel)
+func test_a_reader_may_go_on_sooner() -> void:
+	_tell(_reel(2))
 	await wait_process_frames(2)
-	var voice: AudioStreamPlayer = scene.get_node("%Subtitle/Voice")
-	assert_same(voice.stream, reel.shots[0].line.voices["tr"])
-	Preferences.settings.language = before
+	scene.advance()
+	await wait_process_frames(10)
+	assert_signal_not_emitted(scene, "over")
+	assert_eq(_subtitle(), "STORY_OPENING_2")
+	scene.advance()
+	assert_signal_emit_count(scene, "over", 1)
 
 
 func test_every_line_of_the_story_fits_under_the_picture() -> void:
@@ -108,9 +107,7 @@ func test_every_line_of_the_story_fits_under_the_picture() -> void:
 	var label: Label = subtitle.get_node("%Text")
 	for reel: StoryReel in REELS:
 		for shot in reel.shots:
-			await _assert_fits(label, shot.line.text)
-	for line: StoryLine in [GolemRising.LINE, CommanderRising.LINE]:
-		await _assert_fits(label, line.text)
+			await _assert_fits(label, shot.text)
 
 
 func _assert_fits(label: Label, key: String) -> void:
@@ -119,7 +116,7 @@ func _assert_fits(label: Label, key: String) -> void:
 		label.text = key
 		await wait_process_frames(2)
 		assert_ne(label.tr(key), key, "%s has no text" % key)
-		assert_eq(label.get_line_count(), 1, "%s in %s" % [key, language])
+		assert_lte(label.get_line_count(), 2, "%s in %s" % [key, language])
 		assert_true(Rect2(Vector2.ZERO, SCREEN).encloses(label.get_global_rect()))
 
 
@@ -133,25 +130,17 @@ func test_the_narrator_may_wait_before_speaking() -> void:
 	assert_eq(_subtitle(), "STORY_OPENING_1")
 
 
-## The great blow of each music falls on a new picture.
-func test_the_pictures_change_with_the_music() -> void:
+## The great blow of each music falls on the second picture.
+func test_the_second_picture_comes_with_the_music() -> void:
 	assert_almost_eq(OPENING.shots[0].seconds, 6.65, 0.01)
-	assert_almost_eq(OPENING.seconds(), 16.25, 0.01)
 	assert_almost_eq(FIRST_LIGHT.shots[0].seconds, 6.25, 0.01)
-	assert_almost_eq(FIRST_LIGHT.seconds(), 10.75, 0.01)
 	assert_almost_eq(RAMPARTS.shots[0].seconds, 6.0, 0.01)
 	assert_almost_eq(AWAKENING.shots[0].seconds, 7.0, 0.01)
-	for reel: StoryReel in REELS:
-		assert_gte(reel.music.get_length(), reel.seconds())
 
 
-func test_the_narrator_finishes_before_the_next_picture() -> void:
+func test_there_is_time_to_read_every_picture() -> void:
 	for reel: StoryReel in REELS:
 		for shot in reel.shots:
 			for language in Settings.LANGUAGES:
-				assert_lt(shot.line_delay + shot.line.voices[language].get_length(), shot.seconds, shot.line.text)
-	for language in Settings.LANGUAGES:
-		assert_lt(GolemRising.LINE.voices[language].get_length(), GolemRising.CRACK_SECONDS + 0.5)
-		assert_lt(
-			CommanderRising.GATE_SECONDS + CommanderRising.LINE.voices[language].get_length(),
-			CommanderRising.SECONDS_UNTIL_RISE)
+				var text := String(TranslationServer.get_translation_object(language).get_message(shot.text))
+				assert_gte(shot.seconds - shot.line_delay, text.length() / LETTERS_PER_SECOND, shot.text)

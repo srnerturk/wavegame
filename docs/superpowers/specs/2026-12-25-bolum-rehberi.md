@@ -17,7 +17,11 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Kendine ait bir oda kuralı: Bölüm 1'de ateş, Bölüm 2'de herkesi kaydıran buz ve düşen sarkıtlar.
 - Kendi kalabalığı, sürüsü, özel düşmanları ve en az üç seçkin düşmanı. Özelliği renginden değil biçiminden anlaşılır.
 - Can azaldıkça aşama değiştiren, kendi numarası olan bir boss: Kor Golemi, bir kez dirilen Şafaksız Komutan.
-- Üç hikâye anı: açılış (menüden başlayan her koşuda), boss öncesi ve kapanış (yalnızca ilk kez). Kısa ve vurucu; çizgi roman resmi, anlatıcı ve altyazı.
+- Üç hikâye anı: açılış (menüden başlayan her koşuda), boss öncesi ve kapanış (yalnızca ilk kez). Çizgi roman resmi ve altyazı.
+- Boss dövüşten önce ve yenilince şövalyeyle konuşur; sonraki koşularda yalnızca seslenir.
+- Mumcu 1., 4. ve 6. oda bitince kapının yanında bekler, bölümün hikâyesini koşudan koşuya anlatır: en az dört karşılama, beş sohbet.
+- Oyuncu bölümü bitirince şunları bilmelidir: kim olduğunu, boss'un kim olduğunu, ne kazandığını, sırada neresi olduğunu.
+  Dil günlük konuşma Türkçesidir, devrik cümle yoktur. Yazım kuralları: `2026-12-24-hikaye.md`.
 
 ## 3. Zorluk
 - Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün katı planında kararlaştırılır.
@@ -58,6 +62,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 | Oda sahneleri ve parçaları | `art/dungeon`, `game/rooms`, `Run.LAYOUTS` |
 | Düşmanlar ve boss | `art/characters`, `game/enemies`, `EnemySpawner` |
 | Hikâye sahneleri | `content/story`, `StoryStage` |
+| Konuşmalar | `TalkCatalog`, `Story`, `strings.csv` (`TALK_…`), `SpeechBubble.NAME_COLORS`, `StoryStage.BOSS_HEIGHTS` |
 | Müzik, uyarı ve boss sesleri | `MusicPlayer`, `RunSounds`, `content/sounds` |
 | Bölüm kartı ve metinler | `art/items/icons.py`, `ItemCard.HUES`, `strings.csv` |
 | Bot ve resim araçları | `tools/bot_player.gd`, `tools/look.gd` |

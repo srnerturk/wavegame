@@ -13,6 +13,7 @@ var _pointed_at: Chapter
 var _levels: Dictionary[StringName, int] = {}
 
 @onready var _cards: HBoxContainer = %Cards
+@onready var _pieces: Label = %Pieces
 @onready var _level_row: LevelRow = %Levels
 
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 
 func open_for(progress: Progress) -> void:
 	_progress = progress
+	_pieces.text = tr("SUN_PIECES") % [progress.sun_pieces, Story.SUN_PIECES]
 	for card in _cards.get_children():
 		_cards.remove_child(card)
 		card.queue_free()

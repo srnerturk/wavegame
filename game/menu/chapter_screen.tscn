@@ -27,15 +27,21 @@ alignment = 1
 theme_type_variation = &"Title"
 script = ExtResource("gilded")
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 90
+theme_override_font_sizes/font_size = 78
 text = "CHAPTER_TITLE"
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(640, 72)
+custom_minimum_size = Vector2(560, 63)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
 expand_mode = 1
+
+[node name="Pieces" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
