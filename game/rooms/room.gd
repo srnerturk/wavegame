@@ -87,6 +87,33 @@ func guest_place() -> Vector3:
 	return place
 
 
+## Where the candle maker waits from the start, if the room has such a place.
+func maker_place() -> Vector3:
+	var place: Node3D = get_node_or_null("MakerPlace")
+	return place.global_position if place else guest_place()
+
+
+## Where enemies come out in one part of a room that is walked section by section, counted from 1.
+## The first ones are the best places for whoever fights from afar.
+func lesson_entries(section: int) -> Array[Vector3]:
+	var entries: Array[Vector3] = []
+	var parent := get_node_or_null("LessonEntries/Section%d" % section)
+	if parent:
+		entries.assign(parent.get_children().map(func(entry: Node3D) -> Vector3: return entry.global_position))
+	return entries
+
+
+## Opens the next closed gate, if there is one. The way behind it can be walked from now on, and light comes with it.
+func open_gate() -> void:
+	var gates := find_children("*", "IronGate", false, false)
+	var next := gates.find_custom(func(gate: IronGate) -> bool: return not gate.is_open)
+	if next < 0:
+		return
+	(gates[next] as IronGate).open()
+	_bake_paths()
+	awakening.follow(float(next + 1) / (gates.size() + 1))
+
+
 func chest_place() -> Vector3:
 	return _chest_place.global_position
 

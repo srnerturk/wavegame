@@ -7,6 +7,8 @@ const AIM := ["aim_left", "aim_right", "aim_up", "aim_down"]
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
 ## From here it is worth walking round an enemy.
 const NEAR_GAP := 4.0
+## In the prologue it walks somewhere else first, up to this long, so that no two runs are alike.
+const LONGEST_STRAY_FRAMES := 360
 const State := RunSession.State
 
 
@@ -34,6 +36,11 @@ var _hearts_lost := 0
 var _hearts_lost_in_rooms := 0
 var _specials := 0
 var _was_ready := false
+## Slays everybody before it does what a lesson asks for.
+var _learns_late := false
+var _lesson_began := 0
+var _strays_until := 0
+var _stray_place := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -46,6 +53,9 @@ func _ready() -> void:
 		Run._chapter = ChapterCatalog.SUNKEN_LIBRARY
 	if OS.get_environment("MODE") in ["palace", "king"]:
 		Run._chapter = ChapterCatalog.BROKEN_PALACE
+	if OS.get_environment("MODE") == "crypt":
+		Run._chapter = ChapterCatalog.CRYPT
+		_learns_late = int(OS.get_environment("SEED")) % 2 == 1
 	Run._level = maxi(1, int(OS.get_environment("LEVEL")))
 	_run = (load("res://game/run/run.tscn") as PackedScene).instantiate()
 	if OS.get_environment("CRITICAL") == "never":
@@ -55,6 +65,9 @@ func _ready() -> void:
 	if OS.get_environment("MODE") in ["boss", "commander", "sage", "king"]:
 		BossTrial.begin(_run)
 	_session = _run._session
+	if _session.course:
+		_session.course.passed.connect(_tell_lesson)
+		_stray()
 	_run._player._aims_with_mouse = false
 	# Frozen moments last real time, which means nothing here.
 	_run._time.process_mode = Node.PROCESS_MODE_DISABLED
@@ -66,6 +79,8 @@ func _ready() -> void:
 	print("BOT end: level %d, hearts lost %d in rooms and %d to the boss, won %s, score %d, %.0f s, %d specials, items %s" % [
 		Run._level, _hearts_lost_in_rooms, _hearts_lost, _session.did_win, _session.total_score, _frames / 60.0, _specials,
 		_session.inventory.items.map(func(item: Item) -> StringName: return item.id)])
+	if _session.course:
+		print("BOT gravedigger: %.1f s" % ((_frames - _lesson_began) / 60.0))
 	print("BOT blows: ", _blows, " of ", _came)
 	if _fallen > 0:
 		print("BOT edges: %d fell, %d were slain on the floor" % [_fallen, _slain])
@@ -88,7 +103,23 @@ func _count_death(effect: Node) -> void:
 	_slain += int(effect is RemainsEffect)
 
 
+func _tell_lesson(lesson: Lesson) -> void:
+	print("BOT lesson %s: %.1f s" % [lesson.id, (_frames - _lesson_began) / 60.0])
+	_lesson_began = _frames
+	_stray()
+
+
+func _stray() -> void:
+	_strays_until = _frames + randi_range(0, LONGEST_STRAY_FRAMES)
+	_stray_place = _run._room.size * Vector2(randf_range(-0.45, 0.45), randf_range(-0.45, 0.45))
+
+
 func _step() -> void:
+	if _run._story.is_telling:
+		await _wait(30)
+		_run._story._go_on.call()
+		_lesson_began = _frames
+		return
 	_specials += int(_was_ready and not _session.is_special_ready)
 	_was_ready = _session.is_special_ready
 	match _session.state:
@@ -130,6 +161,8 @@ func _fight() -> void:
 	_watch_enemies()
 	_hearts_lost += _session.hearts.maximum - _session.hearts.current
 	_session.hearts.heal(_session.hearts.maximum)
+	if _session.course and _session.course.current and _learn(_session.course.current.deed):
+		return
 	var prey := _nearest_dark_candle() if _is_light_swallowed() else _nearest_enemy()
 	if prey == Vector2.INF:
 		_steer(MOVE, -Ground.to_plane(_run._player.global_position))
@@ -138,12 +171,42 @@ func _fight() -> void:
 	if _pushes_out and _take_side(prey):
 		return
 	_steer(MOVE, _way_around(prey) if prey.length() > 2.8 else -prey * 0.5)
+	if _learns_late and _session.course.current:
+		return
 	if _session.is_special_ready and _run._enemies.size() > 4 or _session.is_boss_fight:
 		_run._on_special_requested()
 	if prey.length() < 7.0:
 		_run._on_throw_requested()
 	if prey.length() < 4.0:
 		_run._on_spell_requested()
+
+
+## Does what the lesson asks for. Returns whether that is all it does now.
+func _learn(deed: Lesson.Deed) -> bool:
+	_press("dash", false)
+	if _frames < _strays_until:
+		var way := _stray_place - Ground.to_plane(_run._player.global_position)
+		_steer(MOVE, _way_around(way) if way.length() > 0.5 else Vector2.ZERO)
+		return true
+	if not _session.course.awaits(deed) or _learns_late and not _is_alone():
+		return false
+	match deed:
+		Lesson.Deed.MEET:
+			var way := Ground.to_plane(_run._room.maker_place() - _run._player.global_position)
+			_steer(MOVE, _way_around(way) if way.length() > 1.5 else Vector2.ZERO)
+			return true
+		Lesson.Deed.DASH:
+			_press("dash", _frames % 2 == 0)
+		Lesson.Deed.SECOND_MOVE:
+			_run._on_throw_requested()
+		Lesson.Deed.SPECIAL:
+			_run._on_special_requested()
+	return false
+
+
+## Nobody is there, and nobody else will come.
+func _is_alone() -> bool:
+	return _run._enemies.is_empty() and _session.course._fallen == _session.course.current.foes.size()
 
 
 ## Walks round to the far side of an enemy near a gap, so that its blows send it over. Returns whether it does.

@@ -1,15 +1,20 @@
 class_name SlamAttack
 extends BossAttack
-## The king brings his sword down with both hands. The terrace does not take it well.
+## The boss brings its weapon down with both hands on a marked circle.
+
+## It has come down, whether it strikes or not.
+signal landed
 
 const BLOW := &"king_slam"
 const RADIUS := 2.4
 const AHEAD := 2.7
-const WINDUP_SECONDS := 1.1
 const LANDS_AT := 0.7
-const SECONDS := 1.8
+const RECOVERY_SECONDS := 0.7
 const FARTHEST_PREY := AHEAD + RADIUS
 const SLAM := &"slam"
+
+@export var blow := BLOW
+@export var windup_seconds := 1.1
 
 var _center := Vector2.ZERO
 var _has_swung := false
@@ -30,7 +35,7 @@ func cancel() -> void:
 
 
 func strikes_within(time: float) -> bool:
-	return not _has_landed and _seconds + time >= WINDUP_SECONDS and _reaches_prey()
+	return not _has_landed and _seconds + time >= windup_seconds and _reaches_prey()
 
 
 func _is_in_place() -> bool:
@@ -44,18 +49,18 @@ func _begin() -> void:
 	_warning.global_position = Ground.to_world(_center, DangerMark.HEIGHT)
 	_warning.progress = 0.0
 	_warning.show()
-	_boss.blow_prepared.emit(BLOW)
+	_boss.blow_prepared.emit(blow)
 
 
 func _proceed(_delta: float) -> bool:
 	if _has_landed:
-		return _seconds >= SECONDS
-	_warning.progress = _seconds / WINDUP_SECONDS
-	_boss.threaten(_seconds / WINDUP_SECONDS)
-	if not _has_swung and _seconds >= WINDUP_SECONDS - LANDS_AT:
+		return _seconds >= windup_seconds + RECOVERY_SECONDS
+	_warning.progress = _seconds / windup_seconds
+	_boss.threaten(_seconds / windup_seconds)
+	if not _has_swung and _seconds >= windup_seconds - LANDS_AT:
 		_has_swung = true
 		_boss.perform(SLAM)
-	if _seconds >= WINDUP_SECONDS:
+	if _seconds >= windup_seconds:
 		_land()
 	return false
 
@@ -63,9 +68,9 @@ func _proceed(_delta: float) -> bool:
 func _land() -> void:
 	_has_landed = true
 	cancel()
-	_boss.blow_fell.emit(BLOW)
+	_boss.blow_fell.emit(blow)
 	_boss.ground_shaken.emit(Ground.to_world(_center), RADIUS)
-	(_boss as CrownedKing).terrace_struck.emit()
+	landed.emit()
 	if _reaches_prey():
 		_boss.struck_prey.emit()
 

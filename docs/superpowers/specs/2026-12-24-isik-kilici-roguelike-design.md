@@ -61,6 +61,11 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
   oda erken gelir, 3.'den itibaren can yenileme 1,5 kat pahalıdır, 4.'den itibaren seçkinler sıklaşır, 5. seviye
   4 kalple başlar. Uyarı süreleri hiç kısalmaz.
 
+**Prolog, "Bölüm 0: Mezar":** İlk "Başla"da kendiliğinden açılır, 2-3 dakika sürer ve altı dersle oynamayı öğretir: yürü,
+atıl (2), üçlü seri, kızaran düşman (3 Koşucu), ikinci hareket (2 Okçu), özel saldırı (12 Sürü, 4 Koşucu). Bir ders, işi yapılınca ve
+gelenler ölünce biter; süre yoktur. Hep Şafak'la oynanır. Son kalp gidince kalpler dolar; altın, hedef, günlük ve kritik vuruş yoktur.
+Sonunda Mezarcı vardır. Bölüm ekranından yeniden oynanır, duraklatma ekranından geçilir. Ayrıntı: `../plans/2026-12-25-faz-7b-prolog.md`.
+
 ## 4. Oyuncu ve kontroller
 
 | Eylem | Klavye ve fare | Gamepad |
@@ -261,6 +266,9 @@ Engeller düşmanlara da 5 hasar verir (10 iken odalar kendi kendine boşalıyor
 O3 Okçu, O4 alev ve Buz Goblini, O5 Patlayan, O6 Kalkanlı, O7 ateş çubuğu ve Kor Goblini, O8 Kor Büyücü. Oda düzeni, o ana
 kadar tanıtılmış engelleri içerenler arasından seçilir; engel tanıtan odada o engeli içeren
 düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si ateş çubukludur.
+
+**Prologun mini boss'u: Mezarcı, 350 can.** Küreğini yere indirir (1,4 sn uyarılı daire) ve iki kez savurur (1,2 ve 1 sn uyarı, kendi
+kızarır). Tek aşamadır. Yenilince ölmez, pes edip oturur.
 
 **Boss: Kor Golemi, 900 can, 5.000 puan.**
 1. %100-60: Yumruk (uyarılı daire) ve düz hat boyunca koşu.

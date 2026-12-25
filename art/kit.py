@@ -102,6 +102,15 @@ PALETTE = {
     "bordeaux_dark": ("matte", (0.066, 0.010, 0.026)),
     "parade_steel": ("metal", (0.205, 0.172, 0.190)),
     "eye_hollow": ("glow", (0.62, 0.46, 1.0)),
+    # The crypt under the cathedral: warm sandstone, packed earth, roots and old bones.
+    "crypt_stone": ("matte", (0.098, 0.080, 0.062)),
+    "crypt_pale": ("matte", (0.190, 0.160, 0.122)),
+    "crypt_slab": ("matte", (0.078, 0.064, 0.050)),
+    "earth": ("matte", (0.052, 0.034, 0.022)),
+    "earth_pale": ("matte", (0.092, 0.062, 0.040)),
+    "root": ("matte", (0.105, 0.068, 0.040)),
+    "old_bone": ("matte", (0.360, 0.305, 0.205)),
+    "shroud": ("matte", (0.205, 0.175, 0.130)),
     "wine_dark": ("matte", (0.10, 0.008, 0.018)),
     "wax": ("matte", (0.50, 0.44, 0.31)),
     "candle": ("glow", (0.60, 0.375, 0.11)),
@@ -125,7 +134,8 @@ PALETTE = {
 
 # These wear the game's stone shader in models that ask for it.
 STONE = {"stone", "stone_pale", "slab", "mortar", "rampart", "rampart_pale", "flagstone",
-         "library_stone", "library_pale", "library_tile", "marble", "marble_pale", "marble_tile", "plum_tile"}
+         "library_stone", "library_pale", "library_tile", "marble", "marble_pale", "marble_tile", "plum_tile",
+         "crypt_stone", "crypt_pale", "crypt_slab", "earth", "earth_pale"}
 
 _parts = []
 _bone = None

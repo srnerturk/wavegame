@@ -47,6 +47,8 @@ const CHAIN_WARDEN := &"chain_warden"
 const ELITE_HOLLOW_ARMOUR := &"elite_hollow_armour"
 const ELITE_RAM_BEARER := &"elite_ram_bearer"
 const ELITE_CHAIN_WARDEN := &"elite_chain_warden"
+## Tired of burying the knight again and again.
+const GRAVEDIGGER := &"gravedigger"
 const EMBER_GOLEM := &"ember_golem"
 const DAWNLESS_COMMANDER := &"dawnless_commander"
 const SHADOW_SAGE := &"shadow_sage"
@@ -81,6 +83,7 @@ static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(STONE_WHELP, 10, 25).as_horde(1.0, 3),
 	EnemyKind.new(RAM_BEARER, 60, 150).as_special(5.0, 2).clinging(),
 	EnemyKind.new(CHAIN_WARDEN, 60, 140).as_special(4.5, 2).clinging(),
+	EnemyKind.new(GRAVEDIGGER, 350, 1000).as_boss([]),
 	EnemyKind.new(EMBER_GOLEM, 900, 5000).as_boss(),
 	EnemyKind.new(DAWNLESS_COMMANDER, 1000, 8000).as_boss([0.5]).rising_again(),
 	EnemyKind.new(SHADOW_SAGE, 2000, 10000).as_boss([0.65, 0.3]).with_images(2, SAGE_IMAGE),

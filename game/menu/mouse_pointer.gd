@@ -1,6 +1,9 @@
 class_name MousePointer
 extends Node
 ## An iron point in the menus and a small light in the fight. It leaves while a gamepad is used.
+## It also remembers which device the player used last.
+
+signal device_changed
 
 enum Shape { POINT, RETICLE }
 
@@ -23,6 +26,7 @@ const STICK_REST := 0.3
 var is_aiming := false
 var shape := Shape.POINT
 var is_away := false
+var is_pad_used := false
 
 
 ## Some systems count in points, each of which is several pixels.
@@ -51,10 +55,25 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_go(false)
-	elif event is InputEventJoypadButton:
+		_use_pad(false)
+	elif event is InputEventKey:
+		_use_pad(false)
+	elif _comes_from_pad(event):
 		_go(true)
-	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_REST:
-		_go(true)
+		_use_pad(true)
+
+
+func _comes_from_pad(event: InputEvent) -> bool:
+	if event is InputEventJoypadMotion:
+		return absf((event as InputEventJoypadMotion).axis_value) > STICK_REST
+	return event is InputEventJoypadButton
+
+
+func _use_pad(is_pad: bool) -> void:
+	if is_pad == is_pad_used:
+		return
+	is_pad_used = is_pad
+	device_changed.emit()
 
 
 func _go(away: bool) -> void:

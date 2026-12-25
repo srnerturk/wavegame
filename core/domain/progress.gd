@@ -25,6 +25,14 @@ var sun_pieces: int:
 	get:
 		return _open_levels.size()
 
+## Whether nothing shows that this player has ever fought. The candle maker's first words are part of the
+## prologue, so whoever left it after them still needs it.
+var needs_prologue: bool:
+	get:
+		return (
+			_tallies.is_empty() and _open_levels.is_empty()
+			and _seen_scenes.all(func(scene: StringName) -> bool: return scene == TalkCatalog.introduction().id))
+
 var _best_score: int
 var _tallies: Dictionary[StringName, int]
 var _seen_scenes: Array[StringName]
@@ -46,6 +54,8 @@ static func complete() -> Progress:
 	var progress := Progress.new()
 	for goal in GoalCatalog.all():
 		progress.advance(goal, goal.target)
+	progress.remember_seen(Story.PROLOGUE)
+	progress.remember_seen(Story.SPELL_KEY_SHOWN)
 	for scene in Story.SCENES:
 		progress.remember_seen(scene)
 	for chapter in ChapterCatalog.all():

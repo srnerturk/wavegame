@@ -19,6 +19,9 @@ signal attack_broken_off
 
 const ROAR := &"roar"
 const DEATH := &"death"
+## Loops of those who have something to say, on their feet and after they gave up. Not every body has them.
+const TALK := &"talk"
+const SIT_TALK := &"sit_talk"
 const NEAREST_DISTANCE := 1.8
 const MOST_AIM_ERROR := deg_to_rad(20.0)
 const CHILLED_PACE := 0.85
@@ -32,6 +35,8 @@ const WALL_LAYER := 1
 ## Breaks out of it when it falls.
 @export var light_color := Color.WHITE
 @export var chip_color := Color.BLACK
+## Sits down and stays, instead of bursting.
+@export var gives_up := false
 
 var stage := 1
 
@@ -114,7 +119,19 @@ func fall() -> void:
 	set_physics_process(false)
 	_drop_attack()
 	_body.move(Vector2.ZERO)
-	perform(DEATH)
+	if not gives_up:
+		perform(DEATH)
+	elif _body.knows(SIT_TALK):
+		_body.rest_in(SIT_TALK)
+		perform(DEATH)
+	else:
+		_body.play_last(DEATH)
+
+
+## Before the fight.
+func talk(is_talking: bool) -> void:
+	if _body.knows(TALK):
+		_body.rest_in(TALK if is_talking else CharacterModel.IDLE)
 
 
 func _change_stage() -> void:

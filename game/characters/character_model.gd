@@ -91,6 +91,10 @@ func rest_in(loop: StringName) -> void:
 	((_tree.tree_root as AnimationNodeBlendTree).get_node(IDLE) as AnimationNodeAnimation).animation = loop
 
 
+func knows(clip: StringName) -> bool:
+	return _clips.has_animation(clip)
+
+
 ## The movement as the body sees it: x is ahead, y is to its right, full speed is 1 long.
 func move(movement: Vector2) -> void:
 	var stride := Stride.towards(movement)

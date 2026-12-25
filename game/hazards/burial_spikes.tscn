@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/hazards/spikes.gd" id="1"]
+[ext_resource type="Script" path="res://game/feedback/heat.gd" id="heat"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_grate.glb" id="crypt_grate"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_spears.glb" id="crypt_spears"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(14, 1, 2)
+
+[node name="BurialSpikes" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1")
+warning_seconds = 1.0
+open_seconds = 1.4
+closed_seconds = 1.4
+
+[node name="Zone" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("zone")
+
+[node name="Plate" parent="." instance=ExtResource("crypt_grate")]
+script = ExtResource("scenery")
+
+[node name="Heat" type="Node3D" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("heat")
+model = NodePath("../Plate")
+
+[node name="Blades" parent="." instance=ExtResource("crypt_spears")]
+script = ExtResource("scenery")

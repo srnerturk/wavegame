@@ -4,6 +4,8 @@ extends StaticBody3D
 ## Whoever walks away in the middle hears it from the beginning next time.
 
 signal told
+## He has begun to speak, or fallen silent.
+signal spoke(is_speaking: bool)
 
 const MODEL := preload("res://content/models/candle_maker.glb")
 const IDLE := &"idle"
@@ -72,6 +74,7 @@ func _begin() -> void:
 	_conversation.over.connect(_end)
 	add_child(_conversation)
 	_clips.play(TALK, BLEND_SECONDS)
+	spoke.emit(true)
 
 
 func _end() -> void:
@@ -83,6 +86,7 @@ func _end() -> void:
 func _fall_silent() -> void:
 	_conversation = null
 	_clips.play(IDLE, BLEND_SECONDS)
+	spoke.emit(false)
 
 
 func _candle_light() -> OmniLight3D:

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_sarcophagus.glb" id="crypt_sarcophagus"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(2.1, 1.1, 2.6)
+
+[node name="Sarcophagus" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Mesh" parent="." instance=ExtResource("crypt_sarcophagus")]
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("shape")

@@ -46,3 +46,16 @@ func test_it_grows_with_the_screen_but_never_too_large() -> void:
 	assert_eq(MousePointer.size_for(2160, 2.0), 44, "this system enlarges it by itself")
 	assert_eq(MousePointer.size_for(20000, 1.0), MousePointer.LARGEST)
 	assert_eq(MousePointer.size_for(480, 1.0), MousePointer.SMALLEST)
+
+
+func test_it_knows_which_device_was_used_last() -> void:
+	watch_signals(pointer)
+	var button := InputEventJoypadButton.new()
+	button.pressed = true
+	pointer._input(button)
+	pointer._input(button)
+	assert_true(pointer.is_pad_used)
+	assert_signal_emit_count(pointer, "device_changed", 1)
+	pointer._input(InputEventKey.new())
+	assert_false(pointer.is_pad_used, "the keyboard counts as well")
+	assert_signal_emit_count(pointer, "device_changed", 2)

@@ -142,6 +142,8 @@ var room_progress: float:
 			return 1.0
 		if is_boss_fight:
 			return 1.0 - fight.boss.health_ratio if fight.boss else 0.0
+		if course:
+			return course.share_passed
 		return _waves.cleared_share
 
 ## How much more items cost than in the first chapter on its first level, before the second shop.
@@ -156,6 +158,8 @@ var wallet := Wallet.new()
 var inventory := Inventory.new()
 var spells := SpellSlot.new()
 var fight: ArenaSession
+## What is taught in the prologue. Null in every other chapter.
+var course: LessonCourse
 ## The shop being visited. Null until the first visit.
 var shop: Shop
 ## The reward being chosen. Null until a hard room is beaten.
@@ -184,7 +188,7 @@ var _did_win := false
 
 
 ## Fortune decides which swings are critical, apart from the chance that builds rooms and shops.
-## Without it none ever is.
+## Without it none ever is, and none is in the prologue.
 func _init(
 	sword: Sword, walls: WallProbe, random: RandomSource, items: Array[Item] = ItemCatalog.all(),
 	p_chapter: Chapter = ChapterCatalog.first(), p_difficulty := Difficulty.at(1),
@@ -193,6 +197,8 @@ func _init(
 	chapter = p_chapter
 	difficulty = p_difficulty
 	hearts = Hearts.new(difficulty.hearts)
+	if not chapter.lessons.is_empty():
+		_teach()
 	_items = items
 	_sword = sword
 	if sword.second_move:
@@ -201,7 +207,7 @@ func _init(
 	_random = random
 	inventory.item_added.connect(_on_item_added)
 	_route = RunRoute.new(random, chapter)
-	var critical := CriticalLight.new(inventory, fortune) if fortune else null
+	var critical := CriticalLight.new(inventory, fortune) if fortune and not course else null
 	fight = ArenaSession.new(sword, inventory, walls, critical)
 	_advance()
 
@@ -216,6 +222,9 @@ func tick(delta: float) -> Array[StringName]:
 		_second.tick(delta)
 	if not is_fighting:
 		return []
+	# Whatever becomes of the light, the lesson about it can be passed.
+	if course and course.awaits(Lesson.Deed.SPECIAL):
+		_charge.fill()
 	return _waves.tick(delta, fight.count_alive())
 
 
@@ -236,18 +245,24 @@ func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
 		critical_landed.emit()
 	if not is_special:
 		_fill_special(report)
+	if swing.is_finisher and swing.kind == Swing.Kind.SLASH:
+		_tell(Lesson.Deed.FINISHER)
 	return report
 
 
 ## Returns null until enough enemies have been slain.
 func try_special(origin: Vector2, direction: Vector2) -> Swing:
-	return Swing.special(_sword.special, origin, direction) if _charge.try_spend() else null
+	if not _charge.try_spend():
+		return null
+	_tell(Lesson.Deed.SPECIAL)
+	return Swing.special(_sword.special, origin, direction)
 
 
 ## Returns null while the second move has not returned, or when the weapon has none.
 func try_second_move(origin: Vector2, direction: Vector2) -> SecondStrike:
 	if _state != State.FIGHTING or second_move == null or not _second.try_spend():
 		return null
+	_tell(Lesson.Deed.SECOND_MOVE)
 	return SecondStrike.new(second_move, origin, direction, _walls)
 
 
@@ -339,6 +354,7 @@ func trail_struck(enemy_ids: Array[int]) -> StrikeReport:
 
 func dash_began() -> void:
 	fight.dash_began()
+	_tell(Lesson.Deed.DASH)
 
 
 ## A blow was escaped at the very last moment.
@@ -372,12 +388,13 @@ func call_guards() -> Array[StringName]:
 
 
 func player_was_hit(is_heavy: bool = false, source := &"") -> Hearts.Outcome:
-	var before := hearts.current
-	var outcome := hearts.take_hit(HEAVY_HIT_HEARTS if is_heavy or _is_blow_cursed else 1)
+	var harm := HEAVY_HIT_HEARTS if is_heavy or _is_blow_cursed else 1
+	var lost := mini(harm, hearts.current)
+	var outcome := hearts.take_hit(harm)
 	if outcome != Hearts.Outcome.BLOCKED:
 		_is_blow_cursed = false
 		fight.break_combo()
-		player_hurt.emit(source, before - hearts.current)
+		player_hurt.emit(source, lost)
 	if outcome == Hearts.Outcome.DIED:
 		_state = State.ENDED
 		ended.emit()
@@ -455,7 +472,9 @@ func _on_item_added(item: Item) -> void:
 
 
 func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
-	wallet.earn(report.gold)
+	# There is nothing to buy in the prologue.
+	if course == null:
+		wallet.earn(report.gold)
 	fight.settle_images(report)
 	_waves.enemies_joined(report.awakened.size())
 	if report.kill_count > 0:
@@ -467,6 +486,9 @@ func _settle(report: StrikeReport, cause := Cause.OTHER) -> StrikeReport:
 func _count_deaths(count: int) -> void:
 	for i in count:
 		_waves.enemy_died()
+		if course:
+			course.tell(Lesson.Deed.SLAY)
+			course.foe_died()
 	if _state != State.FIGHTING:
 		return
 	if is_boss_fight:
@@ -474,9 +496,34 @@ func _count_deaths(count: int) -> void:
 			_did_win = true
 			_state = State.ENDED
 			ended.emit()
-	elif _waves.is_cleared:
-		_state = State.DOOR_OPEN
-		room_survived.emit()
+	elif course == null and _waves.is_cleared:
+		_survive_room()
+
+
+func _survive_room() -> void:
+	_state = State.DOOR_OPEN
+	room_survived.emit()
+
+
+func _teach() -> void:
+	course = LessonCourse.new(chapter.lessons)
+	course.began.connect(_call_foes)
+	course.passed.connect(_on_lesson_passed)
+	hearts.return_when_lost = true
+
+
+func _tell(deed: Lesson.Deed) -> void:
+	if course:
+		course.tell(deed)
+
+
+func _call_foes(lesson: Lesson) -> void:
+	_waves = WaveDirector.new([lesson.foes])
+
+
+func _on_lesson_passed(_lesson: Lesson) -> void:
+	if course.is_over:
+		_survive_room()
 
 
 func _advance() -> void:
@@ -509,6 +556,9 @@ func _enter_room(step: RunRoute.Step) -> void:
 	if _is_room_cursed:
 		factor += CURSE_BUDGET_SHARE
 	_room_budget = roundi(step.budget * factor * difficulty.budget_factor)
+	if course:
+		_enter(step, [course.current.foes])
+		return
 	var waves := WavePlanner.plan(
 		_room_budget, step.wave_count, step.number, _random, chapter, difficulty)
 	if _is_room_hard and chapter.lurker:

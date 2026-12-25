@@ -378,10 +378,10 @@ TALK_LIBRARY_CHAT_3_1,Kâtip niye beni taklit ediyor?,Why does the Scribe copy m
 TALK_LIBRARY_CHAT_3_2,Gördüğü her şeyi yazar.,He writes down everything he sees.
 TALK_LIBRARY_CHAT_3_3,Umarım düştüğüm yerleri yazmamıştır.,I hope he left out the parts where I fall.
 TALK_LIBRARY_CHAT_3_4,İki defter doldurmuş.,They fill two books.
-TALK_LIBRARY_CHAT_4_1,O gece sen neredeydin?,Where were you that night?
-TALK_LIBRARY_CHAT_4_2,"Kralın yanındaydım, mumları ben yaktım.",With the king. I lit his candles.
-TALK_LIBRARY_CHAT_4_3,Beni gördün mü?,Did you see me?
-TALK_LIBRARY_CHAT_4_4,"Gördüm. ""Yapma"" diyen tek kişi sendin.","I did. You were the only one who said ""don't""."
+TALK_LIBRARY_CHAT_4_1,Kral hiç ölmeme fikrini nereden buldu?,Where did the king get the idea of living forever?
+TALK_LIBRARY_CHAT_4_2,Burada bir masal okudu. Masaldaki kral hiç ölmüyordu.,From a story he read here. The king in it never died.
+TALK_LIBRARY_CHAT_4_3,Masal nasıl bitiyor?,How does the story end?
+TALK_LIBRARY_CHAT_4_4,Bilmiyorum. Kral kitabı geri getirmedi.,No idea. He never brought the book back.
 TALK_LIBRARY_CHAT_5_1,Bilge büyünün son sayfasını yırtıp sakladı.,The sage tore out the last page of the spell and hid it.
 TALK_LIBRARY_CHAT_5_2,Ne yazıyormuş?,What does it say?
 TALK_LIBRARY_CHAT_5_3,Bunu ondan duyman daha iyi.,Better you hear that from him.
@@ -473,3 +473,28 @@ GOAL_KING_SLAIN,Taçlı Kral'ı yen,Defeat the Crowned King
 WIND_IS_COMING,Flamalar gerilince rüzgâr herkesi iter!,"When the banners pull tight, the wind pushes everyone!"
 RAM_CANNOT_STOP,"Koçbaşı duramaz. Kırık kenarda bekle, son anda kaç!","The Ram can't stop. Wait at a broken edge, then dodge!"
 BEAT_SHADOW_SAGE,Gölge Bilge'yi yen,Defeat the Shadow Sage
+TALK_GRAVEDIGGER_MEETING_1,Yine mi kalktın? Seni daha yeni gömdüm!,Up again? I only just buried you!
+TALK_GRAVEDIGGER_MEETING_2,Uyku tutmadı.,I couldn't sleep.
+TALK_GRAVEDIGGER_MEETING_3,"Dokuz kere gömdüm, dokuz kere kalktın. Belim koptu!",Nine times I've buried you. Nine! My back is killing me!
+TALK_GRAVEDIGGER_MEETING_4,Bu sefer yukarı çıkıp güneşi geri getireceğim.,This time I'm going up there to bring back the sun.
+TALK_GRAVEDIGGER_MEETING_5,Güneş beklesin. Sen geri yat!,The sun can wait. Get back in your grave!
+TALK_GRAVEDIGGER_FAREWELL_1,"Tamam, pes ettim. Merdiven arkamda, katedrale çıkıyor.","All right, I give up. The stairs behind me go up to the cathedral."
+TALK_GRAVEDIGGER_FAREWELL_2,Yine ölürsem beni gömecek misin?,"If I die again, will you bury me?"
+TALK_GRAVEDIGGER_FAREWELL_3,Hayır. Yukarıda ölürsen yukarıda kalkarsın.,"No. If you die up there, you get up up there."
+TALK_GRAVEDIGGER_FAREWELL_4,"Anlaştık. Mezarım sana kalsın. Biraz uzan, beline iyi gelir.","Deal. You can have my grave. Lie down, it'll do your back good."
+TALK_CATHEDRAL_GREETING_NEW_1_1,"Bakıyorum, hâlâ ayaktasın.","Still on your feet, I see."
+TALK_CATHEDRAL_GREETING_NEW_1_2,Kılıcım parlıyor. En azından önümü görüyorum.,My sword glows. At least I can see where I'm going.
+TALK_CATHEDRAL_GREETING_NEW_1_3,"Biraz kıs, mumlarım kıskanıyor.",Turn it down a bit. You're making my candles jealous.
+LESSON_WALK,Mumların yanındaki adama yürü.,Walk to the man with the candles.
+LESSON_DASH,"Atılırken canın yanmaz, dikenlerin üstünden geç.","Nothing hurts you while you dash, so cross the spikes."
+LESSON_STRIKE,"Üst üste üç kez vur, en serti üçüncüsüdür.",Strike three times in a row: the third hits hardest.
+LESSON_DODGE,"Kızaran düşman vurmak üzeredir: önce kaç, sonra vur.","A red enemy is about to strike: get away, then hit back."
+LESSON_THROW,"Okçular uzakta, onlara ışığını fırlat.","The archers are far away, so throw your light at them."
+LESSON_SPECIAL,"Işığın doldu, şimdi hepsini birden yere ser.","Your light is full, so take them all down at once."
+ENEMY_GRAVEDIGGER,Mezarcı,The Gravedigger
+CHAPTER_CRYPT,Mezar,The Grave
+CHAPTER_CRYPT_STORY,"Mezarından çık, dövüşmeyi öğren",Climb out of your grave and learn to fight
+MENU_PROLOGUE,Bölüm 0: Mezar,Chapter 0: The Grave
+PAUSE_SKIP_PROLOGUE,Prologu geç,Skip the prologue
+LESSON_SPELL,"Büyün hazır, düşmanlar yaklaşınca kullan.",Your spell is ready. Use it when enemies come close.
+SPEAKER_GRAVEDIGGER,Mezarcı,Gravedigger

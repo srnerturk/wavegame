@@ -3,6 +3,8 @@ extends Node3D
 ## Wires the run's rules to the scene: input goes in, reports come out as feedback.
 
 const LAYOUTS: Dictionary[StringName, PackedScene] = {
+	&"crypt": preload("res://game/rooms/crypt.tscn"),
+	&"crypt_hall": preload("res://game/rooms/crypt_hall.tscn"),
 	&"open_hall": preload("res://game/rooms/open_hall.tscn"),
 	&"pillars": preload("res://game/rooms/pillars.tscn"),
 	&"split_hall": preload("res://game/rooms/split_hall.tscn"),
@@ -42,6 +44,7 @@ const LAYOUTS: Dictionary[StringName, PackedScene] = {
 	&"throne_terrace": preload("res://game/rooms/throne_terrace.tscn"),
 }
 const LOOKS: Dictionary[StringName, ChapterLook] = {
+	ChapterCatalog.CRYPT: preload("res://content/chapters/crypt.tres"),
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/chapters/fading_cathedral.tres"),
 	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/chapters/frozen_ramparts.tres"),
 	ChapterCatalog.SUNKEN_LIBRARY: preload("res://content/chapters/sunken_library.tres"),
@@ -120,6 +123,8 @@ var _session: RunSession
 var _progress: Progress
 var _tracker: ProgressTracker
 var _chronicler: RunChronicler
+## Null outside the prologue.
+var _lessons: LessonStage
 var _room: Room
 var _enemies: Dictionary[int, Enemy] = {}
 var _boss: Boss
@@ -189,7 +194,9 @@ func _ready() -> void:
 	_story.heard.connect(_sounds.scene_heard)
 	_sounds.follow_screens(_sword_screen, _shop_screen, _reward_screen, _spell_screen)
 	_story.prepare(_progress, progress_store)
-	if _sword:
+	if not _choose_chapter().lessons.is_empty():
+		_begin_prologue()
+	elif _sword:
 		_start_run()
 	else:
 		_hold_still()
@@ -198,6 +205,30 @@ func _ready() -> void:
 		else:
 			_story.tell_opening(_choose_chapter().id, _wait_for_sword)
 	_is_changing_sword = false
+
+
+## Always with Dawn on the first level. Its scenes are told every time, and nobody writes anything down.
+func _begin_prologue() -> void:
+	run_diary = MemoryRunDiary.new()
+	_level = 1
+	_hud.is_teaching = true
+	_pause_screen.offers_skip = true
+	_pause_screen.skip_requested.connect(_leave_prologue)
+	_story.prepare(Progress.new(), MemoryProgressStore.new())
+	var begin := _on_sword_chosen.bind(SWORDS[0])
+	if _sword:
+		begin.call()
+	else:
+		_hold_still()
+		_story.tell_opening(_chapter, begin)
+
+
+## Played to its end or skipped, it is over for good. The first chapter begins with the choice of a sword.
+func _leave_prologue() -> void:
+	_progress.remember_seen(Story.PROLOGUE)
+	progress_store.save_progress(_progress)
+	_chapter = ChapterCatalog.FADING_CATHEDRAL
+	_change_sword()
 
 
 ## Only the game itself, started as such, touches the player's own progress.
@@ -246,9 +277,8 @@ func _start_run() -> void:
 	_spawner.pace = _session.difficulty.speed_factor
 	_pause_screen.show_place(_session.chapter, _session.difficulty)
 	_special_stage.wear(LOOKS[_session.chapter.id])
-	_tracker = ProgressTracker.new(_session, _progress, progress_store)
-	_tracker.goal_reached.connect(_on_goal_reached)
-	_tracker.run_began()
+	if _session.course == null:
+		_count_goals()
 	_chronicler = RunChronicler.new(_session, _sword.id, run_diary)
 	_player.equip(_sword)
 	_hud.show_weapon(_sword.id)
@@ -257,6 +287,12 @@ func _start_run() -> void:
 		await _rehearse()
 	if _level > 1:
 		_hud.announce(tr("LEVEL_NUMBER") % _level)
+
+
+func _count_goals() -> void:
+	_tracker = ProgressTracker.new(_session, _progress, progress_store)
+	_tracker.goal_reached.connect(_on_goal_reached)
+	_tracker.run_began()
 
 
 func _rehearse() -> void:
@@ -389,9 +425,20 @@ func _enter_room() -> void:
 		_hud.announce("CURSED_ROOM")
 	if _session.is_boss_fight:
 		_meet_boss()
+	elif _session.course:
+		_begin_lessons()
+
+
+func _begin_lessons() -> void:
+	_lessons = LessonStage.new(_session.course, _room, _hud, _spawner)
+	_sounds.follow_lessons(_session.course)
+	var maker := _invite_candle_maker(TalkCatalog.introduction(), _room.maker_place())
+	maker.spoke.connect(_lessons.make_room_for_talk)
+	maker.told.connect(_session.course.tell.bind(Lesson.Deed.MEET))
 
 
 func _meet_boss() -> void:
+	_hud.hide_lesson()
 	_hold_still()
 	_story.tell_entrance(_session.chapter.id, _room, _go_on, _begin_boss_fight)
 
@@ -432,7 +479,17 @@ func _on_reward_chosen(index: int) -> void:
 func _on_spell_chosen(index: int) -> void:
 	_fade.through(func() -> void:
 		_session.choose_spell(index)
-		_show_next_step())
+		_show_next_step()
+		_teach_spell_key())
+
+
+## Only for the first spell in the player's life.
+func _teach_spell_key() -> void:
+	if _progress.has_seen(Story.SPELL_KEY_SHOWN):
+		return
+	_progress.remember_seen(Story.SPELL_KEY_SHOWN)
+	progress_store.save_progress(_progress)
+	_hud.show_key(&"spell", "LESSON_SPELL", HINT_SECONDS)
 
 
 func _show_next_step() -> void:
@@ -1088,6 +1145,9 @@ func _end_boss_fight(report: StrikeReport, tier: int) -> void:
 func _on_boss_gone(place: Vector3) -> void:
 	_hold_still()
 	_story.tell_ending(_session.chapter, _room, place, func() -> void:
+		if _session.course:
+			_fade.through(_leave_prologue)
+			return
 		_go_on()
 		_show_result())
 
@@ -1102,20 +1162,26 @@ func _open_doors_if_cleared() -> void:
 		_room.offer_chest()
 	_hud.announce("DOOR_OPEN")
 	_celebrate_room()
-	if CandleMakerVisits.waits_in(_session.room_number):
+	# In the prologue he has been there from the start.
+	if _session.course == null and CandleMakerVisits.waits_in(_session.room_number):
 		_welcome_candle_maker()
 
 
 func _welcome_candle_maker() -> void:
 	var talk := CandleMakerVisits.next_talk(
 		_session.chapter.id, _session.room_number, _progress, EngineRandomSource.new(randi()))
+	_invite_candle_maker(talk, _room.guest_place())
+
+
+func _invite_candle_maker(talk: Talk, place: Vector3) -> CandleMaker:
 	var maker := CandleMaker.create(talk, _player)
 	maker.told.connect(func() -> void:
 		if talk.is_story:
 			_progress.remember_seen(talk.id)
 			progress_store.save_progress(_progress))
 	_room.add_child(maker)
-	maker.global_position = _room.guest_place()
+	maker.global_position = place
+	return maker
 
 
 func _celebrate_room() -> void:

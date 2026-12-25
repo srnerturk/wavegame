@@ -20,6 +20,7 @@ func _open() -> Run:
 
 func test_a_key_leads_to_each_chapter_and_its_boss(
 	params: Array = use_parameters([
+		[KEY_0, ChapterCatalog.CRYPT],
 		[KEY_1, ChapterCatalog.FADING_CATHEDRAL], [KEY_2, ChapterCatalog.FROZEN_RAMPARTS],
 		[KEY_3, ChapterCatalog.SUNKEN_LIBRARY], [KEY_4, ChapterCatalog.BROKEN_PALACE]])
 ) -> void:

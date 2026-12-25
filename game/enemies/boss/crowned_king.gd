@@ -54,6 +54,8 @@ func _ready() -> void:
 	_king.hold(SWORD)
 	_king.rest_in(SIT)
 	seat(_king, _throne)
+	for slam: SlamAttack in find_children("*", "SlamAttack", false, false):
+		slam.landed.connect(terrace_struck.emit)
 
 
 func perform(action: StringName) -> void:

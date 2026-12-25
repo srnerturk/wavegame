@@ -11,6 +11,8 @@ var budgets: Array[int]
 var layouts: Array[StringName]
 var boss: StringName
 var boss_layout: StringName
+## Taught in the first room instead of its waves. Empty in every chapter but the prologue.
+var lessons: Array[Lesson] = []
 ## The goal that opens this chapter. Empty when it is there from the start.
 var opened_by := &""
 ## Or the chapter whose first level has to be beaten before.

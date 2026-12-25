@@ -19,6 +19,8 @@ const COMMANDER := "dawnless_commander"
 const COMMANDER_ACTIONS: Array[StringName] = [
 	&"cut_right", &"cut_left", &"lunge", &"crescent", &"roar", &"kneel", &"rise", &"death"
 ]
+const GRAVEDIGGER := "gravedigger"
+const GRAVEDIGGER_ACTIONS: Array[StringName] = [&"slam", &"slash_1", &"slash_2", &"roar", &"hurt", &"death"]
 const ENEMY_ACTIONS: Array[StringName] = [&"attack", &"hurt"]
 ## Name, height, most triangles, running speed. No speed means its feet are hidden or paws.
 const MODELS := [
@@ -40,6 +42,7 @@ const MODELS := [
 	["mage", 2.0, 5000, 0.0],
 	[GOLEM, 3.3, 9000, 2.5],
 	[COMMANDER, 2.77, 9000, 4.2],
+	[GRAVEDIGGER, 2.6, 12000, 2.4],
 ]
 ## Name, scene and the bone that lands the blow.
 const STRIKERS := [
@@ -58,7 +61,7 @@ func test_has_every_movement(params: Array = use_parameters(MODELS)) -> void:
 	_open(params[0])
 	for clip in LOOPS:
 		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
-	for clip: StringName in {KNIGHT: KNIGHT_ACTIONS, GOLEM: GOLEM_ACTIONS, COMMANDER: COMMANDER_ACTIONS}.get(params[0], ENEMY_ACTIONS):
+	for clip: StringName in {KNIGHT: KNIGHT_ACTIONS, GOLEM: GOLEM_ACTIONS, COMMANDER: COMMANDER_ACTIONS, GRAVEDIGGER: GRAVEDIGGER_ACTIONS}.get(params[0], ENEMY_ACTIONS):
 		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip)
 
 
@@ -126,6 +129,49 @@ func test_the_commander_cuts_when_the_warning_ends() -> void:
 		var before := _bone("hand.R")
 		_pose(DuelAttack.CLIPS[i], lands)
 		assert_gt(before.distance_to(_bone("hand.R")), 0.2, DuelAttack.CLIPS[i])
+
+
+## "blade" is the middle of the shovel's iron: the scene warns with a circle where it comes down.
+func test_the_gravediggers_shovel_hits_the_ground_ahead_of_him() -> void:
+	_open(GRAVEDIGGER)
+	_pose(&"slam", 0.58)
+	assert_gt(_bone("blade").y, 2.6, "raised over his head")
+	_pose(&"slam", 0.7)
+	var iron := _bone("blade")
+	assert_between(iron.y, 0.0, 0.2)
+	assert_almost_eq(Ground.to_plane(iron), Vector2(2.5, 0.0), Vector2(0.25, 0.25))
+
+
+func test_the_gravediggers_shovel_sweeps_across_the_front(params: Array = use_parameters([[&"slash_1", 0.45, 1.0], [&"slash_2", 0.4, -1.0]])) -> void:
+	_open(GRAVEDIGGER)
+	var from := _iron_at(params[0], params[1] - 0.12)
+	var landed := _iron_at(params[0], params[1])
+	assert_gt(from.angle() * params[2], deg_to_rad(30), "it comes from the side")
+	assert_lt(absf(landed.angle()), deg_to_rad(12), "it lands ahead")
+	assert_gt(landed.length(), 2.2)
+	assert_lt(_iron_at(params[0], params[1] + 0.12).angle() * params[2], deg_to_rad(-30), "it goes on to the other side")
+
+
+func test_the_gravediggers_second_sweep_begins_where_the_first_one_ended() -> void:
+	_open(GRAVEDIGGER)
+	var end := _iron_at(&"slash_1", _player.get_animation(&"slash_1").length)
+	assert_lt(end.distance_to(_iron_at(&"slash_2", 0.0)), 0.05)
+
+
+## He is not killed: he sits down, and goes on talking from there.
+func test_the_beaten_gravedigger_talks_from_where_he_sat_down() -> void:
+	_open(GRAVEDIGGER)
+	for clip: StringName in [&"talk", &"sit_talk"]:
+		assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
+	_pose(&"death", _player.get_animation(&"death").length)
+	assert_lt(_bone("pelvis").y, 0.45, "sitting")
+	assert_lt(_bone("blade").y, 0.25, "the shovel lies on the floor")
+	var bones: Array[String] = ["head", "hand.L", "hand.R", "foot.L", "foot.R", "blade"]
+	var sat := bones.map(_bone)
+	for seconds: float in [0.0, _player.get_animation(&"sit_talk").length]:
+		_pose(&"sit_talk", seconds)
+		for i in bones.size():
+			assert_lt(_bone(bones[i]).distance_to(sat[i]), 0.02, bones[i])
 
 
 ## The rules release the beam at once, so the blade has to cross the front within its flash.
@@ -252,6 +298,11 @@ func _open(model: String) -> void:
 	add_child_autofree(_scene)
 	_player = _scene.find_child("AnimationPlayer", true, false)
 	_skeleton = _scene.find_child("Skeleton3D", true, false)
+
+
+func _iron_at(clip: StringName, seconds: float) -> Vector2:
+	_pose(clip, seconds)
+	return Ground.to_plane(_bone("blade"))
 
 
 func _reach_at(bone: String, seconds: float) -> float:

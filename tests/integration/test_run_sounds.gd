@@ -594,6 +594,17 @@ func test_the_king_is_heard_before_and_when_he_strikes(params: Array = use_param
 	assert_eq(_played().back(), params[2])
 
 
+func test_the_gravedigger_borrows_his_voice(params: Array = use_parameters([
+	[&"shovel_slam", &"golem_windup", &"golem_fist"], [&"shovel_sweep", &"king_windup", &"king_cut"],
+])) -> void:
+	var digger: Gravedigger = _enter_kind(EnemyCatalog.GRAVEDIGGER)
+	assert_has(_played(), &"golem_roar")
+	digger.blow_prepared.emit(params[0])
+	assert_eq(_played().back(), params[1])
+	digger.blow_fell.emit(params[0])
+	assert_eq(_played().back(), params[2])
+
+
 func test_only_the_throne_creaks_when_the_king_is_open() -> void:
 	var king: CrownedKing = _enter_kind(EnemyCatalog.CROWNED_KING)
 	king.left_open.emit(1.0)

@@ -231,3 +231,101 @@ func test_the_level_does_not_cover_the_way() -> void:
 	await wait_process_frames(2)
 	var level: Label = hud.get_node("%Level")
 	assert_false(level.get_global_rect().intersects((hud.get_node("%Route") as Control).get_global_rect()))
+
+
+func _lesson(deed: Lesson.Deed, id: StringName, times := 1) -> Lesson:
+	return Lesson.new(id, deed, times, 1)
+
+
+func _shown(node: String) -> bool:
+	return (hud.get_node(node) as CanvasItem).is_visible_in_tree()
+
+
+func test_every_lesson_shows_the_key_of_its_deed(
+	params: Array = use_parameters([
+		[Lesson.Deed.MEET, &"walk", ["W", "A", "S", "D"]],
+		[Lesson.Deed.DASH, &"dash", ["KEY_SPACE"]],
+		[Lesson.Deed.FINISHER, &"strike", ["mouse_left"]],
+		[Lesson.Deed.SLAY, &"dodge", ["KEY_SPACE"]],
+		[Lesson.Deed.SECOND_MOVE, &"throw", ["mouse_right"]],
+		[Lesson.Deed.SPECIAL, &"special", ["R"]],
+	])
+) -> void:
+	Pointer._input(InputEventMouseMotion.new())
+	var lesson := _lesson(params[0], params[1], 3)
+	hud.show_lesson(lesson, 1)
+	var prompt: LessonPrompt = hud.get_node("Lesson")
+	assert_true(prompt.visible)
+	assert_eq(prompt.keys.names, params[2])
+	assert_eq(prompt.text.text, lesson.text_key)
+	assert_eq([prompt.gems.amount, prompt.gems.available], [1, 3])
+
+
+func test_a_lesson_that_is_passed_or_hidden_leaves() -> void:
+	var prompt: LessonPrompt = hud.get_node("Lesson")
+	hud.show_lesson(_lesson(Lesson.Deed.DASH, &"dash", 2), 1)
+	hud.pass_lesson()
+	assert_true(prompt.light.visible)
+	hud.show_lesson(_lesson(Lesson.Deed.FINISHER, &"strike"), 0)
+	hud.hide_lesson()
+	await wait_seconds(LessonPrompt.SHINE_SECONDS + LessonPrompt.SLIDE_SECONDS + 0.2)
+	assert_false(prompt.visible)
+
+
+func test_a_new_player_sees_only_what_is_already_taught() -> void:
+	hud.is_teaching = true
+	run.spells.learn(Spell.find(Spell.ICE_WAVE))
+	_show()
+	for node: String in ["ScoreRow", "Purse", "%Level", "%Route", "Spell", "Throw", "Special"]:
+		assert_false(_shown(node), node)
+	for node: String in ["Hearts", "Dash"]:
+		assert_true(_shown(node), node)
+	hud.show_lesson(_lesson(Lesson.Deed.SECOND_MOVE, &"throw"), 0)
+	_show()
+	assert_true(_shown("Throw"))
+	assert_false(_shown("Special"))
+	hud.show_lesson(_lesson(Lesson.Deed.SPECIAL, &"special"), 0)
+	hud.hide_lesson()
+	_show()
+	assert_true(_shown("Throw"), "what is known stays")
+	assert_true(_shown("Special"))
+
+
+func test_every_seal_is_there_against_the_boss() -> void:
+	hud.is_teaching = true
+	run.skip_to_boss()
+	_show()
+	assert_true(_shown("Throw"))
+	assert_true(_shown("Special"))
+
+
+func test_everything_is_there_when_nobody_is_taught() -> void:
+	hud.is_teaching = true
+	_show()
+	hud.is_teaching = false
+	_show()
+	for node: String in ["ScoreRow", "Purse", "%Level", "%Route", "Throw", "Special"]:
+		assert_true(_shown(node), node)
+
+
+func test_a_key_is_shown_for_a_moment() -> void:
+	Pointer._input(InputEventMouseMotion.new())
+	hud.show_key(&"spell", "KEYS_SPELL", 0.5)
+	var prompt: LessonPrompt = hud.get_node("Lesson")
+	assert_true(prompt.visible)
+	assert_eq(prompt.keys.names, ["Q"])
+	assert_false(prompt.gems.visible)
+	await wait_seconds(0.5 + 2.0 * LessonPrompt.SLIDE_SECONDS + 0.2)
+	assert_false(prompt.visible)
+
+
+func test_a_key_hangs_below_the_life_of_the_boss() -> void:
+	run.skip_to_boss()
+	run.add_enemy(1, EnemyCatalog.EMBER_GOLEM)
+	_show()
+	hud.show_key(&"spell", "KEYS_SPELL", 5.0)
+	await wait_seconds(LessonPrompt.SLIDE_SECONDS + 0.1)
+	var prompt: LessonPrompt = hud.get_node("Lesson")
+	var bar: Control = hud.get_node("Boss")
+	# The first links of its chains are above it.
+	assert_gte(prompt.position.y - LessonPrompt.REST, bar.get_global_rect().end.y - 10.0)

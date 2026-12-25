@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/cinematics/boss_entrance.tscn" id="entrance"]
+[ext_resource type="Script" path="res://game/cinematics/gravedigger_rising.gd" id="1"]
+[ext_resource type="Shader" path="res://game/cinematics/creeping_ink.gdshader" id="floor"]
+
+[sub_resource type="ShaderMaterial" id="floor_material"]
+resource_local_to_scene = true
+shader = ExtResource("floor")
+shader_parameter/ink = Color(0.05, 0.032, 0.02, 1)
+shader_parameter/sheen = Color(0.2, 0.14, 0.09, 1)
+
+[node name="GravediggerRising" instance=ExtResource("entrance")]
+script = ExtResource("1")
+roar_seconds = 1.8
+
+[node name="Floor" parent="." index="1"]
+material_override = SubResource("floor_material")

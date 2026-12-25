@@ -4,6 +4,14 @@ extends MenuScreen
 
 signal restart_requested
 signal menu_requested
+signal skip_requested
+
+## Only the prologue can be left behind. Nothing is lost with it, so it does not ask.
+var offers_skip := false:
+	set(value):
+		offers_skip = value
+		if is_node_ready():
+			_show_skip()
 
 ## What a yes would do.
 var _asked_for: Signal
@@ -15,6 +23,7 @@ var _difficulty: Difficulty
 @onready var _choices: VBoxContainer = %Choices
 @onready var _question: VBoxContainer = %Question
 @onready var _resume: Button = %Resume
+@onready var _skip: Button = %Skip
 @onready var _restart: Button = %Restart
 @onready var _main_menu: Button = %MainMenu
 @onready var _no: Button = %No
@@ -28,11 +37,12 @@ func _ready() -> void:
 	_resume.pressed.connect(close)
 	(%Settings as Button).pressed.connect(_settings_screen.open)
 	(%HowTo as Button).pressed.connect(_how_to_screen.open)
+	_skip.pressed.connect(_leave_prologue)
 	_restart.pressed.connect(_ask.bind(restart_requested))
 	_main_menu.pressed.connect(_ask.bind(menu_requested))
 	_no.pressed.connect(_take_back)
 	_yes.pressed.connect(_confirm)
-	tie_together([_resume, %Settings, %HowTo, _restart, _main_menu])
+	_show_skip()
 	tie_together([_no, _yes])
 
 
@@ -65,9 +75,25 @@ func show_place(chapter: Chapter, difficulty: Difficulty) -> void:
 
 func _write_place() -> void:
 	_place.visible = _chapter != null
-	if _chapter:
+	if _chapter and offers_skip:
+		_place.text = tr(ItemCard.chapter_key(_chapter))
+	elif _chapter:
 		_place.text = "%s     %s" % [
 			tr(ItemCard.chapter_key(_chapter)), tr("LEVEL_NUMBER") % _difficulty.level]
+
+
+func _show_skip() -> void:
+	_skip.visible = offers_skip
+	var choices: Array[Control] = [_resume, %Settings, %HowTo, _restart, _main_menu]
+	if offers_skip:
+		choices.insert(1, _skip)
+	tie_together(choices)
+	_write_place()
+
+
+func _leave_prologue() -> void:
+	close()
+	skip_requested.emit()
 
 
 func _is_way_back(event: InputEvent) -> bool:

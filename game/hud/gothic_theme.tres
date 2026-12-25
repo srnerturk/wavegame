@@ -5,6 +5,10 @@
 [ext_resource type="Texture2D" path="res://content/interface/plaque_lit.png" id="plaque_lit"]
 [ext_resource type="Texture2D" path="res://content/interface/tablet.png" id="tablet"]
 [ext_resource type="Texture2D" path="res://content/interface/key.png" id="key"]
+[ext_resource type="Texture2D" path="res://content/interface/key_cap.png" id="key_cap"]
+[ext_resource type="Texture2D" path="res://content/interface/signboard.png" id="signboard"]
+[ext_resource type="Texture2D" path="res://content/interface/slim.png" id="slim"]
+[ext_resource type="Texture2D" path="res://content/interface/slim_lit.png" id="slim_lit"]
 [ext_resource type="FontFile" path="res://content/fonts/GrenzeGotisch.ttf" id="font"]
 [ext_resource type="FontVariation" path="res://content/fonts/body.tres" id="body"]
 [ext_resource type="FontVariation" path="res://content/fonts/body_bold.tres" id="body_bold"]
@@ -88,6 +92,61 @@ content_margin_top = 4.0
 content_margin_right = 10.0
 content_margin_bottom = 4.0
 
+[sub_resource type="StyleBox" id="big_cap"]
+script = ExtResource("forged")
+picture = ExtResource("key_cap")
+ends = Vector2(26, 26)
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 17.0
+
+[sub_resource type="StyleBox" id="small_cap"]
+script = ExtResource("forged")
+picture = ExtResource("key_cap")
+ends = Vector2(26, 26)
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 17.0
+
+[sub_resource type="StyleBox" id="board"]
+script = ExtResource("forged")
+picture = ExtResource("signboard")
+ends = Vector2(72, 74)
+content_margin_left = 44.0
+content_margin_top = 70.0
+content_margin_right = 44.0
+content_margin_bottom = 28.0
+
+[sub_resource type="StyleBox" id="slim_plain"]
+script = ExtResource("forged")
+picture = ExtResource("slim")
+ends = Vector2(44, 26)
+content_margin_left = 34.0
+content_margin_top = 6.0
+content_margin_right = 34.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBox" id="slim_lit"]
+script = ExtResource("forged")
+picture = ExtResource("slim_lit")
+ends = Vector2(44, 26)
+content_margin_left = 34.0
+content_margin_top = 6.0
+content_margin_right = 34.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBox" id="slim_pressed"]
+script = ExtResource("forged")
+picture = ExtResource("slim_lit")
+ends = Vector2(44, 26)
+tint = Color(1.25, 1.2, 1.1, 1)
+content_margin_left = 34.0
+content_margin_top = 6.0
+content_margin_right = 34.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxFlat" id="track"]
 bg_color = Color(0.02, 0.018, 0.028, 0.92)
 border_color = Color(0.3, 0.25, 0.2, 1)
@@ -134,6 +193,14 @@ Key/fonts/font = ExtResource("body_bold")
 Key/font_sizes/font_size = 18
 Key/constants/outline_size = 0
 Key/styles/normal = SubResource("cap")
+KeyCap/base_type = &"Label"
+KeyCap/fonts/font = ExtResource("body_bold")
+KeyCap/font_sizes/font_size = 40
+KeyCap/constants/outline_size = 0
+KeyCap/styles/normal = SubResource("big_cap")
+KeyCapSmall/base_type = &"KeyCap"
+KeyCapSmall/font_sizes/font_size = 27
+KeyCapSmall/styles/normal = SubResource("small_cap")
 Label/colors/font_color = Color(0.93, 0.89, 0.8, 1)
 Label/colors/font_outline_color = Color(0.03, 0.022, 0.035, 1)
 Label/constants/outline_size = 6
@@ -142,6 +209,14 @@ Number/base_type = &"Label"
 Number/fonts/font = ExtResource("body_bold")
 ProgressBar/styles/background = SubResource("track")
 ProgressBar/styles/fill = SubResource("fill")
+Signboard/base_type = &"PanelContainer"
+Signboard/styles/panel = SubResource("board")
+SlimButton/base_type = &"Button"
+SlimButton/font_sizes/font_size = 24
+SlimButton/styles/focus = SubResource("slim_lit")
+SlimButton/styles/hover = SubResource("slim_lit")
+SlimButton/styles/normal = SubResource("slim_plain")
+SlimButton/styles/pressed = SubResource("slim_pressed")
 Tablet/base_type = &"PanelContainer"
 Tablet/styles/panel = SubResource("slab")
 Title/base_type = &"Label"

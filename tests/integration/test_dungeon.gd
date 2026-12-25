@@ -88,7 +88,7 @@ func test_walls_near_the_camera_stay_low() -> void:
 
 
 func test_only_danger_glows_red_or_orange(
-	model: String = use_parameters(["walls", "floor", "far_town", "frozen_lantern", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "stairs_walls", "stairs_ground", "yard_walls", "yard_ground", "dais", "falling_icicle", "frozen_guard", "fire_basket", "fire_bowl", "library_walls", "library_floor", "library_glass", "library_deep", "library_portal", "library_hard_portal", "library_candelabrum", "library_lamp", "library_standing_case", "library_sage_walls", "library_sage_floor", "library_sage_glass"])
+	model: String = use_parameters(["walls", "floor", "far_town", "frozen_lantern", "pillar", "post", "divider", "portal", "hard_portal", "ramparts_walls", "ramparts_ground", "stairs_walls", "stairs_ground", "yard_walls", "yard_ground", "dais", "falling_icicle", "frozen_guard", "fire_basket", "fire_bowl", "library_walls", "library_floor", "library_glass", "library_deep", "library_portal", "library_hard_portal", "library_candelabrum", "library_lamp", "library_standing_case", "library_sage_walls", "library_sage_floor", "library_sage_glass", "crypt_walls", "crypt_floor", "crypt_far", "crypt_portal", "crypt_hall_walls", "crypt_hall_graves", "crypt_hall_far"])
 ) -> void:
 	for mesh: MeshInstance3D in _meshes(_add(SCENERY % model)):
 		for i in mesh.mesh.get_surface_count():

@@ -2,6 +2,8 @@ class_name MainMenu
 extends Node
 ## Where the game begins: the knight raises the last light over the ruined city.
 
+signal run_chosen(chapter: StringName, level: int)
+
 const PATH := "res://game/menu/main_menu.tscn"
 const RUN_PATH := "res://game/run/run.tscn"
 
@@ -24,7 +26,9 @@ func _ready() -> void:
 	(%Version as Label).text = "v" + str(ProjectSettings.get_setting("application/config/version"))
 	Music.play(MusicPlayer.Mood.CALM)
 	_start.pressed.connect(_choose_chapter)
-	_chapter_screen.chosen.connect(_begin)
+	_chapter_screen.chosen.connect(run_chosen.emit)
+	_chapter_screen.prologue_chosen.connect(_play_prologue)
+	run_chosen.connect(_begin)
 	(%HowTo as Button).pressed.connect(_how_to_screen.open)
 	(%Settings as Button).pressed.connect(_settings_screen.open)
 	(%Quit as Button).pressed.connect(get_tree().quit)
@@ -32,8 +36,17 @@ func _ready() -> void:
 	_start.grab_focus()
 
 
+## A new player has nothing to choose from yet and wakes up in the grave.
 func _choose_chapter() -> void:
-	_chapter_screen.open_for(progress_store.load_progress())
+	var progress := progress_store.load_progress()
+	if progress.needs_prologue:
+		_play_prologue()
+	else:
+		_chapter_screen.open_for(progress)
+
+
+func _play_prologue() -> void:
+	run_chosen.emit(ChapterCatalog.CRYPT, 1)
 
 
 ## What the next runs play, until something else is chosen.

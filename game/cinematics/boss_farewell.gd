@@ -10,6 +10,8 @@ signal heard(sound: StringName)
 
 ## The camera follows it, and the words appear over it.
 var focus: Node3D
+## How high above it.
+var voice_height := 0.7
 
 
 ## Everything after the last word.
