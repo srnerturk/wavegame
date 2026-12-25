@@ -13,7 +13,6 @@ arc_degrees = 120.0
 damage = 10
 sweeps = Array[float]([-1.0, 1.0, -1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0])
 slopes = Array[float]([-6.0, 8.0, 0.0, 14.0, 14.0, 0.0, -14.0, 0.0, 0.0])
-thrown_reach = 8.0
 special_shape = 2
 special_reach = 7.0
 special_damage = 40

@@ -2,7 +2,7 @@ class_name Swing
 extends RefCounted
 ## Every beam released by one swing. The first one is the sword's own.
 
-enum Kind { SLASH, ECHO, SPECIAL, DASH, THROWN }
+enum Kind { SLASH, ECHO, SPECIAL, DASH, THROWN, LANDING, PULL }
 
 var beams: Array[PlacedBeam]:
 	get:
@@ -24,10 +24,20 @@ var breaks_shields: bool:
 	get:
 		return is_finisher or _kind == Kind.SPECIAL
 
+## Whether those who survive it fly away from it.
+var throws_back: bool:
+	get:
+		return _kind in [Kind.DASH, Kind.LANDING] or (is_finisher and _kind == Kind.SLASH)
+
+## Whether those who survive it are drawn to where it came from.
+var pulls: bool:
+	get:
+		return _kind == Kind.PULL
+
 ## Whether somebody who cannot see hears it.
 var is_loud: bool:
 	get:
-		return _kind == Kind.SPECIAL or (is_finisher and _kind == Kind.SLASH)
+		return _kind in [Kind.SPECIAL, Kind.LANDING] or (is_finisher and _kind == Kind.SLASH)
 
 var is_critical: bool:
 	get:

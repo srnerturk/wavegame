@@ -44,12 +44,6 @@ func test_one_series_follows_another() -> void:
 	assert_eq(seen, [0, 1, 2, 3, 4, 5, 6, 7, 8, 0] as Array[int])
 
 
-func test_a_weapon_with_one_series_repeats_it() -> void:
-	player.equip(Run.SWORDS[1])
-	for i in 6:
-		assert_eq(player.play_swing(i % 3, 4.0, Vector2.RIGHT), i % 3)
-
-
 func test_a_blow_takes_the_legs_even_while_it_runs() -> void:
 	body.move(Vector2.RIGHT)
 	assert_true(body._is_running)

@@ -1,6 +1,6 @@
 # Faz 6B Uygulama Planı: Canlı Dövüş
 
-Durum: onaylandı, birinci kısım beğenildi · Dal: `oynanis` · Ücretli üretim: ilk kısımda yok
+Durum: onaylandı, birinci kısım beğenildi, ikinci kısım kodlandı ve deneme bekliyor · Dal: `oynanis` · Ücretli üretim: ilk kısımda yok
 
 Oynayanların yorumu: Hades hissi güzel, ama sürekli kılıç sallıyoruz; temel vuruş animasyonları beğenilmedi, daha çok, daha
 akıcı olmalı; sağ tık çok güçlü ve çok hızlı doluyor.
@@ -44,7 +44,7 @@ akıcı olmalı; sağ tık çok güçlü ve çok hızlı doluyor.
       diken ızgarası kızarır, yoldaki şerit kalktı.
 
 ## 4. İkinci kısım: diğer silahlar
-- [ ] 8. Her silaha dokuz vuruş, bir atılma vuruşu ve ikinci hareket:
+- [x] 8. Her silaha dokuz vuruş, bir atılma vuruşu ve ikinci hareket:
 
 | Silah | İkinci hareket |
 |---|---|
@@ -53,10 +53,12 @@ akıcı olmalı; sağ tık çok güçlü ve çok hızlı doluyor.
 | Hançerler | Yelpaze gibi beş ışık bıçağı |
 | Kırbaç | Uzaktaki düşmanı yanına çeker, boss'u çekmez |
 
-- [ ] 9. Savurma: bitiriş ve atılma vuruşu düşmanı iter. Duvara ya da başka düşmana çarpan 6 hasar alır, tuzağa itilen tuzağa yakalanır.
-- [ ] 10. Denge: beş silah, silah başına en az dört koşu, üç bölüm, öncesi ve sonrası aynı tohumlarla
-- [ ] 11. Sesler: önce eldekiler kullanılır; yeni ses gerekirse fiyat söylenir ve onay beklenir
-- [ ] 12. Belgeler, bütün testler, sürüm 0.1.6
+- [x] 9. Savurma: bitiriş ve atılma vuruşu düşmanı iter. Duvara ya da başka düşmana çarpan 6 hasar alır, tuzağa itilen tuzağa yakalanır.
+- [x] 10. Denge: beş silah, silah başına altı koşu, üç bölüm, öncesi ve sonrası aynı tohumlarla. Çekiç ve kırbaç en çok kazanan
+      iki silah oldu; Şafak aynı kaldı. Hiçbir sayı değişmedi.
+- [x] 11. Sesler: hepsi eldekilerden seçildi, ücretli üretim yapılmadı
+- [x] 12. Belgeler, bütün testler, sürüm 0.1.6
+- [ ] **Oyun sahibi dener.**
 
 ## 5. Kararlar
 | Karar | Vazgeçilen |

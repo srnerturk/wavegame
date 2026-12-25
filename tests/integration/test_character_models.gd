@@ -311,6 +311,9 @@ func test_the_knight_steps_into_its_blows() -> void:
 func test_every_weapon_strikes_out_of_a_dash_at_once() -> void:
 	_open(KNIGHT)
 	for sword in Run.SWORDS:
+		assert_eq(sword.sweeps.size(), 9)
+		assert_eq(sword.slopes.size(), 9)
+		assert_true(_player.has_animation(Player.throw_clip(sword.id)), sword.id)
 		var clip := Player.dash_clip(sword.id)
 		var from := _tip(clip, 0.0, "hand.R")
 		assert_gt(from.distance_to(_tip(clip, 0.08, "hand.R")), 0.45, clip)

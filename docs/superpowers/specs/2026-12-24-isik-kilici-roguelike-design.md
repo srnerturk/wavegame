@@ -68,7 +68,7 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 | Hareket | WASD | Sol çubuk |
 | Nişan | Fare | Sağ çubuk, boştaysa hareket yönü |
 | Kesme | Sol tık (basılı tutulabilir) | X / Kare |
-| İkinci hareket (şimdilik yalnızca Şafak) | Sağ tık | Y / Üçgen |
+| İkinci hareket (her silahta başka) | Sağ tık | Y / Üçgen |
 | Özel saldırı | R | RB / R1 |
 | Büyü | Q | B / Daire |
 | Atılma | Boşluk | A / Çarpı |
@@ -86,7 +86,17 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
   1,25 kat uzağa erişir. Kalkan kırmaz, seriyi baştan başlatır.
 - **Vuruş adımı [T]:** Her vuruş nişana doğru 0,35 m, bitiriş ve atılma vuruşu 0,8 m taşır; düşmana kol boyu kala durur.
   İlk 0,18 sn'de bacaklar vuruşa katılır ve koşu hızı yarıya iner.
-- **İkinci hareket [T]:** Şafak, 2,4 m enli bir ışık hilali fırlatır: 8 m gider, geçtiği herkese 15 hasar verir, 2,5 sn'de dolar.
+- **İkinci hareket [T]:** her silahın kendi hareketi vardır.
+
+  | Silah | Hareket | Menzil | En | Hasar | Dolma |
+  |---|---|---|---|---|---|
+  | Şafak | Işık hilali, geçtiği herkese vurur | 8 m | 2,4 m | 15 | 2,5 sn |
+  | Mızrak | Fırlatılır, saplanır; tekrar basınca ya da 2,5 sn sonra vurarak döner | 9 m | 1,2 m | gidiş 16, dönüş 16 | 4 sn |
+  | Çekiç | Sıçrar, havada hasar almaz, indiği yerin çevresine vurur | 6 m | 2,8 m yarıçap | 26 | 4,5 sn |
+  | Hançerler | Yelpaze gibi beş ışık bıçağı | 7 m | 0,6 m | bıçak başına 8 | 2,5 sn |
+  | Kırbaç | Vurduğunu yanına çeker; boss çekilmez | 7,5 m | 1,8 m | 12 | 4 sn |
+- **Savurma [T]:** bitiriş, atılma vuruşu ve çekicin inişi sağ kalan düşmanı 2,4 m geriye atar. En az 0,4 m uçup duvara ya da başka
+  düşmana çarpan 6 hasar alır. Boss savrulmaz, kalkanı tutan da savrulmaz.
 - **Kusursuz kaçış:** Bir darbeden önceki son 0,25 sn'de atılınca zaman 0,5 sn yavaşlar ve 3 sn içindeki
   ilk isabetli vuruş iki kat hasar verir. Zaten yanan ateş ve oda tuzakları sayılmaz.
 - **Özel saldırı [T]:** Öldürülen düşmanların oda bütçesindeki ağırlığıyla, yaklaşık 1,6 odada dolar; kusursuz kaçış %5 ekler.

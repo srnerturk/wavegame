@@ -72,6 +72,14 @@ func pull_towards(_center: Vector2, _nearest_distance: float, _step: float) -> v
 	pass
 
 
+func throw_back(_direction: Vector2) -> void:
+	pass
+
+
+func reel_in(_center: Vector2) -> void:
+	pass
+
+
 func perform(action: StringName) -> void:
 	_body.play(action)
 

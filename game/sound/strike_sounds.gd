@@ -42,6 +42,20 @@ static func throw(sword_id: StringName) -> Array[StringName]:
 	return [StringName(SWING % sword_id), REFLECTION]
 
 
+## A weapon that comes back sings.
+static func recall() -> Array[StringName]:
+	return [REFLECTION]
+
+
+static func landing(sword_id: StringName) -> Array[StringName]:
+	return [StringName(SWING % sword_id), FINISHER_SWING]
+
+
+## Against a wall or another enemy.
+static func crash() -> Array[StringName]:
+	return [BLOCK]
+
+
 static func swing_boost_db(released: Swing) -> float:
 	return ECHO_BOOST_DB if released.kind == Swing.Kind.ECHO else 0.0
 

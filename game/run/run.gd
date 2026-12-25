@@ -127,6 +127,8 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 var _blow := 0
 ## On their way through the room.
 var _crescents: Array[LightCrescent] = []
+## Falls when the knight lands.
+var _leap_strike: SecondStrike
 
 @onready var _player: Player = $Player
 @onready var _numbers := _add_numbers()
@@ -154,6 +156,7 @@ func _ready() -> void:
 	_progress = progress_store.load_progress()
 	_player.slash_requested.connect(_on_slash_requested)
 	_player.throw_requested.connect(_on_throw_requested)
+	_player.landed.connect(_on_player_landed)
 	_player.special_requested.connect(_on_special_requested)
 	_player.spell_requested.connect(_on_spell_requested)
 	_player.dash_started.connect(_on_dash_started)
@@ -236,6 +239,7 @@ func _start_run() -> void:
 	_tracker.run_began()
 	_chronicler = RunChronicler.new(_session, _sword.id, run_diary)
 	_player.equip(_sword)
+	_hud.show_weapon(_sword.id)
 	_enter_room()
 	if Rehearsal.is_due():
 		await _rehearse()
@@ -449,6 +453,7 @@ func _on_enemy_spawned(enemy: Enemy, kind: StringName) -> void:
 	_session.add_enemy(id, kind)
 	_sounds.follow(enemy, kind)
 	enemy.struck_prey.connect(_hurt_player.bind(kind))
+	enemy.crashed.connect(_on_enemy_crashed.bind(id))
 	enemy.threat_released.connect(_on_threat_released.bind(kind))
 	if enemy is Bomber:
 		(enemy as Bomber).exploded.connect(_on_bomber_exploded.bind(enemy))
@@ -662,34 +667,95 @@ func _enemies_around() -> Array[Vector2]:
 	return places
 
 
-func _on_throw_requested() -> void:
-	if _player.is_protected:
+## Whoever presses anew while the weapon is stuck somewhere calls it back.
+func _on_throw_requested(is_fresh := true) -> void:
+	if _player.is_protected or (is_fresh and _recall_weapon()):
 		return
-	var direction := _player.aim_blow(_enemies_around())
-	var flight := _session.try_throw(Ground.to_plane(_player.global_position), direction)
-	if flight == null:
+	var move := _session.second_move
+	if move == null:
 		return
-	_player.play_throw(direction)
+	var enemies := _enemies_around()
+	var origin := Ground.to_plane(_player.global_position)
+	var direction := _player.aim_blow(enemies, maxf(move.reach, _sword.reach))
+	var strike := _session.try_second_move(origin, direction)
+	if strike == null:
+		return
 	_sounds.thrown(_sword.id)
-	var crescent := LightCrescent.create(flight, _room.relief, _session.fight.tier)
+	if strike.kind == SecondMove.Kind.LEAP:
+		_leap_strike = strike
+		_player.leap(direction, _player.aimed_distance(enemies, move.reach))
+		return
+	_player.play_throw(direction, move.reach)
+	for flight in strike.flights:
+		_launch(flight)
+	if strike.swing:
+		_release_at_once(strike.swing)
+
+
+func _recall_weapon() -> bool:
+	for crescent in _crescents:
+		if crescent.flight.is_stuck:
+			crescent.flight.recall()
+			_player.play_recall()
+			_sounds.recalled()
+			return true
+	return false
+
+
+func _launch(flight: FlyingBeam) -> void:
+	var weapon := null if flight.move.kind == SecondMove.Kind.THROW else _sword.model
+	var crescent := LightCrescent.create(flight, _room.relief, _session.fight.tier, weapon)
 	add_child(crescent)
 	_crescents.append(crescent)
 
 
+func _on_player_landed() -> void:
+	if _session.state != RunSession.State.FIGHTING:
+		return
+	_player.play_landing()
+	_sounds.landed(_sword.id)
+	_camera_shake.shake(FINISHER_SHAKE)
+	_release_at_once(_leap_strike.landing(Ground.to_plane(_player.global_position)))
+
+
+## A second move that needs no time to arrive.
+func _release_at_once(swing: Swing) -> void:
+	var tier := _session.fight.tier
+	_room.haze.follow_blow(swing.main)
+	_add_effect(BeamEffect.create(swing.main, tier, 1.0), _room.relief.on_ground(swing.main.origin))
+	_light_candles(swing)
+	if swing.is_loud:
+		_make_noise()
+	_show_report(_session.strike(swing, _targets()), tier)
+
+
+func _on_enemy_crashed(id: int) -> void:
+	if not _enemies.has(id):
+		return
+	_sounds.crashed()
+	_show_hits(_session.crash_struck(id), _session.fight.tier)
+
+
 func _fly(delta: float) -> void:
+	var hand := Ground.to_plane(_player.global_position)
 	for crescent: LightCrescent in _crescents.duplicate():
 		var flight := crescent.flight
 		if _session.state == RunSession.State.FIGHTING:
-			var swing := flight.advance(delta)
-			_light_candles(swing)
-			var report := _session.strike(swing, flight.unstruck(_targets()))
-			flight.remember(report)
+			var swing := flight.advance(delta, hand)
 			crescent.follow()
-			if not report.hits.is_empty():
-				_show_crescent_strike(report)
+			if swing:
+				_strike_on_the_way(flight, swing)
 		if flight.is_over or _session.state != RunSession.State.FIGHTING:
 			_crescents.erase(crescent)
 			crescent.burn_out()
+
+
+func _strike_on_the_way(flight: FlyingBeam, swing: Swing) -> void:
+	_light_candles(swing)
+	var report := _session.strike(swing, flight.unstruck(_targets()))
+	flight.remember(report)
+	if not report.hits.is_empty():
+		_show_crescent_strike(report)
 
 
 ## It cuts through a whole row, so time does not stop for each of them.
@@ -1015,6 +1081,11 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 		_enemies.erase(hit.enemy_id)
 		return
 	enemy.knock_back(away)
+	if hit.source == StrikeReport.Source.BEAM:
+		if report.throws_back:
+			enemy.throw_back(away)
+		elif report.pulls:
+			enemy.reel_in(Ground.to_plane(_player.global_position))
 	if hit.slow_seconds > 0.0:
 		enemy.slow(hit.slow_seconds)
 	# A boss has a fall of its own.

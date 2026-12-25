@@ -7,11 +7,15 @@ static func dawn() -> Sword:
 
 
 static func arc(degrees: float) -> Sword:
-	return Sword.new(ArcBeam.new(4.0, degrees, 10), 2.5, BurstBeam.new(7.0, 40), ThrownLight.new(8.0, 2.4, 15))
+	return Sword.new(ArcBeam.new(4.0, degrees, 10), 2.5, BurstBeam.new(7.0, 40), SecondMove.new(SecondMove.Kind.THROW, 8.0, 2.4, 15, 2.5))
 
 
 static func spear() -> Sword:
 	return Sword.new(LineBeam.new(9.0, 1.0, 14), 1.8, LineBeam.new(24.0, 3.0, 60))
+
+
+static func with_second_move(move: SecondMove) -> Sword:
+	return Sword.new(ArcBeam.new(4.0, 120.0, 10), 2.5, BurstBeam.new(7.0, 40), move)
 
 
 static func hammer() -> Sword:

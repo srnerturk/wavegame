@@ -130,7 +130,23 @@ func swing(sword_id: StringName, released: Swing) -> void:
 
 ## The second move of a weapon leaves its blade.
 func thrown(sword_id: StringName) -> void:
-	for sound in StrikeSounds.throw(sword_id):
+	_play_all(StrikeSounds.throw(sword_id))
+
+
+func recalled() -> void:
+	_play_all(StrikeSounds.recall())
+
+
+func landed(sword_id: StringName) -> void:
+	_play_all(StrikeSounds.landing(sword_id))
+
+
+func crashed() -> void:
+	_play_all(StrikeSounds.crash())
+
+
+func _play_all(sounds: Array[StringName]) -> void:
+	for sound in sounds:
 		_board.play(sound)
 
 
