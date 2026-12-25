@@ -17,7 +17,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Kendine ait bir oda kuralı: Bölüm 1'de ateş, Bölüm 2'de herkesi kaydıran buz ve düşen sarkıtlar.
 - Kendi kalabalığı, sürüsü, özel düşmanları ve en az üç seçkin düşmanı. Özelliği renginden değil biçiminden anlaşılır.
 - Can azaldıkça aşama değiştiren, kendi numarası olan bir boss: Kor Golemi, bir kez dirilen Şafaksız Komutan.
-- Üç hikâye anı: açılış, boss öncesi, kapanış. Kısa ve vurucu; çizgi roman resmi, anlatıcı ve altyazı.
+- Üç hikâye anı: açılış (menüden başlayan her koşuda), boss öncesi ve kapanış (yalnızca ilk kez). Kısa ve vurucu; çizgi roman resmi, anlatıcı ve altyazı.
 
 ## 3. Zorluk
 - Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün katı planında kararlaştırılır.
@@ -31,6 +31,8 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Görüntü yumuşak ama asla bulanık değildir. Dövüş ekranında tuş bilgisi yoktur.
 - Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
 - Sayılar, yön yayı, imleçler ve çözünürlük bütün bölümlerde ortaktır; yeni bölümde ek iş istemez.
+- Yeni efekt, büyü ya da silah `game/run/rehearsal.gd` içinde de gösterilir; yoksa ilk kullanımda oyun bir an takılır.
+  Düşmanlar `EnemySpawner.SCENES`, silahlar `Run.SWORDS` üzerinden kendiliğinden girer. Ölçüm: `tools/hitch.sh`.
 - Oyuna deneme tuşu konmaz. Bölüm `Run._chapter` ile, boss `tools/boss_trial.gd` ile oyunun dışından denenir.
 - Yeni görünüm önce tek odada denenir, öncesi ve sonrası resimlerle onaylanır, sonra yayılır.
 

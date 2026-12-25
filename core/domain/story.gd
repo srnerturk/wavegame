@@ -1,13 +1,11 @@
 class_name Story
 extends RefCounted
-## The scenes that tell the story. Each is told in full only the first time.
+## The scenes that are told in full only the first time. The opening is not one of them: every run begins with it.
 
-const OPENING := &"opening"
 const GOLEM_RISES := &"golem_rises"
 const GOLEM_FALLS := &"golem_falls"
-const RAMPARTS_OPENING := &"ramparts_opening"
 const COMMANDER_RISES := &"commander_rises"
 const COMMANDER_FALLS := &"commander_falls"
 const SCENES: Array[StringName] = [
-	OPENING, GOLEM_RISES, GOLEM_FALLS, RAMPARTS_OPENING, COMMANDER_RISES, COMMANDER_FALLS
+	GOLEM_RISES, GOLEM_FALLS, COMMANDER_RISES, COMMANDER_FALLS
 ]

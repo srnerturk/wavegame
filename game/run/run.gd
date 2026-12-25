@@ -75,6 +75,8 @@ const TRAP := &"trap"
 
 ## Survives reloading the scene, so a new run starts with the same sword.
 static var _sword: SwordResource
+## Whoever only takes another sword has just seen the opening.
+static var _is_changing_sword := false
 ## Chosen in the menu, and kept from run to run like the sword.
 static var _chapter := ChapterCatalog.FADING_CATHEDRAL
 static var _level := 1
@@ -146,7 +148,11 @@ func _ready() -> void:
 		_start_run()
 	else:
 		_hold_still()
-		_story.tell_opening(_choose_chapter().id, _wait_for_sword)
+		if _is_changing_sword:
+			_wait_for_sword()
+		else:
+			_story.tell_opening(_choose_chapter().id, _wait_for_sword)
+	_is_changing_sword = false
 
 
 ## Only the game itself, started as such, touches the player's own progress.
@@ -201,8 +207,22 @@ func _start_run() -> void:
 	_chronicler = RunChronicler.new(_session, _sword.id, run_diary)
 	_player.equip(_sword)
 	_enter_room()
+	if Rehearsal.is_due():
+		await _rehearse()
 	if _level > 1:
 		_hud.announce(tr("LEVEL_NUMBER") % _level)
+
+
+func _rehearse() -> void:
+	_hold_still()
+	_fade.close("RUN_PREPARING")
+	var rehearsal := Rehearsal.create(_player, SWORDS)
+	add_child(rehearsal)
+	rehearsal.play()
+	await rehearsal.over
+	_fade.open()
+	_go_on()
+	_player.set_active(true)
 
 
 func _choose_chapter() -> Chapter:
@@ -268,6 +288,7 @@ func _restart() -> void:
 
 func _change_sword() -> void:
 	_sword = null
+	_is_changing_sword = true
 	_restart()
 
 

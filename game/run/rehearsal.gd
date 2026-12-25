@@ -1,0 +1,134 @@
+class_name Rehearsal
+extends Node3D
+## Draws every effect once while the screen is dark. The graphics card prepares a light the first
+## time it is drawn, and that would halt a fight for a moment.
+
+signal over
+
+## No computer should keep the player waiting longer; the tests hold it to that.
+const LONGEST_SECONDS := 5.0
+## Second waves and scars follow a little after the blow.
+const LAST_SECONDS := 0.7
+const CROWD_RADIUS := 3.0
+const REACH := 2.0
+
+static var is_done := false
+## Lights made on the spot forget what was prepared for them once the last of their kind is gone.
+static var _kept: Dictionary[Material, bool] = {}
+
+var _player: Player
+var _swords: Array[SwordResource]
+var _enemies: Array[Enemy] = []
+var _special: SpecialEffect
+
+
+static func create(player: Player, swords: Array[SwordResource]) -> Rehearsal:
+	var rehearsal := Rehearsal.new()
+	rehearsal._player = player
+	rehearsal._swords = swords
+	return rehearsal
+
+
+## Without a window there is nothing to prepare.
+static func is_due() -> bool:
+	return not is_done and DisplayServer.get_name() != "headless"
+
+
+## One thing in every frame, or preparing them all would look like a crash.
+func play() -> void:
+	position = _player.global_position
+	for cue in _cues():
+		cue.call()
+		await get_tree().process_frame
+		_keep_materials()
+	await get_tree().create_timer(LAST_SECONDS, true, false, true).timeout
+	_keep_materials()
+	is_done = true
+	over.emit()
+	queue_free()
+
+
+func _cues() -> Array[Callable]:
+	var cues: Array[Callable] = []
+	for index in EnemySpawner.SCENES.size():
+		cues.append(_show_enemy.bind(index))
+	cues.append(func() -> void: _enemies[0].freeze(1.0))
+	cues.append(func() -> void: _enemies[1].burn(1.0))
+	cues.append(func() -> void: BodyTint.lay_over(_enemies[2], Color.WHITE))
+	cues.append(func() -> void: add_child(RemainsEffect.create(_enemies[3].give_up_body(), Vector2.RIGHT, Color.WHITE)))
+	cues.append(func() -> void: add_child(Snowstorm.new()))
+	for sword in _swords:
+		var rules := sword.to_sword()
+		cues.append(_show_blow.bind(rules.beam))
+		cues.append(_gather.bind(sword.id, rules.special))
+		cues.append(_release.bind(rules.special))
+	for spell in Spell.all():
+		cues.append(func() -> void: add_child(SpellEffect.create(SpellCast.new(spell, _placed(spell.area), []))))
+	cues.append(_show_hit)
+	cues.append(_show_numbers)
+	cues.append(func() -> void: add_child(DashEffect.create(_player, Vector2.RIGHT)))
+	cues.append(func() -> void: add_child(TrailEffect.create(Vector2.RIGHT)))
+	cues.append(func() -> void: add_child(SoulLight.create(global_position + Vector3.RIGHT, func() -> void: pass)))
+	cues.append(func() -> void: add_child(LightFlood.create(Room.USUAL_SIZE)))
+	cues.append(func() -> void: add_child(DangerMark.new()))
+	return cues
+
+
+func _show_enemy(index: int) -> void:
+	var enemy: Enemy = EnemySpawner.SCENES.values()[index].instantiate()
+	# It is only looked at: it neither walks nor strikes.
+	enemy.process_mode = PROCESS_MODE_DISABLED
+	enemy.prey = _player
+	enemy.position = Ground.to_world(
+		Vector2.from_angle(TAU * index / EnemySpawner.SCENES.size()) * CROWD_RADIUS)
+	add_child(enemy)
+	_enemies.append(enemy)
+
+
+func _show_blow(beam: Beam) -> void:
+	add_child(BeamEffect.create(_placed(beam), 0, 1.0))
+	add_child(BeamEffect.create(_placed(beam), 0, 1.0).as_critical())
+
+
+func _gather(sword_id: StringName, beam: Beam) -> void:
+	_special = SpecialEffect.create(sword_id, beam, _player)
+	add_child(_special)
+
+
+func _release(beam: Beam) -> void:
+	_special.release(_placed(beam))
+	add_child(BeamEffect.create(_placed(beam), 0, 1.0).as_special())
+
+
+func _show_hit() -> void:
+	add_child(BlastEffect.create(REACH, Color.WHITE))
+	add_child(ShatterEffect.create(Vector2.RIGHT, Color.WHITE))
+	add_child(LightningEffect.create(Vector2.RIGHT * REACH))
+	var sparks := SparkEffect.try_create(get_tree(), Vector2.RIGHT, Color.WHITE, true)
+	if sparks:
+		add_child(sparks)
+
+
+func _show_numbers() -> void:
+	add_child(LeapingNumber.create("0123456789", HitNumbers.BLOW_SIZE, Color.WHITE, Vector2.RIGHT))
+	add_child(LeapingNumber.create_framed("+0123456789×!", HitNumbers.POINTS_SIZE, Color.WHITE, Vector2.RIGHT))
+	add_child(LeapingNumber.create_framed("0123456789!", HitNumbers.CRITICAL_SIZE, Color.WHITE, Vector2.RIGHT))
+
+
+func _placed(beam: Beam) -> PlacedBeam:
+	return PlacedBeam.new(beam, Ground.to_plane(global_position), Vector2.RIGHT)
+
+
+func _keep_materials() -> void:
+	for shown: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		_keep(shown.material_override)
+		_keep(shown.material_overlay)
+		if "mesh" in shown and shown.mesh:
+			for surface in (shown.mesh as Mesh).get_surface_count():
+				_keep((shown.mesh as Mesh).surface_get_material(surface))
+
+
+## Hand-written shaders stay loaded by themselves.
+func _keep(material: Material) -> void:
+	if material is BaseMaterial3D:
+		_kept[material] = true

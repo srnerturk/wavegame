@@ -260,6 +260,8 @@ düzen zorunludur. 10 düzenin 2'si engelsiz, 3'ü dikenli, 3'ü alevli, 2'si at
 - **Çözünürlük ve kare hızı:** 720p, 1080p, 2K ve 4K seçilir; ekrandan büyük olan gösterilmez, ilk değer en fazla 2K'dır.
   Yalnızca oyun dünyasının çizimi değişir, yazılar keskin kalır. Kare hızı 60 ya da sınırsızdır; sınırsız, ekranın yenileme
   hızında durur ve hareket de en fazla saniyede 144 adımla ona uyar.
+- **Takılmasız ilk kullanım:** Oyun açıldıktan sonraki ilk dövüşten önce ekran kısa süre kararır ve bütün efektler bir
+  kez çizilir ("Işıklar hazırlanıyor"). Böylece ekran kartı onları dövüşün ortasında hazırlamaz.
 - **Sayılar:** Her vuruşun hasarı düşmandan fırlar, büyür, yana savrulur ve düşerek söner. Öldüren vuruşta hasar yerine
   yaldızlı ve daha büyük skor çıkar. Kritik en büyüğüdür; skor ve kritik gotik
   rakamlı ve altın çerçevelidir. Sayılar akkor doğar, kendi rengine soğur, gövdelerden küçük kalır. Aynı anda en fazla 12 hasar sayısı görünür, yanma tek sayıda toplanır.

@@ -97,6 +97,18 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
+[node name="Note" type="Label" parent="Fade"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 44
+text = "RUN_PREPARING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Sounds" type="Node" parent="."]
 script = ExtResource("14")
 
