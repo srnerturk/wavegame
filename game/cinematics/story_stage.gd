@@ -7,6 +7,7 @@ signal heard(sound: StringName)
 
 ## By chapter.
 const TALES: Dictionary[StringName, ChapterTale] = {
+	ChapterCatalog.CRYPT: preload("res://content/story/crypt.tres"),
 	ChapterCatalog.FADING_CATHEDRAL: preload("res://content/story/fading_cathedral.tres"),
 	ChapterCatalog.FROZEN_RAMPARTS: preload("res://content/story/frozen_ramparts.tres"),
 	ChapterCatalog.SUNKEN_LIBRARY: preload("res://content/story/sunken_library.tres"),
@@ -15,11 +16,10 @@ const TALES: Dictionary[StringName, ChapterTale] = {
 const PICTURES := preload("res://game/cinematics/picture_scene.tscn")
 ## How high above the floor their words appear.
 const BOSS_HEIGHTS: Dictionary[StringName, float] = {
-	EnemyCatalog.EMBER_GOLEM: 3.4, EnemyCatalog.DAWNLESS_COMMANDER: 3.0,
+	EnemyCatalog.GRAVEDIGGER: 2.9, EnemyCatalog.EMBER_GOLEM: 3.4, EnemyCatalog.DAWNLESS_COMMANDER: 3.0,
 	EnemyCatalog.SHADOW_SAGE: 3.2, EnemyCatalog.CROWNED_KING: 3.2,
 }
 const KNIGHT_HEIGHT := 2.1
-const SHARD_HEIGHT := 0.7
 const SCORE_DB := -5.0
 const SCORE_FADE_SECONDS := 0.5
 const PROMPT := preload("res://game/cinematics/skip_prompt.tscn")
@@ -74,13 +74,17 @@ func tell_entrance(chapter: StringName, room: Room, rise: Callable, then: Callab
 		rise.call()
 		then.call()
 		return
-	_begin(tale.entrance_id, then)
+	_begin(tale.entrance_id, func() -> void:
+		if _boss:
+			_boss.talk(false)
+		then.call())
 	var scene: BossEntrance = tale.entrance.instantiate()
 	scene.prepare(room, camera_shake, special_stage)
 	scene.rising.connect(rise)
 	scene.heard.connect(heard.emit)
 	scene.over.connect(func() -> void:
 		scene.focus.global_position = (_boss.global_position + player.global_position) / 2.0
+		_boss.talk(true)
 		_let_talk(TalkCatalog.meeting(_boss_kind), Speaker.new(_boss, BOSS_HEIGHTS[_boss_kind]), _end))
 	_leave = scene.leave
 	# There is nobody to talk to until the boss has come.
@@ -105,7 +109,7 @@ func boss_arrived(boss: Boss, kind: StringName) -> void:
 		_call_out(TalkCatalog.greeting_again(kind, EngineRandomSource.new(randi())))
 
 
-## Its light rises where the boss fell, and still speaks with its voice.
+## Its light rises where the boss fell, and still speaks with its voice. Who only gave up speaks for himself.
 func tell_ending(chapter: Chapter, room: Room, place: Vector3, then: Callable) -> void:
 	if not TALES.has(chapter.id):
 		then.call()
@@ -117,7 +121,7 @@ func tell_ending(chapter: Chapter, room: Room, place: Vector3, then: Callable) -
 	scene.position = place
 	scene.heard.connect(heard.emit)
 	scene.risen.connect(func() -> void:
-		_let_talk(TalkCatalog.farewell(chapter.boss), Speaker.new(scene.focus, SHARD_HEIGHT), func() -> void:
+		_let_talk(TalkCatalog.farewell(chapter.boss), Speaker.new(scene.focus, scene.voice_height), func() -> void:
 			_go_on = scene.advance
 			_prompt.wait_again()
 			_play_score(tale.finale_music)
@@ -125,6 +129,9 @@ func tell_ending(chapter: Chapter, room: Room, place: Vector3, then: Callable) -
 	scene.over.connect(func() -> void:
 		camera.target = player
 		scene.leave()
+		if tale.ending == null:
+			_end()
+			return
 		_show_pictures(tale.ending, _end if tale.mouths.is_empty() else _say_last_words))
 	_leave = scene.leave
 	_go_on = scene.advance
@@ -153,6 +160,8 @@ func _end_score() -> void:
 
 
 func _farewell(tale: ChapterTale, room: Room) -> BossFarewell:
+	if is_instance_valid(_boss) and _boss.gives_up:
+		return LastWords.create(_boss)
 	if tale.finale == null:
 		return ShardRise.create(player.sword_place())
 	var scene: GivenLight = tale.finale.instantiate()

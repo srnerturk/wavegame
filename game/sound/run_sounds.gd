@@ -37,6 +37,7 @@ const BOSS_WINDUPS: Dictionary[StringName, StringName] = {
 	ChargeAttack.BLOW: &"golem_charge",
 	ThroneCharge.BLOW: &"throne_windup", &"throne_claw": &"throne_windup",
 	&"king_cut": &"king_windup", SlamAttack.BLOW: &"king_windup",
+	&"shovel_slam": &"golem_windup", &"shovel_sweep": &"king_windup",
 	DrainAttack.DRAIN: LIGHT_SWALLOWED,
 }
 const BOSS_BLOWS: Dictionary[StringName, StringName] = {
@@ -45,6 +46,7 @@ const BOSS_BLOWS: Dictionary[StringName, StringName] = {
 	ChargeAttack.BLOW: &"golem_run", ShadowSeries.BLOW: &"commander_cut",
 	ThroneCharge.BLOW: &"golem_run", &"throne_claw": &"golem_fist",
 	&"king_cut": &"king_cut", SlamAttack.BLOW: &"golem_fist",
+	&"shovel_slam": &"golem_fist", &"shovel_sweep": &"king_cut",
 }
 const SPECIALS: Dictionary[StringName, StringName] = {
 	&"dawn": &"special_sunrise", &"spear": &"special_horizon", &"hammer": &"special_sunfall",
@@ -61,6 +63,7 @@ const DEATH := &"player_death"
 const EMERGE := &"enemy_emerge"
 const BLAST := &"bomber_blast"
 const BELL := &"bell_toll"
+const GATE := &"door_open"
 const ARROW := &"arrow_release"
 const EMBERS := &"ember_warning"
 const FIRE := &"fire_burn"
@@ -109,11 +112,15 @@ const HEART_BOUGHT := &"heart_buy"
 const ROARS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_roar", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_roar",
 	EnemyCatalog.SHADOW_SAGE: &"sage_roar", EnemyCatalog.CROWNED_KING: &"king_roar",
+	EnemyCatalog.GRAVEDIGGER: &"golem_roar",
 }
 const BURSTS: Dictionary[StringName, StringName] = {
 	EnemyCatalog.EMBER_GOLEM: &"golem_burst", EnemyCatalog.DAWNLESS_COMMANDER: &"commander_fall",
 	EnemyCatalog.SHADOW_SAGE: &"sage_fall", EnemyCatalog.CROWNED_KING: &"king_fall",
 }
+## The music of another chapter, for those without their own.
+const BORROWED_MUSIC: Dictionary[StringName, StringName] = {
+	ChapterCatalog.CRYPT: ChapterCatalog.FADING_CATHEDRAL}
 const DEATH_INTERVAL := 0.04
 const DEFEAT_FADE_SECONDS := 0.3
 
@@ -138,7 +145,7 @@ func watch(session: RunSession) -> void:
 	var mood := MusicPlayer.Mood.CALM
 	if is_in_room:
 		mood = MusicPlayer.Mood.BOSS if session.is_boss_fight else MusicPlayer.Mood.FIGHT
-	Music.play(mood, session.chapter.id)
+	Music.play(mood, BORROWED_MUSIC.get(session.chapter.id, session.chapter.id))
 
 
 func dash() -> void:
@@ -376,6 +383,12 @@ func follow_hazards(hazards: Array[Hazard]) -> void:
 		elif hazard is SwingingBall:
 			(hazard as SwingingBall).swooped.connect(_warn.bind(BALL, hazard))
 			(hazard as SwingingBall).enemies_struck.connect(crashed.unbind(1))
+
+
+func follow_lessons(course: LessonCourse) -> void:
+	course.passed.connect(func(lesson: Lesson) -> void:
+		if lesson.opens_gate:
+			_board.play(GATE))
 
 
 func follow_screens(

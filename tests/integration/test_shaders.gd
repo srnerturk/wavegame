@@ -30,6 +30,7 @@ const SHADERS := [
 	"res://game/feedback/spells/ice.gdshader",
 	"res://game/hud/edge_flash.gdshader",
 	"res://game/hud/gilded_text.gdshader",
+	"res://game/hud/running_light.gdshader",
 	"res://game/menu/title_picture.gdshader",
 	"res://game/characters/contact_shadow.gdshader",
 	"res://game/rooms/flame.gdshader",

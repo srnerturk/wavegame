@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/iron_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_fence.glb" id="crypt_fence"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_leaf.glb" id="crypt_leaf"]
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(5.4, 2, 0.6)
+
+[sub_resource type="BoxShape3D" id="bar"]
+size = Vector3(3.2, 2, 0.3)
+
+[node name="IronGate" type="Node3D"]
+script = ExtResource("gate")
+
+[node name="East" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" parent="East" instance=ExtResource("crypt_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 0)
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1, 0)
+shape = SubResource("side")
+
+[node name="West" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" parent="West" instance=ExtResource("crypt_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.6, 0, 0)
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="West"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 1, 0)
+shape = SubResource("side")
+
+[node name="EastLeaf" parent="." instance=ExtResource("crypt_leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.58, 0, -0.36)
+script = ExtResource("scenery")
+
+[node name="WestLeaf" parent="." instance=ExtResource("crypt_leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.58, 0, -0.36)
+script = ExtResource("scenery")
+
+[node name="Bar" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Bar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.15)
+shape = SubResource("bar")

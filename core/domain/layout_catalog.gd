@@ -5,6 +5,8 @@ extends RefCounted
 enum HazardKind { NONE, SPIKES, FLAMES, FIRE_BARS, ICE, ICICLES, SHELVES, WIND, BALLS }
 
 const HAZARDS: Dictionary[StringName, HazardKind] = {
+	&"crypt": HazardKind.SPIKES,
+	&"crypt_hall": HazardKind.NONE,
 	&"open_hall": HazardKind.NONE,
 	&"pillars": HazardKind.NONE,
 	&"split_hall": HazardKind.SPIKES,

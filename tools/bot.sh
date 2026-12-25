@@ -4,11 +4,13 @@
 # MODE normal | hard (takes the hard door) | boss (straight to the boss with random items)
 #      | ramparts (the second chapter) | commander (straight to its boss)
 #      | library (the third chapter) | sage (straight to its boss) | palace (the fourth) | king (straight to its boss)
+#      | crypt (the prologue, always with dawn; it strays between lessons,
+#        and an odd seed slays everybody before it does what a lesson asks for)
 # SWORD 0 dawn, 1 spear, 2 hammer, 3 daggers, 4 whip. An even seed takes the ice wave, an odd one the flame wave.
 # In front of the command: CRITICAL=never for runs without critical blows, BUYS=nothing for empty-handed ones,
 # PUSH=1 for bots that strike towards broken edges.
 source "$(dirname "$0")/env.sh"
-[ $# -gt 0 ] || { sed -n 2,9p "$0"; exit 1; }
+[ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 1; }
 for run in "$@"; do
 	IFS=: read -r mode seed sword level <<<"$run"
 	MODE=$mode SEED=$seed SWORD=$sword LEVEL=${level:-1} timeout 100 "$GODOT" --headless --fixed-fps 60 --path . \

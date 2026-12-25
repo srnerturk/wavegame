@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/menu/chapter_screen.gd" id="1"]
 [ext_resource type="Script" path="res://game/menu/level_row.gd" id="levels"]
+[ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
 
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 
@@ -51,3 +52,18 @@ alignment = 1
 [node name="Levels" type="VBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
 script = ExtResource("levels")
+
+[node name="Prologue" type="Button" parent="."]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -716
+offset_top = -478
+offset_right = -436
+offset_bottom = -422
+theme_type_variation = &"SlimButton"
+text = "MENU_PROLOGUE"

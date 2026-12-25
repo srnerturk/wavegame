@@ -98,6 +98,7 @@ func test_nothing_outside_hides_the_fight() -> void:
 	for layout: StringName in [
 		&"open_hall", &"frozen_yard", &"marble_court", &"long_gallery", &"broken_bridge",
 		&"pendulum_yard", &"ring_terrace", &"throne_stairs", &"throne_terrace",
+		&"crypt", &"crypt_hall",
 	]:
 		var room: Room = Run.LAYOUTS[layout].instantiate()
 		add_child_autofree(room)

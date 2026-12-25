@@ -16,6 +16,8 @@ const FALL_FREEZE := 0.15
 const BURST_FREEZE := 0.12
 const FALL_SLOW_SECONDS := 0.9
 const FALL_TIME_SCALE := 0.4
+## As long as it takes to sit down.
+const GIVING_UP_SECONDS := 2.2
 const RUBBLE := 26
 const RUBBLE_COLOR := Color(0.3, 0.31, 0.38)
 
@@ -35,11 +37,16 @@ func enter(boss: Boss, kind: StringName) -> void:
 	boss.wall_struck.connect(_show_crash)
 
 
-## The king falls out of the world, if the way out is known. All the others burst where they stand.
+## The king falls out of the world, if the way out is known. Whoever gives up sits down, and all the others burst
+## where they stand.
 func fall(boss: Boss, way_out := Vector2.ZERO) -> void:
 	time.freeze(FALL_FREEZE)
 	time.slow(FALL_SLOW_SECONDS, FALL_TIME_SCALE)
 	camera_shake.shake(FALL_SHAKE)
+	if boss.gives_up:
+		boss.fall()
+		create_tween().tween_callback(over.emit.bind(boss.global_position)).set_delay(GIVING_UP_SECONDS)
+		return
 	if boss is CrownedKing:
 		var end := KingFall.create(boss as CrownedKing, way_out)
 		end.burst.connect(_on_burst)

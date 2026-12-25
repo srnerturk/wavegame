@@ -29,6 +29,7 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	EnemyCatalog.CHAIN_WARDEN: preload("res://game/enemies/chain_warden.tscn"),
 	EnemyCatalog.SAGE_IMAGE: preload("res://game/enemies/boss/sage_image.tscn"),
 	EnemyCatalog.SHADOW_SAGE: preload("res://game/enemies/boss/shadow_sage.tscn"),
+	EnemyCatalog.GRAVEDIGGER: preload("res://game/enemies/boss/gravedigger.tscn"),
 	EnemyCatalog.EMBER_GOLEM: preload("res://game/enemies/boss/ember_golem.tscn"),
 	EnemyCatalog.DAWNLESS_COMMANDER: preload("res://game/enemies/boss/dawnless_commander.tscn"),
 	EnemyCatalog.CROWNED_KING: preload("res://game/enemies/boss/crowned_king.tscn"),
@@ -38,6 +39,10 @@ const ATTEMPTS := 16
 const WALL_DISTANCE := 0.8
 ## Wide enough that nobody in a pack touches another. Bodies on one spot are thrown out of the room.
 const PACK_RADIUS := 0.65
+## After so many rounds the first one has long walked away from its entry.
+const ENTRY_ROUNDS := 5
+## In a lesson nobody of the crowd comes out nearer to the knight.
+const ENTRY_CLEARANCE := 3.0
 ## The boss rises in front of the closed door.
 const BOSS_PLACE := Vector2(0.0, -3.0)
 
@@ -47,6 +52,13 @@ const BOSS_PLACE := Vector2(0.0, -3.0)
 ## Enemies walk this many times as fast as usual.
 var pace := 1.0
 
+## The places where lessons let enemies out, one after another. Empty everywhere else.
+var entries: Array[Vector3] = []:
+	set(value):
+		entries = value
+		_came_out = 0
+
+var _came_out := 0
 var _half_extents := Room.USUAL_SIZE / 2.0 - Vector2.ONE * WALL_DISTANCE
 var _relief := Relief.new()
 ## Where a chest would stand.
@@ -59,6 +71,7 @@ func move_into(room: Room) -> void:
 	_half_extents = room.size / 2.0 - Vector2.ONE * WALL_DISTANCE
 	_relief = room.relief
 	_lurking_place = Ground.to_plane(room.chest_place())
+	entries = []
 
 
 func spawn(kinds: Array[StringName]) -> void:
@@ -92,6 +105,8 @@ func freeze_all() -> void:
 func _pick_place(kind: EnemyKind) -> Vector2:
 	if kind.is_boss:
 		return BOSS_PLACE
+	if not entries.is_empty():
+		return _pick_next_entry(kind)
 	if kind.lurks:
 		return _lurking_place
 	if kind.holds_high_ground and not _relief.terraces().is_empty():
@@ -104,6 +119,31 @@ func _pick_place(kind: EnemyKind) -> Vector2:
 		_pack_place = _pick_far_point(_random_edge_point).clamp(-room_for_all, room_for_all)
 	_pack_members_left -= 1
 	return _pack_place + Vector2.from_angle(TAU * _pack_members_left / kind.pack_size) * PACK_RADIUS
+
+
+## The crowd skips the entries close to the knight. The others have places of their own.
+func _pick_next_entry(kind: EnemyKind) -> Vector2:
+	var prey_position := Ground.to_plane(prey.global_position)
+	var farthest := _take_entry()
+	if not kind.is_horde:
+		return farthest
+	for attempt in entries.size() - 1:
+		if farthest.distance_to(prey_position) >= ENTRY_CLEARANCE:
+			break
+		var place := _take_entry()
+		if place.distance_to(prey_position) > farthest.distance_to(prey_position):
+			farthest = place
+	return farthest
+
+
+## Whoever comes out where another one has just been stands beside it.
+func _take_entry() -> Vector2:
+	var place := Ground.to_plane(entries[_came_out % entries.size()])
+	var round_number := _came_out / entries.size()
+	_came_out += 1
+	if round_number == 0:
+		return place
+	return place + Vector2.from_angle(TAU * round_number / ENTRY_ROUNDS) * PACK_RADIUS
 
 
 ## Settles for the farthest one when no place is far enough.

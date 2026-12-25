@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/parting_mist.gd" id="1"]
+[ext_resource type="Shader" path="res://game/rooms/low_mist.gdshader" id="mist"]
+
+[sub_resource type="ShaderMaterial" id="material_1"]
+resource_local_to_scene = true
+render_priority = -4
+shader = ExtResource("mist")
+shader_parameter/mist_color = Color(0.68, 0.54, 0.38, 1)
+shader_parameter/seed = 0
+shader_parameter/thickness = 0.24
+shader_parameter/drift = 0.3
+shader_parameter/middle = 0.5
+
+[sub_resource type="PlaneMesh" id="plane_1"]
+resource_local_to_scene = true
+material = SubResource("material_1")
+size = Vector2(14, 40)
+subdivide_width = 28
+subdivide_depth = 80
+
+[sub_resource type="ShaderMaterial" id="material_2"]
+resource_local_to_scene = true
+render_priority = -3
+shader = ExtResource("mist")
+shader_parameter/mist_color = Color(0.68, 0.54, 0.38, 1)
+shader_parameter/seed = 13.7
+shader_parameter/thickness = 0.18
+shader_parameter/drift = 0.45
+shader_parameter/middle = 0.4
+
+[sub_resource type="PlaneMesh" id="plane_2"]
+resource_local_to_scene = true
+material = SubResource("material_2")
+size = Vector2(14, 40)
+subdivide_width = 28
+subdivide_depth = 80
+
+[node name="Haze" type="Node3D" node_paths=PackedStringArray("sheets")]
+script = ExtResource("1")
+sheets = [NodePath("Mist1"), NodePath("Mist2")]
+
+[node name="Mist1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+cast_shadow = 0
+mesh = SubResource("plane_1")
+
+[node name="Mist2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("plane_2")

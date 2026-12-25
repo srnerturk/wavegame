@@ -113,3 +113,24 @@ func test_a_chapter_can_open_with_the_beaten_level_of_the_one_before() -> void:
 	assert_false(progress.is_open(palace))
 	progress.beat_level(library, 1)
 	assert_true(progress.is_open(palace))
+
+
+func test_whoever_is_new_to_the_game_needs_the_prologue_until_it_was_played() -> void:
+	assert_true(progress.needs_prologue)
+	progress.remember_seen(TalkCatalog.introduction().id)
+	assert_true(progress.needs_prologue, "it was left after the first talk")
+	progress.remember_seen(Story.PROLOGUE)
+	assert_false(progress.needs_prologue)
+
+
+func test_whoever_played_before_there_was_a_prologue_does_not_need_it() -> void:
+	progress.remember_seen(Story.GOLEM_RISES)
+	assert_false(progress.needs_prologue, "a scene")
+	progress = Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 1)
+	assert_false(progress.needs_prologue, "a victory")
+	progress = Progress.new()
+	progress.advance(GoalCatalog.find(GoalCatalog.SLAYER), 1)
+	assert_false(progress.needs_prologue, "a fight")
+	assert_false(Progress.complete().needs_prologue)
+	assert_true(Progress.complete().has_seen(Story.PROLOGUE))

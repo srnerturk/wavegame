@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://game/hud/special_seal.gd" id="special_script"]
 [ext_resource type="Script" path="res://game/hud/cooldown_seal.gd" id="cooldown_script"]
 [ext_resource type="Script" path="res://game/hud/spell_seal.gd" id="spell_script"]
+[ext_resource type="Script" path="res://game/hud/lesson_prompt.gd" id="lesson"]
 [ext_resource type="PackedScene" path="res://game/hud/purse.tscn" id="purse"]
 [ext_resource type="Texture2D" path="res://game/hud/halo.tres" id="halo"]
 [ext_resource type="Texture2D" path="res://content/interface/rose.png" id="rose"]
@@ -618,3 +619,6 @@ offset_bottom = 158
 mouse_filter = 2
 texture = ExtResource("boss_frame")
 expand_mode = 1
+
+[node name="Lesson" type="HBoxContainer" parent="."]
+script = ExtResource("lesson")

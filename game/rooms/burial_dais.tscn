@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/raised_ground.gd" id="raised"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_dais.glb" id="crypt_dais"]
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(0.2, 1, 5)
+
+[node name="BurialDais" type="Node3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("crypt_dais")]
+script = ExtResource("scenery")
+
+[node name="RaisedTop" type="Marker3D" parent="."]
+script = ExtResource("raised")
+size = Vector2(3.3, 3.6)
+height = 0.6
+
+[node name="RaisedStairs" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.5)
+script = ExtResource("raised")
+size = Vector2(3.3, 1.4)
+height = 0.6
+climb = Vector2(0, -1)
+
+[node name="Edges" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="East" type="CollisionShape3D" parent="Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.5, 0.7)
+shape = SubResource("side")
+
+[node name="West" type="CollisionShape3D" parent="Edges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0.5, 0.7)
+shape = SubResource("side")

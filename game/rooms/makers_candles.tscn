@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/rooms/flame.gdshader" id="flame"]
+[ext_resource type="Shader" path="res://game/rooms/fire_glow.gdshader" id="glow"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_makers_candles.glb" id="crypt_makers_candles"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.9, 0.8, 0.62)
+
+[sub_resource type="ShaderMaterial" id="flame_material"]
+render_priority = 1
+shader = ExtResource("flame")
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+material = SubResource("flame_material")
+size = Vector2(0.2, 0.3)
+
+[sub_resource type="ShaderMaterial" id="glow_material"]
+shader = ExtResource("glow")
+shader_parameter/strength = 0.24
+
+[sub_resource type="QuadMesh" id="glow_quad"]
+material = SubResource("glow_material")
+size = Vector2(5, 5)
+
+[node name="MakersCandles" type="StaticBody3D"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Mesh" parent="." instance=ExtResource("crypt_makers_candles")]
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("shape")
+
+[node name="Flame1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.49, 0.16)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.43, 0.2)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.57, 0.17)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.5, 0.13)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.8, -0.13)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.89, -0.16)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.73, -0.1)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Flame8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.63, -0.1)
+cast_shadow = 0
+mesh = SubResource("flame_quad")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+cast_shadow = 0
+mesh = SubResource("glow_quad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.5, 0.3)
+light_color = Color(1, 0.74, 0.4, 1)
+light_energy = 5.0
+shadow_enabled = true
+shadow_bias = 0.2
+shadow_opacity = 0.7
+shadow_blur = 2.0
+omni_range = 8.5
+omni_attenuation = 1.1

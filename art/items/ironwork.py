@@ -242,7 +242,117 @@ def reticle():
     ball("moonlight", (0, 0, 0), .05, n=16)
     ball("ink", (0, .2, 0), .08, n=16)
 
+# --- lessons: a board on chains, and the keys that are shown on it --------------------------------
 
+
+def rounded(wide, tall, corner, n=6, cz=0.0):
+    """Half of the width, half of the height, and how round the corners are."""
+    shape = []
+    for turn, (x, z) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for i in range(n + 1):
+            a = PI / 2 * (turn + i / n)
+            shape.append((x * (wide - corner) + corner * math.cos(a), cz + z * (tall - corner) + corner * math.sin(a)))
+    return shape
+
+
+def sloped(wide, high):
+    """The side of a key: flat on top, then down to its foot."""
+    return [(0, high), (wide * .3, high * 1.05), (wide * .5, high * .8), (wide, 0)]
+
+
+def raised_key(foot, top):
+    """An iron foot with a cap on it. The cap sits higher, so that its front side is seen."""
+    pane("lead", foot, .02)
+    moulding("iron", foot, half_round(.05, .06), .08)
+    pane("key_face", top, -.12)
+    moulding("iron", top, sloped(.075, .14), .0)
+    moulding("old_gold", top, half_round(.022, .035, -.012), -.125)
+
+
+def key_cap():
+    raised_key(rounded(.33, .34, .09), rounded(.235, .225, .06, cz=.045))
+
+
+def key_shoulder():
+    """The button on the edge of a gamepad: one shoulder hangs lower."""
+    outline = [
+        (.44, -.27), (.50, -.24), (.52, -.05), (.47, .10), (.36, .20), (.18, .25), (-.42, .25), (-.50, .20),
+        (-.52, .10), (-.52, -.18), (-.47, -.25)]
+    raised_key(outline, moved(outline, 0, .035, 0, .80))
+
+
+def key_round():
+    raised_key(circle(.36, 48), moved(circle(.265, 48), 0, .035))
+
+
+def key_stick():
+    """The left stick in its gate, and the four ways it goes."""
+    ring("iron", (0, 0, 0), .47, .055, FLAT, n=64, sides=12)
+    moulding("old_gold", circle(.525), half_round(.028, .045), -.01)
+    disc("lead", .47, .08)
+    for i in range(4):
+        a = PI / 2 * i
+        spike("bright_gold", .335 * math.cos(a), .335 * math.sin(a), .085, .07, a - PI / 2, -.06)
+    lathe("iron", [(.27, 0), (.285, .1), (.26, .17), (.215, .18), (.19, .14), (.0005, .11)], (0, -.04, 0), FLAT, n=48, sharp=50)
+    moulding("old_gold", circle(.225, 48), half_round(.022, .03), -.215)
+
+
+def key_mouse(lit):
+    """One of its buttons shines: -1 is the left one."""
+    def body(share):
+        points = []
+        for x, z in circle(1, 64):
+            x, z = (math.copysign(abs(v) ** .84, v) for v in (x, z))
+            points.append((.325 * share * x * (1 - .09 * z), .47 * z - math.copysign(.47 * (1 - share) * .7, z) * abs(z)))
+        return points
+
+    pane("key_face", body(1), .02)
+    for side in (-1, 1):
+        inner = [(x, z) for x, z in body(.84) if x > .062 and z > .03]
+        button = [(.062, .03), (max(x for x, _ in inner), .03)] + inner + [(.062, max(z for _, z in inner))]
+        button = [(side * x, z) for x, z in button]
+        if side == lit:
+            pane(glass((1.0, .60, .16)), button, -.03)
+        moulding("bright_gold" if side == lit else "iron", button, half_round(.032, .05), -.02)
+    moulding("iron", body(1), stepped(.065, .11), .03)
+    moulding("old_gold", body(1), half_round(.02, .035, -.008), -.02)
+    ball("iron", (0, -.05, .22), (.045, .05, .10), n=20)
+    ball("bright_gold", (0, -.09, .22), (.024, .05, .066), n=20)
+    moulding("old_gold", [(.2, -.08), (0, -.12), (-.2, -.08), (0, -.135)], half_round(.012, .03), -.0)
+
+
+def signboard():
+    """Hangs from the upper edge of the screen. Its corners keep their shape, the middle stretches."""
+    half, top, bottom, corner = 1.72, .52, -.92, .17
+    shape = [
+        (half, bottom + corner), (half, top - corner), (half - corner, top), (-half + corner, top),
+        (-half, top - corner), (-half, bottom + corner), (-half + corner, bottom), (half - corner, bottom)]
+    pane("dark_slate", shape, .08)
+    moulding("iron", shape, stepped(.12, .14), .05)
+    moulding("old_gold", shape, half_round(.022, .045, -.05), .05)
+    moulding("old_gold", shape, half_round(.02, .04, .118), .05)
+    for k in (-1, 1):
+        x = k * (half - .40)
+        for i in range(6):
+            ring("old_gold", (x, -.02, top + .15 + i * .085), .05, .015, FLAT, (.35 if i % 2 else 1, 1, 1), n=20, sides=8)
+        lathe("iron", [(.1, 0), (.09, .07), (.0005, .1)], (x, -.08, top + .06), FLAT, n=8, sharp=20)
+        gem(glass((.95, .55, .16)), x, top + .06, .045, -.17)
+        lily("old_gold", k * (half - .14), bottom + .14, .2, k * PI * .25, -.06)
+
+
+def slim(is_lit):
+    """A narrow button for something beside the main choices. Its ends are 44 pixels wide."""
+    a, b = 1.12, .185
+    rail = [(a, -b), (a + .12, 0), (a, b), (-a, b), (-a - .12, 0), (-a, -b)]
+    metal, trim = ("old_gold", "bright_gold") if is_lit else ("iron", "old_gold")
+    pane("lit_slate" if is_lit else "dark_slate", rail, .07)
+    moulding(metal, rail, stepped(.06, .08), .04)
+    moulding(trim, rail, half_round(.016, .035, -.035), .05)
+    for k in (-1, 1):
+        lily(trim, k * (a + .12), 0, .13, -k * PI / 2)
+
+
+PALETTE["key_face"] = ("matte", (.016, .016, .028))
 PALETTE["ink"] = ("matte", (.004, .004, .010))
 PALETTE["moonlight"] = ("glow", (.80, .90, 1.0))
 PALETTE["lit_slate"] = ("matte", (0.075, 0.034, 0.007))
@@ -269,6 +379,15 @@ PARTS = {
     "tablet": (tablet, 136, 136),
     "key": (lambda: slab(.14, .04, .045), 40, 40),
     "mouse_right": (mouse, 24, 32),
+    "key_cap": (key_cap, 80, 80),
+    "key_round": (key_round, 88, 88),
+    "key_shoulder": (key_shoulder, 116, 72),
+    "key_stick": (key_stick, 116, 116),
+    "key_mouse_left": (lambda: key_mouse(-1), 84, 112),
+    "key_mouse_right": (lambda: key_mouse(1), 84, 112),
+    "signboard": (signboard, 376, 212),
+    "slim": (lambda: slim(False), 268, 56),
+    "slim_lit": (lambda: slim(True), 268, 56),
     "ornament": (ornament, 640, 72),
     "pointer": (pointer, 128, 128),
     "reticle": (reticle, 128, 128),

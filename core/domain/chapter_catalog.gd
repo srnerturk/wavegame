@@ -1,7 +1,8 @@
 class_name ChapterCatalog
 extends RefCounted
-## Every chapter, in the order of the story.
+## Every chapter, in the order of the story. The prologue stands apart: it is neither won nor on a level.
 
+const CRYPT := &"crypt"
 const FADING_CATHEDRAL := &"fading_cathedral"
 const FROZEN_RAMPARTS := &"frozen_ramparts"
 const SUNKEN_LIBRARY := &"sunken_library"
@@ -9,6 +10,7 @@ const BROKEN_PALACE := &"broken_palace"
 
 static var _chapters: Array[Chapter] = [
 	_fading_cathedral(), _frozen_ramparts(), _sunken_library(), _broken_palace()]
+static var _prologue := _crypt()
 
 
 static func all() -> Array[Chapter]:
@@ -24,8 +26,36 @@ static func is_last(chapter: Chapter) -> bool:
 	return chapter == _chapters.back()
 
 
+## Where the knight wakes up and the player learns to play.
+static func prologue() -> Chapter:
+	return _prologue
+
+
 static func find(id: StringName) -> Chapter:
+	if id == CRYPT:
+		return _prologue
 	return _chapters[_chapters.find_custom(func(chapter: Chapter) -> bool: return chapter.id == id)]
+
+
+## The budget is what all its enemies cost together.
+static func _crypt() -> Chapter:
+	var chapter := Chapter.new(CRYPT, [17], [&"crypt"], {}, {LayoutCatalog.HazardKind.SPIKES: 1})
+	var last_foes: Array[StringName] = []
+	last_foes.resize(16)
+	last_foes.fill(EnemyCatalog.SWARMLING)
+	for i in 4:
+		last_foes[i * 4] = EnemyCatalog.RUNNER
+	chapter.lessons = [
+		Lesson.new(&"walk", Lesson.Deed.MEET, 1, 1),
+		Lesson.new(&"dash", Lesson.Deed.DASH, 2, 1).opening_gate(),
+		Lesson.new(&"strike", Lesson.Deed.FINISHER, 1, 2),
+		Lesson.new(&"dodge", Lesson.Deed.SLAY, 3, 2).against(
+			[EnemyCatalog.RUNNER, EnemyCatalog.RUNNER, EnemyCatalog.RUNNER]).opening_gate(),
+		Lesson.new(&"throw", Lesson.Deed.SECOND_MOVE, 1, 3).against(
+			[EnemyCatalog.ARCHER, EnemyCatalog.ARCHER]),
+		Lesson.new(&"special", Lesson.Deed.SPECIAL, 1, 3).against(last_foes),
+	]
+	return chapter.ending_with(EnemyCatalog.GRAVEDIGGER, &"crypt_hall")
 
 
 static func _fading_cathedral() -> Chapter:

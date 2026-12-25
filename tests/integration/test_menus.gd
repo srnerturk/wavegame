@@ -257,7 +257,9 @@ func test_the_shop_speaks_the_new_language_at_once() -> void:
 	assert_string_starts_with(shop.get_node("%Reroll").text, "Refresh")
 
 
+## The prologue lies behind them.
 func _open_chapters(progress: Progress) -> ChapterScreen:
+	progress.remember_seen(Story.PROLOGUE)
 	var store := FakeProgressStore.new()
 	store.progress = progress
 	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
@@ -265,6 +267,12 @@ func _open_chapters(progress: Progress) -> ChapterScreen:
 	add_child_autofree(menu)
 	menu.get_node("%Start").pressed.emit()
 	return menu.get_node("ChapterScreen")
+
+
+## Nothing that is chosen here begins a real run.
+func _stay(screen: ChapterScreen) -> void:
+	var menu: MainMenu = screen.get_parent()
+	menu.run_chosen.disconnect(menu._begin)
 
 
 func _chapter_cards(screen: ChapterScreen) -> Array:
@@ -297,7 +305,7 @@ func test_the_palace_waits_until_the_sage_is_beaten() -> void:
 func test_an_open_chapter_can_be_chosen_with_the_keys() -> void:
 	var screen := _open_chapters(Progress.complete())
 	watch_signals(screen)
-	screen.chosen.disconnect((screen.get_parent() as MainMenu)._begin)
+	_stay(screen)
 	await _press(&"ui_right")
 	assert_eq(_focus(), _chapter_cards(screen)[1])
 	_chapter_cards(screen)[1].pressed.emit()
@@ -350,7 +358,7 @@ func test_up_and_down_choose_among_the_open_levels() -> void:
 	progress.beat_level(ChapterCatalog.first(), 1)
 	var screen := _open_chapters(progress)
 	watch_signals(screen)
-	screen.chosen.disconnect((screen.get_parent() as MainMenu)._begin)
+	_stay(screen)
 	await _press(&"ui_up")
 	assert_eq(_levels(screen).level, 2, "the third is not open yet")
 	await _press(&"ui_down")
@@ -425,3 +433,126 @@ func test_the_pause_tells_what_is_being_played() -> void:
 
 func test_the_guide_tells_about_the_levels() -> void:
 	assert_true(HowToPlayScreen.TIPS[2].has("TIP_LEVELS"))
+
+
+func _menu_of(progress: Progress) -> MainMenu:
+	var store := FakeProgressStore.new()
+	store.progress = progress
+	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
+	menu.progress_store = store
+	add_child_autofree(menu)
+	menu.run_chosen.disconnect(menu._begin)
+	watch_signals(menu)
+	return menu
+
+
+func test_the_first_start_leads_straight_into_the_prologue() -> void:
+	var menu := _menu_of(Progress.new())
+	menu.get_node("%Start").pressed.emit()
+	assert_signal_emitted_with_parameters(menu, "run_chosen", [ChapterCatalog.CRYPT, 1])
+	assert_false(menu.get_node("ChapterScreen").visible)
+
+
+func test_whoever_played_before_chooses_a_chapter() -> void:
+	var menu := _menu_of(Progress.complete())
+	menu.get_node("%Start").pressed.emit()
+	assert_signal_not_emitted(menu, "run_chosen")
+	assert_true(menu.get_node("ChapterScreen").visible)
+	menu.get_node("ChapterScreen/%Prologue").pressed.emit()
+	assert_signal_emitted_with_parameters(menu, "run_chosen", [ChapterCatalog.CRYPT, 1])
+
+
+func test_the_prologue_stands_before_the_first_chapter() -> void:
+	var screen := _open_chapters(Progress.complete())
+	var prologue: Button = screen.get_node("%Prologue")
+	assert_eq(_focus(), _chapter_cards(screen)[0])
+	await _press(&"ui_left")
+	assert_eq(_focus(), prologue)
+	assert_eq(_levels(screen).modulate.a, 0.0, "it has no levels")
+	_levels(screen).asked_for.emit(2)
+	assert_eq(_levels(screen).modulate.a, 0.0)
+	await _press(&"ui_left")
+	assert_eq(_focus(), _chapter_cards(screen).back())
+	await _press(&"ui_right")
+	assert_eq(_focus(), prologue)
+	await _press(&"ui_down")
+	assert_eq(_focus(), _chapter_cards(screen)[0])
+	assert_eq(_levels(screen).modulate.a, 1.0)
+
+
+func test_the_mouse_lights_the_prologue_and_a_click_plays_it() -> void:
+	var screen := _open_chapters(Progress.complete())
+	_stay(screen)
+	watch_signals(screen)
+	var prologue: Button = screen.get_node("%Prologue")
+	prologue.mouse_entered.emit()
+	assert_eq(_focus(), prologue)
+	prologue.pressed.emit()
+	assert_signal_emitted(screen, "prologue_chosen")
+
+
+func test_the_prologue_covers_nothing_on_every_visit() -> void:
+	var picture := SubViewport.new()
+	picture.size = SCREEN
+	add_child_autofree(picture)
+	var screen: ChapterScreen = load("res://game/menu/chapter_screen.tscn").instantiate()
+	picture.add_child(screen)
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		screen.open_for(Progress.complete())
+		await wait_process_frames(3)
+		var prologue := (screen.get_node("%Prologue") as Control).get_global_rect()
+		var cards := (screen.get_node("%Cards") as Control).get_global_rect()
+		assert_true(Rect2(Vector2.ZERO, SCREEN).encloses(prologue), language)
+		assert_false(prologue.intersects(cards), language)
+		assert_almost_eq(prologue.position.x, cards.position.x, 1.0)
+		for path: String in ["Center/Column/Title", "Center/Column/Ornament", "%Pieces"]:
+			assert_lt(prologue.end.x, _left_of(screen.get_node(path)), "%s in %s" % [path, language])
+		screen.close()
+		await wait_process_frames(2)
+
+
+## Where the letters begin, not the space around them.
+func _left_of(control: Control) -> float:
+	var label := control as Label
+	if label == null:
+		return control.get_global_rect().position.x
+	var wide := label.get_theme_font("font").get_string_size(
+		tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+	return label.get_global_rect().get_center().x - wide / 2.0
+
+
+func test_only_the_prologue_can_be_skipped() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.open()
+	var skip: Button = screen.get_node("%Skip")
+	assert_false(skip.visible)
+	screen.close()
+	screen.offers_skip = true
+	screen.open()
+	assert_true(skip.visible)
+	assert_eq(_focus(), screen.get_node("%Resume"))
+	await _press(&"ui_down")
+	assert_eq(_focus(), skip)
+	await _press(&"ui_down")
+	assert_eq(_focus(), screen.get_node("%Settings"))
+	await _assert_fits(screen, "pause in the prologue")
+	watch_signals(screen)
+	skip.pressed.emit()
+	assert_signal_emit_count(screen, "skip_requested", 1)
+	assert_false(screen.visible, "nothing is lost, so nothing is asked")
+	assert_false(get_tree().paused)
+
+
+func test_the_focus_passes_over_a_skip_that_is_not_there() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.open()
+	await _press(&"ui_down")
+	assert_eq(_focus(), screen.get_node("%Settings"))
+
+
+func test_the_prologue_has_no_level() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.offers_skip = true
+	screen.show_place(ChapterCatalog.prologue(), Difficulty.at(1))
+	assert_eq((screen.get_node("%Place") as Label).text, tr("CHAPTER_CRYPT"))

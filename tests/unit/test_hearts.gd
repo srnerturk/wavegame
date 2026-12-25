@@ -49,3 +49,11 @@ func test_a_lower_maximum_takes_a_heart_but_never_the_last(
 	hearts.lower_maximum()
 	assert_eq(hearts.maximum, 4)
 	assert_eq(hearts.current, params[1])
+
+
+func test_hearts_that_return_never_run_out() -> void:
+	hearts.return_when_lost = true
+	for i in 4:
+		hearts.take_hit()
+	assert_eq(hearts.take_hit(2), Hearts.Outcome.HURT)
+	assert_true(hearts.is_full)

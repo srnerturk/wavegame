@@ -3,11 +3,12 @@ extends MenuScreen
 ## Lets the player pick the chapter and its level. What is still locked tells how to open it.
 
 signal chosen(chapter: StringName, level: int)
+signal prologue_chosen
 
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 
 var _progress: Progress
-## The one whose levels are shown.
+## The one whose levels are shown. The prologue has none.
 var _pointed_at: Chapter
 ## By chapter.
 var _levels: Dictionary[StringName, int] = {}
@@ -15,11 +16,15 @@ var _levels: Dictionary[StringName, int] = {}
 @onready var _cards: HBoxContainer = %Cards
 @onready var _pieces: Label = %Pieces
 @onready var _level_row: LevelRow = %Levels
+@onready var _prologue: Button = %Prologue
 
 
 func _ready() -> void:
 	super()
 	_level_row.asked_for.connect(_choose_level)
+	_prologue.pressed.connect(prologue_chosen.emit)
+	_prologue.focus_entered.connect(_point_at_prologue)
+	_prologue.mouse_entered.connect(_prologue.grab_focus)
 
 
 func open_for(progress: Progress) -> void:
@@ -55,6 +60,11 @@ func _point_at(chapter: Chapter) -> void:
 		_level_row.show_nothing()
 
 
+func _point_at_prologue() -> void:
+	_pointed_at = null
+	_level_row.show_nothing()
+
+
 func _on_card_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_up", true):
 		_choose_level(_levels[_pointed_at.id] + 1)
@@ -63,15 +73,16 @@ func _on_card_input(event: InputEvent) -> void:
 
 
 func _choose_level(level: int) -> void:
-	if not _progress.is_open(_pointed_at):
+	if _pointed_at == null or not _progress.is_open(_pointed_at):
 		return
 	_levels[_pointed_at.id] = clampi(level, 1, _progress.open_level(_pointed_at))
 	_point_at(_pointed_at)
 
 
-## Left and right go round among the cards and lead nowhere else.
+## Left and right go round among the prologue and the cards, and lead nowhere else.
 func _tie_side_by_side() -> void:
-	var cards := _cards.get_children()
+	var cards: Array[Node] = [_prologue]
+	cards.append_array(_cards.get_children())
 	for i in cards.size():
 		var card: Control = cards[i]
 		var before := card.get_path_to(cards[i - 1])
@@ -82,3 +93,5 @@ func _tie_side_by_side() -> void:
 		card.focus_next = after
 		card.focus_neighbor_top = ^"."
 		card.focus_neighbor_bottom = ^"."
+	# It stands above the first card.
+	_prologue.focus_neighbor_bottom = _prologue.get_path_to(cards[1])

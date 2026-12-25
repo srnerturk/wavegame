@@ -61,6 +61,14 @@ custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
 text = "PAUSE_RESUME"
 
+[node name="Skip" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 84)
+size_flags_horizontal = 4
+text = "PAUSE_SKIP_PROLOGUE"
+
 [node name="Settings" type="Button" parent="Center/Column/Choices"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true

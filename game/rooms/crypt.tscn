@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/crypt_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://game/rooms/sarcophagus.tscn" id="sarcophagus"]
+[ext_resource type="PackedScene" path="res://game/rooms/iron_gate.tscn" id="iron_gate"]
+[ext_resource type="PackedScene" path="res://game/rooms/burial_dais.tscn" id="burial_dais"]
+[ext_resource type="PackedScene" path="res://game/rooms/makers_candles.tscn" id="makers_candles"]
+[ext_resource type="PackedScene" path="res://game/hazards/burial_spikes.tscn" id="spikes"]
+
+[node name="Crypt" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(14, 40)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Sarcophagus" parent="." instance=ExtResource("sarcophagus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, 17.3)
+
+[node name="MakersCandles" parent="." instance=ExtResource("makers_candles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, 13.9)
+
+[node name="MakerPlace" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 13.2)
+
+[node name="BurialSpikes" parent="." instance=ExtResource("spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="FirstGate" parent="." instance=ExtResource("iron_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.5)
+
+[node name="SecondGate" parent="." instance=ExtResource("iron_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
+
+[node name="WestDais" parent="." instance=ExtResource("burial_dais")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0, -18.2)
+
+[node name="EastDais" parent="." instance=ExtResource("burial_dais")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0, -18.2)
+
+[node name="LessonEntries" type="Node3D" parent="."]
+
+[node name="Section1" type="Node3D" parent="LessonEntries"]
+
+[node name="Entry1" type="Marker3D" parent="LessonEntries/Section1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 12.6)
+
+[node name="Entry2" type="Marker3D" parent="LessonEntries/Section1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 15.2)
+
+[node name="Section2" type="Node3D" parent="LessonEntries"]
+
+[node name="Entry1" type="Marker3D" parent="LessonEntries/Section2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -2.2)
+
+[node name="Entry2" type="Marker3D" parent="LessonEntries/Section2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.6)
+
+[node name="Entry3" type="Marker3D" parent="LessonEntries/Section2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -2.2)
+
+[node name="Entry4" type="Marker3D" parent="LessonEntries/Section2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, 0.6)
+
+[node name="Entry5" type="Marker3D" parent="LessonEntries/Section2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, 0.6)
+
+[node name="Section3" type="Node3D" parent="LessonEntries"]
+
+[node name="Entry1" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0, -18.2)
+
+[node name="Entry2" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0, -18.2)
+
+[node name="Entry3" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.6)
+
+[node name="Entry4" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -16.6)
+
+[node name="Entry5" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, -16.6)
+
+[node name="Entry6" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.4)
+
+[node name="Entry7" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -15)
+
+[node name="Entry8" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -15)
+
+[node name="Entry9" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -13.4)
+
+[node name="Entry10" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -13.4)
+
+[node name="Entry11" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, -13.6)
+
+[node name="Entry12" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -13.6)
+
+[node name="Entry13" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -11.8)
+
+[node name="Entry14" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -11.8)
+
+[node name="Entry15" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -11.9)
+
+[node name="Entry16" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, -11.9)
+
+[node name="Entry17" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -10.2)
+
+[node name="Entry18" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10.2)
+
+[node name="Entry19" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -13.6)
+
+[node name="Entry20" type="Marker3D" parent="LessonEntries/Section3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -13.6)

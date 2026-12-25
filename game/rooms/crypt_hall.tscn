@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/crypt_hall_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_hall_graves.glb" id="crypt_hall_graves"]
+
+[sub_resource type="BoxShape3D" id="west"]
+size = Vector3(1.9, 1, 9.9)
+
+[sub_resource type="BoxShape3D" id="northwest"]
+size = Vector3(4.7, 1, 2.17)
+
+[sub_resource type="BoxShape3D" id="south"]
+size = Vector3(4.35, 1, 2.05)
+
+[sub_resource type="BoxShape3D" id="east"]
+size = Vector3(1.8, 1, 4.3)
+
+[sub_resource type="BoxShape3D" id="southeast"]
+size = Vector3(3.3, 1, 2.05)
+
+[node name="CryptHall" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(22, 18)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Graves" parent="." instance=ExtResource("crypt_hall_graves")]
+script = ExtResource("scenery")
+
+[node name="Rim" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="West" type="CollisionShape3D" parent="Rim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 0.5, 0.95)
+shape = SubResource("west")
+
+[node name="NorthWest" type="CollisionShape3D" parent="Rim"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -7.983, 0.5, -5.983)
+shape = SubResource("northwest")
+
+[node name="South" type="CollisionShape3D" parent="Rim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.03, 0.5, 7.98)
+shape = SubResource("south")
+
+[node name="East" type="CollisionShape3D" parent="Rim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 0.5, -1)
+shape = SubResource("east")
+
+[node name="SouthEast" type="CollisionShape3D" parent="Rim"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 8.025, 0.5, 6.025)
+shape = SubResource("southeast")

@@ -90,3 +90,38 @@ func test_an_elite_and_a_boss_keep_their_size() -> void:
 	spawner.spawn([EnemyCatalog.ELITE_RUNNER, EnemyCatalog.EMBER_GOLEM])
 	assert_eq(_spawned[0]._size, Enemy.ELITE_SIZE)
 	assert_eq(_spawned[1]._size, 1.0)
+
+
+func test_in_a_lesson_they_come_out_of_its_entries_one_after_another() -> void:
+	spawner.entries = [Vector3(5, 0, 1), Vector3(-5, 0, 1)]
+	var places := _come_out([EnemyCatalog.ARCHER, EnemyCatalog.SWARMLING, EnemyCatalog.RUNNER, EnemyCatalog.RUNNER])
+	assert_eq(places.slice(0, 2), [Vector2(5, 1), Vector2(-5, 1)] as Array[Vector2])
+	for i in 2:
+		assert_almost_eq(places[i].distance_to(places[i + 2]), EnemySpawner.PACK_RADIUS, 0.01, "nobody stands on another")
+
+
+func test_in_a_lesson_nobody_comes_out_on_top_of_the_knight() -> void:
+	prey.position = Vector3(5, 0, 2)
+	spawner.entries = [Vector3(5, 0, 1), Vector3(-5, 0, 1), Vector3(0, 0, 1)]
+	assert_eq(_come_out([EnemyCatalog.RUNNER, EnemyCatalog.SWARMLING]),
+		[Vector2(-5, 1), Vector2(0, 1)] as Array[Vector2])
+
+
+func test_an_archer_keeps_its_place_whoever_is_near() -> void:
+	prey.position = Vector3(5, 0, 2)
+	spawner.entries = [Vector3(5, 0, 1), Vector3(-5, 0, 1)]
+	assert_eq(_come_out([EnemyCatalog.ARCHER, EnemyCatalog.ARCHER]),
+		[Vector2(5, 1), Vector2(-5, 1)] as Array[Vector2])
+
+
+func test_when_the_knight_is_close_to_every_entry_the_farthest_one_is_taken() -> void:
+	prey.position = Vector3(1, 0, 0)
+	spawner.entries = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 0)]
+	assert_eq(_come_out([EnemyCatalog.RUNNER]), [Vector2(-1, 0)] as Array[Vector2])
+
+
+func _come_out(kinds: Array[StringName]) -> Array[Vector2]:
+	spawner.spawn(kinds)
+	var places: Array[Vector2] = []
+	places.assign(_spawned.map(func(enemy: Enemy) -> Vector2: return Ground.to_plane(enemy.position)))
+	return places

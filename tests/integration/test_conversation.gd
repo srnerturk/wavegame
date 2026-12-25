@@ -22,7 +22,7 @@ func before_each() -> void:
 	body = Node3D.new()
 	screen.add_child(body)
 	speakers = {}
-	for id: StringName in [Talk.KNIGHT, Talk.CANDLE_MAKER] + ChapterCatalog.all().map(func(c: Chapter) -> StringName: return c.boss):
+	for id: StringName in [Talk.KNIGHT, Talk.CANDLE_MAKER, EnemyCatalog.GRAVEDIGGER] + ChapterCatalog.all().map(func(c: Chapter) -> StringName: return c.boss):
 		speakers[id] = Speaker.new(body, 1.0)
 
 
