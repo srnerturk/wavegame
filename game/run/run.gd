@@ -275,6 +275,7 @@ func _start_run() -> void:
 		_progress.unlocked_items(), _choose_chapter(), Difficulty.at(_level), fortune
 	)
 	_spawner.pace = _session.difficulty.speed_factor
+	_session.power_worked.connect(_hud.show_power_at_work)
 	_pause_screen.show_place(_session.chapter, _session.difficulty)
 	_special_stage.wear(LOOKS[_session.chapter.id])
 	if _session.course == null:
@@ -381,6 +382,8 @@ func _notification(what: int) -> void:
 ## There is nothing to hold still while a sword is chosen and after the last room.
 func _pause() -> void:
 	if (_session or _story.is_telling) and not _end_screen.visible and not _pause_screen.visible:
+		if _session:
+			_pause_screen.show_powers(_session.inventory.items, _session.spells.spell)
 		_pause_screen.open()
 
 

@@ -67,6 +67,13 @@ static func name_key(item: Item) -> String:
 	return "ITEM_" + String(item.id).to_upper()
 
 
+## An item that reacts with the learned spell tells about that instead.
+static func effect_key(item: Item, spell: Spell) -> String:
+	if spell and Reactions.exists(spell.id, item.id):
+		return name_key(item) + "_WITH_" + String(spell.id).to_upper()
+	return name_key(item) + "_EFFECT"
+
+
 static func picture_of(id: StringName) -> Texture2D:
 	return load(PICTURE_PATH % id)
 
@@ -93,7 +100,7 @@ static func create_picture(content_id: StringName, side: float) -> TextureRect:
 func show_offer(offer: Shop.Offer, can_buy: bool, spell: Spell = null) -> void:
 	var key := name_key(offer.item)
 	_show_picture(offer.item.id)
-	_show(key, _effect_key(offer.item, spell), "SHOP_SOLD" if offer.is_sold else CountLabel.written(offer.price), can_buy)
+	_show(key, _tell_effect(offer.item, spell), "SHOP_SOLD" if offer.is_sold else CountLabel.written(offer.price), can_buy)
 	_purse.visible = not offer.is_sold
 	_mark_affordable(can_buy or offer.is_sold)
 
@@ -103,7 +110,7 @@ func show_reward(item: Item, spell: Spell = null) -> void:
 	if item:
 		var key := name_key(item)
 		_show_picture(item.id)
-		_show(key, _effect_key(item, spell), "REWARD_FREE", true)
+		_show(key, _tell_effect(item, spell), "REWARD_FREE", true)
 	else:
 		_show_picture(&"points")
 		_show("REWARD_POINTS", "REWARD_POINTS_EFFECT", CountLabel.written(Reward.CONSOLATION_POINTS), true)
@@ -154,13 +161,11 @@ func show_heart(price: int, can_buy: bool) -> void:
 	_mark_affordable(can_buy)
 
 
-## An item that reacts with the learned spell tells about that instead.
-func _effect_key(item: Item, spell: Spell) -> String:
-	var key := name_key(item)
+## A reaction with the learned spell has a colour of its own.
+func _tell_effect(item: Item, spell: Spell) -> String:
 	if spell and Reactions.exists(spell.id, item.id):
 		_effect.add_theme_color_override("font_color", REACTION_COLORS[spell.id])
-		return key + "_WITH_" + String(spell.id).to_upper()
-	return key + "_EFFECT"
+	return effect_key(item, spell)
 
 
 func _show_model(preview: SwordPreview) -> void:

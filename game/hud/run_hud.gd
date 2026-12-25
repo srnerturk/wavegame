@@ -37,6 +37,7 @@ var _taught: Array[Lesson.Deed] = []
 @onready var _route: RouteRow = %Route
 @onready var _level: Label = %Level
 @onready var _curse: Label = $Curse
+@onready var _powers: PowerRow = $Powers
 @onready var _boss: BossBar = $Boss
 @onready var _notice: Label = $Notice
 @onready var _edge: EdgeFlash = $EdgeFlash
@@ -59,6 +60,7 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 	_balance.show_count(run.wallet.balance)
 	_route.show_way(run.room_number, run.chapter.budgets.size(), run.is_boss_fight)
 	_level.text = tr("LEVEL_NUMBER") % run.difficulty.level
+	_powers.show_items(run.inventory.items)
 	_curse.visible = run.is_room_cursed and not run.is_boss_fight
 	_boss.show_boss(run.fight.boss)
 	_lesson.hangs_from = _boss.get_rect().end.y if _boss.visible else 0.0
@@ -76,6 +78,10 @@ func show_run(run: RunSession, combo_color: Color) -> void:
 func show_weapon(sword_id: StringName) -> void:
 	var icon: TextureRect = $Throw/Icon
 	icon.texture = SECOND_MOVES[sword_id] if SECOND_MOVES.has(sword_id) else ItemCard.picture_of(sword_id)
+
+
+func show_power_at_work(item_id: StringName) -> void:
+	_powers.show_at_work(item_id)
 
 
 func show_dash(ratio: float) -> void:
