@@ -34,8 +34,6 @@ const CURSE_BUDGET_SHARE := 0.5
 ## Low enough that traps alone do not empty a room.
 const HAZARD_DAMAGE := 5
 const BOMBER_DAMAGE := 10
-## Whoever has no more health than this belongs to the crowd that falls at once.
-const ONE_BLOW := 10
 const LIBRARIAN_DAMAGE := 20
 const TRAP_MASTER_FACTOR := 3
 const TRAIL_DAMAGE := 8
@@ -298,11 +296,11 @@ func add_enemy(id: int, kind: StringName) -> void:
 	fight.add_enemy(id, known, _endurance_of(known))
 
 
-## One blow for one of the crowd, wherever it comes from.
+## The crowd is as easy to break in every chapter.
 func _endurance_of(kind: EnemyKind) -> float:
 	if kind.is_boss:
 		return difficulty.boss_health_factor
-	return chapter.endurance if kind.health > ONE_BLOW else 1.0
+	return 1.0 if kind.is_horde else chapter.endurance
 
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:

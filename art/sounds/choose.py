@@ -35,7 +35,7 @@ class Wish(NamedTuple):
 WISHES = {
     "swing_antique_pistol": Wish("player", 0.4, 3, -23.0, pitch_share=0.06, max_voices=3),
     "pistol_heavy": Wish("player", 0.8, 2, -17.5, pitch_share=0.04, max_voices=2),
-    "pistol_reload": Wish("player", 0.7, 2, -29.0, pitch_share=0.03),
+    "pistol_reload": Wish("player", 1.0, 2, -29.0, pitch_share=0.03),
     "pistol_loaded": Wish("player", 0.3, 2, -27.0, pitch_share=0.03, max_voices=2),
     "pistol_fan": Wish("player", 0.8, 2, -18.0, pitch_share=0.04),
     "special_meridian": Wish("specials", 1.8, 1, -12.5, bus="Effects", priority=3),

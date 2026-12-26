@@ -67,7 +67,7 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
   | 4 | 3,4 | 1,18 | 1,36 | %56 | 4 | Seçkinler sıklaşır |
   | 5 | 4,4 | 1,24 | 1,48 | %48 | 4 | |
 
-  Bütçe = 1 + tablodaki sayı x bölümün büyümesi. Büyüme Bölüm 1'de 0,40, 2'de 0,28, 3'te 0,26, 4'te 0,215'tir: ilk bölüm hafif başlar, bu yüzden en
+  Bütçe = 1 + tablodaki sayı x bölümün büyümesi. Büyüme Bölüm 1'de 0,40, 2'de 0,28, 3'te 0,26, 4'te 0,21'dir: ilk bölüm hafif başlar, bu yüzden en
   hızlı o büyür. 3. seviyeye kadar hızlı artar, çünkü kalıcı mumların çoğu o zamana kadar yanar. Uyarı süreleri hiç kısalmaz; tek vuruşluk
   kalabalık her seviyede tek vuruşluk kalır.
 
@@ -115,7 +115,7 @@ Sonunda Mezarcı vardır. Bölüm ekranından yeniden oynanır, duraklatma ekran
   | Çekiç | Sıçrar, havada hasar almaz, indiği yerin çevresine vurur | 6 m | 2,8 m yarıçap | 26 | 4,5 sn |
   | Hançerler | Yelpaze gibi beş ışık bıçağı | 7 m | 0,6 m | bıçak başına 8 | 2,5 sn |
   | Kırbaç | Vurduğunu yanına çeker; boss çekilmez | 7,5 m | 1,8 m | 12 | 4 sn |
-  | Tabanca | Kalan mermileri 18° arayla saçar, sağ kalanı savurur, altıncı mermi de gittiği için kalkanı kırar | 10 m | 0,7 m | mermi başına 20 | doldurma 0,7 sn |
+  | Tabanca | Kalan mermileri 18° arayla saçar, sağ kalanı savurur, altıncı mermi de gittiği için kalkanı kırar | 6 m | 0,7 m | mermi başına 20 | doldurma 1 sn |
 - **Savurma [T]:** bitiriş, atılma vuruşu ve çekicin inişi ve tabancanın saçışı sağ kalan düşmanı 2,4 m geriye atar. En az 0,4 m uçup duvara ya da başka
   düşmana çarpan 6 hasar alır. Boss savrulmaz, kalkanı tutan da savrulmaz.
 - **Kusursuz kaçış:** Bir darbeden önceki son 0,25 sn'de atılınca zaman 0,5 sn yavaşlar ve 3 sn içindeki
@@ -137,8 +137,8 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 | Mızrak Işığı | 1 m enli çizgi | 9 m | 14 | 1,8 | İlk kez boss'a ulaş |
 | Güneş Çekici | 360° patlama | 4 m | 26 | 0,9 | Toplam 1.000 düşman öldür |
 | İkiz Hançer | 22° ayrılan, 0,9 m enli iki çizgi | 3,4 m | 8 | 4,4 | Donmuş Surlar'a ilk kez gir |
-| Işık Kamçısı | 75° ince yay | 6,5 m | 12, son 1,6 m'de 24 | 1,5 | Şafaksız Komutan'ı yen |
-| Antik Tabanca | 1,1 m enli mermi, beşinci düşmanda ya da duvarda durur | 7,5 m | 13 | 3,2; altıda bir 0,7 sn doldurma | Dört bölümü de 3. seviyede bitir |
+| Işık Kamçısı | 75° ince yay | 6,5 m | 14, son 1,6 m'de 28 | 1,5 | Şafaksız Komutan'ı yen |
+| Antik Tabanca | 1,1 m enli mermi, beşinci düşmanda ya da duvarda durur | 6 m | 14 | 3,2; altıda bir 1 sn doldurma | Dört bölümü de 3. seviyede bitir |
 
 Işık Kamçısı fizikle sallanan bir zincir olarak görünür; vuruşu yine hüzmenin alanı belirler.
 
@@ -279,7 +279,7 @@ ve lütuf seçilir.
 | Kâtip (Bölüm 3) | Son vuruşunun biçimiyle vurur, 0,95 sn uyarı | 40 | 120 | 4 | 4 |
 | Kör Kütüphaneci (Bölüm 3) | Atılma, üçüncü vuruş ve özel saldırıyı duyar; oraya 2 canlık vuruş, 0,9 sn uyarı | 70 | 180 | 6 | 6 |
 | Mimik (Bölüm 3) | Zor kapı odasında sandık gibi bekler, arada nefes alır | 60 | 300 | - | zor kapı |
-| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; saniyede 4,8 m koşar, 0,38 sn uyarı, savrulunca hemen düşer | 20 | 45 | 1,5 | 1 |
+| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; saniyede 4,8 m koşar, 0,38 sn uyarı, savrulunca hemen düşer; ince silahlar ilk vuruşta kırar | 14 | 45 | 1,5 | 1 |
 | Taş Yavru (Bölüm 4) | 3'lü gelir, 6 m yaklaşana, vurulana ya da en çok 5 sn geçene kadar heykel gibi durur; Kar Kurdu gibi sıçrar, kaçırırsa 1,6 sn başı yerde saplı kalır | 10 | 25 | 1 | 1 |
 | Koçbaşı (Bölüm 4) | 0,8 sn yeri eşeler, 14 m dümdüz koşar; duvarda 1,6 sn sersemler, kırık kenarda 0,55 sn sallanıp düşer ve tutunamaz | 60 | 150 | 5 | 3 |
 | Çapacı (Bölüm 4) | 0,9 sn çapa çevirir, 9 m atar; yakaladığını çeker (can almaz), sonra 0,6 sn uyarıyla vurur. Sütun keser, atılma kurtarır; çapası elindeyken savrulmaz | 60 | 140 | 4,5 | 5 |
@@ -287,8 +287,8 @@ ve lütuf seçilir.
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
 
-Oda bütçeleri: 23, 27, 30, 34, 40, 46, 49, 55. Bölüm 2: 35, 41, 53, 59, 70, 80, 87, 97; eşya fiyatları 1,2 kat. Bölüm 3: 52, 60, 77, 88, 104, 117, 129, 142; 2,5 kat. Bölüm 4: 72, 83, 106, 123, 142, 161, 178, 195; 3,3 kat. Fiyat, bölümün kazandırdığı altını izler.
-Bölüm 4'te canı 10'dan fazla olanlar %15 daha dayanıklıdır (Boş Zırh 23). Ekranda aynı anda en fazla 40 düşman bulunur;
+Oda bütçeleri: 23, 27, 30, 34, 40, 46, 49, 55. Bölüm 2: 35, 41, 53, 59, 70, 80, 87, 97; eşya fiyatları 1,2 kat. Bölüm 3: 52, 60, 77, 88, 104, 117, 129, 142; 2,5 kat. Bölüm 4: 79, 91, 117, 135, 156, 177, 196, 215; 3,3 kat. Fiyat, bölümün kazandırdığı altını izler.
+Bölüm 4'te kalabalık dışındaki düşmanlar %15 daha dayanıklıdır; Boş Zırh kalabalıktan sayılır. Ekranda aynı anda en fazla 40 düşman bulunur;
 fazlası yer açıldıkça gelir.
 
 | Engel | Davranış | İlk oda |

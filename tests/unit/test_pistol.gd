@@ -2,7 +2,7 @@ extends GutTest
 ## The antique pistol: six shots, the last one the hardest, and then it has to be loaded.
 
 const SHOT_SECONDS := 1.0 / 3.2
-const RELOAD_SECONDS := 0.7
+const RELOAD_SECONDS := 1.0
 const NOBODY: Array[ArenaSession.Target] = []
 
 var run: RunSession
@@ -54,7 +54,7 @@ func test_only_the_sixth_shot_is_the_finisher() -> void:
 		damage.append(swing.main.beam.damage)
 		assert_eq(swing.is_finisher, i == 5, "shot %d" % (i + 1))
 		assert_eq(run.shots_left, 5 - i)
-	assert_eq(damage, [13, 13, 13, 13, 13, 20] as Array[int])
+	assert_eq(damage, [14, 14, 14, 14, 14, 21] as Array[int])
 
 
 func test_a_pause_does_not_change_what_is_in_the_drum() -> void:
@@ -101,9 +101,9 @@ func test_a_dash_costs_a_shot_and_does_not_hurry_the_loading() -> void:
 
 
 func test_a_bullet_ends_at_the_fifth_it_strikes() -> void:
-	var targets := _row(6)
+	var targets := _row(6, 1.0)
 	var swing := run.fight.let_fly(_shoot(), targets)
-	assert_almost_eq(swing.main.beam.reach, 5.6, 0.02)
+	assert_almost_eq(swing.main.beam.reach, 4.6, 0.02)
 	assert_eq(_struck_by(swing, targets), [0, 1, 2, 3, 4])
 
 
@@ -118,7 +118,7 @@ func test_a_blade_passes_through_everybody() -> void:
 
 
 func test_a_mirrored_bullet_comes_back_only_when_it_has_reached_the_wall() -> void:
-	_begin(FakeWalls.at(Vector2(6.0, 0.0), Vector2.LEFT))
+	_begin(FakeWalls.at(Vector2(5.5, 0.0), Vector2.LEFT))
 	_own(ItemCatalog.MIRROR_SHARD)
 	assert_eq(run.fight.let_fly(_shoot(), NOBODY).beams.size(), 2)
 	assert_eq(run.fight.let_fly(_shoot(), _row(5, 1.0)).beams.size(), 1)
@@ -126,9 +126,9 @@ func test_a_mirrored_bullet_comes_back_only_when_it_has_reached_the_wall() -> vo
 
 func test_every_split_off_bullet_ends_by_itself() -> void:
 	_own(ItemCatalog.FORKED_LIGHT)
-	var swing := run.fight.let_fly(_shoot(), _row(5))
-	assert_almost_eq(swing.beams[0].beam.reach, 5.6, 0.02)
-	assert_eq(swing.beams[1].beam.reach, 7.5)
+	var swing := run.fight.let_fly(_shoot(), _row(5, 1.0))
+	assert_almost_eq(swing.beams[0].beam.reach, 4.6, 0.02)
+	assert_eq(swing.beams[1].beam.reach, 6.0)
 	assert_eq(swing.beams.size(), 3)
 
 
@@ -207,7 +207,7 @@ func test_a_scribe_copies_a_bullet_as_it_was_shot() -> void:
 	run.add_enemy(9, EnemyCatalog.SCRIBE)
 	_shoot()
 	var copy := run.fight.blows_written_by(9)[0] as LineBeam
-	assert_eq(copy.reach, 7.5)
+	assert_eq(copy.reach, 6.0)
 	assert_eq(copy.width, 1.1)
 
 

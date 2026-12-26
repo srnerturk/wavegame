@@ -26,7 +26,7 @@ Amaç: sabah kalktığında oyunun tamamını baştan sona deneyebilmen. Sıra: 
 ## Sağlamlık ve teslim
 - [x] 14. **Takılma ve hız:** En kalabalık odalarda kare süresi ölçülür, yeni efektler ilk kullanımda takılmaz.
 - [x] 15. **Hata avı:** Ayrı bir ajan botlarla bütün bölümleri, seviyeleri ve silahları gezer; bulunanlar düzeltilir. Eski kayıtlar açılır.
-- [ ] 16. Bütün testler, belgeler, sürüm 0.4.0, `ilerleme` dalına commit ve gönderme. `development` ve `main`e dokunmam.
+- [x] 16. Bütün testler, belgeler, sürüm 0.4.0, `ilerleme` dalına commit ve gönderme. `development` ve `main`e dokunmam.
 
 ## Sabah seni bekleyenler
 - Oynama komutu, ses indirme komutu ve gerçek görüntü almak için bir komut.

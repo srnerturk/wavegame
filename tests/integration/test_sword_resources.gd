@@ -46,6 +46,13 @@ func test_whip() -> void:
 	assert_true(sword.special is BurstBeam)
 
 
+## They come in crowds, and a thin beam strikes few of them at a time.
+func test_a_thin_weapon_breaks_hollow_armour_at_the_first_blow(
+	file: String = use_parameters(["mizrak_isigi", "isik_kamcisi", "antik_tabanca"])
+) -> void:
+	assert_gte(_load(file).beam.damage, EnemyCatalog.find(EnemyCatalog.HOLLOW_ARMOUR).health)
+
+
 func test_the_whip_is_carried_as_a_living_chain() -> void:
 	var whip: SwordResource = load("res://content/swords/isik_kamcisi.tres")
 	var held: Node = autofree(whip.carried_model().instantiate())

@@ -79,7 +79,7 @@ static var _kinds: Dictionary[StringName, EnemyKind] = _index([
 	EnemyKind.new(SNUFFER, 5, 0),
 	EnemyKind.new(SAGE_IMAGE, 1, 0).as_image(SAGE_TWIN),
 	EnemyKind.new(SAGE_TWIN, 40, 0).with_body_of(SAGE_IMAGE),
-	EnemyKind.new(HOLLOW_ARMOUR, 20, 45).as_horde(1.5, 1),
+	EnemyKind.new(HOLLOW_ARMOUR, 14, 45).as_horde(1.5, 1),
 	EnemyKind.new(STONE_WHELP, 10, 25).as_horde(1.0, 3),
 	EnemyKind.new(RAM_BEARER, 60, 150).as_special(5.0, 2).clinging(),
 	EnemyKind.new(CHAIN_WARDEN, 60, 140).as_special(4.5, 2).clinging(),

@@ -26,8 +26,8 @@ Amaç: oyuncunun her bölümü 5 zorluk seviyesinde de oynamak istemesi. Denge b
   - 6 ışık mermisi, sonra 1,4 sn doldurma. Altıncı mermi en serti; lütuflar ona işler.
   - Sağ tık kalan mermileri birden saçar, ulti odayı boydan boya kesen bir ışındır. Kılıçlardan güçlü değil, uzaktan ve riskli olacak.
   - Blender modeli, şövalyenin tutuş ve ateş animasyonları, namlu ışığı ve kart resmi.
-- [ ] 8. Bütün yeni metinler Türkçe ve İngilizce, **oyuna girmeden önce senin onayına gelir.**
-- [ ] 9. Bot, bütün testler, belgeler, sürüm 0.4.0.
+- [x] 8. Bütün yeni metinler Türkçe ve İngilizce. Oyun sahibi beklenmemesini istedi: taslaklar oyunda, onun okuması bekleniyor.
+- [x] 9. Bot, bütün testler, belgeler, sürüm 0.4.0.
 
 ## Nasıl ilerleyeceğiz
 - Önce 1, 2, 3 biter ve denersin. Sonra 4, ardından 5 ile 6, en son 7. Her adımda oynarsın.

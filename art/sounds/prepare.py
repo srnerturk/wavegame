@@ -108,7 +108,7 @@ LONGEST = {
     "iron_ball_swing": 1.2, "terrace_cracks": 1.2, "throne_windup": 1.0, "throne_teeter": 2.0,
     "throne_falls": 2.5, "king_windup": 1.0, "king_cut": 1.0, "king_roar": 2.5, "helmet_cracks": 2.0,
     "sun_returns": 3.5, "king_fall": 3.5, "crown_rolls": 3.5,
-    "swing_antique_pistol": 0.45, "pistol_heavy": 0.9, "pistol_reload": 0.7, "pistol_loaded": 0.35,
+    "swing_antique_pistol": 0.45, "pistol_heavy": 0.9, "pistol_reload": 1.0, "pistol_loaded": 0.35,
     "pistol_fan": 0.8, "special_meridian": 1.9,
     "touch_fire": 0.35, "touch_ice": 0.35, "touch_spark": 0.3,
     "boon_received": 1.6, "candle_lit": 1.4, "knight_returns": 2.2, "goal_unlocked": 1.6,

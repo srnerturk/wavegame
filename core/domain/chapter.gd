@@ -42,7 +42,7 @@ var special_share := 0.5
 var first_room_with_elites := 6
 ## How much its budgets grow with each step of a level.
 var growth := 0.28
-## Its enemies endure this many times as much. Those who fall at one blow still do.
+## Its enemies endure this many times as much, but the crowd does not.
 var endurance := 1.0
 ## Follows what a run earns here, because more enemies also pay more.
 var price_factor := 1.0

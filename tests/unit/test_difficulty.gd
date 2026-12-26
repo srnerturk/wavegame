@@ -98,13 +98,21 @@ func test_the_crowd_still_falls_at_the_first_blow() -> void:
 func test_the_guards_of_the_last_chapter_endure_more() -> void:
 	var blows := func(chapter: StringName) -> int:
 		var run := _run(1, chapter)
-		run.add_enemy(7, EnemyCatalog.HOLLOW_ARMOUR)
+		run.add_enemy(7, EnemyCatalog.RAM_BEARER)
 		var count := 1
 		while run.bomber_struck([7]).kill_count == 0:
 			count += 1
 		return count
-	assert_eq(blows.call(ChapterCatalog.FADING_CATHEDRAL), 2)
-	assert_eq(blows.call(ChapterCatalog.BROKEN_PALACE), 3)
+	assert_eq(blows.call(ChapterCatalog.FADING_CATHEDRAL), 6)
+	assert_eq(blows.call(ChapterCatalog.BROKEN_PALACE), 7)
+
+
+## They are the crowd of that chapter, and there are too many of them for thin weapons otherwise.
+func test_hollow_armour_endures_the_same_everywhere() -> void:
+	var run := _run(5, ChapterCatalog.BROKEN_PALACE)
+	run.add_enemy(7, EnemyCatalog.HOLLOW_ARMOUR)
+	assert_eq(run.bomber_struck([7]).kill_count, 0)
+	assert_eq(run.bomber_struck([7]).kill_count, 1)
 
 
 func test_items_cost_more_because_more_enemies_pay_more() -> void:

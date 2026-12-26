@@ -147,7 +147,7 @@ static func _sunken_library() -> Chapter:
 static func _broken_palace() -> Chapter:
 	var chapter := Chapter.new(
 		BROKEN_PALACE,
-		[72, 83, 106, 123, 142, 161, 178, 195],
+		[79, 91, 117, 135, 156, 177, 196, 215],
 		[
 			&"marble_court", &"long_gallery", &"windy_passage", &"pennant_court", &"broken_bridge",
 			&"pendulum_yard", &"ring_terrace", &"throne_stairs",
@@ -170,7 +170,7 @@ static func _broken_palace() -> Chapter:
 	chapter.first_room_with_elites = 4
 	chapter.price_factor = 3.3
 	chapter.endurance = 1.15
-	chapter.growth = 0.215
+	chapter.growth = 0.21
 	chapter.opened_after = SUNKEN_LIBRARY
 	chapter.flawless_goal = GoalCatalog.KING_FLAWLESS
 	return chapter.ending_with(EnemyCatalog.CROWNED_KING, &"throne_terrace")
