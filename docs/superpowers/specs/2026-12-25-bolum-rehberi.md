@@ -26,13 +26,15 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
   Dil günlük konuşma Türkçesidir, devrik cümle yoktur. Yazım kuralları: `2026-12-24-hikaye.md`.
 
 ## 3. Zorluk
-- Botlarla ölçülen hedef: Bölüm 2, Bölüm 1'in yaklaşık 1,5 katı (bugün 1,45). Bölüm 3'ün hedefi
-  Bölüm 2'nin 1,3 katı (bugün 1,05; botlar aldatılmadığı için son ayar oyun sahibinin denemesinden sonra).
-  Bölüm 4'ün hedefi Bölüm 3'ün 1,15 katıydı, botlarda 0,8 çıktı: düşman sayısını artırmak zorlaştırmadı, yalnızca koşuyu uzattı.
-  `tools/bot.sh` hangi düşmanın kaç kez vurduğunu yazar ("BOT blows"); vuramayan düşmanın hızı ve uyarısı ayarlanır.
+- Zorluk iki yönde artar: aynı seviyede bölümden bölüme, aynı bölümde seviyeden seviyeye. Bölüm başına bir büyüme (`Chapter.growth`),
+  seviye başına bir çarpan (`Difficulty.GROWTH`) vardır; tek tek odalar için düzeltme yapılmaz.
+- Oyuncu gibi oynayan botlarla ölçülür: `tools/career.sh grid gear=earned seeds=1-24`. Ortalama oyuncu 1. seviyede koşuların yaklaşık
+  %70'ini, 5. seviyede %10-50'sini kazanır. Oda başına kaybedilen kalp, kazanma payından daha az oynar; önce ona bakılır.
+- Eşya fiyatı bölümün kazandırdığı altını izler (1, 1,2, 2,5 ve 3,3 kat); izlemezse geç bölümler zengin oyuncuya kolay gelir.
+- `tools/bot.sh` hangi düşmanın kaç kez vurduğunu yazar ("BOT blows"); vuramayan düşmanın hızı ve uyarısı ayarlanır.
 - Kırık kenarlı bölümde `PUSH=1` botları düşmanı kenara doğru vurur; iki türlü de ölçülür.
 - Ölçüm: beş kılıç, kılıç başına en az dört oyun, iki tarafta aynı tohumlar.
-- Eşya fiyatı düşman bütçesiyle artar; dükkânda bir ya da iki eşya alınabilir, hepsi değil.
+- Dükkânda bir ya da iki eşya alınabilir, hepsi değil.
 - Yeni bir güç eklenince `BUYS=nothing` ile eşyasız koşular ölçülür; oyunu en çok %10 kolaylaştırabilir.
 - Botlar kaçmaz ve kamçının ucunu kullanmaz. Son sözü oyun günlüğü (`tools/diary.sh`) ve oyun sahibi söyler.
 
