@@ -55,6 +55,7 @@ tools/look.sh COMMIT          # the owner runs it: real pictures of that commit 
 | `sound-designer` | sounds, music, sources |
 | `cinematic-director` | 10-15 s cinematics |
 | `storyteller` | story, subtitles, narration texts |
+| `turkish-editor` | judges the Turkish of story and dialogue, changes nothing |
 | `playtester` | finds bugs, measures balance, changes nothing |
 
 - Small or connected work: do it yourself. Delegate large, separate pieces, and give the plan's path, the

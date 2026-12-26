@@ -37,7 +37,7 @@ func _meet_boss(chapter := ChapterCatalog.FADING_CATHEDRAL) -> void:
 	run._show_next_step()
 
 
-func _press_key(key := KEY_G) -> void:
+func _press_key(key := KEY_SPACE) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
 	event.physical_keycode = key

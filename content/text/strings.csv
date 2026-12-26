@@ -168,7 +168,7 @@ TIP_SPECIAL,Özel saldırın yaklaşık iki odada bir dolar. Onu en zor ana sakl
 TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
 TIP_GOALS,Hedefleri tamamladıkça yeni silahlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new weapons and items for good
 TIP_LEVELS,Her bölümün 5 seviyesi var. Boss'u yenince sonraki seviye açılır. Bölüm ekranında yukarı ve aşağı ile seçersin,Every chapter has 5 levels. Defeat the boss to open the next one. Choose it with up and down on the chapter screen
-SKIP_SCENE,Tık: devam     Esc: geç,Click: next     Esc: skip
+SKIP_SCENE,Tık ya da Boşluk: devam     Esc: geç,Click or Space: next     Esc: skip
 STORY_OPENING_1,Kral yaşlanmıştı ve ölmekten korkuyordu. Hiç ölmemek için güneşin gücünü çalmaya kalktı.,"The king was old and afraid to die. To live forever, he tried to steal the power of the sun."
 STORY_OPENING_2,Ama büyü elinde patladı. Güneş dört parçaya ayrıldı.,But the spell went wrong. The sun broke into four pieces.
 STORY_OPENING_3,O günden beri sabah olmuyor. Karanlıkta kalan herkes canavara dönüştü.,There has been no morning since. Those left in the dark turned into monsters.
@@ -226,8 +226,8 @@ HUD_SCORE,Skor,Score
 HUD_COMBO,Kombo,Combo
 TALK_CATHEDRAL_GREETING_1_1,"Aa, sen ölmedin mi?",Oh. Didn't you die?
 TALK_CATHEDRAL_GREETING_1_2,"Öldüm. Sıkıldım, geri geldim.","I did. Got bored, came back."
-TALK_CATHEDRAL_GREETING_1_3,Ben mumcuyum. Burada canavar olmayan tek kişi benim.,I make candles. I'm the only one here who isn't a monster.
-TALK_CATHEDRAL_GREETING_1_4,Artık iki kişi olduk.,Make that two.
+TALK_CATHEDRAL_GREETING_1_3,Ben Mumcu. Buralarda canavar olmayan bir tek ben kaldım.,I'm the candle maker. The only one left around here who isn't a monster.
+TALK_CATHEDRAL_GREETING_1_4,"İyi işte, artık iki kişiyiz.",Good. Now there are two of us.
 TALK_CATHEDRAL_GREETING_2_1,Yine mi geldin?,You again?
 TALK_CATHEDRAL_GREETING_2_2,Artık yolu ezberledim.,I know the way by now.
 TALK_CATHEDRAL_GREETING_2_3,Biraz da ölmemeyi öğren.,Now learn how not to die.
@@ -240,20 +240,20 @@ TALK_CATHEDRAL_GREETING_4_3,Demek ki ışık seni bırakmıyor.,So the light won
 TALK_CATHEDRAL_GREETING_4_4,Bari biraz mola verse.,It could at least give me a break.
 TALK_CATHEDRAL_GREETING_5_1,Sana bir mum ayırdım.,I saved you a candle.
 TALK_CATHEDRAL_GREETING_5_2,Hediye mi?,A gift?
-TALK_CATHEDRAL_GREETING_5_3,Mezarın için. Ama sen mezarda durmuyorsun.,For your grave. But you never stay in it.
+TALK_CATHEDRAL_GREETING_5_3,Mezarın içindi. Ama sen orada durmuyorsun ki.,For your grave. But you never stay in it.
 TALK_CATHEDRAL_CHAT_1_1,Burası niye bu kadar karanlık?,Why is it so dark in here?
 TALK_CATHEDRAL_CHAT_1_2,Kral güneşi çalmaya kalktı. Güneş de kırıldı.,The king tried to steal the sun. It broke.
-TALK_CATHEDRAL_CHAT_1_3,Çok kötü olmuş.,That's bad.
+TALK_CATHEDRAL_CHAT_1_3,"Desene, hepimiz battık.",So we're all done for.
 TALK_CATHEDRAL_CHAT_1_4,Evet. Ama mum satışları patladı.,Yes. But candle sales are way up.
 TALK_CATHEDRAL_CHAT_2_1,Bu canavarlar nereden çıktı?,Where did these monsters come from?
-TALK_CATHEDRAL_CHAT_2_2,"Onlar eskiden insandı. Karanlıkta kaldılar, canavar oldular.",They used to be people. The dark turned them into monsters.
+TALK_CATHEDRAL_CHAT_2_2,Eskiden hepsi insandı. Karanlıkta kala kala böyle oldular.,"They all used to be people. Too long in the dark, and this is what you get."
 TALK_CATHEDRAL_CHAT_2_3,Sen niye canavar olmadın?,Why aren't you a monster?
-TALK_CATHEDRAL_CHAT_2_4,Çünkü benim mumum hiç sönmedi.,Because my candle never went out.
+TALK_CATHEDRAL_CHAT_2_4,Benim mumum hiç sönmedi ki.,"Well, my candle never went out."
 TALK_CATHEDRAL_CHAT_3_1,Güneşin bir parçası Kor Golemi'nin içinde.,"A piece of the sun is here, inside the Ember Golem."
 TALK_CATHEDRAL_CHAT_3_2,Yani golemi kırmam lazım.,So I have to break it.
 TALK_CATHEDRAL_CHAT_3_3,İstersen rica et. Ama ben olsam kırarım.,Or ask nicely. I'd break it.
 TALK_CATHEDRAL_CHAT_4_1,Golemin bizimle derdi ne?,What does the golem have against us?
-TALK_CATHEDRAL_CHAT_4_2,"Derdi yok. Kral ona ""parçayı koru"" dedi. O da koruyor.","Nothing. The king said ""guard the piece"", so it does."
+TALK_CATHEDRAL_CHAT_4_2,"Derdi yok. Kral ""bunu koru"" demiş, o da hâlâ koruyor.","Nothing. The king said ""guard this"", and it still does."
 TALK_CATHEDRAL_CHAT_4_3,Peki kral nerede?,And where is the king?
 TALK_CATHEDRAL_CHAT_4_4,Sarayında. Hâlâ tahtta oturuyor.,In his palace. Still sitting on his throne.
 TALK_CATHEDRAL_CHAT_5_1,Güneş dört parça oldu. Ben üçünün yerini biliyorum.,The sun broke into four. I know where three are.
@@ -267,18 +267,18 @@ TALK_CATHEDRAL_CHAT_6_4,Belli ki beni dinlememiş.,Doesn't look like he listened
 TALK_EMBER_GOLEM_MEETING_1,Dur! Buradan geçemezsin.,Stop! You can't pass.
 TALK_EMBER_GOLEM_MEETING_2,Güneşin bir parçası sendeymiş. Onu almaya geldim.,You have a piece of the sun in you. I came to get it.
 TALK_EMBER_GOLEM_MEETING_3,"Kral bana ""bunu koru"" dedi.","The king told me ""guard this""."
-TALK_EMBER_GOLEM_MEETING_4,O çok eskidendi. Artık bırakabilirsin.,That was ages ago. You can let go now.
+TALK_EMBER_GOLEM_MEETING_4,O dediğin çok eskide kaldı. Artık bırakabilirsin.,That was ages ago. You can let go now.
 TALK_EMBER_GOLEM_MEETING_5,"Kral bana ""bırak"" demedi.","The king never said ""let go""."
-TALK_EMBER_GOLEM_MEETING_6,"Ben diyorum. Olmaz mı? Peki, o zaman dövüşelim.","I'm saying it. No? Fine, let's fight."
+TALK_EMBER_GOLEM_MEETING_6,"Bak, ben diyorum işte: bırak. Olmaz mı? Peki, dövüşelim.","Look, I'm saying it: let go. No? Fine, let's fight."
 TALK_EMBER_GOLEM_AGAIN_1_1,Yine mi sen? Yine geçemezsin.,You again? You still can't pass.
-TALK_EMBER_GOLEM_AGAIN_2_1,Ben seni daha önce ezmiştim.,I crushed you before.
+TALK_EMBER_GOLEM_AGAIN_2_1,Seni daha önce ezmiştim. Yine ezerim.,I crushed you before. I'll do it again.
 TALK_EMBER_GOLEM_AGAIN_3_1,Sen hiç vazgeçmez misin?,Do you ever give up?
 TALK_EMBER_GOLEM_FAREWELL_1,Bu ışığı alırsan burası kapkaranlık olur.,"Take the light, and this place goes dark."
 TALK_EMBER_GOLEM_FAREWELL_2,Almazsam bütün dünya karanlıkta kalır.,"If I don't, everywhere stays dark."
 TALK_EMBER_GOLEM_FAREWELL_3,Kral da böyle konuşuyordu.,The king talked like that too.
-TALK_EMBER_GOLEM_FAREWELL_4,"O, güneşi kendine istedi. Ben herkese geri vereceğim.",He wanted the sun for himself. I'm giving it back to everyone.
+TALK_EMBER_GOLEM_FAREWELL_4,Kral güneşi kendisi için istedi. Ben herkes için istiyorum.,The king wanted the sun for himself. I want it for everyone.
 TALK_EMBER_GOLEM_FAREWELL_5,O zaman Donmuş Surlar'a git. İkinci parça Komutan'da.,Then go to the Frozen Ramparts. The Commander has the second piece.
-TALK_EMBER_GOLEM_FAREWELL_6,Sağ ol. Artık dinlenebilirsin.,Thank you. You can rest now.
+TALK_EMBER_GOLEM_FAREWELL_6,"Sağ ol koca adam. Hadi, artık dinlen.","Thank you, big fellow. Go on, get some rest."
 TALK_RAMPARTS_GREETING_1_1,Sen benden önce nasıl geldin?,How did you get here before me?
 TALK_RAMPARTS_GREETING_1_2,Yürüdüm. Sen yolda iki kere öldün.,I walked. You died twice on the way.
 TALK_RAMPARTS_GREETING_1_3,"Doğru, unutmuşum.","Right, I forgot."
@@ -293,13 +293,13 @@ TALK_RAMPARTS_GREETING_4_2,Bir tek sen geliyorsun.,Just you.
 TALK_RAMPARTS_GREETING_4_3,Ama ben hiç mum almadım.,But I've never bought a candle.
 TALK_RAMPARTS_GREETING_4_4,"Evet, farkındayım.",I noticed.
 TALK_RAMPARTS_CHAT_1_1,Bu askerler niye hâlâ dövüşüyor?,Why are these soldiers still fighting?
-TALK_RAMPARTS_CHAT_1_2,"Kral onlara ""sabaha kadar bekleyin"" dedi. Sabah olmadı.",The king told them to wait until morning. It never came.
+TALK_RAMPARTS_CHAT_1_2,"Kral ""sabaha kadar bekleyin"" demiş. Sabah da bir türlü olmadı.",The king told them to wait until morning. It never came.
 TALK_RAMPARTS_CHAT_1_3,Kimse saate bakmadı mı?,Did nobody check the time?
 TALK_RAMPARTS_CHAT_2_1,Komutan iyi adamdır. Askerlerini hiç yalnız bırakmadı.,The Commander was a good man. He never left his soldiers.
-TALK_RAMPARTS_CHAT_2_2,Ama ben şimdi onunla dövüşeceğim.,And now I have to fight him.
-TALK_RAMPARTS_CHAT_2_3,Sen kazanırsan onun da nöbeti biter. Bence sevinir.,"If you win, his watch ends too. I think he'd be glad."
+TALK_RAMPARTS_CHAT_2_2,İyi de ben birazdan onunla dövüşeceğim.,"Yes, but I'm about to fight him."
+TALK_RAMPARTS_CHAT_2_3,Yenersen nöbeti biter. Bence sevinir bile.,"If you win, his watch is over. I think he'd even be glad."
 TALK_RAMPARTS_CHAT_3_1,Güneşi kıran büyüyü kral mı yazdı?,Did the king write the spell that broke the sun?
-TALK_RAMPARTS_CHAT_3_2,Hayır. Büyüyü sarayın bilgesi yazdı. Kral da okudu.,No. His sage wrote it. The king read it aloud.
+TALK_RAMPARTS_CHAT_3_2,"Yok, sarayın bilgesi yazdı. Kral sadece okudu.","No, his sage wrote it. The king only read it aloud."
 TALK_RAMPARTS_CHAT_3_3,O bilge şimdi nerede?,Where's the sage now?
 TALK_RAMPARTS_CHAT_3_4,Kütüphanesinde. Ama kütüphane suyun altında.,In his library. But the library is under water.
 TALK_RAMPARTS_CHAT_4_1,Her mum bir gün söner. Ama sen hiç sönmüyorsun.,Every candle goes out one day. You never do.
@@ -307,8 +307,8 @@ TALK_RAMPARTS_CHAT_4_2,Ben biraz inatçıyım.,I'm stubborn.
 TALK_RAMPARTS_CHAT_4_3,Bu inat değil. Senin içinde bir şey yanıyor.,That's not it. Something burns inside you.
 TALK_RAMPARTS_CHAT_4_4,"Dün acılı çorba içtim, ondandır.",I had spicy soup yesterday. Must be that.
 TALK_RAMPARTS_CHAT_5_1,Güneş geri gelince ne yapacaksın?,What will you do when the sun is back?
-TALK_RAMPARTS_CHAT_5_2,İşsiz kalacağım. Kim mum alır?,Lose my job. Who'd buy candles?
-TALK_RAMPARTS_CHAT_5_3,Ama yine de bana yardım ediyorsun.,And you still help me.
+TALK_RAMPARTS_CHAT_5_2,İşsiz kalırım. Güpegündüz kim mum alır?,Lose my job. Who buys candles in broad daylight?
+TALK_RAMPARTS_CHAT_5_3,O zaman bana niye yardım ediyorsun?,Then why are you helping me?
 TALK_RAMPARTS_CHAT_5_4,Çünkü sabahı çok özledim.,Because I really miss the morning.
 TALK_DAWNLESS_COMMANDER_MEETING_1,Kim var orada? Sabah mı oldu?,Who's there? Is it morning?
 TALK_DAWNLESS_COMMANDER_MEETING_2,Henüz değil.,Not yet.
@@ -324,10 +324,10 @@ TALK_DAWNLESS_COMMANDER_FAREWELL_2,Buz çözülüyor. Uyanıyorlar.,The ice is m
 TALK_DAWNLESS_COMMANDER_FAREWELL_3,Ne kadar bekledik?,How long did we wait?
 TALK_DAWNLESS_COMMANDER_FAREWELL_4,Çok beklediniz. Ama artık nöbetin bitti Komutan.,"Too long. But your watch is over now, Commander."
 TALK_DAWNLESS_COMMANDER_FAREWELL_5,Üçüncü parça bilgede. Onu batık kütüphanede bulursun.,The sage has the third piece. Find him in the sunken library.
-TALK_DAWNLESS_COMMANDER_FAREWELL_6,Şövalye... Aynı ışık senin içinde de var.,Knight... the same light is in you.
+TALK_DAWNLESS_COMMANDER_FAREWELL_6,Şövalye... O parçadaki ışık senin içinde de var.,"Knight... the light in that piece is in you, too."
 TALK_SMALL_TALK_1_1,"Ben mumlara bakarım, sen canavarlara bak.","I'll mind the candles, you mind the monsters."
-TALK_SMALL_TALK_2_1,"Dikkat et, ölme. Ölürsen de yine beklerim.","Careful, don't die. If you do, I'll be here."
-TALK_SMALL_TALK_3_1,Bir ölüye göre gayet iyi görünüyorsun.,You look pretty good for a corpse.
+TALK_SMALL_TALK_2_1,Ölmemeye bak. Ölürsen de yine bekleriz.,"Try not to die. If you do, come again."
+TALK_SMALL_TALK_3_1,Bir ölüye göre maşallahın var.,You look pretty good for a corpse.
 TALK_SMALL_TALK_4_1,Kapı şu tarafta. Canavarlar da orada.,The door's that way. So are the monsters.
 TALK_SMALL_TALK_5_1,Acele etme. Nasılsa sabah olmuyor.,No rush. It's not like morning is coming.
 STORY_DEFEAT_5,"Neyse, Mumcu'ya bir selam vereyim.","Oh well, I'll go say hi to the candle maker."
@@ -346,52 +346,53 @@ TALK_LIBRARY_GREETING_1_2,Zırhımın içinde balık var.,There's a fish in my a
 TALK_LIBRARY_GREETING_1_3,Ona da mum satarım.,I'll sell it a candle too.
 TALK_LIBRARY_GREETING_2_1,"Sen gerçek misin, sahte mi?",Are you real or a fake?
 TALK_LIBRARY_GREETING_2_2,Sahte olsam mum satmaya çalışmazdım.,A fake wouldn't try to sell you candles.
-TALK_LIBRARY_GREETING_2_3,"Doğru, bu sensin.","Right, that's you."
+TALK_LIBRARY_GREETING_2_3,"Tamam, bu kesin sensin.","Right, that's you."
 TALK_LIBRARY_GREETING_3_1,Burada sessiz ol.,Be quiet in here.
 TALK_LIBRARY_GREETING_3_2,Kütüphane diye mi?,Because it's a library?
 TALK_LIBRARY_GREETING_3_3,"Hayır, Kütüphaneci'nin çekici var diye.","No, because the Librarian has a hammer."
 TALK_LIBRARY_GREETING_4_1,Bu suda mumlar nasıl yanıyor?,How do candles burn in all this water?
 TALK_LIBRARY_GREETING_4_2,Kaliteli mal.,Quality goods.
-TALK_LIBRARY_GREETING_4_3,Reklamı da hiç kaçırmıyorsun.,You never miss a chance to advertise.
+TALK_LIBRARY_GREETING_4_3,Reklam fırsatını da hiç kaçırmıyorsun.,You never miss a chance to advertise.
 TALK_LIBRARY_CHAT_1_1,Bilge kötü biri mi?,Is the sage a bad man?
 TALK_LIBRARY_CHAT_1_2,"Hayır, korkak biri. Krala ""hayır"" diyemedi.","No, a coward. He couldn't say ""no"" to the king."
 TALK_LIBRARY_CHAT_1_3,Ben dedim.,I did.
 TALK_LIBRARY_CHAT_1_4,"Evet, sen de öldün.","Yes, and you died."
 TALK_LIBRARY_CHAT_2_1,Sahteler ışığı sevmez. Mumun yanında içleri boş görünür.,Fakes don't like light. Near a candle you can see they're hollow.
-TALK_LIBRARY_CHAT_2_2,Bunu bilerek mi söylüyorsun?,Do you know that for sure?
-TALK_LIBRARY_CHAT_2_3,"Mum satıyorum, tabii bilerek.",I sell candles. Of course I do.
+TALK_LIBRARY_CHAT_2_2,"Bunu mum satmak için söylemiyorsun, değil mi?","You're not just saying that to sell candles, are you?"
+TALK_LIBRARY_CHAT_2_3,Satmak için söylüyorum. Ama doğru söylüyorum.,I am. It's still true.
 TALK_LIBRARY_CHAT_3_1,Kâtip niye beni taklit ediyor?,Why does the Scribe copy me?
-TALK_LIBRARY_CHAT_3_2,Gördüğü her şeyi yazar.,He writes down everything he sees.
+TALK_LIBRARY_CHAT_3_2,İşi bu. Gördüğü her şeyi aynen yazar.,It's his job. He copies down everything he sees.
 TALK_LIBRARY_CHAT_3_3,Umarım düştüğüm yerleri yazmamıştır.,I hope he left out the parts where I fall.
 TALK_LIBRARY_CHAT_3_4,İki defter doldurmuş.,They fill two books.
-TALK_LIBRARY_CHAT_4_1,Kral hiç ölmeme fikrini nereden buldu?,Where did the king get the idea of living forever?
+TALK_LIBRARY_CHAT_4_1,Kral ölümsüz olmayı nereden aklına koymuş?,Where did the king get the idea of living forever?
 TALK_LIBRARY_CHAT_4_2,Burada bir masal okudu. Masaldaki kral hiç ölmüyordu.,From a story he read here. The king in it never died.
 TALK_LIBRARY_CHAT_4_3,Masal nasıl bitiyor?,How does the story end?
 TALK_LIBRARY_CHAT_4_4,Bilmiyorum. Kral kitabı geri getirmedi.,No idea. He never brought the book back.
 TALK_LIBRARY_CHAT_5_1,Bilge büyünün son sayfasını yırtıp sakladı.,The sage tore out the last page of the spell and hid it.
 TALK_LIBRARY_CHAT_5_2,Ne yazıyormuş?,What does it say?
-TALK_LIBRARY_CHAT_5_3,Bunu ondan duyman daha iyi.,Better you hear that from him.
-TALK_SHADOW_SAGE_MEETING_1,Hangimiz gerçeğiz şövalye? Onu bile bilmiyorsun.,"Which of us is real, knight? You don't even know that."
+TALK_LIBRARY_CHAT_5_3,Onu bana sorma. Bilge kendisi anlatsın.,Don't ask me. Let the sage tell you himself.
+TALK_SHADOW_SAGE_MEETING_1,"Hangimiz gerçek, şövalye? Daha onu bile bilmiyorsun.","Which of us is real, knight? You don't even know that."
 TALK_SHADOW_SAGE_MEETING_2,"Hepinize vururum, biri mutlaka sensindir.",I'll hit all of you. One must be you.
-TALK_SHADOW_SAGE_MEETING_3,O büyüyü ben yazdım. Kimse bunu görmesin istiyorum.,I wrote that spell. I want nobody to see it.
-TALK_SHADOW_SAGE_MEETING_4,Onun için mi ışıkları söndürüyorsun?,Is that why you put out the lights?
+TALK_SHADOW_SAGE_MEETING_3,Güneşi kıran büyüyü ben yazdım. Kimse yüzüme bakmasın istiyorum.,I wrote the spell that broke the sun. I want nobody to look at me.
+TALK_SHADOW_SAGE_MEETING_4,Işıkları o yüzden mi söndürüyorsun?,Is that why you put out the lights?
 TALK_SHADOW_SAGE_MEETING_5,Karanlıkta kimse utanmaz.,Nobody is ashamed in the dark.
-TALK_SHADOW_SAGE_MEETING_6,Ben karanlıkta hep bir yere çarpıyorum. Işıkları açalım.,I just keep walking into things. Let's turn on the lights.
+TALK_SHADOW_SAGE_MEETING_6,"Ben karanlıkta hep bir yerlere çarpıyorum. Hadi, ışıkları yakalım.","I just keep walking into things. Come on, let's light the candles."
 TALK_SHADOW_SAGE_AGAIN_1_1,Yine mi sen? Yoksa sahten mi geldi?,You again? Or is this your fake?
 TALK_SHADOW_SAGE_AGAIN_2_1,"Işığını bana ver, sen de rahat et.","Give me your light, and rest."
 TALK_SHADOW_SAGE_AGAIN_3_1,Seni kitaba yazdım. Sonunda ölüyorsun.,I wrote you into a book. You die at the end.
-TALK_SHADOW_SAGE_FAREWELL_1,Işık... Ne zamandır yüzümü kimse görmedi.,Light... Nobody has seen my face for so long.
+TALK_SHADOW_SAGE_FAREWELL_1,Işık... Ne zamandır yüzümü kimse görmemişti.,Light... Nobody has seen my face for so long.
 TALK_SHADOW_SAGE_FAREWELL_2,O kadar da kötü değilmiş.,It's not that bad.
 TALK_SHADOW_SAGE_FAREWELL_3,Güneşin kırılacağını biliyordum. Krala söyleyemedim.,I knew the sun would break. I couldn't tell the king.
-TALK_SHADOW_SAGE_FAREWELL_4,Şimdi bana söyle. Son parça nerede?,Then tell me now. Where is the last piece?
-TALK_SHADOW_SAGE_FAREWELL_5,Kral onu yıllardır arıyor. Yanlış yerde arıyor.,The king has searched for years. In the wrong place.
-TALK_SHADOW_SAGE_FAREWELL_6,O gece ölen şövalyeye bak. Neden hep geri geliyor?,Look at the knight who died that night. Why does he keep coming back?
+TALK_SHADOW_SAGE_FAREWELL_4,Bari bana söyle. Son parça nerede?,Then at least tell me. Where is the last piece?
+TALK_SHADOW_SAGE_FAREWELL_5,Yeri son sayfada yazıyordu. Kral okumasın diye yırttım.,The last page said where. I tore it out so the king wouldn't read it.
+TALK_SHADOW_SAGE_FAREWELL_6,Kral onu yıllardır arıyor ama yanlış yerde arıyor.,"The king has searched for years, but in the wrong place."
+TALK_SHADOW_SAGE_FAREWELL_7,O gece ölen şövalyeye bak. Neden hep geri geliyor?,Look at the knight who died that night. Why does he keep coming back?
 SPEAKER_SHADOW_SAGE,Bilge,Sage
 CHAPTER_BROKEN_PALACE,Kopuk Saray,The Broken Palace
 CHAPTER_BROKEN_PALACE_STORY,"Taçlı Kral'ı yen, güneşi geri getir. Son ve en zor bölüm",Beat the Crowned King and bring back the sun. The last chapter and the hardest
 STORY_PALACE_1,"Kral ölmemek için güneşi çalmaya kalktı. Güneş dört parçaya ayrıldı, saray da göğe savruldu.","The king was afraid to die, so he tried to steal the sun. It broke into four, and his palace was thrown into the sky."
 STORY_PALACE_2,"Kral o günden beri tahtından hiç kalkmadı. Yanında kimse kalmadı, onu boş zırhlar koruyor.",The king has not left his throne since that day. Everyone is gone. Only empty armour guards him.
-STORY_PALACE_3,"Sen o gece ölen şövalyesin. Üç parçayı topladın, dördüncüyü kimse bulamadı. Şimdi sıra kralda.",You are the knight who died that night. You have three pieces. Nobody ever found the fourth. Now for the king.
+STORY_PALACE_3,"O gece krala bir tek sen ""yapma"" dedin ve öldün. Üç parça sende, dördüncü kayıp. Sıra kralda.","You alone told the king ""don't"" that night, and you died. You have three pieces. The fourth is missing. Now for the king."
 TALK_PALACE_GREETING_1_1,Sakın aşağı bakma.,Don't look down.
 TALK_PALACE_GREETING_1_2,Baktım. Zırhım korkudan takırdıyor.,I looked. My armour is rattling.
 TALK_PALACE_GREETING_1_3,O ses senden gelmiyor. Boş zırhlar geliyor.,That's not yours. That's the empty ones coming.
@@ -400,21 +401,21 @@ TALK_PALACE_GREETING_2_2,Merdivenle.,I took the stairs.
 TALK_PALACE_GREETING_2_3,Merdivenin yarısı yok.,Half the stairs are missing.
 TALK_PALACE_GREETING_3_1,Rüzgâr bir mumumu aşağı attı.,The wind blew one of my candles over the edge.
 TALK_PALACE_GREETING_3_2,Aşağıda birinin kafasına düşmüştür.,It must have hit someone on the head.
-TALK_PALACE_GREETING_3_3,"İyi. İlk mum bedava, ikincisini satarım.",Good. The first one's free. I'll sell him the second.
+TALK_PALACE_GREETING_3_3,"Olsun. İlki bedava, ikincisini satarım.",Never mind. The first one's free. I'll sell him the second.
 TALK_PALACE_GREETING_4_1,Burada da hiç müşteri yok mu?,No customers here either?
 TALK_PALACE_GREETING_4_2,Vardı. Hepsini aşağı attın.,I had some. You threw them all off the edge.
 TALK_PALACE_GREETING_4_3,Pardon.,Sorry.
 TALK_PALACE_CHAT_1_1,Senin yüzünü hiç görmedim. Miğferini niye çıkarmıyorsun?,I've never seen your face. Why don't you take that helmet off?
-TALK_PALACE_CHAT_1_2,Çıkmıyor. O geceden beri sıkıştı.,It won't come off. It's been stuck since that night.
-TALK_PALACE_CHAT_1_3,Belki de içinde bir şey saklıyordur.,Maybe it's keeping something in.
+TALK_PALACE_CHAT_1_2,Çıkmıyor ki. O geceden beri sıkışık.,It won't come off. It's been stuck since that night.
+TALK_PALACE_CHAT_1_3,Miğferin bir bildiği vardır. Belki bir şey saklıyordur.,The helmet must have its reasons. Maybe it's hiding something.
 TALK_PALACE_CHAT_2_1,"Bilge bana ""Şövalye neden hep geri geliyor?"" diye sordu.","The sage asked me, ""Why does the knight keep coming back?"""
 TALK_PALACE_CHAT_2_2,Sen ne dedin?,What did you say?
-TALK_PALACE_CHAT_2_3,"Hiç. Yolu ezberledim, ondan geliyorum herhalde.",Nothing. I suppose it's because I know the way.
+TALK_PALACE_CHAT_2_3,"Hiç. Herhalde yolu ezberledim, ondandır.",Nothing. I suppose it's because I know the way.
 TALK_PALACE_CHAT_2_4,Sen yine de bunu krala anlatma.,"All the same, don't tell the king."
 TALK_PALACE_CHAT_3_1,Kral tahtından niye hiç kalkmıyor?,Why does the king never get off his throne?
 TALK_PALACE_CHAT_3_2,Kalkarsa yerine başkası oturur diye korkuyor.,He's afraid someone else will sit in it.
 TALK_PALACE_CHAT_3_3,Ama burada başka kimse yok ki.,But there's nobody else here.
-TALK_PALACE_CHAT_3_4,Bunu ona kimse söyleyemedi.,Nobody dared to tell him.
+TALK_PALACE_CHAT_3_4,Bunu ona söyleyecek kimse de kalmadı.,And nobody left to tell him that.
 TALK_PALACE_CHAT_4_1,"Bu zırhların içi boş, biliyor musun?",You know there's nobody in that armour?
 TALK_PALACE_CHAT_4_2,Askerler nerede peki?,Then where are the soldiers?
 TALK_PALACE_CHAT_4_3,Çoktan kaçtılar. Zırhlar daha fark etmedi.,They ran off long ago. The armour hasn't noticed.
@@ -428,13 +429,13 @@ TALK_CROWNED_KING_MEETING_3,"O gece bana ""yapma"" diyen sendin.","You're the on
 TALK_CROWNED_KING_MEETING_4,Evet. Haklı çıktım ama hiç sevinemedim.,Yes. I was right. I didn't get to enjoy it.
 TALK_CROWNED_KING_MEETING_5,"Söyle, son parça nerede? Onu yıllardır arıyorum.","Tell me, where is the last piece? I've searched for years."
 TALK_CROWNED_KING_MEETING_6,Hiç kalkmadan mı aradın? Kalk da birlikte bakalım.,"Without getting up? Come on, let's look together."
-TALK_CROWNED_KING_AGAIN_1_1,Sen ölüyorsun ama geri geliyorsun. Bunu bana da öğret.,"You die, and you come back. Teach me how."
+TALK_CROWNED_KING_AGAIN_1_1,Ölüp ölüp geri geliyorsun. Bunun sırrını bana da öğret.,"You keep dying, and you keep coming back. Teach me the trick."
 TALK_CROWNED_KING_AGAIN_2_1,"Güneşin parçalarını bana ver, seni affedeyim.","Give me the pieces of the sun, and I'll forgive you."
 TALK_CROWNED_KING_AGAIN_3_1,Ben kralım. Kimse için ayağa kalkmam.,I am the king. I stand up for nobody.
-TALK_CROWNED_KING_STANDS_1,Tahtım! Beni kimse ayağa kaldıramazdı.,My throne! Nobody makes me stand.
+TALK_CROWNED_KING_STANDS_1,Tahtım! Beni bugüne kadar kimse ayağa kaldıramamıştı!,My throne! Nobody has ever made me stand!
 TALK_CROWNED_KING_STANDS_2,"Dikkat et, pelerinine basıyorsun.","Careful, you're standing on your cape."
 TALK_CROWNED_KING_SEES_1,İçindeki o ışık... Son parça senmişsin!,That light inside you... You are the last piece!
-TALK_CROWNED_KING_SEES_2,Ben mi? Ben de onu her yerde arıyordum.,Me? I've been looking for it everywhere.
+TALK_CROWNED_KING_SEES_2,Ben mi? Ben de bunca zamandır her yerde onu arıyorum.,Me? All this time I've been looking for it everywhere.
 TALK_CROWNED_KING_FAREWELL_1,Ben yalnızca ölmekten korktum.,I was only afraid to die.
 TALK_CROWNED_KING_FAREWELL_2,Biliyorum. Ama senin yüzünden kimse sabahı göremedi.,"I know. But because of you, nobody saw the morning."
 TALK_CROWNED_KING_FAREWELL_3,Sen ölürken hiç korkmadın mı?,Weren't you ever afraid of dying?
@@ -463,15 +464,15 @@ TALK_GRAVEDIGGER_MEETING_4,Bu sefer yukarı çıkıp güneşi geri getireceğim.
 TALK_GRAVEDIGGER_MEETING_5,Güneş beklesin. Sen geri yat!,The sun can wait. Get back in your grave!
 TALK_GRAVEDIGGER_FAREWELL_1,"Tamam, pes ettim. Merdiven arkamda, katedrale çıkıyor.","All right, I give up. The stairs behind me go up to the cathedral."
 TALK_GRAVEDIGGER_FAREWELL_2,Yine ölürsem beni gömecek misin?,"If I die again, will you bury me?"
-TALK_GRAVEDIGGER_FAREWELL_3,Hayır. Yukarıda ölürsen yukarıda kalkarsın.,"No. If you die up there, you get up up there."
+TALK_GRAVEDIGGER_FAREWELL_3,Yok artık! Yukarıda ölürsen yukarıda kalkarsın.,"Oh, no you don't! Die up there and you get up up there."
 TALK_GRAVEDIGGER_FAREWELL_4,"Anlaştık. Mezarım sana kalsın. Biraz uzan, beline iyi gelir.","Deal. You can have my grave. Lie down, it'll do your back good."
 TALK_CATHEDRAL_GREETING_NEW_1_1,"Bakıyorum, hâlâ ayaktasın.","Still on your feet, I see."
-TALK_CATHEDRAL_GREETING_NEW_1_2,Kılıcım parlıyor. En azından önümü görüyorum.,My sword glows. At least I can see where I'm going.
+TALK_CATHEDRAL_GREETING_NEW_1_2,"Kılıcım parlıyor ya, hiç değilse önümü görüyorum.",My sword glows. At least I can see where I'm going.
 TALK_CATHEDRAL_GREETING_NEW_1_3,"Biraz kıs, mumlarım kıskanıyor.",Turn it down a bit. You're making my candles jealous.
 LESSON_WALK,Mumların yanındaki adama yürü.,Walk to the man with the candles.
-LESSON_DASH,"Atılırken canın yanmaz, dikenlerin üstünden geç.","Nothing hurts you while you dash, so cross the spikes."
-LESSON_STRIKE,"Üst üste üç kez vur, en serti üçüncüsüdür.",Strike three times in a row: the third hits hardest.
-LESSON_DODGE,"Kızaran düşman vurmak üzeredir: önce kaç, sonra vur.","A red enemy is about to strike: get away, then hit back."
+LESSON_DASH,"Dikenlerin üstünden atılarak geç, canın yanmaz.",Dash across the spikes: nothing hurts you while you dash.
+LESSON_STRIKE,"Üst üste üç kez vur, üçüncüsü en sert vurur.",Strike three times in a row: the third hits hardest.
+LESSON_DODGE,"Düşman kızardıysa vuracak demektir. Önce kaç, sonra vur.","A red enemy is about to strike. Get away first, then hit back."
 LESSON_THROW,"Okçular uzakta, onlara ışığını fırlat.","The archers are far away, so throw your light at them."
 LESSON_SPECIAL,"Işığın doldu, şimdi hepsini birden yere ser.","Your light is full, so take them all down at once."
 ENEMY_GRAVEDIGGER,Mezarcı,The Gravedigger
