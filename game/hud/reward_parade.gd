@@ -80,8 +80,10 @@ func skip() -> void:
 
 ## Before any button hears of it.
 func _input(event: InputEvent) -> void:
-	if is_playing and LatePress.is_press(event):
-		get_viewport().set_input_as_handled()
+	if not is_playing or not LatePress.is_press(event):
+		return
+	get_viewport().set_input_as_handled()
+	if SkipPrompt.leads_on(event) or event.is_action("ui_cancel"):
 		skip()
 
 

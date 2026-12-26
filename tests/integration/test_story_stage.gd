@@ -42,6 +42,28 @@ func test_a_key_pressed_at_the_very_start_does_not_skip() -> void:
 	assert_true(story.is_telling)
 
 
+## Turning the sound up is no wish to miss the story.
+func test_only_the_keys_that_are_meant_lead_on(
+	key: Key = use_parameters([KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE, KEY_G, KEY_F12, KEY_TAB])
+) -> void:
+	var prompt: SkipPrompt = load("res://game/cinematics/skip_prompt.tscn").instantiate()
+	add_child_autofree(prompt)
+	watch_signals(prompt)
+	await wait_seconds(SkipPrompt.GRACE_SECONDS + 0.1)
+	await _press_key(key)
+	assert_signal_not_emitted(prompt, "advanced")
+	assert_signal_not_emitted(prompt, "skipped")
+
+
+func test_space_and_enter_lead_on(key: Key = use_parameters([KEY_SPACE, KEY_ENTER])) -> void:
+	var prompt: SkipPrompt = load("res://game/cinematics/skip_prompt.tscn").instantiate()
+	add_child_autofree(prompt)
+	watch_signals(prompt)
+	await wait_seconds(SkipPrompt.GRACE_SECONDS + 0.1)
+	await _press_key(key)
+	assert_signal_emitted(prompt, "advanced")
+
+
 func test_a_scene_can_be_paused_even_before_the_run_began() -> void:
 	_start()
 	run._pause()

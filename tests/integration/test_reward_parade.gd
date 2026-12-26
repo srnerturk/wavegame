@@ -101,6 +101,16 @@ func _click() -> InputEventMouseButton:
 	return event
 
 
+func test_the_volume_key_skips_nothing() -> void:
+	_win_twice()
+	await wait_seconds(LatePress.GRACE_SECONDS + 0.05)
+	var louder := InputEventKey.new()
+	louder.keycode = KEY_VOLUMEUP
+	louder.physical_keycode = KEY_VOLUMEUP
+	await _press(louder)
+	assert_true(screen.parade.is_playing)
+
+
 func test_a_blow_struck_too_late_skips_nothing() -> void:
 	_win_twice()
 	await _press(_click())
