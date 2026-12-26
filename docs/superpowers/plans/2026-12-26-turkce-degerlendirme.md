@@ -1,5 +1,7 @@
 # Türkçe değerlendirmesi: hikâye ve konuşmalar
 
+Durum: 49 önerinin hepsi oyun sahibinin onayıyla uygulandı (2026-12-26). Yırtık sayfa sorusu açık.
+
 Kapsam: 256 satır (217 konuşma balonu, geri kalanı altyazı, ders ve konuşan adları). 49 satır değişmeli, gerisi kalsın.
 
 **Kısa sonuç: 10 üzerinden 7.** Metin artık anlaşılıyor, devrik cümle yok, şakaların çoğu gerçekten güldürüyor.
