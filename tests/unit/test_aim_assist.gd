@@ -42,3 +42,10 @@ func test_a_leap_is_as_long_as_the_way_to_the_nearest_enemy_that_was_meant() -> 
 
 func test_a_leap_at_nobody_goes_as_far_as_it_can() -> void:
 	assert_eq(AimAssist.distance(Vector2.RIGHT, [_at(90.0, 1.0), _at(0.0, 9.0)], 6.0), 6.0)
+
+
+func test_a_weapon_can_help_more_than_others() -> void:
+	var enemies: Array[Vector2] = [_at(35.0)]
+	assert_eq(AimAssist.bend(Vector2.RIGHT, enemies, REACH), Vector2.RIGHT)
+	assert_almost_eq(
+		AimAssist.bend(Vector2.RIGHT, enemies, REACH, deg_to_rad(38.0)), _at(35.0).normalized(), Vector2.ONE * 0.001)

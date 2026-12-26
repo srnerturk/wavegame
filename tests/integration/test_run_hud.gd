@@ -431,3 +431,20 @@ func test_whoever_rises_again_learns_which_candle_did_it() -> void:
 	assert_ne(tr(notice.text), notice.text)
 	await wait_seconds(RunHud.NOTICE_SECONDS)
 	assert_gt(notice.modulate.a, 0.3, "there is time to read it")
+
+
+func test_the_keys_under_the_seals_follow_the_device() -> void:
+	var names := func() -> Array:
+		return ["Dash", "Special", "Throw"].map(
+			func(seal: String) -> String: return (hud.get_node(seal + "/Key") as KeyPicture).names[0])
+	Pointer._input(InputEventMouseMotion.new())
+	assert_eq(names.call(), ["KEY_SPACE", "R", "mouse_right"])
+	Pointer._input(InputEventJoypadButton.new())
+	assert_eq(names.call(), ["A", "RB", "Y"])
+	await wait_process_frames(2)
+	for seal: String in ["Dash", "Special", "Throw"]:
+		var key: SealKey = hud.get_node(seal + "/Key")
+		assert_lt(key.keys[0].size.y, 40.0, "small enough for its place")
+		assert_lte(key.get_global_rect().end.y, get_viewport().get_visible_rect().end.y, seal)
+	Pointer._input(InputEventMouseMotion.new())
+	assert_eq(names.call(), ["KEY_SPACE", "R", "mouse_right"])

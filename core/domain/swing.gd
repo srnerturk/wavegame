@@ -22,7 +22,7 @@ var kind: Kind:
 
 var breaks_shields: bool:
 	get:
-		return is_finisher or _kind == Kind.SPECIAL
+		return is_finisher or _kind in [Kind.SPECIAL, Kind.SCATTERED]
 
 ## Whether those who survive it fly away from it.
 var throws_back: bool:

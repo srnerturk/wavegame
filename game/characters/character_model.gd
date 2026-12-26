@@ -36,8 +36,11 @@ const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
 var menace := 0.0:
 	set(value):
 		if value != menace:
+			var was_warning := menace > 0.0
 			menace = value
 			_set_on_meshes(&"menace", menace)
+			if was_warning != (menace > 0.0):
+				BodyTint.warn(self, menace > 0.0)
 
 var _skeleton: Skeleton3D
 var _tree := AnimationTree.new()
@@ -130,8 +133,10 @@ func fall() -> void:
 
 
 ## Plays an action from its first frame, cutting off the one before. It may take the legs away from a run
-## for a moment.
-func play(action: StringName, legs_seconds := 0.0) -> void:
+## for a moment. With another pace it goes that many times as fast.
+func play(action: StringName, legs_seconds := 0.0, pace := 1.0) -> void:
+	if _actions.has(action):
+		_set_pace(action, pace)
 	_busy_legs_seconds = legs_seconds
 	if is_fluid:
 		_carry.begin()
@@ -142,6 +147,15 @@ func play(action: StringName, legs_seconds := 0.0) -> void:
 		if other == action:
 			request = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 		_tree.set("parameters/%s/request" % other, request)
+
+
+func _set_pace(action: StringName, pace: float) -> void:
+	var clip := (_tree.tree_root as AnimationNodeBlendTree).get_node(action + "_clip") as AnimationNodeAnimation
+	if pace == 1.0 and not clip.use_custom_timeline:
+		return
+	clip.use_custom_timeline = pace != 1.0
+	clip.stretch_time_scale = true
+	clip.timeline_length = _clips.get_animation(action).length / pace
 
 
 ## Nothing comes after it: the body stays the way it ends.
@@ -222,6 +236,14 @@ func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> Node3D:
 	held.transform = GRIP
 	_hands[hand].add_child(held)
 	return held
+
+
+## Hangs something on any bone, for as long as the body lasts.
+func carry(thing: Node3D, bone: StringName) -> void:
+	var holder := BoneAttachment3D.new()
+	holder.bone_name = bone
+	_skeleton.add_child(holder)
+	holder.add_child(thing)
 
 
 func drop(hand: String) -> void:

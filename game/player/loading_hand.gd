@@ -4,7 +4,9 @@ extends Node
 
 const FLASK := preload("res://content/models/swords/antique_pistol_flask.glb")
 const ROD := preload("res://content/models/swords/antique_pistol_rod.glb")
-## When the clip takes each of them up, and when it lets go.
+## The clip is made for loading in this time.
+const MADE_FOR_SECONDS := 1.4
+## When it takes each of them up, and when it lets go.
 const FLASK_SECONDS := Vector2(0.2, 0.55)
 const ROD_SECONDS := Vector2(0.62, 1.0)
 
@@ -18,9 +20,11 @@ static func create(body: CharacterModel) -> LoadingHand:
 	return hand
 
 
-func begin() -> void:
+## In less time everything goes faster.
+func begin(seconds: float) -> void:
 	stop()
 	_work = create_tween().set_parallel()
+	_work.set_speed_scale(MADE_FOR_SECONDS / seconds)
 	_use(FLASK, FLASK_SECONDS)
 	_use(ROD, ROD_SECONDS)
 

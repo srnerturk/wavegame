@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from biped import *  # noqa: E402,F403
+from acting import *  # noqa: E402,F403
 
 HIP, KNEE, ANKLE = (0.11, 0.0, 0.70), (0.125, -0.02, 0.40), (0.135, 0.0, 0.085)
 SHOULDER, ELBOW, WRIST = (0.25, 0.0, 1.13), (0.33, 0.02, 0.91), (0.36, -0.04, 0.70)
@@ -122,74 +122,112 @@ def sword():
         shard("ice", (x + 0.03 * k, y, z), 0.028, 0.13, (k, -0.9, 0))
 
 
-class Moves(Biped):
-    """Stiff in every joint, as if each step had to break ice first."""
+EDGE = heading(-90)
+FRONT = Dangling(("cape1",), bounces=1.9, calm=0.30, heavy=1.0, airy=0.5, covers="front", highest=80)
+BACK = Dangling(("cape2",), bounces=1.7, calm=0.28, heavy=1.0, airy=0.8, covers="back", highest=55)
 
-    def cloth(self, front, back):
-        for bone, lean in (("cape1", -front), ("cape2", back)):
-            a = math.radians(lean)
-            self.rig.aim(bone, (0, math.sin(a), -math.cos(a)))
+
+class Moves(Actor):
+    """A dead man's drill: the ice holds every movement back until it breaks, and then the plate falls with it."""
+
+    HOME = Stance(
+        pelvis=(0, 0, -0.03), hips=(0, 0, -8), spine=(8, 2, 0), chest=(7, 3, 3), head=(-6, -9, 4),
+        left=(-0.11, 0, 0, 0.035), right=(0.11, 0, 0, 0.05),
+        right_arm=limb(heading(70, -1.7), heading(30, -1.0), heading(10, -0.55), EDGE), left_arm=limb(heading(-70, -2.0), heading(-20, -1.4)),
+    )
 
     def idle(self, p):
-        rig, breath = self.rig, math.sin(2 * PI * p)
-        rig.moved["pelvis"] = (0, 0, -0.02 + 0.005 * breath)
-        self.stand(0.09, 0.07)
-        rig.turn("spine", x=7)
-        rig.turn("chest", x=6 + breath, y=2)
-        rig.turn("head", x=-4, y=-9, z=7 * math.sin(2 * PI * p))
-        self.arm("R", heading(70, -1.7), heading(30, -1.0), heading(10, -0.55), heading(-90))
-        self.arm("L", heading(-70, -2.0), heading(-20, -1.4))
-        self.cloth(4 + breath, 5 + 2 * breath)
+        """He hangs in his armour. Now and then he shivers, and the ice creaks."""
+        breath, lean = wave(p, 0, 2), wave(p)
+        cold = glance(p, 0.56, 0.66, 0.05)
+        shiver = math.sin(2 * PI * 32 * p) * cold
+        sunk = glance(p, 0.20, 0.50, 0.12)
+        self.show(replace(
+            self.HOME,
+            pelvis=(0.034 * lean, 0, -0.035 + 0.008 * breath - 0.014 * sunk),
+            hips=(0, 3 * lean, -8 + 4 * lean),
+            spine=(8 - breath + 4 * sunk - 4 * cold, 2 - 3 * lean, -2 * lean),
+            chest=(7 - 1.6 * wave(p, 0.08, 2) + 4 * sunk - 5 * cold, 3 - 2 * lean, 3 + 2.0 * shiver),
+            head=(-6 + 12 * sunk - 6 * cold, -9 + 7 * wave(p, 0.2) + 2.5 * shiver, 4 + 15 * wave(p, 0.15)),
+            right_arm=limb(
+                heading(70, -1.7 + 0.25 * cold), heading(30 + 5 * wave(p, 0.1), -1.0 + 0.05 * breath + 0.2 * cold),
+                heading(10 + 9 * wave(p, 0.18), -0.55 + 0.07 * wave(p, 0.2, 2) + 0.05 * shiver), EDGE,
+            ),
+            left_arm=limb(heading(-70, -2.0 + 0.7 * cold), heading(-20 + 9 * wave(p, 0.12), -1.4 + 1.0 * cold), heading(-10 + 14 * wave(p, 0.2), -1.0 + 0.9 * cold)),
+        ))
 
     def run(self, p):
+        """One leg is stiffer than the other. The frozen sword arm rides along, the other one hauls."""
         rig, swing = self.rig, math.cos(2 * PI * (p - 0.02))
-        rig.moved["pelvis"] = (0, 0, -0.06 + 0.03 * math.sin(4 * PI * p - 0.75 * PI))
-        rig.turn("pelvis", x=5, z=-8 * swing, y=3 * swing)
-        self.run_legs(p, GAIT)
-        rig.turn("spine", x=12, z=6 * swing)
-        rig.turn("chest", x=8, z=6 * swing)
-        rig.turn("head", x=-16, z=-5 * swing, y=-7 + 5 * swing)
-        # The sword arm is frozen half raised, only the other one swings.
-        self.arm("R", heading(70, -0.7), heading(25, 0.35), heading(10, 1.0 + 0.12 * swing), heading(-90))
-        self.arm("L", heading(-55, -1.5) + Vector((0, 0.9 * swing, 0)), heading(-10, -0.9 - 0.5 * swing))
-        self.cloth(24 + 12 * abs(swing), 26 + 8 * math.sin(4 * PI * p))
+        bob, late, sway = math.sin(4 * PI * p - 0.75 * PI), math.sin(4 * PI * p - 1.2 * PI), math.sin(2 * PI * p + 0.25)
+        limp = 0.5 + 0.5 * math.sin(2 * PI * p + 0.6)
+        rig.moved["pelvis"] = (0.035 * sway, 0, -0.075 + 0.040 * bob - 0.012 * limp)
+        rig.turn("pelvis", x=7, y=6 * sway, z=-12 * swing)
+        self.step(p, GAIT)
+        rig.turn("spine", x=15 - 3 * bob, y=-5 * sway, z=9 * swing)
+        rig.turn("chest", x=11 - 4 * late, y=-4 * sway - 2, z=10 * swing)
+        rig.turn("head", x=-22 + 8 * late, y=-7 + 7 * sway, z=-8 * swing)
+        after = math.cos(2 * PI * (p - 0.12))
+        self.arm("R", heading(76, -0.75 + 0.15 * late) + Vector((0, -0.4 * swing, 0)), heading(34 - 12 * after, 0.35 + 0.15 * late), heading(16 - 14 * after, 1.0 + 0.45 * math.sin(4 * PI * p - 1.45 * PI)), EDGE)
+        self.arm("L", heading(-55, -1.5) + Vector((0, 1.3 * swing, 0)), heading(-10, -0.75) + Vector((0, 0.75 * after, 0)), heading(-5, -0.4) + Vector((0, 0.9 * math.cos(2 * PI * (p - 0.17)), 0)))
 
     def attack(self, p):
-        rig, t = self.rig, p * LENGTH
-        up = ease(t / (WINDUP - 6))
-        hit = ease((t - WINDUP + 5) / 5)
-        rest = ease((t - WINDUP - 10) / (LENGTH - WINDUP - 10))
-        cocked, struck = up * (1 - hit), hit * (1 - rest)
-        rig.moved["pelvis"] = (0, 0.05 * cocked - 0.14 * struck, -0.02 - 0.09 * struck + 0.01 * cocked)
-        self.leg("L", (-0.09 - 0.16 * struck, BUILD.ankle[2]), wide=0.08)
-        self.leg("R", (0.09 + 0.12 * struck, BUILD.ankle[2]), 20 * struck, wide=0.1)
-        rig.turn("spine", x=7 - 20 * cocked + 20 * struck, z=-14 * cocked + 6 * struck)
-        rig.turn("chest", x=6 - 16 * cocked + 18 * struck, z=-16 * cocked + 12 * struck)
-        rig.turn("head", x=-4 + 18 * cocked - 24 * struck, z=20 * cocked)
-        home = (heading(70, -1.7), heading(30, -1.0), heading(10, -0.55))
-        high = (heading(45, 1.7), heading(10, 2.6), heading(178, 0.9))
-        low = (heading(10, -0.3), heading(0, -0.35), heading(0, -0.4))
-        pose = [a.normalized() * (1 - cocked - struck) + b.normalized() * cocked + c.normalized() * struck for a, b, c in zip(home, high, low)]
-        self.arm("R", *pose, flat=heading(-90))
-        self.arm("L", heading(-75, -1.8 + 1.5 * cocked), heading(-30, -1.0 + 1.2 * cocked))
-        self.cloth(4 + 22 * struck, 5 + 26 * struck)
+        """The blade has to be torn out of the frost, goes up in jerks, and comes down with the whole man."""
+        home = self.HOME
+        stuck = replace(
+            home, pelvis=(0.03, -0.01, -0.13), hips=(6, 0, 2), spine=(20, 0, 2), chest=(16, 0, 2), head=(-14, -6, 4), right=(0.15, 0, 0, 0.06),
+            right_arm=limb(heading(65, -1.5), heading(20, -1.1), heading(0, -0.9), EDGE), left_arm=limb(heading(-45, -1.3), heading(20, -0.5)),
+        )
+        torn = replace(
+            stuck, pelvis=(-0.04, 0.08, -0.04), hips=(-3, 0, -20), spine=(-5, 0, -13), chest=(-6, 0, -16), head=(-2, -8, 44),
+            left=(-0.15, 0.06, -8, 0.05), right=(0.20, 0, 0, 0.08),
+            right_arm=limb(heading(85, 0.5), heading(60, 1.3), heading(60, 1.3), EDGE), left_arm=limb(heading(-60, -0.5), heading(-20, 0.1)),
+        )
+        high = replace(
+            torn, pelvis=(-0.05, 0.14, 0.0), hips=(-7, 0, -25), spine=(-13, 0, -15), chest=(-13, 0, -20), head=(6, -6, 56),
+            left=(-0.17, 0.13, -16, 0.06), right_arm=limb(heading(60, 1.6), heading(40, 2.6), heading(170, 1.0), EDGE), left_arm=limb(heading(-60, 0.2), heading(-25, 0.6)),
+        )
+        held = replace(
+            high, pelvis=(-0.05, 0.17, -0.02), hips=(-8, 0, -28), spine=(-16, 0, -16), chest=(-16, 0, -23), head=(8, -6, 62), left=(-0.18, 0.17, -20, 0.06),
+            right_arm=limb(heading(72, 1.7), heading(90, 2.8), heading(178, 0.35), EDGE), left_arm=limb(heading(-50, 0.4), heading(-15, 0.8)),
+        )
+        landed = replace(
+            home, pelvis=(0.03, -0.21, -0.16), hips=(12, 0, 6), spine=(25, 0, 7), chest=(22, 0, 12), head=(-38, -4, -12),
+            left=(-0.40, 0, 0, 0.045), right=(0.20, 0.03, 32, 0.07),
+            right_arm=limb(heading(12, -0.15), heading(0, -0.28), heading(0, -0.32), EDGE), left_arm=limb(heading(-105, -0.6), heading(-130, 0.0), heading(-145, 0.4)),
+        )
+        through = replace(
+            landed, pelvis=(0.05, -0.22, -0.22), hips=(15, 0, 14), spine=(31, 0, 13), chest=(27, 0, 18), head=(-44, -4, -22), right=(0.17, 0.05, 38, 0.07),
+            right_arm=limb(heading(-6, -0.55), heading(-18, -0.7), heading(-28, -0.6), EDGE), left_arm=limb(heading(-120, -0.3), heading(-145, 0.4), heading(-155, 0.8)),
+        )
+        bent = replace(
+            through, pelvis=(0.03, -0.15, -0.20), hips=(12, 0, 9), spine=(29, 0, 9), chest=(24, 0, 12), head=(-32, -8, -10), right=(0.12, 0.03, 16, 0.065),
+            right_arm=limb(heading(10, -0.9), heading(-6, -0.95), heading(-14, -0.75), EDGE), left_arm=limb(heading(-80, -1.2), heading(-60, -0.7), heading(-40, -0.6)),
+        )
+        self.act([(0, home), (6, stuck), (14, torn), (21, high), (26, held), (WINDUP, landed), (33, through), (43, bent), (LENGTH, home)], p * LENGTH)
 
     def hurt(self, p):
-        self.idle(0)
-        rig, hit = self.rig, math.sin(PI * min(1, p + 0.25))
-        rig.turn("spine", x=7 - 24 * hit)
-        rig.turn("chest", x=6 - 14 * hit, z=-18 * hit)
-        rig.turn("head", x=-4 + 30 * hit, y=-9 + 16 * hit)
-        self.cloth(4 + 20 * hit, 5)
+        struck = replace(
+            self.HOME, spine=(-14, -5, -10), chest=(-15, -6, -28), head=(24, 14, -20),
+            right_arm=limb(heading(95, -0.9), heading(70, -0.2), heading(55, 0.4), EDGE), left_arm=limb(heading(-60, -0.9), heading(-15, 0.1), heading(-5, 0.5)),
+        )
+        bent = replace(
+            self.HOME, spine=(16, 3, 3), chest=(14, 4, 8), head=(-16, -16, 10),
+            right_arm=limb(heading(58, -1.6), heading(12, -0.9), heading(-6, -0.7), EDGE), left_arm=limb(heading(-75, -1.8), heading(-35, -1.2)),
+        )
+        self.recoil(self.HOME, struck, bent, HURT)(p)
 
+
+HURT = 22
 
 start()
 rig = skeleton(BUILD, EXTRAS)
 for part in (legs, torso, tabard, arms, helm, ice, sword):
     part()
 moves = Moves(rig, BUILD)
-rig.clip("idle", 110, moves.idle, loops=True, every=4)
-rig.clip("run", GAIT.frames, moves.run, loops=True)
-rig.clip("attack", LENGTH, moves.attack)
-rig.clip("hurt", 14, moves.hurt)
+tabards = [FRONT, BACK]
+rig.clip("idle", 220, dangle(rig, tabards, moves.idle, 220, loops=True, wind=(0, 0.3, 0)), loops=True, every=2)
+rig.clip("run", GAIT.frames, dangle(rig, tabards, moves.run, GAIT.frames, loops=True, wind=(0, GAIT.speed, 0)), loops=True)
+rig.clip("attack", LENGTH, dangle(rig, tabards, moves.attack, LENGTH))
+rig.clip("hurt", HURT, dangle(rig, tabards, moves.hurt, HURT))
 finish("frozen_soldier", rig)

@@ -18,10 +18,19 @@ const FLOOR_SECONDS := 0.85
 ## The part of a sweep that strikes hardest, as a share of its reach.
 const INNERMOST := 0.62
 const OUTERMOST := 0.94
+## How bright flames, crystals or lightning are on average, floor and all.
+const BRIGHTNESS := 0.25
+const FAINTEST := 0.4
+## All beams beside the weapon's own share so many flames, and theirs are lower.
+const MOST_WEAKER := 24
+const WEAKER_HEIGHT := 0.7
 
 var _element: Boon.Element
 var _beam: Beam
 var _direction: Vector2
+var _most := MOST
+var _height := 1.0
+var _is_weaker := false
 
 
 func _init(element: Boon.Element, placed: PlacedBeam) -> void:
@@ -30,19 +39,31 @@ func _init(element: Boon.Element, placed: PlacedBeam) -> void:
 	_direction = placed.direction
 
 
+## One of so many beams that came out of the weapon's own. It brings no light.
+func as_weaker(count: int) -> ElementBlade:
+	_is_weaker = true
+	_height = WEAKER_HEIGHT
+	_most = maxi(3, MOST_WEAKER / count)
+	return self
+
+
 func _ready() -> void:
+	var share := SharedLight.claim(
+		self, SharedLight.area_of(_beam) * BRIGHTNESS, FLAME_SECONDS * 0.7, FAINTEST)
 	var length := BeamMesh.size_of(_beam).x
-	var spots := spots_in(_beam, _direction, clampi(roundi(length * PER_METRE) + 4, 6, MOST))
+	var wanted := roundi((length * PER_METRE + 4.0) * share)
+	var spots := spots_in(_beam, _direction, clampi(wanted, mini(6, _most), _most))
 	match _element:
 		Boon.Element.FIRE:
-			add_child(LightFlames.create(spots, FLAME_HEIGHT, FLAME_SECONDS))
+			add_child(LightFlames.create(spots, FLAME_HEIGHT * _height, FLAME_SECONDS))
 			_mark_floor()
 		Boon.Element.ICE:
-			add_child(FrostSpines.create(spots, SPINE_HEIGHT, SPINE_SECONDS))
+			add_child(FrostSpines.create(spots, SPINE_HEIGHT * _height, SPINE_SECONDS))
 			_mark_floor()
 		Boon.Element.SPARK:
 			_run_bolts()
-	_flash_light(COLORS[_element], _beam.reach)
+	if not _is_weaker:
+		_flash_light(COLORS[_element], _beam.reach)
 	_end_after(SECONDS)
 
 

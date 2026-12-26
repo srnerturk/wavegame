@@ -80,6 +80,15 @@ func test_whoever_walks_past_him_chooses_at_the_door() -> void:
 	assert_true(await wait_until(func() -> bool: return run._session.room_number == 2, 3.0))
 
 
+func test_he_falls_silent_while_the_gifts_are_chosen() -> void:
+	_clear_room()
+	_maker()._begin()
+	watch_signals(_maker())
+	run._offer_boon(func() -> void: pass)
+	assert_null(_maker()._conversation)
+	assert_signal_not_emitted(_maker(), "told")
+
+
 func test_a_talk_that_ends_at_the_door_opens_no_second_choice() -> void:
 	_clear_room()
 	run._on_room_left(false)
@@ -133,7 +142,7 @@ func test_a_survivor_shows_the_element_it_took() -> void:
 	var beam := ArcBeam.new(3.0, 120.0, 1, true)
 	run._release(Swing.single(beam, here, Vector2.RIGHT), 0)
 	assert_eq(_effects(ElementTouch), 1)
-	assert_eq(_effects(ElementBlade), 1, "the blade itself burns")
+	assert_eq(_effects(ElementSwing), 1, "every beam of the blow burns")
 
 
 func test_an_ordinary_blow_shows_no_element() -> void:
@@ -180,6 +189,12 @@ func test_the_gift_runs_from_the_candle_into_the_blade() -> void:
 	run._boon_screen.hide()
 	run._boon_screen.chosen.emit(0)
 	assert_eq(_effects(BlessingEffect), 1)
+
+
+func test_the_knight_rises_with_a_sound_of_his_own() -> void:
+	watch_signals(run._sounds._board)
+	run._session.player_returned.emit()
+	assert_signal_emitted_with_parameters(run._sounds._board, "played", [RunSounds.RETURN])
 
 
 func test_the_knight_rises_in_golden_light() -> void:

@@ -13,15 +13,20 @@ const SHOULDER_WIDTH := 0.8
 ## The share of its speed the knight keeps for running.
 var run_share: float:
 	get:
-		return SLOWED_SHARE if _seconds < SLOWED_SECONDS else 1.0
+		return _slowed_share if _seconds < SLOWED_SECONDS else 1.0
 
 var _direction := Vector2.ZERO
 var _distance := 0.0
 var _seconds := INF
+var _slowed_share := SLOWED_SHARE
 
 
 ## Enemies are seen from the knight. Who runs the other way is not dragged along.
-func start(direction: Vector2, distance: float, movement: Vector2, enemies: Array[Vector2]) -> void:
+func start(
+	direction: Vector2, distance: float, movement: Vector2, enemies: Array[Vector2],
+	slowed_share := SLOWED_SHARE
+) -> void:
+	_slowed_share = slowed_share
 	_direction = direction
 	_distance = 0.0 if movement.dot(direction) < 0.0 else distance
 	_seconds = 0.0

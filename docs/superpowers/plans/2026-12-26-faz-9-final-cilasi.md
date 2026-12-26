@@ -3,29 +3,29 @@
 Amaç: sabah kalktığında oyunun tamamını baştan sona deneyebilmen. Sıra: tabanca biter, denge turu yapılır, sonra bu plan başlar. Yeni sistem eklenmez, var olanlar parlatılır.
 
 ## Dövüş ve oynanış
-- [ ] 1. **Silahların vuruş hissi:** Altı silahın animasyonu, duraksaması, sarsıntısı ve kıvılcımı yan yana gözden geçirilir. Zayıf kalan güçlendirilir; önce çekiç ve tabanca.
-- [ ] 2. **Hediyeler her vuruşta görünsün:** Duvardan seken ve çatallanan ışık da ateşi, buzu, şimşeği taşır. Bugün yalnızca ana ışık taşıyor.
-- [ ] 3. **Okunurluk:** Efektler üst üste binince düşman uyarıları kaybolmaz. En kalabalık odada bütün hediyelerle ölçülür, fazlası kısılır.
-- [ ] 4. **Okçular:** Sur okçusunun atacağı yön, ok çıkmadan daha belirgin olur (yerde çizgi yok, okçu ve yayı kızarır).
+- [x] 1. **Silahların vuruş hissi:** Altı silahın animasyonu, duraksaması, sarsıntısı ve kıvılcımı yan yana gözden geçirilir. Zayıf kalan güçlendirilir; önce çekiç ve tabanca.
+- [x] 2. **Hediyeler her vuruşta görünsün:** Duvardan seken ve çatallanan ışık da ateşi, buzu, şimşeği taşır. Bugün yalnızca ana ışık taşıyor.
+- [x] 3. **Okunurluk:** Efektler üst üste binince düşman uyarıları kaybolmaz. En kalabalık odada bütün hediyelerle ölçülür, fazlası kısılır.
+- [x] 4. **Okçular:** Sur okçusunun atacağı yön, ok çıkmadan daha belirgin olur (yerde çizgi yok, okçu ve yayı kızarır).
 
 ## Karakterler ve görüntü
-- [ ] 5. **Düşman hareketleri:** 1. ve 2. bölümün eski düşmanları (Koşucu, Sürü, Okçu, Kalkanlı) son bölümlerin kalitesine çıkar: koşu, vuruş, darbe alma. Modelleri değişmez.
-- [ ] 6. **Mezarcı:** Kürek savuruşuna iz, pelerinine sallanma.
-- [ ] 7. **Dört bölümün ışığı ve rengi** yan yana karşılaştırılır; sönük kalan odalar düzeltilir.
-- [ ] 8. **Küçük resimler:** Taç Işığı ve Gölge Adımı küçükken de seçilir.
+- [x] 5. **Düşman hareketleri:** 1. ve 2. bölümün eski düşmanları (Koşucu, Sürü, Okçu, Kalkanlı) son bölümlerin kalitesine çıkar: koşu, vuruş, darbe alma. Modelleri değişmez.
+- [x] 6. **Mezarcı:** Kürek savuruşuna iz, pelerinine sallanma.
+- [x] 7. **Dört bölümün ışığı ve rengi** yan yana karşılaştırılır; sönük kalan odalar düzeltilir.
+- [x] 8. **Küçük resimler:** Taç Işığı ve Gölge Adımı küçükken de seçilir.
 
 ## Arayüz
-- [ ] 9. **Tutarlılık turu:** Bütün ekranlar aynı boşluk, yazı boyu ve geçişlerle, iki dilde ve 720p'den 4K'ya taşma olmadan.
-- [ ] 10. **Oyun kolu:** Mühürlerin altında kol takılıyken kolun tuşları görünür; bütün menüler kolla gezilir.
-- [ ] 11. **Ödül anları:** Seviye ödülü, başarım ve tabancanın tamamlanması kısa bir kutlamayla gelir.
-- [ ] 12. **Metin turu:** Yeni bütün Türkçe cümleler son kez okunur; kullanılmayan metinler silinir.
+- [x] 9. **Tutarlılık turu:** Bütün ekranlar aynı boşluk, yazı boyu ve geçişlerle, iki dilde ve 720p'den 4K'ya taşma olmadan.
+- [x] 10. **Oyun kolu:** Mühürlerin altında kol takılıyken kolun tuşları görünür; bütün menüler kolla gezilir.
+- [x] 11. **Ödül anları:** Seviye ödülü, başarım ve tabancanın tamamlanması kısa bir kutlamayla gelir.
+- [x] 12. **Metin turu:** Yeni bütün Türkçe cümleler son kez okunur; kullanılmayan metinler silinir.
 
 ## Ses (ücretli, onayın gerekir)
-- [ ] 13. Tabanca (atış, ağır atış, doldurma, saçma, ışın), üç element, hediye alma, mum yakma, ölümden kalkma, başarım: yaklaşık 12 ses, 36 deneme. **Tahmini 0,15 $, en fazla 0,50 $.** İndirmeyi sabah senin çalıştıracağın tek komut yapar; o zamana kadar eldeki sesler çalar.
+- [x] 13. (0,126 $; üretildi ve bağlandı, `tools/fetch_sounds.sh` ile inecek, kimse duymadı) Tabanca (atış, ağır atış, doldurma, saçma, ışın), üç element, hediye alma, mum yakma, ölümden kalkma, başarım: yaklaşık 12 ses, 36 deneme. **Tahmini 0,15 $, en fazla 0,50 $.** İndirmeyi sabah senin çalıştıracağın tek komut yapar; o zamana kadar eldeki sesler çalar.
 
 ## Sağlamlık ve teslim
-- [ ] 14. **Takılma ve hız:** En kalabalık odalarda kare süresi ölçülür, yeni efektler ilk kullanımda takılmaz.
-- [ ] 15. **Hata avı:** Ayrı bir ajan botlarla bütün bölümleri, seviyeleri ve silahları gezer; bulunanlar düzeltilir. Eski kayıtlar açılır.
+- [x] 14. **Takılma ve hız:** En kalabalık odalarda kare süresi ölçülür, yeni efektler ilk kullanımda takılmaz.
+- [x] 15. **Hata avı:** Ayrı bir ajan botlarla bütün bölümleri, seviyeleri ve silahları gezer; bulunanlar düzeltilir. Eski kayıtlar açılır.
 - [ ] 16. Bütün testler, belgeler, sürüm 0.4.0, `ilerleme` dalına commit ve gönderme. `development` ve `main`e dokunmam.
 
 ## Sabah seni bekleyenler

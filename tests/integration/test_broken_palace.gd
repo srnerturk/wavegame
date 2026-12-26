@@ -173,3 +173,29 @@ func test_a_ram_that_runs_over_the_edge_by_itself_holds_on_to_nothing() -> void:
 	ram.facing = SOUTH
 	ram._enter(RamBearer.State.RUNNING)
 	assert_true(await wait_until(func() -> bool: return not _falling().is_empty(), 2.5))
+
+
+## Bodies that overlap push each other apart, and once pushed whoever stood at the wall right through it: the door
+## of that room stayed shut for good.
+func test_nobody_is_pushed_through_a_wall_by_the_crowd_around_him(push: float = use_parameters([0.5, 0.9])) -> void:
+	await _start()
+	var wall := run._room.size.x / 2.0
+	var through := 0
+	for n in 30:
+		var crowd: Array[Enemy] = []
+		for i in 4:
+			var beside := Ground.to_world(Vector2.from_angle(TAU * i / 3.0 + 0.3) * 0.7) if i else Vector3.ZERO
+			var enemy: Enemy = EnemySpawner.SCENES[EnemyCatalog.HOLLOW_ARMOUR if i else EnemyCatalog.RAM_BEARER].instantiate()
+			enemy.prey = run._player
+			enemy.relief = run._room.relief
+			enemy.position = Vector3(-wall + 0.4, 0.0, -5.0) + beside
+			run.add_child(enemy)
+			enemy.set_physics_process(false)
+			crowd.append(enemy)
+		if n == 0:
+			await wait_physics_frames(1)
+		crowd[0].knock_back(Vector2.from_angle(TAU * n / 30.0), push)
+		through += int(crowd[0].global_position.x < -wall)
+		for enemy in crowd:
+			enemy.free()
+	assert_eq(through, 0)

@@ -19,6 +19,9 @@ const DEFEAT_LINES: Array[String] = [
 	"STORY_DEFEAT_1", "STORY_DEFEAT_2", "STORY_DEFEAT_3", "STORY_DEFEAT_4", "STORY_DEFEAT_5",
 ]
 
+## Tells when each prize appears.
+var parade := RewardParade.new()
+
 @onready var _title: Label = %Title
 @onready var _line: Label = %Line
 @onready var _score: Label = %Score
@@ -34,6 +37,7 @@ const DEFEAT_LINES: Array[String] = [
 @onready var _wax_note: WaxNote = %WaxNote
 @onready var _candles: Button = %Candles
 @onready var _candle_screen: CandleScreen = $CandleScreen
+@onready var _choices: HBoxContainer = %Choices
 @onready var _retry: Button = %Retry
 @onready var _change_sword: Button = %ChangeSword
 
@@ -44,6 +48,10 @@ func _ready() -> void:
 	_change_sword.pressed.connect(sword_change_requested.emit)
 	(%Menu as Button).pressed.connect(menu_requested.emit)
 	_candle_screen.lit.connect(candle_lit.emit)
+	for choice: Button in _choices.get_children():
+		choice.pressed.connect(ScreenBoard.play.bind(RunSounds.CONFIRM))
+	add_child(parade)
+	add_child(LatePress.new())
 
 
 func show_result(run: RunSession, tracker: ProgressTracker) -> void:
@@ -54,7 +62,7 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 		if ChapterCatalog.is_last(run.chapter):
 			_title.text = "GAME_WON"
 			_line.text = tr("GAME_WON_LINE" if tracker.is_first_victory else "GAME_WON_AGAIN") + "\n" + _line.text
-	_score.text = "%s     %s" % [tr("RUN_SCORE") % run.total_score, _describe_best(tracker)]
+	_write_score(run.total_score, tracker)
 	_room.text = "%s     %s" % [tr("LEVEL_NUMBER") % run.difficulty.level, _describe_end(run)]
 	_opened.text = _describe_opened(run, tracker)
 	_opened.visible = not _opened.text.is_empty()
@@ -65,8 +73,29 @@ func show_result(run: RunSession, tracker: ProgressTracker) -> void:
 	_show_next_reward(tracker.progress, run.chapter)
 	_goals_title.visible = _goals.get_child_count() > 0 or _next_reward.visible
 	_ahead.visible = _goals_title.visible
+	MenuScreen.tie_side_by_side(_choices.get_children())
 	show()
 	_retry.grab_focus()
+	_celebrate(run, tracker)
+
+
+## Whoever has won nothing can go on at once.
+func _celebrate(run: RunSession, tracker: ProgressTracker) -> void:
+	var prizes: Array[RewardParade.Prize] = []
+	if _opened.visible:
+		prizes.append(RewardParade.Prize.new(_opened))
+	var opened := _opened_by(tracker)
+	for i in opened.size():
+		var place: Control = _unlocked.get_child(i)
+		prizes.append(RewardParade.Prize.new(place, place.get_child(0), opened[i] == LevelRewards.PISTOL))
+	if not prizes.is_empty():
+		# As wide as in the end, so that nothing beside it moves while it counts.
+		_score.custom_minimum_size.x = _score.get_minimum_size().x
+		parade.play(run.total_score, _write_score.bind(tracker), prizes, [_items, _goals_title, _ahead, _choices])
+
+
+func _write_score(score: int, tracker: ProgressTracker) -> void:
+	_score.text = "%s     %s" % [tr("RUN_SCORE") % CountLabel.written(score), _describe_best(tracker)]
 
 
 func _describe_end(run: RunSession) -> String:
@@ -107,19 +136,19 @@ func _show_powers(run: RunSession) -> void:
 
 
 func _describe_best(tracker: ProgressTracker) -> String:
-	return tr("RUN_NEW_BEST") if tracker.is_best_score else tr("RUN_BEST") % tracker.progress.best_score
+	return tr("RUN_NEW_BEST") if tracker.is_best_score else tr("RUN_BEST") % CountLabel.written(tracker.progress.best_score)
 
 
-## What this run has won for good. A level and a goal may open the same.
+## What this run has won for good, the pistol last of all. A level and a goal may open the same.
 func _opened_by(tracker: ProgressTracker) -> Array[StringName]:
 	var opened: Array[StringName] = []
-	if tracker.opened_pistol:
-		opened.append(LevelRewards.PISTOL)
 	if not tracker.level_reward.is_empty():
 		opened.append(tracker.level_reward)
 	for goal in tracker.reached:
 		if goal.unlocks not in opened:
 			opened.append(goal.unlocks)
+	if tracker.opened_pistol:
+		opened.append(LevelRewards.PISTOL)
 	return opened
 
 

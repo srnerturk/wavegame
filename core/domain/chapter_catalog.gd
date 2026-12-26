@@ -61,7 +61,7 @@ static func _crypt() -> Chapter:
 static func _fading_cathedral() -> Chapter:
 	var chapter := Chapter.new(
 		FADING_CATHEDRAL,
-		[24, 28, 32, 36, 42, 48, 52, 58],
+		[23, 27, 30, 34, 40, 46, 49, 55],
 		[
 			&"open_hall", &"pillars", &"split_hall", &"spike_cross", &"spike_lanes",
 			&"flame_gates", &"flame_pillars", &"flame_corridor", &"fire_wheel", &"twin_wheels",
@@ -75,6 +75,7 @@ static func _fading_cathedral() -> Chapter:
 			LayoutCatalog.HazardKind.FLAMES: 4, LayoutCatalog.HazardKind.FIRE_BARS: 7,
 		})
 	chapter.short_rooms = 2
+	chapter.growth = 0.4
 	chapter.meeting_goal = GoalCatalog.BOSS_MET
 	chapter.victory_goal = GoalCatalog.BOSS_SLAIN
 	chapter.flawless_goal = GoalCatalog.GOLEM_FLAWLESS
@@ -85,7 +86,7 @@ static func _fading_cathedral() -> Chapter:
 static func _frozen_ramparts() -> Chapter:
 	var chapter := Chapter.new(
 		FROZEN_RAMPARTS,
-		[40, 46, 60, 68, 80, 91, 99, 110],
+		[35, 41, 53, 59, 70, 80, 87, 97],
 		[
 			&"rampart_terrace", &"grand_stairs", &"spiked_yard", &"frozen_yard", &"frozen_stairs",
 			&"icicle_walk", &"guarded_dais", &"last_watch",
@@ -104,9 +105,9 @@ static func _frozen_ramparts() -> Chapter:
 		EnemyCatalog.ELITE_SOLDIER, EnemyCatalog.ELITE_RAMPART_ARCHER,
 		EnemyCatalog.ELITE_SHIELDBEARER,
 	]
-	chapter.special_share = 0.62
+	chapter.special_share = 0.57
 	chapter.first_room_with_elites = 3
-	chapter.price_factor = 1.5
+	chapter.price_factor = 1.2
 	chapter.opened_by = GoalCatalog.BOSS_SLAIN
 	chapter.entry_goal = GoalCatalog.RAMPARTS_ENTERED
 	chapter.victory_goal = GoalCatalog.COMMANDER_SLAIN
@@ -117,7 +118,7 @@ static func _frozen_ramparts() -> Chapter:
 static func _sunken_library() -> Chapter:
 	var chapter := Chapter.new(
 		SUNKEN_LIBRARY,
-		[54, 62, 80, 92, 108, 122, 134, 148],
+		[52, 60, 77, 88, 104, 117, 129, 142],
 		[
 			&"reading_hall", &"drowned_aisles", &"spiked_stacks", &"spiked_reading_room",
 			&"falling_shelves", &"leaning_stacks", &"black_water", &"dark_archive",
@@ -136,7 +137,8 @@ static func _sunken_library() -> Chapter:
 	]
 	chapter.special_share = 0.66
 	chapter.first_room_with_elites = 4
-	chapter.price_factor = 2.0
+	chapter.price_factor = 2.5
+	chapter.growth = 0.26
 	chapter.opened_by = GoalCatalog.COMMANDER_SLAIN
 	chapter.flawless_goal = GoalCatalog.SAGE_FLAWLESS
 	return chapter.ending_with(EnemyCatalog.SHADOW_SAGE, &"sage_hall")
@@ -145,7 +147,7 @@ static func _sunken_library() -> Chapter:
 static func _broken_palace() -> Chapter:
 	var chapter := Chapter.new(
 		BROKEN_PALACE,
-		[68, 78, 100, 116, 134, 152, 168, 184],
+		[72, 83, 106, 123, 142, 161, 178, 195],
 		[
 			&"marble_court", &"long_gallery", &"windy_passage", &"pennant_court", &"broken_bridge",
 			&"pendulum_yard", &"ring_terrace", &"throne_stairs",
@@ -166,7 +168,9 @@ static func _broken_palace() -> Chapter:
 	]
 	chapter.special_share = 0.66
 	chapter.first_room_with_elites = 4
-	chapter.price_factor = 2.3
+	chapter.price_factor = 3.3
+	chapter.endurance = 1.15
+	chapter.growth = 0.215
 	chapter.opened_after = SUNKEN_LIBRARY
 	chapter.flawless_goal = GoalCatalog.KING_FLAWLESS
 	return chapter.ending_with(EnemyCatalog.CROWNED_KING, &"throne_terrace")

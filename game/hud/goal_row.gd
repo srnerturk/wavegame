@@ -25,7 +25,7 @@ static func key_of(goal: Goal) -> String:
 
 
 static func count_of(goal: Goal, tally: int) -> String:
-	return "%d / %d" % [mini(tally, goal.target), goal.target]
+	return "%s / %s" % [CountLabel.written(mini(tally, goal.target)), CountLabel.written(goal.target)]
 
 
 static func ratio_of(goal: Goal, tally: int) -> float:

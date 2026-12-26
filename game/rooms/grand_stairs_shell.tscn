@@ -190,6 +190,7 @@ text = "HARD_DOOR"
 
 [node name="NorthWestFire" parent="Decoration" instance=ExtResource("fire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 3.1, -9.22)
+omni_range = 12.0
 
 [node name="Stand" parent="Decoration/NorthWestFire" instance=ExtResource("fire_basket")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
@@ -197,6 +198,7 @@ script = ExtResource("scenery")
 
 [node name="NorthEastFire" parent="Decoration" instance=ExtResource("fire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 3.1, -9.22)
+omni_range = 12.0
 shadow_enabled = true
 
 [node name="Stand" parent="Decoration/NorthEastFire" instance=ExtResource("fire_basket")]
@@ -205,6 +207,7 @@ script = ExtResource("scenery")
 
 [node name="WestFire" parent="Decoration" instance=ExtResource("fire")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.22, 1.5, 5)
+omni_range = 12.0
 shadow_enabled = true
 
 [node name="Stand" parent="Decoration/WestFire" instance=ExtResource("fire_basket")]
@@ -213,6 +216,7 @@ script = ExtResource("scenery")
 
 [node name="TerraceFire" parent="Decoration" instance=ExtResource("fire")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.22, 3.1, -4.8)
+omni_range = 12.0
 
 [node name="Stand" parent="Decoration/TerraceFire" instance=ExtResource("fire_basket")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.5)
@@ -238,6 +242,7 @@ script = ExtResource("snowfall")
 [node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("nave", "fires")]
 script = ExtResource("awakening")
 darkest = 0.42
+lowest_fire = 0.75
 nave = NodePath("../FarTown/Town")
 haze_color = Color(0.27, 0.33, 0.45, 1)
 haze_depth = Vector2(-7, 2.5)

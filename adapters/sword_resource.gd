@@ -37,6 +37,16 @@ enum Shape { ARC, LINE, BURST, TWIN, WHIP, BULLET }
 ## For light that stands there for a while and holds its bearer still. Real time, not game time.
 @export var special_seconds := 0.0
 
+@export_group("Handling")
+## How far a blow turns by itself towards the enemy that was meant.
+@export var aim_help_degrees := rad_to_deg(AimAssist.MOST_BEND)
+## The share of its speed the bearer keeps while it strikes.
+@export var slowed_share := Lunge.SLOWED_SHARE
+## How far its light pushes whoever it strikes, in metres.
+@export var push := 0.5
+## How heavily it lands: how long the world stands still, how hard it shakes and how far a body jolts.
+@export var weight := 1.0
+
 @export_group("Looks")
 ## For every blow it knows, in order: 1 goes to the right, -1 to the left. One series follows another.
 @export var sweeps: Array[float] = [-1.0, 1.0, -1.0]

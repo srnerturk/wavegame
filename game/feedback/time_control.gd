@@ -3,8 +3,13 @@ extends Node
 ## The only place that bends time. Measured in real time, because game time is what it bends.
 
 const FROZEN_SCALE := 0.05
+## After a freeze the world moves for this many times as long before the next one, unless that is stronger.
+const MOVING_SHARE := 1.5
 
 var _frozen_until_msec := 0
+## How strong the last freeze was, and until when no weaker one may follow.
+var _last_freeze := 0.0
+var _moves_until_msec := 0
 var _slow_until_msec := 0
 var _slow_scale := 1.0
 var _paused_at_msec := 0
@@ -23,6 +28,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_UNPAUSED:
 			var missed := Time.get_ticks_msec() - _paused_at_msec
 			_frozen_until_msec += missed
+			_moves_until_msec += missed
 			_slow_until_msec += missed
 			_apply()
 
@@ -31,8 +37,12 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
-## An instant of stillness. When freezes overlap, the one that ends last wins.
+## An instant of stillness. Freezes do not add up: neither a crowd nor the quickest weapon makes the fight stutter.
 func freeze(seconds: float) -> void:
+	if Time.get_ticks_msec() < _moves_until_msec and seconds <= _last_freeze:
+		return
+	_last_freeze = seconds
+	_moves_until_msec = _msec_from_now(seconds * (1.0 + MOVING_SHARE))
 	_frozen_until_msec = maxi(_frozen_until_msec, _msec_from_now(seconds))
 	_apply()
 

@@ -1,5 +1,5 @@
 """Whoever carries a long bow: its skeleton, the bow itself, and how it is drawn."""
-from biped import *  # noqa: F403
+from acting import *  # noqa: F403
 
 HIP, KNEE, ANKLE = (0.09, 0.0, 0.74), (0.10, -0.02, 0.42), (0.11, 0.0, 0.085)
 SHOULDER, ELBOW, WRIST = (0.20, 0.0, 1.16), (0.27, 0.02, 0.93), (0.30, -0.04, 0.71)
@@ -35,74 +35,110 @@ def bow():
     lathe("ember", [(0.034, 0), (0.0005, 0.09)], (x, -0.59, z), (PI / 2, 0, 0), n=5)
 
 
-class Bowman(Biped):
-    def cloak(self, lift, wave=0.0):
-        for i in (1, 2):
-            a = math.radians(lift * (0.7 + 0.4 * i) + wave * i)
-            self.rig.aim(f"cape{i}", (0, math.sin(a), -math.cos(a)))
+CLOAK = Dangling(("cape1", "cape2"), bounces=1.5, calm=0.30, heavy=0.9, airy=0.75, covers="back", least=0.10, highest=75)
+FLAT = Vector((0, 0, 1))
 
-    def bow_down(self, breath=0.0):
-        self.rig.sized["arrow"] = 0.001
-        self.arm("L", heading(-50, -1.6), heading(-15, -0.9 + 0.05 * breath), heading(-10, -0.3), heading(170, 1.2))
-        self.arm("R", heading(60, -2.0), heading(20, -1.0 + 0.05 * breath))
+
+class Bowman(Actor):
+    """Tall, patient and dry in the joints. The whole back draws the bow, and lets go with it."""
+
+    LOW_BOW = limb(heading(-50, -1.6), heading(-15, -0.9), heading(-10, -0.3), heading(170, 1.2))
+    HOME = Stance(
+        pelvis=(0, 0, -0.03), hips=(0, 0, -10), spine=(7, 0, 0), chest=(8, 0, 0), head=(-12, 0, 10),
+        left=(-0.09, 0, 0, 0.03), right=(0.09, 0, 0, 0.045),
+        right_arm=limb(heading(60, -2.0), heading(20, -1.0)), left_arm=LOW_BOW,
+    )
 
     def idle(self, p):
-        rig, breath = self.rig, math.sin(2 * PI * p)
-        rig.moved["pelvis"] = (0, 0, -0.02 + 0.006 * breath)
-        rig.turn("pelvis", z=-10)
-        self.stand(0.08, 0.05)
-        rig.turn("spine", x=6)
-        rig.turn("chest", x=7 + breath)
-        rig.turn("head", x=-10, y=5 * math.sin(2 * PI * p), z=10)
-        self.bow_down(breath)
-        self.cloak(8, 2 * breath)
+        """Sways like something hung up, listens, and tilts its head at what it hears."""
+        self.rig.sized["arrow"] = 0.001
+        breath, lean = wave(p, 0, 2), wave(p)
+        hark = glance(p, 0.30, 0.52, 0.05) - 0.7 * glance(p, 0.74, 0.88, 0.04)
+        self.show(replace(
+            self.HOME,
+            pelvis=(0.032 * lean, 0, -0.03 + 0.008 * breath - 0.012 * abs(lean)),
+            hips=(0, 3 * lean, -10 + 4 * lean),
+            spine=(7 - breath, -3 * lean, -2 * lean + 4 * hark),
+            chest=(8 - 2 * wave(p, 0.08, 2), -2.5 * lean, 6 * hark),
+            head=(-12 + 3 * wave(p, 0.2, 2) + 3 * hark, 13 * hark, 10 + 24 * hark),
+            right_arm=limb(heading(60, -2.0), heading(20 + 14 * wave(p, 0.12), -1.0 + 0.10 * wave(p, 0.15, 2)), heading(20 + 24 * wave(p, 0.2), -0.7 + 0.25 * wave(p, 0.25, 2))),
+            left_arm=limb(
+                heading(-50, -1.6), heading(-15 + 5 * wave(p, 0.1), -0.9 + 0.08 * wave(p, 0.12, 2)),
+                heading(-10 + 7 * wave(p, 0.15), -0.3 + 0.09 * wave(p, 0.2, 2)), heading(170, 1.2),
+            ),
+        ))
 
     def run(self, p):
+        """Long, loose strides. The bow is kept low and steady, everything else rattles along."""
         rig, swing = self.rig, math.cos(2 * PI * (p - 0.02))
-        rig.moved["pelvis"] = (0, 0, -0.06 + 0.03 * math.sin(4 * PI * p - 0.75 * PI))
-        rig.turn("pelvis", x=5, z=-9 * swing)
-        self.run_legs(p, GAIT)
-        rig.turn("spine", x=8, z=8 * swing)
-        rig.turn("chest", x=6, z=8 * swing)
-        rig.turn("head", x=-14, z=-7 * swing, y=5 * swing)
-        self.bow_down()
-        self.arm("R", heading(40, -1.4) + Vector((0, 0.8 * swing, 0)), heading(10, -0.2 - 0.4 * swing))
-        self.cloak(36, 7 * math.sin(4 * PI * p))
+        bob, late, sway = math.sin(4 * PI * p - 0.75 * PI), math.sin(4 * PI * p - 1.25 * PI), math.sin(2 * PI * p + 0.3)
+        rig.sized["arrow"] = 0.001
+        rig.moved["pelvis"] = (0.03 * sway, 0, -0.075 + 0.045 * bob)
+        rig.turn("pelvis", x=7, y=5 * sway, z=-13 * swing)
+        self.step(p, GAIT)
+        rig.turn("spine", x=12 - 3 * bob, y=-4 * sway, z=11 * swing)
+        rig.turn("chest", x=9 - 4 * late, y=-3 * sway, z=12 * swing)
+        rig.turn("head", x=-21 + 7 * late, y=6 * sway, z=-10 * swing)
+        after = math.cos(2 * PI * (p - 0.10))
+        self.limb("L", limb(
+            heading(-55, -1.5) + Vector((0, 0.45 * swing, 0)), heading(-14, -0.8 + 0.12 * late) + Vector((0, 0.15 * after, 0)),
+            heading(-8 + 6 * after, -0.25 + 0.16 * late), heading(170, 1.2),
+        ))
+        self.arm("R", heading(45, -1.4) + Vector((0, -1.05 * swing, 0)), heading(12 - 16 * after, -0.25 + 0.55 * after), heading(0, 0.55 * after - 0.1))
 
     def attack(self, p):
-        """Draws for as long as its line shows, then lets go."""
-        rig, t = self.rig, p * LENGTH
-        up = ease(t / 16) * (1 - ease((t - DRAW - 8) / (LENGTH - DRAW - 8)))
-        drawn = ease((t - 12) / 26) if t < DRAW else 0.0
-        tremble = 0.01 * math.sin(t * 2.4) * drawn if t < DRAW else 0.0
-        turned = 62 * up
-        rig.moved["pelvis"] = (0, 0, -0.04 * up - 0.02)
-        rig.turn("pelvis", z=-10 - 22 * up)
-        self.leg("L", (-0.1 - 0.1 * up, BUILD.ankle[2]), wide=0.05)
-        self.leg("R", (0.08 + 0.12 * up, BUILD.ankle[2]), wide=0.08)
-        rig.turn("spine", x=6 * (1 - up), z=-(turned - 22) * 0.5)
-        rig.turn("chest", x=6 * (1 - up), z=-(turned - 22) * 0.5)
-        rig.turn("head", x=-8, z=turned + 10)
-        aim = heading(0, tremble)
-        self.arm("L", heading(-50, -1.6).normalized().lerp(aim, up), heading(-15, -0.9).normalized().lerp(aim, up), heading(-10, -0.3).normalized().lerp(aim, up), heading(170, 1.2).normalized().lerp(Vector((0, 0, 1)), up))
-        rig.moved["string"] = (0, STRING_PULL * drawn, 0)
-        rig.sized["arrow"] = max(0.001, ease((t - 6) / 8)) if t < DRAW else 0.001
+        """Over the shoulder for an arrow, up with the bow, and the back bends as far as the string does."""
+        t, home = p * LENGTH, self.HOME
+        ahead = limb(heading(0, 0.0), heading(0, 0.0), heading(0, 0.0), FLAT)
+        fetch = replace(
+            home, pelvis=(0.0, 0.02, -0.08), hips=(2, 0, -20), spine=(10, 0, -10), chest=(8, 0, -12), head=(-14, 0, 36), right=(0.15, 0.07, 6, 0.07),
+            left_arm=limb(heading(-35, -0.9), heading(-8, -0.4), heading(0, -0.1), heading(180, 2.0)),
+        )
+        nocked = replace(
+            home, pelvis=(0.0, 0.03, -0.09), hips=(0, 0, -32), spine=(3, 0, -20), chest=(3, 0, -20), head=(-10, 0, 72),
+            left=(-0.20, 0, 0, 0.04), right=(0.20, 0, 0, 0.09), left_arm=ahead,
+        )
+        drawn = replace(nocked, pelvis=(0.0, 0.08, -0.12), hips=(-3, 0, -36), spine=(-5, 0, -22), chest=(-6, 0, -24), head=(-2, 6, 82))
+        aimed = replace(drawn, pelvis=(0.0, 0.09, -0.13), chest=(-8, 0, -25), head=(-3, 9, 83))
+        loosed = replace(
+            aimed, pelvis=(0.0, 0.0, -0.10), hips=(3, 0, -24), spine=(8, 0, -14), chest=(8, 0, -10), head=(-14, 0, 48), right=(0.19, 0.02, 14, 0.09),
+            left_arm=limb(heading(0, -0.12), heading(4, -0.35), heading(8, -0.75), heading(180, 0.6) + FLAT),
+        )
+        self.act([(0, home), (9, fetch), (18, nocked), (40, drawn), (DRAW, aimed), (DRAW + 5, loosed), (LENGTH, home)], t, LEADS | dict.fromkeys(("left_arm", "head", "spine", "chest"), 0.0))
+        rig, held = self.rig, t < DRAW
+        pulled = ease((t - 19) / 23) if held else 0.0
+        if held and pulled > 0.5:
+            shake = 0.7 * math.sin(t * 2.4) * (pulled - 0.5)
+            rig.turned["chest"] = rig.turned["chest"] @ Quaternion((1, 0, 0), math.radians(shake))
+        rig.moved["string"] = (0, STRING_PULL * pulled if held else 0.035 * math.sin((t - DRAW) * 1.9) * math.exp(-(t - DRAW) / 3), 0)
+        rig.sized["arrow"] = max(0.001, ease((t - 13) / 5)) if held else 0.001
         string = rig.place("string", (0.30, 0.10, 0.71))
-        resting = rig.place("chest", (-0.32, -0.05, 0.78))
-        self.reach("R", resting.lerp(string, ease(t / 11) if t < DRAW else up), heading(110, 0.35))
-        self.cloak(8 + 8 * up)
+        # The hand: hanging, over the shoulder, on the string, thrown back by the shot, hanging.
+        rest, quiver, flung = (rig.place("chest", at) for at in ((-0.32, -0.05, 0.78), (-0.15, 0.17, 1.38), (-0.46, 0.26, 1.10)))
+        go = flow([(0, (0.0, 0.0, 0.0)), (8, (1.0, 0.0, 0.0)), (10, (1.0, 0.0, 0.0)), (18, (0.0, 1.0, 0.0)), (DRAW, (0.0, 1.0, 0.0)), (DRAW + 5, (0.0, 0.0, 1.0)), (DRAW + 8, (0.0, 0.0, 1.0)), (LENGTH, (0.0, 0.0, 0.0))], t)
+        there = rest + (quiver - rest) * go[0] + (string - rest) * go[1] + (flung - rest) * go[2]
+        self.reach("R", there, heading(110, 0.35 + 0.9 * go[0] - 0.9 * (1 - sum(go))))
 
     def hurt(self, p):
-        self.idle(0)
-        hit = math.sin(PI * min(1, p + 0.25))
-        self.rig.turn("spine", x=6 - 26 * hit)
-        self.rig.turn("chest", x=7 - 16 * hit, z=-20 * hit)
-        self.rig.turn("head", x=-10 + 34 * hit, y=18 * hit)
+        """Bones: the skull goes last and furthest."""
+        struck = replace(
+            self.HOME, spine=(-19, 5, -8), chest=(-20, 6, -26), head=(32, -18, -14),
+            right_arm=limb(heading(100, -0.3), heading(75, 0.4), heading(50, 0.9)), left_arm=limb(heading(-75, -0.7), heading(-40, -0.2), heading(-25, 0.35), heading(170, 1.2)),
+        )
+        bent = replace(
+            self.HOME, spine=(15, 0, 3), chest=(15, 0, 6), head=(-22, 9, 16),
+            right_arm=limb(heading(45, -1.8), heading(0, -0.8)), left_arm=limb(heading(-42, -1.6), heading(-5, -0.8), heading(0, -0.35), heading(170, 1.2)),
+        )
+        self.rig.sized["arrow"] = 0.001
+        self.recoil(self.HOME, struck, bent, HURT)(p)
+
+
+HURT = 22
 
 
 def record(rig):
     moves = Bowman(rig, BUILD)
-    rig.clip("idle", 100, moves.idle, loops=True, every=4)
-    rig.clip("run", GAIT.frames, moves.run, loops=True)
-    rig.clip("attack", LENGTH, moves.attack)
-    rig.clip("hurt", 14, moves.hurt)
+    rig.clip("idle", 220, dangle(rig, [CLOAK], moves.idle, 220, loops=True, wind=(0, 0.4, 0)), loops=True, every=2)
+    rig.clip("run", GAIT.frames, dangle(rig, [CLOAK], moves.run, GAIT.frames, loops=True, wind=(0, GAIT.speed, 0)), loops=True)
+    rig.clip("attack", LENGTH, dangle(rig, [CLOAK], moves.attack, LENGTH, wind=(0, 0.4, 0)))
+    rig.clip("hurt", HURT, dangle(rig, [CLOAK], moves.hurt, HURT, wind=(0, 0.4, 0)))

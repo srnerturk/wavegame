@@ -11,6 +11,7 @@ const FROM_SHARE := 0.4
 const STEPS := 5
 
 var _blade: Node3D
+var _root := 0.0
 var _tip := 0.0
 var _glowing_seconds := 0.0
 ## The newest one last.
@@ -32,7 +33,21 @@ func follow(held: Node3D) -> void:
 	var blades := held.find_children("*", "MeshInstance3D", true, false)
 	_blade = blades[0] if blades else null
 	_tip = (_blade as MeshInstance3D).get_aabb().end.y if _blade else 0.0
+	_root = _tip * FROM_SHARE
 	_forget()
+
+
+## An edge that is a part of a body: it runs along the y axis of this place, from root to tip.
+func follow_edge(place: Node3D, root: float, tip: float) -> void:
+	_blade = place
+	_root = root
+	_tip = tip
+	_forget()
+
+
+func colour(edge: Color, body: Color) -> void:
+	(material_override as ShaderMaterial).set_shader_parameter("edge_color", edge)
+	(material_override as ShaderMaterial).set_shader_parameter("body_color", body)
 
 
 func glow(seconds: float) -> void:
@@ -49,7 +64,7 @@ func _process(delta: float) -> void:
 		_ages.pop_front()
 	if _glowing_seconds > 0.0 and is_instance_valid(_blade):
 		_glowing_seconds -= delta
-		_roots.append(_blade.global_transform * Vector3(0.0, _tip * FROM_SHARE, 0.0))
+		_roots.append(_blade.global_transform * Vector3(0.0, _root, 0.0))
 		_tips.append(_blade.global_transform * Vector3(0.0, _tip, 0.0))
 		_ages.append(0.0)
 	_draw()

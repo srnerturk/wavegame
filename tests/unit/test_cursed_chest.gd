@@ -29,6 +29,10 @@ func _clear_up_to(room: int) -> void:
 			run.leave_shop()
 
 
+func _budget_of(room: int) -> int:
+	return ChapterCatalog.first().budgets[room - 1]
+
+
 func test_a_chest_waits_after_the_fourth_and_the_sixth_room() -> void:
 	for room in range(1, 9):
 		_clear_up_to(room)
@@ -64,18 +68,18 @@ func test_the_next_room_has_half_again_as_many_enemies_and_only_that_one() -> vo
 	assert_false(run.is_room_cursed, "this one is over")
 	run.enter_door()
 	assert_true(run.is_room_cursed)
-	assert_eq(run.room_budget, 63)
+	assert_eq(run.room_budget, roundi(_budget_of(5) * 1.5))
 	_clear_room()
 	run.enter_door()
 	assert_false(run.is_room_cursed)
-	assert_eq(run.room_budget, 48)
+	assert_eq(run.room_budget, _budget_of(6))
 
 
 func test_a_cursed_hard_room_is_twice_as_full() -> void:
 	_clear_up_to(4)
 	run.open_chest()
 	run.enter_door(true)
-	assert_eq(run.room_budget, 84)
+	assert_eq(run.room_budget, _budget_of(5) * 2)
 
 
 func test_the_first_blow_in_the_cursed_room_takes_two_hearts() -> void:

@@ -17,8 +17,8 @@ static func spear() -> Sword:
 ## Six shots of light, and then it has to be loaded.
 static func pistol() -> Sword:
 	return Sword.new(
-		LineBeam.bullet(10.0, 0.7, 13), 3.2, LineBeam.new(24.0, 2.0, 50),
-		SecondMove.new(SecondMove.Kind.SCATTER, 10.0, 0.7, 20, 1.4), 6, 1.4)
+		LineBeam.bullet(7.5, 1.1, 13), 3.2, LineBeam.new(24.0, 2.0, 50),
+		SecondMove.new(SecondMove.Kind.SCATTER, 7.5, 0.7, 20, 0.7), 6, 0.7)
 
 
 static func with_second_move(move: SecondMove) -> Sword:

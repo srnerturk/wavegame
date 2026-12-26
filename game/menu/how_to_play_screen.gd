@@ -71,13 +71,20 @@ func turn_to(number: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_left"):
-		turn_to(page - 1)
-	elif event.is_action_pressed("ui_right"):
-		turn_to(page + 1)
+	if MenuScreen.is_step(event, "ui_left"):
+		_leaf(-1)
+	elif MenuScreen.is_step(event, "ui_right"):
+		_leaf(1)
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _leaf(by: int) -> void:
+	var before := page
+	turn_to(page + by)
+	if page != before:
+		ScreenBoard.play(RunSounds.MOVE)
 
 
 func _first_choice() -> Control:

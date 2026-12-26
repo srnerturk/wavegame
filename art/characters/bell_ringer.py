@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from biped import *  # noqa: E402,F403
+from acting import *  # noqa: E402,F403
 
 HIP, KNEE, ANKLE = (0.10, 0.0, 0.60), (0.11, -0.02, 0.34), (0.12, 0.0, 0.08)
 SHOULDER, ELBOW, WRIST = (0.24, 0.0, 1.05), (0.34, 0.02, 0.85), (0.38, -0.06, 0.67)
@@ -116,72 +116,147 @@ def mallet():
         ring("dark_steel", (x, -0.42, z + 0.095 * k), 0.066, 0.013, n=9, sides=4)
 
 
-class Moves(Biped):
-    def robe(self, trail, sway=0.0):
-        for i in (1, 2):
-            a = math.radians(trail * (0.4 + 0.6 * i))
-            self.rig.aim(f"robe{i}", (math.sin(math.radians(sway * i)), math.sin(a), -math.cos(a)))
+ROBE = Dangling(("robe1", "robe2"), bounces=3.0, calm=0.55, heavy=0.8, airy=0.75)
+BELL = Dangling(("bell",), bounces=1.5, calm=0.30, heavy=1.6, airy=0.0)
+# Struck, it goes on for a while.
+RINGING = replace(BELL, calm=0.20, highest=42)
+UPRIGHT = Vector((0, 0, 1))
 
-    def carry(self, swing=0.0):
-        self.arm("L", heading(-40, -0.7), heading(-2, 0.35), heading(0), Vector((0, 0, 1)))
-        self.rig.turn("bell", x=swing)
+
+def pole(lift=0.0, tip=0.0, aside=0.0, forth=0.0):
+    """The fist around the pole. tip leans the bell ahead, aside to his left, in degrees."""
+    ahead = Quaternion((1, 0, 0), math.radians(tip)) @ Vector((0, -1, 0))
+    up = Quaternion((1, 0, 0), math.radians(tip)) @ Vector((math.tan(math.radians(aside)), 0, 1))
+    return limb(heading(-40, -0.7 + lift), heading(-2, 0.35 + 0.7 * lift + forth), ahead, up)
+
+
+FLAT = heading(90)
+
+
+class Moves(Actor):
+    """An old back under a heavy bell. It never quite does what he wants, and he is always a little behind it."""
+
+    HOME = Stance(
+        pelvis=(0, 0, 0), hips=(0, 0, 0), spine=(14, 0, 0), chest=(13, 0, 0), head=(-15, 0, 0), left=(-0.03, 0, 0, 0.0), right=(0.03, 0, 0, 0.0),
+        right_arm=limb(heading(60, -1.8), heading(20, -0.6), heading(10, -0.45), FLAT), left_arm=pole(),
+    )
 
     def idle(self, p):
-        rig, breath = self.rig, math.sin(2 * PI * p)
-        rig.moved["pelvis"] = (0, 0, 0.008 * breath)
-        rig.turn("spine", x=13)
-        rig.turn("chest", x=12 + 2 * breath)
-        rig.turn("head", x=-14, z=8 * breath)
-        self.carry(4 * breath)
-        self.arm("R", heading(60, -1.8), heading(20, -0.6), heading(10, -0.45), heading(90))
-        self.robe(3, 2 * breath)
+        """He leans on the pole, nods off, and starts up again before his forehead reaches it."""
+        breath, lean = wave(p, 0, 2), wave(p)
+        nod = flow([(0, (0.0,)), (0.30, (0.0,)), (0.62, (1.0,)), (0.67, (-0.35,)), (0.78, (0.0,)), (1, (0.0,))], p)[0]
+        self.show(replace(
+            self.HOME,
+            pelvis=(0.03 * lean, 0, -0.012 + 0.008 * breath - 0.018 * max(0.0, nod)),
+            hips=(0, 2.5 * lean, 3 * lean),
+            spine=(14 - 1.5 * breath + 5 * nod, -3 * lean, 2 * lean),
+            chest=(13 - 2.5 * wave(p, 0.08, 2) + 5 * nod, -2 * lean, 0),
+            head=(-15 + 24 * nod + 2 * wave(p, 0.2, 2), 5 * lean + 5 * nod, 10 * wave(p, 0.1) * (1 - abs(nod))),
+            right_arm=limb(
+                heading(60, -1.8), heading(20 + 6 * wave(p, 0.1), -0.6 - 0.25 * nod + 0.06 * breath),
+                heading(10 + 12 * wave(p, 0.18), -0.45 - 0.4 * nod + 0.12 * wave(p, 0.15, 2)), FLAT,
+            ),
+            left_arm=pole(0.04 * breath, 2.5 * nod + 1.5 * wave(p, 0.1, 2), 2.5 * lean),
+        ))
 
     def run(self, p):
-        """Shuffles, and the bell drags him from side to side."""
-        rig, sway = self.rig, math.sin(2 * PI * p)
-        rig.moved["pelvis"] = (0, 0, 0.015 + 0.025 * abs(sway))
-        rig.turn("pelvis", x=6, y=5 * sway)
-        rig.turn("spine", x=18, y=-3 * sway)
-        rig.turn("chest", x=13, z=6 * sway)
-        rig.turn("head", x=-26, y=-3 * sway)
-        self.carry(13 * math.sin(4 * PI * p))
-        self.arm("R", heading(60, -1.2) + Vector((0, 0.4 * sway, 0)), heading(25, -0.4), heading(10, 0.1), heading(90))
-        self.robe(20 + 5 * math.sin(4 * PI * p), 4 * sway)
+        """He throws the pole ahead, hangs himself on it, and hauls the rest after."""
+        rig, sway, after = self.rig, wave(p), wave(p, 0.12)
+        bob, late = wave(p, 0.06, 2), wave(p, 0.24, 2)
+        rig.moved["pelvis"] = (0.045 * sway, 0, 0.0 + 0.026 * bob)
+        rig.turn("pelvis", x=7, y=8 * sway, z=-9 * wave(p, 0.25))
+        for s, k in SIDES.items():
+            rig.turn(f"thigh.{s}", x=9 + 15 * k * wave(p, 0.2))
+            rig.turn(f"shin.{s}", x=14)
+        rig.turn("spine", x=20 - 4 * bob, y=-6 * sway, z=6 * wave(p, 0.25))
+        rig.turn("chest", x=14 - 4 * late, y=-4 * sway, z=10 * wave(p, 0.25))
+        rig.turn("head", x=-30 + 8 * late, y=5 * after, z=-9 * wave(p, 0.25))
+        self.limb("L", pole(0.03 * bob, 5 + 1.5 * late, -3 * after, 0.05 * wave(p, 0.25)))
+        self.arm("R", heading(66, -1.0) + Vector((0, 0.75 * wave(p, 0.25), 0)), heading(36, -0.35 + 0.15 * late) + Vector((0, 0.5 * wave(p, 0.33), 0)), heading(22 - 16 * wave(p, 0.35), 0.1 + 0.45 * late), FLAT)
 
     def attack(self, p):
-        rig, t = self.rig, p * LENGTH
-        up = ease(t / 40)
-        hit = ease((t - STRIKE + 8) / 8)
-        rest = ease((t - STRIKE - 12) / (LENGTH - STRIKE - 12))
-        cocked, struck = up * (1 - hit), hit * (1 - rest)
-        rig.moved["pelvis"] = (0, 0.03 * cocked - 0.05 * struck, 0.03 * cocked)
-        rig.turn("spine", x=13 - 16 * cocked, z=-16 * cocked + 14 * struck)
-        rig.turn("chest", x=12 - 14 * cocked, z=-18 * cocked + 22 * struck)
-        rig.turn("head", x=-14 + 6 * cocked, z=26 * cocked - 10 * struck)
+        """He sets the pole down, swings the mallet once to find its weight, and throws all he has at the bell."""
+        home = self.HOME
+        braced = replace(
+            home, pelvis=(0.02, 0.0, -0.05), spine=(19, 0, 4), chest=(17, 0, 6), head=(-20, 0, -8),
+            right_arm=limb(heading(30, -1.4), heading(-15, -0.7), heading(-30, -0.5), FLAT), left_arm=pole(-0.05, 2, 0),
+        )
+        weighed = replace(
+            home, pelvis=(-0.05, 0.03, -0.02), hips=(0, -4, -16), spine=(8, 0, -13), chest=(7, 0, -16), head=(-12, 0, 30),
+            right_arm=limb(heading(95, -0.8), heading(100, -0.2), heading(110, 0.2), FLAT), left_arm=pole(0.0, 0, 1),
+        )
+        lowered = replace(
+            weighed, pelvis=(0.0, 0.0, -0.06), hips=(0, 0, -6), spine=(16, 0, -4), chest=(14, 0, -5), head=(-22, 0, 10),
+            right_arm=limb(heading(65, -1.3), heading(40, -0.9), heading(45, -0.6), FLAT), left_arm=pole(-0.03, 1, 0),
+        )
+        cocked = replace(
+            home, pelvis=(-0.06, 0.06, 0.02), hips=(-3, -6, -16), spine=(-6, -4, -14), chest=(-7, 0, -18), head=(-4, 6, 34),
+            right_arm=limb(heading(98, 0.4), heading(105, 1.3), heading(125, 1.2), FLAT), left_arm=pole(0.02, -2, 2),
+        )
+        held = replace(
+            cocked, pelvis=(-0.07, 0.08, 0.0), hips=(-4, -7, -19), spine=(-9, -5, -16), chest=(-10, 0, -21), head=(-3, 8, 40),
+            right_arm=limb(heading(108, 0.5), heading(122, 1.4), heading(150, 0.9), FLAT), left_arm=pole(0.03, -3, 2),
+        )
+        rung = replace(
+            home, pelvis=(0.05, -0.06, -0.02), hips=(3, 6, 8), spine=(4, 4, 12), chest=(2, 0, 18), head=(-20, -6, -14),
+            right_arm=limb(heading(-28, 0.75), heading(-45, 1.15), heading(-50, 0.95), FLAT), left_arm=pole(0.02, 1, -2),
+        )
+        past = replace(
+            rung, pelvis=(0.07, -0.07, -0.05), hips=(4, 8, 14), spine=(9, 5, 16), chest=(8, 0, 24), head=(-18, -8, -22),
+            right_arm=limb(heading(-48, 0.35), heading(-80, 0.7), heading(-98, 0.6), FLAT), left_arm=pole(-0.03, 6, -6),
+        )
+        # The stroke comes back through the pole into his arms.
+        shaken = replace(
+            past, pelvis=(0.03, 0.04, -0.07), hips=(0, -3, 6), spine=(6, -4, 6), chest=(6, -3, 8), head=(-8, 6, -6),
+            right_arm=limb(heading(20, -0.4), heading(-20, 0.2), heading(-40, 0.3), FLAT), left_arm=pole(0.03, -4, 4),
+        )
+        self.act([
+            (0, home), (10, braced), (24, weighed), (38, lowered), (54, cocked), (65, held), (STRIKE, rung), (STRIKE + 5, past), (STRIKE + 15, shaken),
+            (LENGTH, home),
+        ], p * LENGTH)
+        # The foot of the pole stands on the floor, and he turns around it.
+        rig, lean = self.rig, self.lean(p * LENGTH)
+        hand = Vector(rig.whole("hand.L") @ Vector((0, -1, 0)))
+        fist = Vector(self.GRIP) + Vector(lean)
+        shoulder = rig.place("chest", SHOULDER)
+        way, arm = fist - shoulder, (Vector(ELBOW) - Vector(SHOULDER)).length + (Vector(WRIST) - Vector(ELBOW)).length
+        # The shoulder goes along where the arm is too short.
+        shrug = way.normalized() * min(0.14, max(0.0, way.length - arm * 0.97))
+        rig.moved["upper_arm.L"] = rig.whole("chest").inverted() @ shrug
+        self.reach("L", fist - shrug, (0.8, 0.5, -0.4))
+        rig.aim("hand.L", hand, Vector((lean[0] * 1.4, lean[1] * 1.4, 1)))
+
+    # Where the fist is in HOME.
+    GRIP = (0.38, -0.42, 0.94)
+
+    def lean(self, t):
+        """The pole takes the blow: it goes over with the bell, and comes back."""
         after = max(0.0, t - STRIKE)
-        self.carry(-34 * math.sin(after * 0.24) * math.exp(-after / 22))
-        home = (heading(60, -1.8), heading(20, -0.6), heading(10, -0.45))
-        high = (heading(80, 0.5), heading(70, 1.6), heading(95, 1.2))
-        low = (heading(-28, 0.75), heading(-45, 1.15), heading(-50, 0.95))
-        self.arm("R", *(a.normalized() * (1 - cocked - struck) + b.normalized() * cocked + c.normalized() * struck for a, b, c in zip(home, high, low)))
-        self.robe(3 + 6 * struck, 4 * cocked)
+        swing = math.sin(after * 0.30) * math.exp(-after / 9)
+        return 0.10 * swing, -0.07 * swing, 0.0
 
     def hurt(self, p):
-        self.idle(0)
-        hit = math.sin(PI * min(1, p + 0.25))
-        self.rig.turn("spine", x=13 - 24 * hit)
-        self.rig.turn("chest", x=12 - 14 * hit, z=16 * hit)
-        self.rig.turn("head", x=-14 + 26 * hit)
-        self.carry(24 * hit)
+        struck = replace(
+            self.HOME, spine=(-9, -5, 8), chest=(-8, -5, 22), head=(20, 12, 16),
+            right_arm=limb(heading(88, -0.7), heading(62, 0.2), heading(45, 0.7), FLAT), left_arm=pole(0.04, -4, 3),
+        )
+        bent = replace(
+            self.HOME, spine=(22, 0, -2), chest=(20, 0, -4), head=(-24, -4, -8),
+            right_arm=limb(heading(50, -1.7), heading(5, -0.8), heading(-8, -0.7), FLAT), left_arm=pole(-0.08, 8, -4),
+        )
+        self.recoil(self.HOME, struck, bent, HURT)(p)
 
+
+HURT, RUN = 24, 40
 
 start()
 rig = skeleton(BUILD, EXTRAS)
 for part in (robe, arms, head, bell, mallet):
     part()
 moves = Moves(rig, BUILD)
-rig.clip("idle", 100, moves.idle, loops=True, every=4)
-rig.clip("run", 36, moves.run, loops=True)
-rig.clip("attack", LENGTH, moves.attack)
-rig.clip("hurt", 14, moves.hurt)
+loose = [ROBE, BELL]
+rig.clip("idle", 240, dangle(rig, loose, moves.idle, 240, loops=True), loops=True, every=2)
+rig.clip("run", RUN, dangle(rig, loose, moves.run, RUN, loops=True, wind=(0, 3.2, 0)), loops=True)
+rig.clip("attack", LENGTH, dangle(rig, [ROBE, RINGING], moves.attack, LENGTH, kicks={STRIKE: (2.6, -2.2, 0)}))
+rig.clip("hurt", HURT, dangle(rig, [ROBE, replace(BELL, calm=0.7, highest=30)], moves.hurt, HURT))
 finish("bell_ringer", rig)

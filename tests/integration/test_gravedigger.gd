@@ -107,6 +107,18 @@ func test_the_circle_covers_the_place_where_the_blade_comes_down() -> void:
 	assert_lt(Ground.to_plane(blade.origin).distance_to(center), SlamAttack.RADIUS / 2.0)
 
 
+## The iron tears a red ribbon out of the air, as long as it is on its way to the prey.
+func test_the_shovel_leaves_a_trail(attack: String = use_parameters(["Slam", "Sweep"])) -> void:
+	_enter(2.0, attack)
+	var trail: BladeTrail = digger.find_children("*", "BladeTrail", true, false)[0]
+	var widest := 0.0
+	while get_signal_emit_count(digger, "blow_fell") == 0:
+		await wait_process_frames(1)
+		widest = maxf(widest, trail.mesh.get_aabb().size.length())
+	assert_gt(widest, 1.0)
+	assert_eq(trail.material_override.get_shader_parameter("edge_color"), BeamEffect.HOSTILE_RIM)
+
+
 func test_he_sits_down_and_goes_on_grumbling() -> void:
 	_enter(2.0)
 	digger.fall()

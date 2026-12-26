@@ -56,6 +56,8 @@ func _process(_delta: float) -> void:
 ## The blow lands here and now.
 func release(placed: PlacedBeam) -> void:
 	_is_released = true
+	# The great moment shines in full, and everything else makes room.
+	SharedLight.claim(self, SharedLight.LARGEST, SECOND_WAVE_DELAY + GLINT_SECONDS, 1.0)
 	_stand(Ground.to_world(placed.origin), placed.direction)
 	_show_release()
 	add_child(ScreenRipple.create(global_position))

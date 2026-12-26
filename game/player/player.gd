@@ -27,6 +27,8 @@ const LANDING := &"hammer_land"
 const LANDED_SECONDS := 0.3
 ## How far a blow carries the knight, and the last one of a series or one out of a dash.
 const STEP_AHEAD := 0.35
+## How far a shot throws the body back, for the eye only.
+const RECOIL := 0.14
 const LEAP_AHEAD := 0.8
 const CHARGED_LIGHT := SpecialEffect.GOLD
 const OVERFLOW_REACH := 0.7
@@ -243,7 +245,7 @@ func try_hurt() -> bool:
 
 ## Where a blow goes when enemies stand there, as seen from the knight.
 func aim_blow(enemies: Array[Vector2], reach := _sword.reach) -> Vector2:
-	return AimAssist.bend(aim, enemies, reach)
+	return AimAssist.bend(aim, enemies, reach, deg_to_rad(_sword.aim_help_degrees))
 
 
 ## Where a leap comes down: at the pointer, or at the enemy that a stick points at.
@@ -288,11 +290,11 @@ func play_throw(direction: Vector2, reach: float) -> void:
 
 
 ## What is in the way of it, like a dash, takes its place. The time goes on all the same.
-func play_reload() -> void:
+func play_reload(seconds: float) -> void:
 	if _dash.is_active:
 		return
-	_body.play(StringName("%s_reload" % _sword.id))
-	_loading_hand.begin()
+	_body.play(StringName("%s_reload" % _sword.id), 0.0, LoadingHand.MADE_FOR_SECONDS / seconds)
+	_loading_hand.begin(seconds)
 
 
 func play_recall() -> void:
@@ -312,7 +314,7 @@ func play_landing() -> void:
 
 ## A step towards what it strikes. Whoever shoots only slows down. Enemies are seen from the knight.
 func lunge(direction: Vector2, distance: float, enemies: Array[Vector2]) -> void:
-	_lunge.start(direction, 0.0 if _sword.shoots else distance, _movement, enemies)
+	_lunge.start(direction, 0.0 if _sword.shoots else distance, _movement, enemies, _sword.slowed_share)
 
 
 func _strike(clip: StringName, reach: float, direction: Vector2, sweep_sign: float) -> void:
@@ -322,7 +324,9 @@ func _strike(clip: StringName, reach: float, direction: Vector2, sweep_sign: flo
 	_sway.hurry()
 	if _lash:
 		_lash.strike(direction, reach, sweep_sign)
-	elif not _sword.shoots:
+	elif _sword.shoots:
+		_sway.kick(-direction * RECOIL)
+	else:
 		_trail.glow(GLOWING_SECONDS)
 
 

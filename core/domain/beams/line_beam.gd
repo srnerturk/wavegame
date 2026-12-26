@@ -6,7 +6,7 @@ const FORK_DEGREES := 20.0
 ## A shorter reflection would not be worth showing.
 const SHORTEST_REFLECTION := 0.5
 ## A bullet ends at that many it strikes.
-const BULLET_STRIKES := 3
+const BULLET_STRIKES := 5
 
 var width: float:
 	get:

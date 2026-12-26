@@ -10,7 +10,7 @@ import sys
 from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from biped import *  # noqa: E402,F403
+from acting import *  # noqa: E402,F403
 
 PALETTE.update({
     "grave_cloth": ("matte", (0.120, 0.132, 0.098)),
@@ -462,6 +462,7 @@ class Pose:
 
 
 GUARD = Pose()
+HIPS_FIRST, HIPS_LEAD = ("pelvis", "hips", "left", "right"), 1.5
 NUMBERS = ("pelvis", "hips", "spine", "chest", "head", "left", "right", "cape", "dangle")
 SINGLE = ("right_at", "left_at", "right_open", "left_open", "right_thumb", "jaw", "brows", "sway", "aside")
 ARMS = {s: [f"{bone}.{s}" for bone in ("upper_arm", "fore_arm", "hand")] for s in SIDES}
@@ -571,12 +572,15 @@ class Moves(Biped):
         chest = self.rig.whole("chest")
         return self.rig.place("chest", hold.at), chest @ held(hold.along, hold.face)
 
-    def show(self, a, b=None, share=0.0, bounce=0.0, thumb_back=False):
-        """The body between two poses."""
+    def show(self, a, b=None, share=0.0, bounce=0.0, thumb_back=False, ahead=None):
+        """The body between two poses. ahead: where its feet and hips already are, for they move first."""
         b = b or a
         rig = self.rig
         now = {name: tuple(mix(p, q, share) for p, q in zip(getattr(a, name), getattr(b, name))) for name in NUMBERS}
         now |= {name: mix(getattr(a, name), getattr(b, name), share) for name in SINGLE}
+        if ahead:
+            first, second, further = ahead
+            now |= {name: tuple(mix(p, q, further) for p, q in zip(getattr(first, name), getattr(second, name))) for name in HIPS_FIRST}
         rig.moved["pelvis"] = now["pelvis"]
         rig.turn("pelvis", *now["hips"])
         for name in ("spine", "chest", "head"):
@@ -657,13 +661,15 @@ class Moves(Biped):
         """keys: (frame, pose, how it gets there). thuds are the frames in which his belly is shaken.
         shiver is (from, to, how far)."""
 
+        def between(t):
+            for (t0, a, _), (t1, b, how) in zip(keys, keys[1:]):
+                if t <= t1:
+                    return a, b, how((t - t0) / (t1 - t0))
+
         def pose(p):
             t = p * frames
             bounce = sum(-0.075 * math.exp(-(t - at) / 9) * math.sin((t - at) * 0.55) for at in thuds if t > at)
-            for (t0, a, _), (t1, b, how) in zip(keys, keys[1:]):
-                if t <= t1:
-                    self.show(a, b, how((t - t0) / (t1 - t0)), bounce)
-                    break
+            self.show(*between(t), bounce, ahead=between(min(frames, t + HIPS_LEAD * ease(t / 5))))
             if shiver and shiver[0] < t < shiver[1]:
                 x, y, z = self.rig.moved["pelvis"]
                 self.rig.moved["pelvis"] = (x + shiver[2] * math.sin(t * 2.3), y, z)
@@ -765,20 +771,29 @@ SWUNG_PAST = replace(
 # From his right: the shovel waits behind him and the whole belly is wound up.
 RIGHT_BACK = replace(
     GUARD, pelvis=(-0.05, 0.10, -0.13), hips=(0.0, 0.0, -24.0), spine=(0.0, 0.0, -30.0), chest=(0.0, 0.0, -32.0), head=(-10.0, 0.0, 66.0),
-    left=(-0.24, 0.0, 0.0, 0.07), right=(0.24, 0.0, 0.0, 0.12),
+    left=(-0.24, 0.07, -8.0, 0.07), right=(0.24, 0.0, 0.0, 0.12),
     shovel=Hold((-0.26, -0.74, 1.56), heading(24, 0.16), (0.8, -0.3, 0.9)), left_at=0.60,
     brows=-0.8, jaw=5.0, cape=(8.0, 12.0, 18.0), sway=-0.25, dangle=(-0.12, 0.1),
 )
-RIGHT_HELD = replace(RIGHT_BACK, pelvis=(-0.06, 0.12, -0.15), chest=(-1.0, 0.0, -37.0), head=(-10.0, 0.0, 71.0), dangle=(0.0, 0.0))
+RIGHT_HELD = replace(
+    RIGHT_BACK, pelvis=(-0.10, 0.17, -0.18), hips=(-2.0, -4.0, -30.0), chest=(-3.0, 0.0, -38.0), head=(-10.0, 0.0, 78.0),
+    left=(-0.25, 0.14, -14.0, 0.09), dangle=(0.0, 0.0),
+)
 RIGHT_BLOW = replace(
     GUARD, pelvis=(0.0, -0.17, -0.17), hips=(6.0, 0.0, -2.0), spine=(9.0, 0.0, -6.0), chest=(8.0, 0.0, -8.0), head=(-20.0, 0.0, 14.0),
-    left=(-0.40, 0.0, 0.0, 0.08), right=(0.27, 0.03, 22.0, 0.12),
+    left=(-0.44, 0.0, 0.0, 0.09), right=(0.27, 0.05, 30.0, 0.12),
     shovel=Hold((-0.28, -0.74, 1.46), heading(-14, -0.10), (0.65, 0.0, 1.0)), left_at=0.60,
     brows=-1.0, jaw=16.0, cape=(18.0, 26.0, 36.0), sway=0.35, dangle=(0.25, 0.1),
 )
 RIGHT_THROUGH = replace(
-    RIGHT_BLOW, pelvis=(0.05, -0.16, -0.16), hips=(6.0, 0.0, 18.0), spine=(7.0, 0.0, 22.0), chest=(6.0, 0.0, 26.0), head=(-16.0, 0.0, -48.0),
+    RIGHT_BLOW, pelvis=(0.09, -0.18, -0.19), hips=(8.0, 4.0, 22.0), spine=(9.0, 0.0, 22.0), chest=(7.0, 0.0, 26.0), head=(-18.0, 0.0, -52.0),
+    right=(0.20, 0.08, 38.0, 0.10),
     shovel=Hold((-0.02, -0.80, 1.46), heading(-46, 0.02), (1.0, 0.0, 0.6)), sway=0.55, dangle=(0.4, 0.0),
+)
+# The iron is not done yet: it drags him another step around.
+RIGHT_DRAGGED = replace(
+    RIGHT_THROUGH, pelvis=(0.13, -0.10, -0.15), hips=(4.0, 7.0, 30.0), spine=(4.0, 3.0, 28.0), chest=(2.0, 0.0, 32.0), head=(-14.0, 0.0, -68.0),
+    right=(0.10, 0.10, 14.0, 0.12), shovel=Hold((0.04, -0.84, 1.44), heading(-60, 0.14), (0.4, -0.3, 0.8)), jaw=8.0, brows=0.2,
 )
 
 # The first blow ends where the second one begins: over his left shoulder.
@@ -788,20 +803,29 @@ LEFT_BACK = replace(
     shovel=Hold((0.06, -0.86, 1.42), heading(-64, 0.28), (-0.6, -0.6, 0.8)), left_at=0.62,
     brows=-0.6, jaw=5.0, cape=(8.0, 12.0, 18.0), sway=0.3, dangle=(0.1, 0.0),
 )
-LEFT_HELD = replace(LEFT_BACK, pelvis=(0.07, 0.06, -0.16), chest=(-1.0, 0.0, 35.0), head=(-10.0, 0.0, -66.0), dangle=(-0.05, 0.0))
+LEFT_HELD = replace(
+    LEFT_BACK, pelvis=(0.10, 0.10, -0.19), hips=(-1.0, 4.0, 27.0), chest=(-2.0, 0.0, 37.0), head=(-10.0, 0.0, -72.0),
+    right=(0.05, 0.13, -10.0, 0.13), dangle=(-0.05, 0.0),
+)
 LEFT_BLOW = replace(
     GUARD, pelvis=(0.0, -0.15, -0.17), hips=(6.0, 0.0, 0.0), spine=(9.0, 0.0, -4.0), chest=(8.0, 0.0, -6.0), head=(-20.0, 0.0, 8.0),
-    left=(0.24, 0.03, 22.0, 0.10), right=(-0.38, 0.0, 0.0, 0.10),
-    shovel=Hold((-0.22, -0.76, 1.46), heading(-10, -0.10), (-1.0, 0.0, 0.8)), left_at=0.60,
+    left=(0.24, 0.05, 30.0, 0.10), right=(-0.42, 0.0, 0.0, 0.11),
+    shovel=Hold((-0.22, -0.76, 1.46), heading(-19, -0.10), (-1.0, 0.0, 0.8)), left_at=0.60,
     brows=-1.0, jaw=18.0, cape=(18.0, 26.0, 36.0), sway=-0.35, dangle=(-0.25, 0.1),
 )
 LEFT_THROUGH = replace(
-    LEFT_BLOW, pelvis=(-0.05, -0.12, -0.16), hips=(5.0, 0.0, -20.0), spine=(5.0, 0.0, -28.0), chest=(4.0, 0.0, -30.0), head=(-14.0, 0.0, 62.0),
+    LEFT_BLOW, pelvis=(-0.10, -0.14, -0.19), hips=(7.0, -4.0, -24.0), spine=(7.0, 0.0, -28.0), chest=(5.0, 0.0, -30.0), head=(-16.0, 0.0, 66.0),
+    left=(0.16, 0.08, 36.0, 0.10),
     shovel=Hold((-0.28, -0.74, 1.50), heading(18, 0.06), (-1.0, 0.0, 0.7)), sway=-0.55, dangle=(-0.4, 0.0),
+)
+LEFT_DRAGGED = replace(
+    LEFT_THROUGH, pelvis=(-0.14, -0.05, -0.15), hips=(3.0, -7.0, -32.0), spine=(3.0, -3.0, -32.0), chest=(1.0, 0.0, -34.0), head=(-12.0, 0.0, 76.0),
+    left=(0.02, 0.09, 10.0, 0.12), right=(-0.36, 0.0, 0.0, 0.11),
+    shovel=Hold((-0.30, -0.74, 1.46), heading(24, -0.06), (-1.0, 0.0, 0.9)), jaw=8.0, brows=0.2,
 )
 
 DIP = replace(
-    GUARD, pelvis=(0.0, 0.02, -0.18), hips=(8.0, 0.0, 0.0), spine=(9.0, 0.0, 0.0), chest=(8.0, 0.0, 0.0), head=(-26.0, 0.0, 0.0),
+    GUARD, pelvis=(0.0, 0.0, -0.24), hips=(10.0, 0.0, 0.0), spine=(9.0, 0.0, 0.0), chest=(8.0, 0.0, 0.0), head=(-26.0, 0.0, 0.0),
     shovel=Hold((-0.46, -0.76, 1.20), (0.55, -0.62, 0.62), (0.0, -0.5, 1.0)), left_at=0.62, brows=-0.5,
 )
 LIFTING = replace(
@@ -816,18 +840,31 @@ TIPPING = replace(
 )
 RAISED = replace(
     GUARD, pelvis=(0.0, 0.08, -0.03), hips=(-4.0, 0.0, 0.0), spine=(-9.0, 0.0, 0.0), chest=(-10.0, 0.0, 0.0), head=(6.0, 0.0, 0.0),
-    left=(-0.20, 0.0, 0.0, 0.08), right=(0.20, 0.0, 0.0, 0.12),
+    left=(-0.22, 0.10, -10.0, 0.08), right=(0.22, 0.0, 0.0, 0.12),
     shovel=Hold((-0.20, -0.66, 2.74), (0.08, 0.72, 0.62), (0.0, 0.62, -0.72)), left_at=0.52,
     brows=-1.0, jaw=8.0, cape=(5.0, 16.0, 30.0),
 )
-RAISED_HELD = replace(RAISED, pelvis=(0.0, 0.11, -0.01), chest=(-13.0, 0.0, 0.0), shovel=replace(RAISED.shovel, along=(0.08, 0.80, 0.42)), jaw=14.0)
+RAISED_HELD = replace(
+    RAISED, pelvis=(0.0, 0.16, -0.01), hips=(-7.0, 0.0, 0.0), chest=(-14.0, 0.0, 0.0), left=(-0.25, 0.19, -18.0, 0.08),
+    shovel=replace(RAISED.shovel, along=(0.08, 0.80, 0.42)), jaw=14.0,
+)
 SLAM = replace(
     GUARD, pelvis=(0.0, -0.20, -0.30), hips=(14.0, 0.0, 0.0), spine=(18.0, 0.0, 0.0), chest=(16.0, 0.0, 0.0), head=(-34.0, 0.0, 0.0),
     left=(-0.42, 0.0, 0.0, 0.10), right=(0.24, 0.07, 36.0, 0.14),
     shovel=Hold((-0.10, -1.05, 0.93), (0.05, -1.60, -0.80), (0.0, -0.45, 1.0), True), left_at=0.55,
     brows=-1.0, jaw=22.0, cape=(34.0, 44.0, 54.0), dangle=(0.0, 0.35),
 )
-SLAM_HELD = replace(SLAM, pelvis=(0.0, -0.21, -0.33), jaw=8.0, cape=(28.0, 26.0, 26.0), dangle=(0.0, 0.0))
+SLAM_HELD = replace(SLAM, pelvis=(0.0, -0.21, -0.36), spine=(21.0, 0.0, 0.0), jaw=8.0, cape=(28.0, 26.0, 26.0), dangle=(0.0, 0.0))
+# The iron is stuck in the ground: he leans back, tugs, and stumbles when it comes loose.
+TUGGING = replace(
+    SLAM_HELD, pelvis=(0.0, -0.09, -0.35), hips=(6.0, 0.0, 0.0), spine=(12.0, 0.0, 0.0), chest=(12.0, 0.0, 0.0), head=(-22.0, 6.0, 0.0),
+    right=(0.24, 0.0, 0.0, 0.14), brows=-1.0, jaw=3.0,
+)
+LOOSE = replace(
+    GUARD, pelvis=(0.02, 0.13, -0.15), hips=(-3.0, 0.0, 4.0), spine=(-4.0, 0.0, 2.0), chest=(-4.0, 0.0, 2.0), head=(-6.0, 0.0, -8.0),
+    left=(-0.22, 0.15, -14.0, 0.07), right=(0.26, 0.0, 0.0, 0.11),
+    shovel=Hold((-0.44, -0.94, 1.38), (0.50, -0.52, 0.72), (0.0, -0.9, 0.3)), left_at=0.64, brows=0.6, jaw=10.0,
+)
 
 HURT = replace(
     GUARD, pelvis=(0.02, 0.15, -0.09), hips=(-6.0, 0.0, 10.0), spine=(-12.0, 0.0, 8.0), chest=(-11.0, 0.0, 10.0), head=(12.0, 9.0, -18.0),
@@ -907,9 +944,9 @@ SITTING_WORDS = [
 ]
 # name: frames, keys, thuds of the belly, shiver.
 CLIPS = {
-    "slam": (78, [(0, GUARD, ease), (8, DIP, ease), (16, LIFTING, gather), (25, RAISED, settle), (35, RAISED_HELD, ease), (39, TIPPING, gather), (42, SLAM, steady), (54, SLAM_HELD, settle), (78, GUARD, ease)], (42,), (24, 36, 0.010)),
-    "slash_1": (48, [(0, GUARD, ease), (7, SWUNG_PAST, gather), (15, RIGHT_BACK, settle), (20, RIGHT_HELD, ease), (27, RIGHT_BLOW, gather), (33, RIGHT_THROUGH, settle), (48, LEFT_BACK, ease)], (27,), None),
-    "slash_2": (60, [(0, LEFT_BACK, ease), (15, LEFT_HELD, ease), (24, LEFT_BLOW, gather), (31, LEFT_THROUGH, settle), (38, LEFT_THROUGH, ease), (60, GUARD, ease)], (24,), None),
+    "slam": (78, [(0, GUARD, ease), (8, DIP, ease), (16, LIFTING, gather), (25, RAISED, settle), (35, RAISED_HELD, ease), (39, TIPPING, gather), (42, SLAM, steady), (50, SLAM_HELD, settle), (57, TUGGING, ease), (59, TUGGING, ease), (66, LOOSE, settle), (78, GUARD, ease)], (42, 64), (24, 36, 0.010)),
+    "slash_1": (48, [(0, GUARD, ease), (7, SWUNG_PAST, gather), (15, RIGHT_BACK, settle), (20, RIGHT_HELD, ease), (27, RIGHT_BLOW, gather), (33, RIGHT_THROUGH, steady), (39, RIGHT_DRAGGED, settle), (48, LEFT_BACK, ease)], (27,), None),
+    "slash_2": (60, [(0, LEFT_BACK, ease), (15, LEFT_HELD, ease), (24, LEFT_BLOW, gather), (31, LEFT_THROUGH, steady), (39, LEFT_DRAGGED, settle), (60, GUARD, ease)], (24,), None),
     "roar": (78, [(0, GUARD, ease), (14, SWALLOWED, ease), (24, FIST_UP, settle), (30, FIST_DOWN, ease), (36, FIST_UP, ease), (42, FIST_DOWN, ease), (48, FIST_UP, ease), (54, FIST_DOWN, ease), (60, FIST_UP, ease), (78, GUARD, ease)], (24, 36, 48), None),
     "hurt": (20, [(0, GUARD, ease), (5, HURT, settle), (20, GUARD, ease)], (3,), None),
     "death": (130, [(0, GUARD, ease), (10, REELING, settle), (24, LETTING_GO, ease), (34, FALLING, gather), (41, SITTING, gather), (56, SPENT, settle), (72, INHALING, ease), (90, SPENT, ease), (108, INHALING, ease), (130, SPENT, ease)], (41,), None),
@@ -922,7 +959,16 @@ for part in (legs, trunk, mantle, arms, face, hood, belongings, shovel):
 moves = Moves(rig, BUILD)
 
 
+LOOSE_THINGS = [
+    Dangling(("cape1", "cape2", "cape3"), bounces=1.5, calm=0.42, heavy=0.0, airy=0.30, covers="back", least=0.10, highest=64, hem=0.24, is_broad=True),
+    Dangling(("lantern",), bounces=1.7, calm=0.14, heavy=0.0, airy=0.0, highest=175),
+    Dangling(("keys",), bounces=2.3, calm=0.16, heavy=0.0, airy=0.0, highest=175),
+]
+
+
 def record(name, frames, pose, **more):
+    wind = (0, GAIT.speed if name == "run" else 0, 0)
+    pose = dangle(rig, LOOSE_THINGS, pose, frames, more.get("loops", False), wind)
     moves.worst = 0.0
     rig.clip(name, frames, pose, **more)
     if moves.worst > 0.01:

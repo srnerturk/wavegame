@@ -47,8 +47,8 @@ func test_every_effect_of_a_fight_is_rehearsed() -> void:
 		"SunriseEffect", "HorizonEffect", "SunfallEffect", "ThousandCutsEffect", "CometTailEffect",
 		"FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
 		"CrownedKing", "AnchorChain", "Wind",
-		"ElementTouch", "ElementBlade", "ElementPath", "ElementFlight", "SparkLeap", "EmberHeartEffect", "StillSnowEffect",
-		"ShadowStepEffect", "LightCrown", "BlessingEffect", "PistolShot", "ReloadGlints", "MeridianEffect",
+		"ElementTouch", "ElementBlade", "ElementSwing", "ElementPath", "ElementFlight", "SparkLeap", "EmberHeartEffect", "StillSnowEffect",
+		"ShadowStepEffect", "LightCrown", "BlessingEffect", "PistolShot", "RewardBurst", "PistolForging", "ReloadGlints", "MeridianEffect",
 	]:
 		assert_has(seen, wanted)
 

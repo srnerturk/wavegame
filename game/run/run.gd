@@ -65,6 +65,10 @@ const DEATH_FREEZE := 0.25
 const HIT_SHAKE := 0.05
 const FINISHER_SHAKE := 0.15
 const HURT_SHAKE := 0.2
+## Every shot kicks, whether it meets somebody or not. The last one of the drum as hard as a finisher.
+const RECOIL_SHAKE := 0.04
+const STONE_COLOR := Color(0.62, 0.6, 0.66)
+const STONE_SPLINTERS := 12
 const SHATTER_HEIGHT := 0.7
 const BEAM_HEIGHT := 0.6
 const REFLECTION_DELAY := 0.05
@@ -152,6 +156,8 @@ var _struck_by_dash: Dictionary[int, bool] = {}
 var _blow := 0
 ## On their way through the room.
 var _crescents: Array[LightCrescent] = []
+## Light on its way into the weapon. It frees itself.
+var _loading_glints: ReloadGlints
 ## Falls when the knight lands.
 var _leap_strike: SecondStrike
 ## What goes on once a boon is chosen: the walk through the room, or the way out.
@@ -514,6 +520,7 @@ func _on_candle_maker_told() -> void:
 func _offer_boon(after: Callable) -> void:
 	_after_boon = after
 	_player.set_active(false)
+	_candle_maker.hush()
 	_boon_screen.open(_session.boon_options, _session.boons)
 
 
@@ -539,7 +546,7 @@ func _on_player_returned() -> void:
 	_hud.show_return()
 	_time.freeze(DEATH_FREEZE)
 	_camera_shake.shake(FINISHER_SHAKE)
-	_sounds.perfect_dodge()
+	_sounds.knight_returned()
 	var place := _player.global_position
 	add_child(BoonEffect.blessing(place + Vector3.UP * RETURN_HEIGHT, _player))
 	_add_effect(BlastEffect.create(RETURN_RADIUS, SpecialEffect.GOLD), place + Vector3.UP * BEAM_HEIGHT)
@@ -894,9 +901,16 @@ func _on_player_landed() -> void:
 
 
 func _on_reload_started(seconds: float) -> void:
-	_player.play_reload()
+	_player.play_reload(seconds)
 	_sounds.reload_started()
-	add_child(ReloadGlints.create(_player, seconds, _session.fight.tier))
+	_show_loading(seconds)
+
+
+func _show_loading(seconds: float) -> void:
+	if is_instance_valid(_loading_glints):
+		_loading_glints.queue_free()
+	_loading_glints = ReloadGlints.create(_player, seconds, _session.fight.tier)
+	add_child(_loading_glints)
 
 
 ## A second move that needs no time to arrive.
@@ -908,6 +922,7 @@ func _release_at_once(released: Swing) -> void:
 	if _sword.shoots:
 		_show_bullets(swing, tier)
 	else:
+		_answer_from_the_ground(swing, tier)
 		_add_effect(BeamEffect.create(swing.main, tier, 1.0), _room.relief.on_ground(swing.main.origin))
 	_show_element(swing)
 	_light_candles(swing)
@@ -1084,6 +1099,8 @@ func _is_harm_close() -> bool:
 
 
 func _reward_dodge() -> void:
+	if _session.is_reloading:
+		_show_loading(0.0)
 	var report := _session.dodge_perfectly(Ground.to_plane(_player.global_position), _targets())
 	if not report.slowed.is_empty():
 		_add_effect(BoonEffect.still_snow(), _player.global_position)
@@ -1136,6 +1153,7 @@ func _show_swing(swing: Swing, tier: int) -> void:
 	if _sword.shoots:
 		_show_bullets(swing, tier)
 		return
+	_answer_from_the_ground(swing, tier)
 	for placed in swing.beams:
 		var is_reflected := placed.origin != swing.main.origin
 		var delay := REFLECTION_DELAY if is_reflected else 0.0
@@ -1149,11 +1167,25 @@ func _show_swing(swing: Swing, tier: int) -> void:
 			)
 
 
+## What strikes all around comes down on the ground. A moment later it cracks, glows and throws up stone.
+func _answer_from_the_ground(swing: Swing, tier: int) -> void:
+	var burst := swing.main.beam as BurstBeam
+	if burst == null:
+		return
+	var place := _room.relief.on_ground(swing.main.origin)
+	var answer := func() -> void:
+		_add_effect(GroundScar.create(burst, BeamEffect.rim_color(tier)), place + Vector3.UP * GroundScar.HEIGHT)
+		_shatter(place, Vector2.ZERO, STONE_COLOR, STONE_SPLINTERS)
+		_camera_shake.shake(HIT_SHAKE * _sword.weight)
+	create_tween().tween_callback(answer).set_delay(BeamEffect.SWEEP_SECONDS)
+
+
 ## All that leave the barrel share one flash. One that comes back from a wall has none.
 func _show_bullets(swing: Swing, tier: int) -> void:
 	var from_barrel := swing.beams.filter(
 		func(placed: PlacedBeam) -> bool: return placed.origin == swing.main.origin)
 	_show_shot(PistolShot.fan(from_barrel, tier), swing, swing.main.origin)
+	_camera_shake.shake(FINISHER_SHAKE if swing.main.beam.is_finisher else RECOIL_SHAKE)
 	for placed in swing.beams:
 		if placed.origin != swing.main.origin:
 			_show_shot(PistolShot.create(placed, tier, false), swing, placed.origin)
@@ -1167,18 +1199,16 @@ func _show_shot(shot: PistolShot, swing: Swing, origin: Vector2) -> void:
 func _show_element(swing: Swing) -> void:
 	var boon := _session.boons.behind(swing)
 	if boon:
-		_add_effect(BoonEffect.blade(boon.element, swing.main), _room.relief.on_ground(swing.main.origin))
+		add_child(BoonEffect.swing(boon.element, swing, _room.relief, REFLECTION_DELAY))
 
 
 func _show_report(report: StrikeReport, tier: int) -> void:
 	if report.hits.is_empty():
 		return
 	var is_mighty := report.is_finisher or report.is_critical
-	if report.is_critical:
-		_time.freeze(CRITICAL_FREEZE)
-	else:
-		_time.freeze(FINISHER_FREEZE if report.is_finisher else HIT_FREEZE)
-	_camera_shake.shake(FINISHER_SHAKE if is_mighty else HIT_SHAKE)
+	var freeze := (FINISHER_FREEZE if report.is_finisher else HIT_FREEZE) * _sword.weight
+	_time.freeze(maxf(freeze, CRITICAL_FREEZE) if report.is_critical else freeze)
+	_camera_shake.shake((FINISHER_SHAKE if is_mighty else HIT_SHAKE) * _sword.weight)
 	_sounds.slash_landed(report, tier)
 	_show_strike(report, tier)
 
@@ -1360,7 +1390,10 @@ func _show_hit(hit: StrikeReport.Hit, tier: int, report: StrikeReport) -> void:
 			_shatter(place, away, SpecialEffect.ICE, ICE_SHARDS)
 		_enemies.erase(hit.enemy_id)
 		return
-	enemy.knock_back(away)
+	if hit.source == StrikeReport.Source.BEAM:
+		enemy.knock_back(away, _sword.push, _sword.weight)
+	else:
+		enemy.knock_back(away)
 	if hit.source == StrikeReport.Source.BEAM:
 		if way_over != Vector2.ZERO:
 			enemy.throw_back(way_over)

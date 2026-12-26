@@ -35,7 +35,7 @@ theme_override_font_sizes/font_size = 90
 text = ""
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(560, 50)
+custom_minimum_size = Vector2(560, 60)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
@@ -119,6 +119,7 @@ alignment = 1
 theme_override_constants/separation = 2
 
 [node name="Choices" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
 theme_override_constants/separation = 24
 alignment = 1
 

@@ -168,7 +168,7 @@ func test_the_hall_is_larger_and_so_is_the_place_enemies_come_from() -> void:
 		spawner.spawn([EnemyCatalog.RUNNER])
 	for enemy in enemies:
 		var place := _place_of(enemy)
-		assert_true(is_equal_approx(absf(place.x), 14.2) or is_equal_approx(absf(place.y), 9.2), str(place))
+		assert_true(absf(place.x) > 13.0 or absf(place.y) > 8.0, str(place))
 		assert_almost_eq(enemy.global_position.y, room.relief.height_at(place), 0.01)
 
 

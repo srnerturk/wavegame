@@ -70,7 +70,7 @@ func _light(stand: CandleStand) -> void:
 		lit.emit()
 		_refresh()
 		stand.flare_up()
-		ScreenBoard.play(RunSounds.CANDLES)
+		ScreenBoard.play(RunSounds.LASTING_CANDLE)
 		_say("CANDLES_ALL_LIT" if missing_wax(_progress) < 0 else "CANDLES_LIT")
 	elif _progress.strengths.next_price_of(stand.strength.id) == 0:
 		_say("CANDLES_DONE")

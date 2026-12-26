@@ -68,7 +68,7 @@ func stay(seconds: float) -> void:
 
 
 ## Too mighty to be pushed.
-func knock_back(_direction: Vector2) -> void:
+func knock_back(_direction: Vector2, _distance := KNOCKBACK_DISTANCE, _weight := 1.0) -> void:
 	_body.flash()
 
 

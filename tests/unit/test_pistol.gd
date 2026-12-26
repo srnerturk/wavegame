@@ -2,7 +2,7 @@ extends GutTest
 ## The antique pistol: six shots, the last one the hardest, and then it has to be loaded.
 
 const SHOT_SECONDS := 1.0 / 3.2
-const RELOAD_SECONDS := 1.4
+const RELOAD_SECONDS := 0.7
 const NOBODY: Array[ArenaSession.Target] = []
 
 var run: RunSession
@@ -100,11 +100,11 @@ func test_a_dash_costs_a_shot_and_does_not_hurry_the_loading() -> void:
 	assert_eq(run.shots_left, 6)
 
 
-func test_a_bullet_ends_at_the_third_it_strikes() -> void:
-	var targets := _row(5)
+func test_a_bullet_ends_at_the_fifth_it_strikes() -> void:
+	var targets := _row(6)
 	var swing := run.fight.let_fly(_shoot(), targets)
-	assert_almost_eq(swing.main.beam.reach, 3.6, 0.02)
-	assert_eq(_struck_by(swing, targets), [0, 1, 2])
+	assert_almost_eq(swing.main.beam.reach, 5.6, 0.02)
+	assert_eq(_struck_by(swing, targets), [0, 1, 2, 3, 4])
 
 
 func test_a_bullet_ends_at_a_wall() -> void:
@@ -121,14 +121,14 @@ func test_a_mirrored_bullet_comes_back_only_when_it_has_reached_the_wall() -> vo
 	_begin(FakeWalls.at(Vector2(6.0, 0.0), Vector2.LEFT))
 	_own(ItemCatalog.MIRROR_SHARD)
 	assert_eq(run.fight.let_fly(_shoot(), NOBODY).beams.size(), 2)
-	assert_eq(run.fight.let_fly(_shoot(), _row(3)).beams.size(), 1)
+	assert_eq(run.fight.let_fly(_shoot(), _row(5, 1.0)).beams.size(), 1)
 
 
 func test_every_split_off_bullet_ends_by_itself() -> void:
 	_own(ItemCatalog.FORKED_LIGHT)
-	var swing := run.fight.let_fly(_shoot(), _row(3))
-	assert_almost_eq(swing.beams[0].beam.reach, 3.6, 0.02)
-	assert_eq(swing.beams[1].beam.reach, 10.0)
+	var swing := run.fight.let_fly(_shoot(), _row(5))
+	assert_almost_eq(swing.beams[0].beam.reach, 5.6, 0.02)
+	assert_eq(swing.beams[1].beam.reach, 7.5)
 	assert_eq(swing.beams.size(), 3)
 
 
@@ -207,8 +207,8 @@ func test_a_scribe_copies_a_bullet_as_it_was_shot() -> void:
 	run.add_enemy(9, EnemyCatalog.SCRIBE)
 	_shoot()
 	var copy := run.fight.blows_written_by(9)[0] as LineBeam
-	assert_eq(copy.reach, 10.0)
-	assert_eq(copy.width, 0.7)
+	assert_eq(copy.reach, 7.5)
+	assert_eq(copy.width, 1.1)
 
 
 func test_bullets_wear_down_the_shield_of_light() -> void:
@@ -233,3 +233,32 @@ func test_every_room_begins_with_a_full_drum() -> void:
 	assert_eq(run.shots_left, 5)
 	run.enter_door()
 	assert_eq(run.shots_left, 6)
+
+
+func test_a_perfect_dodge_loads_it_at_once() -> void:
+	_empty_it()
+	run.tick(0.1)
+	assert_true(run.is_reloading)
+	watch_signals(run)
+	run.dodge_perfectly()
+	assert_false(run.is_reloading)
+	assert_eq(run.shots_left, 6)
+	assert_signal_emit_count(run, "reloaded", 1)
+	run.tick(RELOAD_SECONDS)
+	assert_signal_emit_count(run, "reloaded", 1, "it is told once")
+
+
+func test_a_perfect_dodge_fills_up_a_drum_in_use_without_a_word() -> void:
+	_shoot()
+	watch_signals(run)
+	run.dodge_perfectly()
+	assert_eq(run.shots_left, 6)
+	assert_signal_not_emitted(run, "reloaded")
+
+
+## Scattering always takes the sixth shot along, which breaks a shield by itself.
+func test_scattering_breaks_a_shield_like_the_sixth_shot() -> void:
+	run.add_enemy(1, EnemyCatalog.SHIELDBEARER)
+	var targets: Array[ArenaSession.Target] = [ArenaSession.Target.new(1, Vector2(3.0, 0.0), 0.4, Vector2.LEFT)]
+	var swing := run.try_second_move(Vector2.ZERO, Vector2.RIGHT).swing
+	assert_true(run.strike(run.fight.let_fly(swing, targets), targets).hits[0].broke_shield)

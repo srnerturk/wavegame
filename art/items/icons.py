@@ -890,19 +890,19 @@ def still_snow():
 
 
 def shadow_step():
-    """A step that nobody has seen, before a violet moon."""
+    """A step that nobody has seen: a black boot before a violet moon, and the dark it tears along."""
     medal("moon")
     first = len(parts())
     armoured_foot("black", "black", "black")
-    ring("gold", (-0.05, 0, 0.43), 0.2, 0.022, n=24, sides=7)
-    ring("gold", (-0.05, 0, -0.15), 0.148, 0.018, n=24, sides=7)
-    for angle, long in ((2.35, 0.5), (2.72, 0.66), (3.05, 0.68), (3.4, 0.5)):
-        smoke((-0.12, -0.16, -0.05), angle, long, 0.09, -0.4)
-    ball("glass_lilac", (-0.09, -0.17, -0.06), (0.06, 0.04, 0.06), n=12)
-    shifted(first, Matrix.Translation((0.0, -0.2, 0.05)) @ Matrix.Rotation(0.2, 4, "Y") @ Matrix.Scale(0.96, 4))
+    ring("gold", (-0.05, 0, 0.41), 0.2, 0.045, n=24, sides=7)
+    ring("gold", (-0.05, 0, -0.17), 0.152, 0.036, n=24, sides=7)
+    shifted(first, Matrix.Translation((0.0, -0.16, 0.06)) @ Matrix.Rotation(0.1, 4, "Y") @ Matrix.Scale(0.86, 4) @ Matrix.Diagonal((0.8, 1.0, 1.0, 1.0)))
+    # Three broad tatters: more would only be a smudge on a small picture.
+    for z, long, bend in ((0.3, 0.52, -0.22), (0.04, 0.66, -0.1), (-0.22, 0.52, 0.05)):
+        smoke((-0.2, -0.1, z), PI - 0.06, long, 0.085, bend, "glass_lilac")
 
 
-def smoke(root, angle, long, wide, bend):
+def smoke(root, angle, long, wide, bend, end="violet"):
     """A tatter of shadow that thins out."""
     root = Vector(root)
     way = Vector((math.cos(angle), 0, math.sin(angle)))
@@ -913,7 +913,7 @@ def smoke(root, angle, long, wide, bend):
         middle = root + way * long * v + aside * (bend * long * v * v + 0.05 * math.sin(v * 7))
         return middle + aside * r * math.cos(a) + Vector((0, r * 0.5 * math.sin(a), 0))
 
-    faded(sheet("black", shape, 10, 12, 0.004), "violet", lambda p: (p - root).length / long * 1.3)
+    faded(sheet("black", shape, 10, 12, 0.004), end, lambda p: (p - root).length / long * 1.3)
 
 
 def forged_crown(radius, tall, colour="gold", arc=None, points=8, gems=("navy", "wine"), light=None):
@@ -942,17 +942,20 @@ def forged_crown(radius, tall, colour="gold", arc=None, points=8, gems=("navy", 
 
 
 def crown_light():
-    """A crown that is worn by the light itself."""
-    medal("navy")
-    for i in range(7):
-        a = PI / 2 + (i - 3) * 0.44
-        long = 0.6 if i % 2 else 0.5
-        side_, way = Vector((-math.sin(a), math.cos(a))) * 0.075, Vector((math.cos(a), math.sin(a)))
-        plate("sunlight", [tuple(way * 0.1 + side_), tuple(way * long), tuple(way * 0.1 - side_)], 0.03, (0, 0.03, -0.08), bevel=0)
-    first = len(parts())
-    ball("sunlight", (0, 0, 0.12), (0.3, 0.3, 0.16), n=20)
-    forged_crown(0.42, 0.48, points=8, light="light")
-    shifted(first, Matrix.Translation((0, -0.42, -0.4)) @ Matrix.Rotation(-0.05, 4, "X"))
+    """A crown that is worn by the light itself: broad and bright, on a night without anything else."""
+    medal("night")
+    for i in range(5):
+        a = PI / 2 + (i - 2) * 0.5
+        plate("candle", [(-0.05, 0.3), (0.05, 0.3), (0.0, 0.53)], 0.02, (0, 0.05, -0.06), (0, PI / 2 - a, 0), 0)
+    outline = [(-0.33, -0.3), (-0.43, 0.2), (-0.2, 0.0), (0.0, 0.34), (0.2, 0.0), (0.43, 0.2), (0.33, -0.3)]
+    plate("gold", [(x * 1.02, z) for x, z in outline], 0.12, (0, -0.1, 0), bevel=0.02)
+    inner = [(-0.26, -0.13), (-0.335, 0.075), (-0.19, -0.075), (0.0, 0.215), (0.19, -0.075), (0.335, 0.075), (0.26, -0.13)]
+    plate("sunlight", inner, 0.05, (0, -0.17, 0), bevel=0.008)
+    box("gold", (0, -0.13, -0.245), (0.72, 0.14, 0.12), bevel=0.025)
+    for x, z in ((-0.43, 0.235), (0.0, 0.39), (0.43, 0.235)):
+        ball("sunlight", (x, -0.12, z), 0.068, n=14)
+    for x, r in ((-0.22, 0.036), (0.0, 0.052), (0.22, 0.036)):
+        ball("light", (x, -0.21, -0.245), r, n=12)
 
 
 # --- what the levels give ------------------------------------------------------------------------

@@ -229,7 +229,7 @@ func _progress_for(gear: String, player: StringName, chapter: int, level: int) -
 
 
 ## Somebody who plays all chapters on one level before the next one: nothing is open in the very first run, later
-## the general goals are reached, and those of a chapter once its second level is beaten.
+## the general goals are reached, and those of a chapter once it is beaten: careers reach most of them on the way.
 func _usual_progress(player: StringName, chapter: int, level: int) -> Progress:
 	var progress := Progress.new()
 	if chapter == 0 and level == 1:
@@ -243,7 +243,7 @@ func _usual_progress(player: StringName, chapter: int, level: int) -> Progress:
 	for goal in GoalCatalog.all():
 		var home: Variant = goal.get("chapter")
 		var is_general: bool = home == null or home == &""
-		if is_general or progress.open_level(ChapterCatalog.find(home)) > 2:
+		if is_general or progress.open_level(ChapterCatalog.find(home)) > 1:
 			progress.advance(goal, goal.target)
 	if progress.has_method("earn_wax"):
 		progress.call("earn_wax", wax)
@@ -768,13 +768,9 @@ func _strike(target: Vector2, known: Array) -> void:
 		_tap("dash")
 
 
-## The pistol scatters its whole drum, and with it the last shot, which alone breaks a shield.
+## The pistol scatters its whole drum, and has to be loaded afterwards.
 func _is_throw_worth_it(here: Vector2) -> bool:
-	if _session.shots == 0:
-		return true
-	var is_blocked := _session.fight._enemies.values().any(
-		func(enemy: ArenaSession.Combatant) -> bool: return enemy.shield and enemy.shield.is_intact)
-	return not is_blocked and _count_within(here, 5.0) >= 3
+	return _session.shots == 0 or _count_within(here, 5.0) >= 3
 
 
 # The hands

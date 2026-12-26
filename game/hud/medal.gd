@@ -49,6 +49,11 @@ func show_locked() -> void:
 	_glow.modulate = Color(_light, 0.0)
 
 
+## What is set in the ring, for whoever lets it shine.
+func picture() -> CanvasItem:
+	return _icon
+
+
 func _build(picture: Texture2D, light: Color, side: float) -> void:
 	custom_minimum_size = Vector2.ONE * side
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

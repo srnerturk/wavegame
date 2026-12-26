@@ -65,6 +65,13 @@ func test_an_armour_is_chosen_and_told() -> void:
 	assert_true(screen.visible, "the sword is still to be chosen")
 
 
+## A save from another version may name one that is not open here.
+func test_an_unknown_armour_is_the_first_one() -> void:
+	var looks := _looks()
+	looks.show_looks([&"", &"look_frost"], &"look_gone")
+	assert_eq(looks.worn_choice, looks.choices[0])
+
+
 func test_the_keys_lead_from_the_swords_to_the_armour_and_back() -> void:
 	screen.open(Run.SWORDS, _progress(5))
 	var focus := screen.get_viewport().gui_get_focus_owner()

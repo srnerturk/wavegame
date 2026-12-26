@@ -73,7 +73,7 @@ func test_a_run_plays_the_chosen_level() -> void:
 	_start(store)
 	Run._level = 1
 	assert_eq(run._session.difficulty.level, 5)
-	assert_almost_eq(run._spawner.pace, 1.2, 0.001)
+	assert_almost_eq(run._spawner.pace, Difficulty.at(5).speed_factor, 0.001)
 	assert_eq(run._session.hearts.maximum, 4)
 
 

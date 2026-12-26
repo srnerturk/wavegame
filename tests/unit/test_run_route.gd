@@ -21,7 +21,7 @@ func test_rooms_grow_harder() -> void:
 	for step in _rooms([0]):
 		budgets.append(step.budget)
 		waves.append(step.wave_count)
-	assert_eq(budgets, [24, 28, 32, 36, 42, 48, 52, 58] as Array[int])
+	assert_eq(budgets, [23, 27, 30, 34, 40, 46, 49, 55] as Array[int])
 	assert_eq(waves, [2, 2, 3, 3, 3, 3, 3, 3] as Array[int])
 
 

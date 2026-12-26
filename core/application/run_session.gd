@@ -34,6 +34,8 @@ const CURSE_BUDGET_SHARE := 0.5
 ## Low enough that traps alone do not empty a room.
 const HAZARD_DAMAGE := 5
 const BOMBER_DAMAGE := 10
+## Whoever has no more health than this belongs to the crowd that falls at once.
+const ONE_BLOW := 10
 const LIBRARIAN_DAMAGE := 20
 const TRAP_MASTER_FACTOR := 3
 const TRAIL_DAMAGE := 8
@@ -180,7 +182,7 @@ var room_progress: float:
 ## How much more items cost than in the first chapter on its first level, before the second shop.
 var item_price_factor: float:
 	get:
-		return chapter.price_factor * difficulty.budget_factor * _shop_discount()
+		return chapter.price_factor * difficulty.budget_factor_in(chapter) * _shop_discount()
 
 var chapter: Chapter
 var difficulty: Difficulty
@@ -284,9 +286,23 @@ func _tick_weapon(delta: float, is_fighting: bool) -> void:
 		reloaded.emit()
 
 
+func _load_at_once() -> void:
+	var was_reloading := is_reloading
+	fight.refill_drum()
+	if was_reloading:
+		reloaded.emit()
+
+
 func add_enemy(id: int, kind: StringName) -> void:
 	var known := EnemyCatalog.find(kind)
-	fight.add_enemy(id, known, difficulty.boss_health_factor if known.is_boss else 1.0)
+	fight.add_enemy(id, known, _endurance_of(known))
+
+
+## One blow for one of the crowd, wherever it comes from.
+func _endurance_of(kind: EnemyKind) -> float:
+	if kind.is_boss:
+		return difficulty.boss_health_factor
+	return chapter.endurance if kind.health > ONE_BLOW else 1.0
 
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
@@ -425,6 +441,7 @@ func dodge_perfectly(
 	if inventory.has(ItemCatalog.WOLF_FANG):
 		_fang_blows = FANG_BLOWS
 	_charge.add_dodge()
+	_load_at_once()
 	if not boons.has(BoonCatalog.STILL_SNOW):
 		return StrikeReport.new()
 	var report := fight.slow_around(place, BoonCatalog.STILL_SNOW_REACH, targets)
@@ -692,7 +709,7 @@ func _advance() -> void:
 func _open_shop(step: RunRoute.Step) -> void:
 	var price_factor := SHOP_PRICE_FACTORS[step.number - 1] * item_price_factor
 	shop = Shop.new(
-		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor * _shop_discount())
+		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor * item_price_factor)
 	_state = State.SHOPPING
 
 
@@ -703,7 +720,7 @@ func _enter_room(step: RunRoute.Step) -> void:
 	var factor := HARD_BUDGET_FACTOR if _is_room_hard else 1.0
 	if _is_room_cursed:
 		factor += CURSE_BUDGET_SHARE
-	_room_budget = roundi(step.budget * factor * difficulty.budget_factor)
+	_room_budget = roundi(step.budget * factor * difficulty.budget_factor_in(chapter))
 	if course:
 		_enter(step, [course.current.foes])
 		return
@@ -716,7 +733,7 @@ func _enter_room(step: RunRoute.Step) -> void:
 
 func _enter(step: RunRoute.Step, waves: Array[Array]) -> void:
 	_room = step
-	_waves = WaveDirector.new(waves)
+	_waves = WaveDirector.new(waves, difficulty.next_wave_share)
 	_state = State.FIGHTING
 	fight.refill_drum()
 	if inventory.grants_shield:

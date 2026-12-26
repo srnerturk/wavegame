@@ -19,9 +19,9 @@ var _perching_seconds := randf_range(0.4, 1.0) * LONGEST_PERCHING_SECONDS
 var _is_stuck := false
 
 
-func knock_back(direction: Vector2) -> void:
+func knock_back(direction: Vector2, distance := KNOCKBACK_DISTANCE, weight := 1.0) -> void:
 	_perching_seconds = 0.0
-	super(direction)
+	super(direction, distance, weight)
 
 
 func _act(delta: float) -> void:

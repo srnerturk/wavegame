@@ -4,10 +4,11 @@ Yeni bir bölüm yaparken uyulacak kurallar. İlk iki bölümde alınan kararlar
 güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kuralların tamamı tasarım belgesindedir.
 
 ## 1. Her bölümde aynı kalanlar
-- 8 oda ve 1 boss, yaklaşık 10 dakika. 1., 4. ve 6. odadan sonra lütuf, 3. ve 7. odadan sonra dükkân, 5. odadan önce zor kapı.
+- 8 oda ve 1 boss, yaklaşık 10 dakika. 1., 4. ve 6. odadan sonra Mumcu'nun hediyesi, 3. ve 7. odadan sonra dükkân, 5. odadan önce zor kapı.
 - Bölüm menüden ayrı başlar; önceki bölümün boss'u herhangi bir seviyede yenilince açılır.
 - 5 zorluk seviyesi vardır ve kendiliğinden gelir (`Difficulty`). Uyarı süreleri hiçbir seviyede kısalmaz.
-- Bütün kılıçlar ve eşyalar bütün bölümlerde kullanılır.
+- Bütün silahlar, eşyalar ve hediyeler bütün bölümlerde kullanılır.
+- Her seviyenin ilk zaferi bir şey açar (`LevelRewards`): yeni bölüm beş ödül ve iki başarım ister. Balmumu her odada kazanılır.
 - Oyuncuya zarar veren her şey önce uyarır ve her vuruştan kaçılabilir.
 - Durduğu yerden vuran kendisi kızarır (`Enemy._threaten`, tuzakta `Heat`). Yere işaret yalnızca darbe başka yere inecekse çizilir.
 - Kritik vuruş bütün bölümlerde aynıdır: %5 şans, eşyalarla en fazla %35. Düşmanlar kritik vurmaz.
@@ -35,6 +36,7 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Yeni bir güç eklenince `BUYS=nothing` ile eşyasız koşular ölçülür; oyunu en çok %10 kolaylaştırabilir.
 - Botlar kaçmaz ve kamçının ucunu kullanmaz. Son sözü oyun günlüğü (`tools/diary.sh`) ve oyun sahibi söyler.
 
+- İki düşman aynı noktada doğmaz ve itilen düşman duvarın öbür yanına geçmez; ikisi de kapıyı kilitlemişti.
 - Yeni bir numaranın görünür bir sebebi, büyük bir ipucu ve bir sonucu olur, ilk seferinde tek cümleyle açıklanır.
   Uyarılar asla yalan söylemez. (Bölüm 3'ün ilk denemesinde küçük ipucu hiç anlaşılmadı.)
 - Bir oda bölümün başına uygun değilse `Chapter.late_layouts` ile geciktirilir.
@@ -44,6 +46,9 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 - Görüntü yumuşak ama asla bulanık değildir. Dövüş ekranında tuş bilgisi yoktur.
 - Kırmızı ve turuncu yalnızca oyuncuya zarar verendir. Soluk altın oyuncunun gücü, buz mavisi donmadır.
 - Sayılar, yön yayı, imleçler ve çözünürlük bütün bölümlerde ortaktır; yeni bölümde ek iş istemez.
+- Oyuncunun ışıkları ortak bir parlaklık bütçesini paylaşır (`SharedLight`); tehdit eden beden hepsinin üstünde kızarır.
+- Her silahın bir ağırlığı vardır (`weight`): duraksamayı, sarsıntıyı ve savrulmayı büyütür, hasara dokunmaz.
+- Kendiliğinden açılan ekran ilk yarım saniyede tuş dinlemez (`LatePress`). Her menü yalnız oyun koluyla da gezilir.
 - Yeni efekt ya da silah `game/run/rehearsal.gd` içinde de gösterilir; yoksa ilk kullanımda oyun bir an takılır.
   Düşmanlar `EnemySpawner.SCENES`, silahlar `Run.SWORDS` üzerinden kendiliğinden girer. Ölçüm: `tools/hitch.sh`.
 - Uyarı süresi değişen düşmanın vuruş animasyonu da `art/characters` içinde yeniden üretilir; `character_models` denetler.
@@ -75,7 +80,8 @@ güncellenir; Bölüm 3'ün planı bu belgeyle başlar. Sayıların ve kurallar�
 | Konuşmalar | `TalkCatalog`, `Story`, `strings.csv` (`TALK_…`), `SpeechBubble.NAME_COLORS`, `StoryStage.BOSS_HEIGHTS` |
 | Müzik, uyarı ve boss sesleri | `MusicPlayer`, `RunSounds`, `content/sounds` |
 | Bölüm kartı ve metinler | `art/items/icons.py`, `ItemCard.HUES`, `strings.csv` |
-| Bot ve resim araçları | `tools/bot_player.gd`, `tools/look.gd` |
+| Seviye ödülleri, nadir hediye, zırh görünümü | `LevelRewards`, `BoonCatalog`, `KnightLook`, `strings.csv` |
+| Bot ve resim araçları | `tools/bot_player.gd`, `tools/player_eyes.gd`, `tools/look.gd` |
 
 ## 6. Çalışma sırası
 1. Sorular sorulur, plan yazılır, oyun sahibi onaylar.
