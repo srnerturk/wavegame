@@ -30,7 +30,9 @@ static func warn(body: Node3D, is_warning: bool) -> void:
 			mesh.material_overlay = null
 
 
+## Without the lights that hang on it: they are drawn on flat squares, which a coat would make visible.
 static func _meshes(body: Node3D) -> Array[MeshInstance3D]:
 	var meshes: Array[MeshInstance3D] = []
-	meshes.assign(body.find_children("*", "MeshInstance3D", true, false))
+	meshes.assign(body.find_children("*", "MeshInstance3D", true, false).filter(
+		func(mesh: MeshInstance3D) -> bool: return not mesh.mesh is QuadMesh))
 	return meshes
