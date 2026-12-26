@@ -7,10 +7,16 @@ signal over
 
 ## No computer should keep the player waiting longer; the tests hold it to that.
 const LONGEST_SECONDS := 5.0
+## They belong to scenes that are too long to rehearse.
+const SCENE_SHADERS: Array[Shader] = [
+	preload("res://game/cinematics/drawn_light.gdshader"), preload("res://game/cinematics/rising_sun.gdshader")]
 ## Second waves and scars follow a little after the blow.
 const LAST_SECONDS := 0.7
 const CROWD_RADIUS := 3.0
 const REACH := 2.0
+const REWARD_SIDE := 72.0
+const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
+const WIND := preload("res://game/hazards/wind.tscn")
 
 static var is_done := false
 ## Lights made on the spot forget what was prepared for them once the last of their kind is gone.
@@ -62,8 +68,7 @@ func _cues() -> Array[Callable]:
 		cues.append(_show_blow.bind(rules.beam))
 		cues.append(_gather.bind(sword.id, rules.special))
 		cues.append(_release.bind(rules.special))
-	for spell in Spell.all():
-		cues.append(func() -> void: add_child(SpellEffect.create(SpellCast.new(spell, _placed(spell.area), []))))
+		cues.append(_show_second_move.bind(sword, rules.second_move))
 	cues.append(_show_hit)
 	cues.append(_show_numbers)
 	cues.append(func() -> void: add_child(DashEffect.create(_player, Vector2.RIGHT)))
@@ -71,8 +76,74 @@ func _cues() -> Array[Callable]:
 	cues.append(func() -> void: add_child(SoulLight.create(global_position + Vector3.RIGHT, func() -> void: pass)))
 	cues.append(func() -> void: add_child(LightFlood.create(Room.USUAL_SIZE)))
 	cues.append(func() -> void: add_child(DangerMark.new()))
+	cues.append(_show_blow_mark)
 	cues.append(_show_candle_maker)
+	cues.append(_show_hollow_image)
+	cues.append(func() -> void: add_child(CANDELABRUM.instantiate()))
+	cues.append(_show_chain)
+	cues.append(_show_wind)
+	for element: Boon.Element in [Boon.Element.FIRE, Boon.Element.ICE, Boon.Element.SPARK]:
+		cues.append(_show_element.bind(element))
+	cues.append(_show_rare_boons)
+	cues.append(_show_shots)
+	cues.append(_show_rewards)
+	for shader in SCENE_SHADERS:
+		cues.append(_show_shader.bind(shader))
 	return cues
+
+
+func _show_element(element: Boon.Element) -> void:
+	add_child(BoonEffect.touch(element, true))
+	add_child(BoonEffect.blade(element, _placed(ArcBeam.new(REACH, 90.0, 0))))
+	var swing := Swing.new([_placed(ArcBeam.new(REACH, 90.0, 0)), _placed(LineBeam.new(REACH, 0.6, 0))])
+	add_child(BoonEffect.swing(element, swing, _player.relief))
+	add_child(BoonEffect.path(element, Vector2.ZERO, Vector2.RIGHT))
+	add_child(BoonEffect.flight(element))
+
+
+func _show_rare_boons() -> void:
+	add_child(BoonEffect.leap(Vector2.RIGHT * REACH))
+	add_child(BoonEffect.ember_heart(REACH))
+	add_child(BoonEffect.still_snow())
+	add_child(BoonEffect.shadow_step(_player, global_position + Vector3.RIGHT))
+	add_child(BoonEffect.crown_light(_player))
+	add_child(BoonEffect.blessing(global_position + Vector3.RIGHT * REACH, _player))
+
+
+func _show_shots() -> void:
+	add_child(PistolShot.create(_placed(LineBeam.new(REACH, 0.4, 0, true)), 0))
+	add_child(ReloadGlints.create(_player, LAST_SECONDS))
+
+
+## The screen at the end of the run is where they belong, but the light is prepared here.
+func _show_rewards() -> void:
+	for celebrate: Callable in [RewardBurst.over, PistolForging.over]:
+		var medal := Medal.of(LevelRewards.PISTOL, REWARD_SIDE)
+		add_child(medal)
+		celebrate.call(medal)
+
+
+func _show_shader(shader: Shader) -> void:
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = PlaneMesh.new()
+	sheet.material_override = ShaderMaterial.new()
+	(sheet.material_override as ShaderMaterial).shader = shader
+	add_child(sheet)
+
+
+func _show_chain() -> void:
+	var chain := AnchorChain.new()
+	add_child(chain)
+	chain.reach(global_position + Vector3.UP, global_position + Vector3.RIGHT * REACH, false)
+
+
+func _show_wind() -> void:
+	var wind: Wind = WIND.instantiate()
+	wind.closed_seconds = 0.0
+	wind.warning_seconds = 0.0
+	# It is only looked at, and pushes nobody.
+	wind.collision_mask = 0
+	add_child(wind)
 
 
 func _show_enemy(index: int) -> void:
@@ -86,9 +157,21 @@ func _show_enemy(index: int) -> void:
 	_enemies.append(enemy)
 
 
+func _show_hollow_image() -> void:
+	(_enemies[EnemySpawner.SCENES.keys().find(EnemyCatalog.MIRAGE)] as Mirage).is_seen_through = true
+
+
 func _show_blow(beam: Beam) -> void:
 	add_child(BeamEffect.create(_placed(beam), 0, 1.0))
 	add_child(BeamEffect.create(_placed(beam), 0, 1.0).as_critical())
+
+
+func _show_blow_mark() -> void:
+	var mark := BlowMark.new()
+	add_child(mark)
+	var placed := _placed(ArcBeam.new(REACH, 90.0, 0))
+	mark.announce(placed)
+	add_child(BeamEffect.create(placed, 0, 1.0).as_hostile())
 
 
 func _gather(sword_id: StringName, beam: Beam) -> void:
@@ -99,6 +182,15 @@ func _gather(sword_id: StringName, beam: Beam) -> void:
 func _release(beam: Beam) -> void:
 	_special.release(_placed(beam))
 	add_child(BeamEffect.create(_placed(beam), 0, 1.0).as_special())
+
+
+## The knight's own blade leaves its trail meanwhile.
+func _show_second_move(sword: SwordResource, move: SecondMove) -> void:
+	var strike := SecondStrike.new(
+		move, Ground.to_plane(global_position), Vector2.RIGHT, PhysicsWallProbe.new(get_world_3d()))
+	for flight in strike.flights:
+		add_child(LightCrescent.create(flight, _player.relief, 0, sword.model))
+	_player.play_throw(Vector2.RIGHT, move.reach)
 
 
 func _show_hit() -> void:

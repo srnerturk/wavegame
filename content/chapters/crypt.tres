@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChapterLook" format=3]
+
+[ext_resource type="Script" path="res://game/run/chapter_look.gd" id="1"]
+[ext_resource type="Environment" path="res://game/rooms/crypt_environment.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+environment = ExtResource("2")
+sun_color = Color(1, 0.93, 0.83, 1)
+sun_energy = 0.5

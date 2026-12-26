@@ -10,15 +10,17 @@ const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 
 
 func _ready() -> void:
+	add_child(LatePress.new())
 	hide()
 
 
-func open(reward: Reward, spell: Spell = null) -> void:
+func open(reward: Reward) -> void:
 	for index in reward.options.size():
 		var card: ItemCard = CARD_SCENE.instantiate()
 		card.pressed.connect(_on_card_pressed.bind(index))
 		_cards.add_child(card)
-		card.show_reward(reward.options[index], spell)
+		card.show_reward(reward.options[index])
+	MenuScreen.tie_side_by_side(_cards.get_children())
 	show()
 	(_cards.get_child(0) as ItemCard).grab_focus()
 

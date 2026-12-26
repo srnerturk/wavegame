@@ -1,14 +1,14 @@
 keys,tr,en
 ITEM_MIRROR_SHARD,Ayna Kırığı,Mirror Shard
-ITEM_MIRROR_SHARD_EFFECT,Hüzmen duvardan bir kez seker,Your beam bounces off a wall once
+ITEM_MIRROR_SHARD_EFFECT,Işığın duvardan bir kez seker,Your light bounces off a wall once
 ITEM_FORKED_LIGHT,Çatal Işık,Forked Light
-ITEM_FORKED_LIGHT_EFFECT,İki yanına yarım hasarlı hüzme eklenir,Adds a beam of half damage on each side
+ITEM_FORKED_LIGHT_EFFECT,İki yanına birer ışık daha eklenir. Yarım hasar verirler,Adds a light of half damage on each side
 ITEM_EMBER_SEED,Kor Tohumu,Ember Seed
 ITEM_EMBER_SEED_EFFECT,Kestiğin düşman patlar ve çevresini yakar,Enemies you cut down explode and hurt those around them
 ITEM_LONG_HORIZON,Uzun Ufuk,Long Horizon
-ITEM_LONG_HORIZON_EFFECT,Hüzmenin menzili %30 artar,Your beam reaches 30% farther
+ITEM_LONG_HORIZON_EFFECT,Işığın %30 daha uzağa ulaşır,Your light reaches 30% farther
 ITEM_WARD_SEAL,Kalkan Mührü,Ward Seal
-ITEM_WARD_SEAL_EFFECT,Her odada ilk hasar engellenir,Blocks the first blow in every room
+ITEM_WARD_SEAL_EFFECT,Her odada seni ilk darbeden korur,Blocks the first blow in every room
 HEART,Kalp,Heart
 HEART_EFFECT,Bir kalbini yeniler,Restores one heart
 SHOP_TITLE,Dükkân,Shop
@@ -19,9 +19,9 @@ DOOR_OPEN,Kapı açıldı!,The door is open!
 RUN_PREPARING,Işıklar hazırlanıyor…,Preparing the lights…
 RUN_WON,Koşu tamamlandı!,Run complete!
 RUN_LOST,Yenildin,You have fallen
-RUN_SCORE,Skor: %d,Score: %d
+RUN_SCORE,Skor: %s,Score: %s
 RUN_ROOM,Ulaşılan oda: %d,Room reached: %d
-RETRY,Tekrar,Try again
+RETRY,Tekrar oyna,Play again
 ITEM_ICE_CORE,Buz Özü,Ice Core
 ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar,Enemies that survive your blow slow down
 HARD_DOOR,ZOR: bedava eşya,HARD: free item
@@ -38,11 +38,11 @@ ITEM_CHAIN_SPARK_EFFECT,Vuruşun yakındaki iki düşmana daha sıçrar,Your blo
 ITEM_ECHO,Yankı,Echo
 ITEM_ECHO_EFFECT,Üçüncü vuruşun kendini tekrarlar,Your third blow repeats itself
 ITEM_BLACK_HOLE,Kara Delik,Black Hole
-ITEM_BLACK_HOLE_EFFECT,Özel saldırı önce düşmanları sana çeker,Your special first pulls enemies to you
+ITEM_BLACK_HOLE_EFFECT,Özel saldırın önce düşmanları sana çeker,Your special first pulls enemies to you
 ITEM_BRITTLE_ICE,Kırılgan Buz,Brittle Ice
 ITEM_BRITTLE_ICE_EFFECT,Yavaşlamış düşman %50 fazla hasar alır,Slowed enemies take 50% more damage
 ITEM_GREEDY_LIGHT,Açgözlü Işık,Greedy Light
-ITEM_GREEDY_LIGHT_EFFECT,%25 fazla skor ve altın ama bir kalp eksik,"25% more score and gold, but one heart less"
+ITEM_GREEDY_LIGHT_EFFECT,%25 daha çok skor ve altın kazanırsın ama bir kalbin eksilir,"25% more score and gold, but one heart less"
 ITEM_LAST_BREATH,Son Nefes,Last Breath
 ITEM_LAST_BREATH_EFFECT,Tek kalbin kalınca hasarın ikiye katlanır,With one heart left your damage doubles
 ITEM_TRAP_MASTER,Tuzak Ustası,Trap Master
@@ -54,8 +54,8 @@ ITEM_RISING_LIGHT_EFFECT,Kombon büyüdükçe kritik şansın %20'ye kadar artar
 ITEM_BLIND_SPOT,Kör Nokta,Blind Spot
 ITEM_BLIND_SPOT_EFFECT,Atılmadan sonraki ilk vuruşun kesin kritik olur,Your first blow after a dash is always critical
 ITEM_GLARE,Parlama,Glare
-ITEM_GLARE_EFFECT,Kritik patlaman %50 daha geniş alana yayılır,Your critical burst covers 50% more ground
-SWORD_TITLE,Kılıcını seç,Choose your sword
+ITEM_GLARE_EFFECT,Kritik vuruşunun patlaması %50 daha geniş alana yayılır,The burst of your critical blow covers 50% more ground
+SWORD_TITLE,Silahını seç,Choose your weapon
 SWORD_DAWN,Şafak,Dawn
 SWORD_DAWN_STYLE,Geniş yay. Kalabalığı önünden biçer,A wide arc. Mows down the crowd ahead
 SWORD_DAWN_SPECIAL,Gün Doğumu,Sunrise
@@ -65,31 +65,25 @@ SWORD_SPEAR_SPECIAL,Ufuk Çizgisi,Skyline
 SWORD_HAMMER,Güneş Çekici,Sunhammer
 SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur,Slow and heavy. Strike when surrounded
 SWORD_HAMMER_SPECIAL,Güneş Düşüşü,Sunfall
-CHANGE_SWORD,Kılıç değiştir,Change sword
+CHANGE_SWORD,Silah değiştir,Change weapon
 ENEMY_EMBER_GOLEM,Kor Golemi,Ember Golem
 RUN_REACHED_EMBER_GOLEM,Kor Golemi'ne ulaştın,You reached the Ember Golem
 RUN_SLAIN_EMBER_GOLEM,Kor Golemi yıkıldı,The Ember Golem has fallen
-SPELL_TITLE,Bir büyü öğren,Learn a spell
-SPELL_KEY,Q ile kullan,Press Q to cast
-SPELL_ICE_WAVE,Buz Dalgası,Ice Wave
-SPELL_ICE_WAVE_EFFECT,Çevrendekiler donar. Donmuş düşman tek vuruşta kırılır,Freezes everyone around you. The frozen shatter in one blow
-SPELL_FLAME_WAVE,Alev Dalgası,Flame Wave
-SPELL_FLAME_WAVE_EFFECT,Önündekiler tutuşur. Ateş yanındakine de sıçrar,Sets those ahead on fire. The fire leaps to their neighbours
 KEY_SPACE,Boşluk,Space
 UNLOCKED,Yeni açıldı,Unlocked
 LOCKED,Kilitli,Locked
 GOAL_BOSS_MET,Kor Golemi'ne ulaş,Reach the Ember Golem
-GOAL_SLAYER,Toplam 1000 düşman öldür,Slay 1000 enemies in total
+GOAL_SLAYER,Toplam 1.000 düşman öldür,"Slay 1,000 enemies in total"
 GOAL_COMBO,x10 komboya ulaş,Reach an x10 combo
 GOAL_BOSS_SLAIN,Kor Golemi'ni yen,Defeat the Ember Golem
 GOAL_SPECIAL_KILLS,Tek özel saldırıyla 10 düşman öldür,Slay 10 enemies with one special
-GOAL_ICE_KILLS,Bir koşuda Buz Özü ile 50 düşman öldür,Slay 50 enemies with Ice Core in one run
-GOAL_HIGH_SCORE,Tek koşuda 50000 skor yap,Score 50000 in one run
+GOAL_ICE_KILLS,Tek koşuda Buz Özü ile 50 düşman öldür,Slay 50 enemies with Ice Core in one run
+GOAL_HIGH_SCORE,Tek koşuda 50.000 skor yap,"Score 50,000 in one run"
 GOAL_LAST_HEART,Bir odayı tek kalple bitir,Clear a room with one heart left
 GOAL_TRAPPER,Tuzaklarla toplam 30 düşman öldür,Slay 30 enemies with traps in total
 GOAL_CRITICALS,Toplam 50 kritik vuruş yap,Land 50 critical blows in total
-GOAL_BRIGHT_RUN,Bir koşuda 15 kritik vuruş yap,Land 15 critical blows in one run
-RUN_BEST,En yüksek: %d,Best: %d
+GOAL_BRIGHT_RUN,Tek koşuda 15 kritik vuruş yap,Land 15 critical blows in one run
+RUN_BEST,En yüksek: %s,Best: %s
 RUN_NEW_BEST,Yeni rekor!,New record!
 RUN_GOALS,Sıradaki hedefler,Next goals
 SHOP_LEAVE_HARD,Zor oda: bedava eşya,Hard room: free item
@@ -104,10 +98,6 @@ A free item, but
 the next room is far harder
 Wait beside it to open"
 FOUND,Sandıktan çıktı,Found in the chest
-ITEM_EMBER_SEED_WITH_ICE_WAVE,Kestiğin düşman patlar; donmuşsa çevresini de dondurur,Enemies you cut down explode; the frozen freeze those around them
-ITEM_CHAIN_SPARK_WITH_ICE_WAVE,"Vuruşun iki düşmana sıçrar, önce uzaktaki donmuşlara","Your blow leaps to two enemies, distant frozen ones first"
-ITEM_EMBER_SEED_WITH_FLAME_WAVE,Kestiğin düşman patlar; yanıyorsa çevresini de tutuşturur,Enemies you cut down explode; the burning set fire to those around them
-ITEM_LIGHT_TRAIL_WITH_FLAME_WAVE,Atılırken içinden geçtiğin düşmanlar tutuşur,Dashing through enemies sets them on fire
 GAME_TITLE,Işık Kılıcı,Blade of Light
 MENU_START,Başla,Start
 MENU_HOW_TO,Nasıl Oynanır,How to Play
@@ -146,7 +136,7 @@ HOW_TO_GROW,Güçlen,Grow stronger
 HOW_TO_NEXT,Sonraki,Next
 HOW_TO_PREVIOUS,Önceki,Previous
 HOW_TO_MOUSE,Klavye ve fare,Keyboard and mouse
-HOW_TO_PAD,Gamepad,Gamepad
+HOW_TO_PAD,Oyun kolu,Gamepad
 KEYS_MOVE,Hareket,Move
 KEYS_MOVE_MOUSE,W A S D,W A S D
 KEYS_MOVE_PAD,Sol çubuk,Left stick
@@ -160,24 +150,25 @@ KEYS_DASH,Atıl,Dash
 KEYS_DASH_MOUSE,Boşluk,Space
 KEYS_DASH_PAD,A / Çarpı,A / Cross
 KEYS_SPECIAL,Özel saldırı,Special
-KEYS_SPECIAL_MOUSE,Sağ tık,Right click
-KEYS_SPECIAL_PAD,Y / Üçgen,Y / Triangle
-KEYS_SPELL,Büyü,Spell
-KEYS_SPELL_MOUSE,Q,Q
-KEYS_SPELL_PAD,B / Daire,B / Circle
+KEYS_SPECIAL_MOUSE,R,R
+KEYS_SPECIAL_PAD,RB / R1,RB / R1
+KEYS_THROW,İkinci saldırı,Second attack
+KEYS_THROW_MOUSE,Sağ tık,Right click
+KEYS_THROW_PAD,Y / Üçgen,Y / Triangle
+TIP_THROW,Sağ tık her silahta başka bir saldırı yapar. Fırlattığın mızrak yeniden basınca geri gelir,Right click is a different attack with every weapon. Press it again to call a thrown spear back
+TIP_DASH_BLOW,Atılırken vur: ileri fırlayıp daha uzağa ve daha sert vurursun,Strike while you dash: you leap ahead and hit farther and harder
 KEYS_PAUSE,Duraklat,Pause
 KEYS_PAUSE_MOUSE,Esc,Esc
 KEYS_PAUSE_PAD,Start,Start
-TIP_DANGER,Yerdeki kırmızı mühür dolunca darbe iner. Dolmadan içinden çık,A red seal on the floor strikes once it is full. Leave it in time
+TIP_DANGER,Kızaran düşman ve tuzak birazdan vurur. Yerdeki kırmızı mühür dolunca oraya darbe iner,What turns red is about to strike. A red seal on the floor strikes once it is full
 TIP_DASH,Atılırken hasar almazsın. Tam darbe inerken atılırsan sonraki vuruşun iki kat güçlü olur,Nothing hurts you while you dash. Dash just as a blow lands and your next one hits twice as hard
-TIP_TRAPS,Dikenler ve alevler düşmanları da yakar. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
+TIP_TRAPS,Dikenler ve alevler düşmanlara da zarar verir. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
 TIP_COMBO,"Darbe almadan kestikçe kombo büyür: ışığın renk değiştirir, skorun ve altının artar","Keep cutting without being hit and your combo grows: brighter light, more score, more gold"
-TIP_SPECIAL,25 düşmanda özel saldırın dolar. Kalabalığın ortasında kullan,Your special is ready after 25 enemies. Save it for a crowd
-TIP_SPELL,2. odadan sonra bir büyü öğrenirsin. Renkli yazılı eşyalar büyünle birleşir,You learn a spell after room 2. Items with coloured text combine with it
+TIP_SPECIAL,Özel saldırın yaklaşık iki odada bir dolar. Onu en zor ana sakla,Your special takes about two rooms to fill. Save it for the hardest moment
 TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
-TIP_GOALS,Hedefleri tamamladıkça yeni kılıçlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new swords and items for good
-TIP_LEVELS,Her bölümün 5 zorluk seviyesi var. Boss'u yenince bir sonraki açılır; bölüm ekranında seçersin,Every chapter has 5 levels. Defeat the boss to open the next one; choose it on the chapter screen
-SKIP_SCENE,Tık: devam     Esc: geç,Click: next     Esc: skip
+TIP_GOALS,Hedefleri tamamladıkça yeni silahlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new weapons and items for good
+TIP_LEVELS,Her bölümün 5 seviyesi var. Boss'u yenince sonraki seviye açılır. Bölüm ekranında yukarı ve aşağı ile seçersin,Every chapter has 5 levels. Defeat the boss to open the next one. Choose it with up and down on the chapter screen
+SKIP_SCENE,Tık ya da Boşluk: devam     Esc: geç,Click or Space: next     Esc: skip
 STORY_OPENING_1,Kral yaşlanmıştı ve ölmekten korkuyordu. Hiç ölmemek için güneşin gücünü çalmaya kalktı.,"The king was old and afraid to die. To live forever, he tried to steal the power of the sun."
 STORY_OPENING_2,Ama büyü elinde patladı. Güneş dört parçaya ayrıldı.,But the spell went wrong. The sun broke into four pieces.
 STORY_OPENING_3,O günden beri sabah olmuyor. Karanlıkta kalan herkes canavara dönüştü.,There has been no morning since. Those left in the dark turned into monsters.
@@ -188,7 +179,7 @@ STORY_RAMPARTS_1,"Kral, ordusuna bir emir verdi: ""Sabaha kadar surları koruyun
 STORY_RAMPARTS_2,Ama sabah hiç olmadı. Askerler beklerken dondu.,But morning never came. The soldiers froze while they waited.
 STORY_RAMPARTS_3,"Güneşin ikinci parçası Komutan'da. Parçayı al, askerleri kurtar.","The Commander has the second piece of the sun. Take it, and save the soldiers."
 STORY_AWAKENING_1,"Buzlar eridi, askerler uyandı. Artık güneşin iki parçası sende.",The ice melted and the soldiers woke. You have two pieces of the sun.
-STORY_AWAKENING_2,Üçüncü parça batık kütüphanede. Onu büyüyü yazan bilge saklıyor. Devamı yakında.,The third piece is in the sunken library. The sage who wrote the spell keeps it. To be continued.
+STORY_AWAKENING_2,Üçüncü parça batık kütüphanede. Onu büyüyü yazan bilge saklıyor.,The third piece is in the sunken library. The sage who wrote the spell keeps it.
 STORY_DEFEAT_1,"Tamam, bu sayılmaz.","Okay, that one doesn't count."
 STORY_DEFEAT_2,Zaten planım buydu.,That was the plan all along.
 STORY_DEFEAT_3,Bir dahakine sağa kaçarım.,Next time I'll dodge right.
@@ -209,22 +200,34 @@ CHAPTER_FADING_CATHEDRAL,Sönen Katedral,The Fading Cathedral
 CHAPTER_FADING_CATHEDRAL_STORY,"Kor Golemi'ni yen, güneşin ilk parçasını al",Beat the Ember Golem and take the first piece of the sun
 CHAPTER_FROZEN_RAMPARTS,Donmuş Surlar,The Frozen Ramparts
 CHAPTER_FROZEN_RAMPARTS_STORY,"Komutan'ı yen, güneşin ikinci parçasını al. Daha zor",Beat the Commander and take the second piece of the sun. Harder
+CHAPTER_SUNKEN_LIBRARY,Batık Kütüphane,The Sunken Library
+CANDLES_SHOW_IMAGES,Mumlara vur! Sahteler ışıkta belli olur.,Strike the candles! Their light reveals the fakes.
+CHAPTER_SUNKEN_LIBRARY_STORY,"Gölge Bilge'yi yen, güneşin üçüncü parçasını al. Daha da zor",Beat the Shadow Sage and take the third piece of the sun. Harder still
+ENEMY_SHADOW_SAGE,Gölge Bilge,The Shadow Sage
+EDGE_IS_BROKEN,"Düşmanları kırık kenara sıkıştırıp vur, aşağı düşerler!",Corner them at the broken edge. Your blows send them over!
+GUARDS_BREAK_SHIELD,"Muhafızları Kral'ın üstüne savur, kalkanı kırılır!","Knock the guards into the King to break his shield!"
+LIGHT_IS_PULLED,"Işığını çekiyor, ondan uzaklaş!","He is pulling your light out. Get away from him!"
+SCRIBE_WRITES,Kâtip vuruşunu yazdı. Birazdan aynısını sana yapacak!,The Scribe wrote down your blow. It will strike you the same way!
+LIBRARIAN_HEARS,Seni duydu! Kör ama kulağı keskin. Sessiz ol.,It heard you! It is blind but has sharp ears. Stay quiet.
+LIGHT_SWALLOWED,Işıkları yutuyor! Mumlara vurup geri al.,He is swallowing the light! Strike the candles to take it back.
+LIGHT_TAKEN_BACK,Işık patladı! Şimdi vur!,The light burst out! Strike now!
+IMAGES_AWAKE,Yanıldın! Şimdi üçü de gerçek.,Wrong one! Now all three are real.
 CHAPTER_NUMBER,Bölüm %d,Chapter %d
 CHAPTER_OPENED,Yeni bölüm açıldı: %s,New chapter opened: %s
 LEVEL_NUMBER,Seviye %d,Level %d
 LEVEL_OPENED,Seviye %d açıldı!,Level %d opened!
-LEVEL_NEXT,Sonraki seviye için bu seviyenin bossunu yen,Defeat the boss on this level to open the next one
+LEVEL_NEXT,Boss'u yenince sonraki seviye açılır,Defeat the boss to open the next level
 LEVEL_1_RULE,Işığın ilk yolculuğu,The first journey of the light
-LEVEL_2_RULE,Daha çok ve daha hızlı düşman. Seçkin düşmanlar erken gelir,More and faster enemies. Elites come sooner
-LEVEL_3_RULE,Düşmanlar güçlenir. Dükkânda can yenileme pahalanır,Enemies grow stronger. Hearts cost more in the shop
-LEVEL_4_RULE,Düşmanlar daha da güçlenir. Seçkin düşmanlar sık çıkar,Enemies grow stronger still. Elites are frequent
-LEVEL_5_RULE,En zor yol. Bir kalp eksik başlarsın,The hardest way. You begin with one heart less
+LEVEL_2_RULE,Düşmanlar çoğalır ve hızlanır. Seçkin düşmanlar daha erken gelir,More and faster enemies. Elites come sooner
+LEVEL_3_RULE,Bir kalp eksik başlarsın. Dalgalar sıklaşır ve kalpler pahalanır,You begin with one heart less. Waves come faster and hearts cost more
+LEVEL_4_RULE,Düşmanlar daha da çoğalır. Seçkin düşmanlar sık çıkar,Even more enemies. Elites are frequent
+LEVEL_5_RULE,"En zor yol. En kalabalık odalar, en hızlı düşmanlar, en dayanıklı boss","The hardest way. The fullest rooms, the fastest enemies, the toughest boss"
 HUD_SCORE,Skor,Score
 HUD_COMBO,Kombo,Combo
 TALK_CATHEDRAL_GREETING_1_1,"Aa, sen ölmedin mi?",Oh. Didn't you die?
 TALK_CATHEDRAL_GREETING_1_2,"Öldüm. Sıkıldım, geri geldim.","I did. Got bored, came back."
-TALK_CATHEDRAL_GREETING_1_3,Ben mumcuyum. Burada canavar olmayan tek kişi benim.,I make candles. I'm the only one here who isn't a monster.
-TALK_CATHEDRAL_GREETING_1_4,Artık iki kişi olduk.,Make that two.
+TALK_CATHEDRAL_GREETING_1_3,Ben Mumcu. Buralarda canavar olmayan bir tek ben kaldım.,I'm the candle maker. The only one left around here who isn't a monster.
+TALK_CATHEDRAL_GREETING_1_4,"İyi işte, artık iki kişiyiz.",Good. Now there are two of us.
 TALK_CATHEDRAL_GREETING_2_1,Yine mi geldin?,You again?
 TALK_CATHEDRAL_GREETING_2_2,Artık yolu ezberledim.,I know the way by now.
 TALK_CATHEDRAL_GREETING_2_3,Biraz da ölmemeyi öğren.,Now learn how not to die.
@@ -237,20 +240,20 @@ TALK_CATHEDRAL_GREETING_4_3,Demek ki ışık seni bırakmıyor.,So the light won
 TALK_CATHEDRAL_GREETING_4_4,Bari biraz mola verse.,It could at least give me a break.
 TALK_CATHEDRAL_GREETING_5_1,Sana bir mum ayırdım.,I saved you a candle.
 TALK_CATHEDRAL_GREETING_5_2,Hediye mi?,A gift?
-TALK_CATHEDRAL_GREETING_5_3,Mezarın için. Ama sen mezarda durmuyorsun.,For your grave. But you never stay in it.
+TALK_CATHEDRAL_GREETING_5_3,Mezarın içindi. Ama sen orada durmuyorsun ki.,For your grave. But you never stay in it.
 TALK_CATHEDRAL_CHAT_1_1,Burası niye bu kadar karanlık?,Why is it so dark in here?
 TALK_CATHEDRAL_CHAT_1_2,Kral güneşi çalmaya kalktı. Güneş de kırıldı.,The king tried to steal the sun. It broke.
-TALK_CATHEDRAL_CHAT_1_3,Çok kötü olmuş.,That's bad.
+TALK_CATHEDRAL_CHAT_1_3,"Desene, hepimiz battık.",So we're all done for.
 TALK_CATHEDRAL_CHAT_1_4,Evet. Ama mum satışları patladı.,Yes. But candle sales are way up.
 TALK_CATHEDRAL_CHAT_2_1,Bu canavarlar nereden çıktı?,Where did these monsters come from?
-TALK_CATHEDRAL_CHAT_2_2,"Onlar eskiden insandı. Karanlıkta kaldılar, canavar oldular.",They used to be people. The dark turned them into monsters.
+TALK_CATHEDRAL_CHAT_2_2,Eskiden hepsi insandı. Karanlıkta kala kala böyle oldular.,"They all used to be people. Too long in the dark, and this is what you get."
 TALK_CATHEDRAL_CHAT_2_3,Sen niye canavar olmadın?,Why aren't you a monster?
-TALK_CATHEDRAL_CHAT_2_4,Çünkü benim mumum hiç sönmedi.,Because my candle never went out.
+TALK_CATHEDRAL_CHAT_2_4,Benim mumum hiç sönmedi ki.,"Well, my candle never went out."
 TALK_CATHEDRAL_CHAT_3_1,Güneşin bir parçası Kor Golemi'nin içinde.,"A piece of the sun is here, inside the Ember Golem."
 TALK_CATHEDRAL_CHAT_3_2,Yani golemi kırmam lazım.,So I have to break it.
 TALK_CATHEDRAL_CHAT_3_3,İstersen rica et. Ama ben olsam kırarım.,Or ask nicely. I'd break it.
 TALK_CATHEDRAL_CHAT_4_1,Golemin bizimle derdi ne?,What does the golem have against us?
-TALK_CATHEDRAL_CHAT_4_2,"Derdi yok. Kral ona ""parçayı koru"" dedi. O da koruyor.","Nothing. The king said ""guard the piece"", so it does."
+TALK_CATHEDRAL_CHAT_4_2,"Derdi yok. Kral ""bunu koru"" demiş, o da hâlâ koruyor.","Nothing. The king said ""guard this"", and it still does."
 TALK_CATHEDRAL_CHAT_4_3,Peki kral nerede?,And where is the king?
 TALK_CATHEDRAL_CHAT_4_4,Sarayında. Hâlâ tahtta oturuyor.,In his palace. Still sitting on his throne.
 TALK_CATHEDRAL_CHAT_5_1,Güneş dört parça oldu. Ben üçünün yerini biliyorum.,The sun broke into four. I know where three are.
@@ -264,18 +267,18 @@ TALK_CATHEDRAL_CHAT_6_4,Belli ki beni dinlememiş.,Doesn't look like he listened
 TALK_EMBER_GOLEM_MEETING_1,Dur! Buradan geçemezsin.,Stop! You can't pass.
 TALK_EMBER_GOLEM_MEETING_2,Güneşin bir parçası sendeymiş. Onu almaya geldim.,You have a piece of the sun in you. I came to get it.
 TALK_EMBER_GOLEM_MEETING_3,"Kral bana ""bunu koru"" dedi.","The king told me ""guard this""."
-TALK_EMBER_GOLEM_MEETING_4,O çok eskidendi. Artık bırakabilirsin.,That was ages ago. You can let go now.
+TALK_EMBER_GOLEM_MEETING_4,O dediğin çok eskide kaldı. Artık bırakabilirsin.,That was ages ago. You can let go now.
 TALK_EMBER_GOLEM_MEETING_5,"Kral bana ""bırak"" demedi.","The king never said ""let go""."
-TALK_EMBER_GOLEM_MEETING_6,"Ben diyorum. Olmaz mı? Peki, o zaman dövüşelim.","I'm saying it. No? Fine, let's fight."
+TALK_EMBER_GOLEM_MEETING_6,"Bak, ben diyorum işte: bırak. Olmaz mı? Peki, dövüşelim.","Look, I'm saying it: let go. No? Fine, let's fight."
 TALK_EMBER_GOLEM_AGAIN_1_1,Yine mi sen? Yine geçemezsin.,You again? You still can't pass.
-TALK_EMBER_GOLEM_AGAIN_2_1,Ben seni daha önce ezmiştim.,I crushed you before.
+TALK_EMBER_GOLEM_AGAIN_2_1,Seni daha önce ezmiştim. Yine ezerim.,I crushed you before. I'll do it again.
 TALK_EMBER_GOLEM_AGAIN_3_1,Sen hiç vazgeçmez misin?,Do you ever give up?
 TALK_EMBER_GOLEM_FAREWELL_1,Bu ışığı alırsan burası kapkaranlık olur.,"Take the light, and this place goes dark."
 TALK_EMBER_GOLEM_FAREWELL_2,Almazsam bütün dünya karanlıkta kalır.,"If I don't, everywhere stays dark."
 TALK_EMBER_GOLEM_FAREWELL_3,Kral da böyle konuşuyordu.,The king talked like that too.
-TALK_EMBER_GOLEM_FAREWELL_4,"O, güneşi kendine istedi. Ben herkese geri vereceğim.",He wanted the sun for himself. I'm giving it back to everyone.
+TALK_EMBER_GOLEM_FAREWELL_4,Kral güneşi kendisi için istedi. Ben herkes için istiyorum.,The king wanted the sun for himself. I want it for everyone.
 TALK_EMBER_GOLEM_FAREWELL_5,O zaman Donmuş Surlar'a git. İkinci parça Komutan'da.,Then go to the Frozen Ramparts. The Commander has the second piece.
-TALK_EMBER_GOLEM_FAREWELL_6,Sağ ol. Artık dinlenebilirsin.,Thank you. You can rest now.
+TALK_EMBER_GOLEM_FAREWELL_6,"Sağ ol koca adam. Hadi, artık dinlen.","Thank you, big fellow. Go on, get some rest."
 TALK_RAMPARTS_GREETING_1_1,Sen benden önce nasıl geldin?,How did you get here before me?
 TALK_RAMPARTS_GREETING_1_2,Yürüdüm. Sen yolda iki kere öldün.,I walked. You died twice on the way.
 TALK_RAMPARTS_GREETING_1_3,"Doğru, unutmuşum.","Right, I forgot."
@@ -290,13 +293,13 @@ TALK_RAMPARTS_GREETING_4_2,Bir tek sen geliyorsun.,Just you.
 TALK_RAMPARTS_GREETING_4_3,Ama ben hiç mum almadım.,But I've never bought a candle.
 TALK_RAMPARTS_GREETING_4_4,"Evet, farkındayım.",I noticed.
 TALK_RAMPARTS_CHAT_1_1,Bu askerler niye hâlâ dövüşüyor?,Why are these soldiers still fighting?
-TALK_RAMPARTS_CHAT_1_2,"Kral onlara ""sabaha kadar bekleyin"" dedi. Sabah olmadı.",The king told them to wait until morning. It never came.
+TALK_RAMPARTS_CHAT_1_2,"Kral ""sabaha kadar bekleyin"" demiş. Sabah da bir türlü olmadı.",The king told them to wait until morning. It never came.
 TALK_RAMPARTS_CHAT_1_3,Kimse saate bakmadı mı?,Did nobody check the time?
 TALK_RAMPARTS_CHAT_2_1,Komutan iyi adamdır. Askerlerini hiç yalnız bırakmadı.,The Commander was a good man. He never left his soldiers.
-TALK_RAMPARTS_CHAT_2_2,Ama ben şimdi onunla dövüşeceğim.,And now I have to fight him.
-TALK_RAMPARTS_CHAT_2_3,Sen kazanırsan onun da nöbeti biter. Bence sevinir.,"If you win, his watch ends too. I think he'd be glad."
+TALK_RAMPARTS_CHAT_2_2,İyi de ben birazdan onunla dövüşeceğim.,"Yes, but I'm about to fight him."
+TALK_RAMPARTS_CHAT_2_3,Yenersen nöbeti biter. Bence sevinir bile.,"If you win, his watch is over. I think he'd even be glad."
 TALK_RAMPARTS_CHAT_3_1,Güneşi kıran büyüyü kral mı yazdı?,Did the king write the spell that broke the sun?
-TALK_RAMPARTS_CHAT_3_2,Hayır. Büyüyü sarayın bilgesi yazdı. Kral da okudu.,No. His sage wrote it. The king read it aloud.
+TALK_RAMPARTS_CHAT_3_2,"Yok, sarayın bilgesi yazdı. Kral sadece okudu.","No, his sage wrote it. The king only read it aloud."
 TALK_RAMPARTS_CHAT_3_3,O bilge şimdi nerede?,Where's the sage now?
 TALK_RAMPARTS_CHAT_3_4,Kütüphanesinde. Ama kütüphane suyun altında.,In his library. But the library is under water.
 TALK_RAMPARTS_CHAT_4_1,Her mum bir gün söner. Ama sen hiç sönmüyorsun.,Every candle goes out one day. You never do.
@@ -304,8 +307,8 @@ TALK_RAMPARTS_CHAT_4_2,Ben biraz inatçıyım.,I'm stubborn.
 TALK_RAMPARTS_CHAT_4_3,Bu inat değil. Senin içinde bir şey yanıyor.,That's not it. Something burns inside you.
 TALK_RAMPARTS_CHAT_4_4,"Dün acılı çorba içtim, ondandır.",I had spicy soup yesterday. Must be that.
 TALK_RAMPARTS_CHAT_5_1,Güneş geri gelince ne yapacaksın?,What will you do when the sun is back?
-TALK_RAMPARTS_CHAT_5_2,İşsiz kalacağım. Kim mum alır?,Lose my job. Who'd buy candles?
-TALK_RAMPARTS_CHAT_5_3,Ama yine de bana yardım ediyorsun.,And you still help me.
+TALK_RAMPARTS_CHAT_5_2,İşsiz kalırım. Güpegündüz kim mum alır?,Lose my job. Who buys candles in broad daylight?
+TALK_RAMPARTS_CHAT_5_3,O zaman bana niye yardım ediyorsun?,Then why are you helping me?
 TALK_RAMPARTS_CHAT_5_4,Çünkü sabahı çok özledim.,Because I really miss the morning.
 TALK_DAWNLESS_COMMANDER_MEETING_1,Kim var orada? Sabah mı oldu?,Who's there? Is it morning?
 TALK_DAWNLESS_COMMANDER_MEETING_2,Henüz değil.,Not yet.
@@ -321,10 +324,10 @@ TALK_DAWNLESS_COMMANDER_FAREWELL_2,Buz çözülüyor. Uyanıyorlar.,The ice is m
 TALK_DAWNLESS_COMMANDER_FAREWELL_3,Ne kadar bekledik?,How long did we wait?
 TALK_DAWNLESS_COMMANDER_FAREWELL_4,Çok beklediniz. Ama artık nöbetin bitti Komutan.,"Too long. But your watch is over now, Commander."
 TALK_DAWNLESS_COMMANDER_FAREWELL_5,Üçüncü parça bilgede. Onu batık kütüphanede bulursun.,The sage has the third piece. Find him in the sunken library.
-TALK_DAWNLESS_COMMANDER_FAREWELL_6,Şövalye... Aynı ışık senin içinde de var.,Knight... the same light is in you.
+TALK_DAWNLESS_COMMANDER_FAREWELL_6,Şövalye... O parçadaki ışık senin içinde de var.,"Knight... the light in that piece is in you, too."
 TALK_SMALL_TALK_1_1,"Ben mumlara bakarım, sen canavarlara bak.","I'll mind the candles, you mind the monsters."
-TALK_SMALL_TALK_2_1,"Dikkat et, ölme. Ölürsen de yine beklerim.","Careful, don't die. If you do, I'll be here."
-TALK_SMALL_TALK_3_1,Bir ölüye göre gayet iyi görünüyorsun.,You look pretty good for a corpse.
+TALK_SMALL_TALK_2_1,Ölmemeye bak. Ölürsen de yine bekleriz.,"Try not to die. If you do, come again."
+TALK_SMALL_TALK_3_1,Bir ölüye göre maşallahın var.,You look pretty good for a corpse.
 TALK_SMALL_TALK_4_1,Kapı şu tarafta. Canavarlar da orada.,The door's that way. So are the monsters.
 TALK_SMALL_TALK_5_1,Acele etme. Nasılsa sabah olmuyor.,No rush. It's not like morning is coming.
 STORY_DEFEAT_5,"Neyse, Mumcu'ya bir selam vereyim.","Oh well, I'll go say hi to the candle maker."
@@ -333,3 +336,269 @@ SPEAKER_CANDLE_MAKER,Mumcu,Candle Maker
 SPEAKER_EMBER_GOLEM,Golem,Golem
 SPEAKER_DAWNLESS_COMMANDER,Komutan,Commander
 SUN_PIECES,Güneş parçaları: %d/%d,Pieces of the sun: %d/%d
+STORY_LIBRARY_1,Kralın büyüsünü bir bilge yazdı. Güneşin kırılacağını biliyordu ama krala söylemedi.,"A sage wrote the king's spell. He knew the sun would break, but he did not tell the king."
+STORY_LIBRARY_2,O gece kütüphane sulara gömüldü. Bilge utancından karanlığa saklandı.,That night the library sank under water. The sage was ashamed and hid in the dark.
+STORY_LIBRARY_3,"Güneşin üçüncü parçası onda. Dikkat et, burada her gördüğüne inanma.",He has the third piece of the sun. Be careful: do not believe everything you see here.
+STORY_LIGHT_RETURNS_1,"Su çekildi, kütüphane yeniden aydınlandı. Artık üç parça sende.",The water is gone and the library is bright again. You have three pieces now.
+STORY_LIGHT_RETURNS_2,Kral tahtında seni bekliyor. Son parçanın yerini öğrenmek istiyor.,The king waits for you on his throne. He wants to know where the last piece is.
+TALK_LIBRARY_GREETING_1_1,Ayakların ıslandı mı?,Did you get your feet wet?
+TALK_LIBRARY_GREETING_1_2,Zırhımın içinde balık var.,There's a fish in my armour.
+TALK_LIBRARY_GREETING_1_3,Ona da mum satarım.,I'll sell it a candle too.
+TALK_LIBRARY_GREETING_2_1,"Sen gerçek misin, sahte mi?",Are you real or a fake?
+TALK_LIBRARY_GREETING_2_2,Sahte olsam mum satmaya çalışmazdım.,A fake wouldn't try to sell you candles.
+TALK_LIBRARY_GREETING_2_3,"Tamam, bu kesin sensin.","Right, that's you."
+TALK_LIBRARY_GREETING_3_1,Burada sessiz ol.,Be quiet in here.
+TALK_LIBRARY_GREETING_3_2,Kütüphane diye mi?,Because it's a library?
+TALK_LIBRARY_GREETING_3_3,"Hayır, Kütüphaneci'nin çekici var diye.","No, because the Librarian has a hammer."
+TALK_LIBRARY_GREETING_4_1,Bu suda mumlar nasıl yanıyor?,How do candles burn in all this water?
+TALK_LIBRARY_GREETING_4_2,Kaliteli mal.,Quality goods.
+TALK_LIBRARY_GREETING_4_3,Reklam fırsatını da hiç kaçırmıyorsun.,You never miss a chance to advertise.
+TALK_LIBRARY_CHAT_1_1,Bilge kötü biri mi?,Is the sage a bad man?
+TALK_LIBRARY_CHAT_1_2,"Hayır, korkak biri. Krala ""hayır"" diyemedi.","No, a coward. He couldn't say ""no"" to the king."
+TALK_LIBRARY_CHAT_1_3,Ben dedim.,I did.
+TALK_LIBRARY_CHAT_1_4,"Evet, sen de öldün.","Yes, and you died."
+TALK_LIBRARY_CHAT_2_1,Sahteler ışığı sevmez. Mumun yanında içleri boş görünür.,Fakes don't like light. Near a candle you can see they're hollow.
+TALK_LIBRARY_CHAT_2_2,"Bunu mum satmak için söylemiyorsun, değil mi?","You're not just saying that to sell candles, are you?"
+TALK_LIBRARY_CHAT_2_3,Satmak için söylüyorum. Ama doğru söylüyorum.,I am. It's still true.
+TALK_LIBRARY_CHAT_3_1,Kâtip niye beni taklit ediyor?,Why does the Scribe copy me?
+TALK_LIBRARY_CHAT_3_2,İşi bu. Gördüğü her şeyi aynen yazar.,It's his job. He copies down everything he sees.
+TALK_LIBRARY_CHAT_3_3,Umarım düştüğüm yerleri yazmamıştır.,I hope he left out the parts where I fall.
+TALK_LIBRARY_CHAT_3_4,İki defter doldurmuş.,They fill two books.
+TALK_LIBRARY_CHAT_4_1,Kral ölümsüz olmayı nereden aklına koymuş?,Where did the king get the idea of living forever?
+TALK_LIBRARY_CHAT_4_2,Burada bir masal okudu. Masaldaki kral hiç ölmüyordu.,From a story he read here. The king in it never died.
+TALK_LIBRARY_CHAT_4_3,Masal nasıl bitiyor?,How does the story end?
+TALK_LIBRARY_CHAT_4_4,Bilmiyorum. Kral kitabı geri getirmedi.,No idea. He never brought the book back.
+TALK_LIBRARY_CHAT_5_1,Bilge büyünün son sayfasını yırtıp sakladı.,The sage tore out the last page of the spell and hid it.
+TALK_LIBRARY_CHAT_5_2,Ne yazıyormuş?,What does it say?
+TALK_LIBRARY_CHAT_5_3,Onu bana sorma. Bilge kendisi anlatsın.,Don't ask me. Let the sage tell you himself.
+TALK_SHADOW_SAGE_MEETING_1,"Hangimiz gerçek, şövalye? Daha onu bile bilmiyorsun.","Which of us is real, knight? You don't even know that."
+TALK_SHADOW_SAGE_MEETING_2,"Hepinize vururum, biri mutlaka sensindir.",I'll hit all of you. One must be you.
+TALK_SHADOW_SAGE_MEETING_3,Güneşi kıran büyüyü ben yazdım. Kimse yüzüme bakmasın istiyorum.,I wrote the spell that broke the sun. I want nobody to look at me.
+TALK_SHADOW_SAGE_MEETING_4,Işıkları o yüzden mi söndürüyorsun?,Is that why you put out the lights?
+TALK_SHADOW_SAGE_MEETING_5,Karanlıkta kimse utanmaz.,Nobody is ashamed in the dark.
+TALK_SHADOW_SAGE_MEETING_6,"Ben karanlıkta hep bir yerlere çarpıyorum. Hadi, ışıkları yakalım.","I just keep walking into things. Come on, let's light the candles."
+TALK_SHADOW_SAGE_AGAIN_1_1,Yine mi sen? Yoksa sahten mi geldi?,You again? Or is this your fake?
+TALK_SHADOW_SAGE_AGAIN_2_1,"Işığını bana ver, sen de rahat et.","Give me your light, and rest."
+TALK_SHADOW_SAGE_AGAIN_3_1,Seni kitaba yazdım. Sonunda ölüyorsun.,I wrote you into a book. You die at the end.
+TALK_SHADOW_SAGE_FAREWELL_1,Işık... Ne zamandır yüzümü kimse görmemişti.,Light... Nobody has seen my face for so long.
+TALK_SHADOW_SAGE_FAREWELL_2,O kadar da kötü değilmiş.,It's not that bad.
+TALK_SHADOW_SAGE_FAREWELL_3,Güneşin kırılacağını biliyordum. Krala söyleyemedim.,I knew the sun would break. I couldn't tell the king.
+TALK_SHADOW_SAGE_FAREWELL_4,Bari bana söyle. Son parça nerede?,Then at least tell me. Where is the last piece?
+TALK_SHADOW_SAGE_FAREWELL_5,Yeri son sayfada yazıyordu. Kral okumasın diye yırttım.,The last page said where. I tore it out so the king wouldn't read it.
+TALK_SHADOW_SAGE_FAREWELL_6,Kral onu yıllardır arıyor ama yanlış yerde arıyor.,"The king has searched for years, but in the wrong place."
+TALK_SHADOW_SAGE_FAREWELL_7,O gece ölen şövalyeye bak. Neden hep geri geliyor?,Look at the knight who died that night. Why does he keep coming back?
+SPEAKER_SHADOW_SAGE,Bilge,Sage
+CHAPTER_BROKEN_PALACE,Kopuk Saray,The Broken Palace
+CHAPTER_BROKEN_PALACE_STORY,"Taçlı Kral'ı yen, güneşi geri getir. Son ve en zor bölüm",Beat the Crowned King and bring back the sun. The last chapter and the hardest
+STORY_PALACE_1,"Kral ölmemek için güneşi çalmaya kalktı. Güneş dört parçaya ayrıldı, saray da göğe savruldu.","The king was afraid to die, so he tried to steal the sun. It broke into four, and his palace was thrown into the sky."
+STORY_PALACE_2,"Kral o günden beri tahtından hiç kalkmadı. Yanında kimse kalmadı, onu boş zırhlar koruyor.",The king has not left his throne since that day. Everyone is gone. Only empty armour guards him.
+STORY_PALACE_3,"O gece krala bir tek sen ""yapma"" dedin ve öldün. Üç parça sende, dördüncü kayıp. Sıra kralda.","You alone told the king ""don't"" that night, and you died. You have three pieces. The fourth is missing. Now for the king."
+TALK_PALACE_GREETING_1_1,Sakın aşağı bakma.,Don't look down.
+TALK_PALACE_GREETING_1_2,Baktım. Zırhım korkudan takırdıyor.,I looked. My armour is rattling.
+TALK_PALACE_GREETING_1_3,O ses senden gelmiyor. Boş zırhlar geliyor.,That's not yours. That's the empty ones coming.
+TALK_PALACE_GREETING_2_1,Sen buraya nasıl çıktın?,How did you get up here?
+TALK_PALACE_GREETING_2_2,Merdivenle.,I took the stairs.
+TALK_PALACE_GREETING_2_3,Merdivenin yarısı yok.,Half the stairs are missing.
+TALK_PALACE_GREETING_3_1,Rüzgâr bir mumumu aşağı attı.,The wind blew one of my candles over the edge.
+TALK_PALACE_GREETING_3_2,Aşağıda birinin kafasına düşmüştür.,It must have hit someone on the head.
+TALK_PALACE_GREETING_3_3,"Olsun. İlki bedava, ikincisini satarım.",Never mind. The first one's free. I'll sell him the second.
+TALK_PALACE_GREETING_4_1,Burada da hiç müşteri yok mu?,No customers here either?
+TALK_PALACE_GREETING_4_2,Vardı. Hepsini aşağı attın.,I had some. You threw them all off the edge.
+TALK_PALACE_GREETING_4_3,Pardon.,Sorry.
+TALK_PALACE_CHAT_1_1,Senin yüzünü hiç görmedim. Miğferini niye çıkarmıyorsun?,I've never seen your face. Why don't you take that helmet off?
+TALK_PALACE_CHAT_1_2,Çıkmıyor ki. O geceden beri sıkışık.,It won't come off. It's been stuck since that night.
+TALK_PALACE_CHAT_1_3,Miğferin bir bildiği vardır. Belki bir şey saklıyordur.,The helmet must have its reasons. Maybe it's hiding something.
+TALK_PALACE_CHAT_2_1,"Bilge bana ""Şövalye neden hep geri geliyor?"" diye sordu.","The sage asked me, ""Why does the knight keep coming back?"""
+TALK_PALACE_CHAT_2_2,Sen ne dedin?,What did you say?
+TALK_PALACE_CHAT_2_3,"Hiç. Herhalde yolu ezberledim, ondandır.",Nothing. I suppose it's because I know the way.
+TALK_PALACE_CHAT_2_4,Sen yine de bunu krala anlatma.,"All the same, don't tell the king."
+TALK_PALACE_CHAT_3_1,Kral tahtından niye hiç kalkmıyor?,Why does the king never get off his throne?
+TALK_PALACE_CHAT_3_2,Kalkarsa yerine başkası oturur diye korkuyor.,He's afraid someone else will sit in it.
+TALK_PALACE_CHAT_3_3,Ama burada başka kimse yok ki.,But there's nobody else here.
+TALK_PALACE_CHAT_3_4,Bunu ona söyleyecek kimse de kalmadı.,And nobody left to tell him that.
+TALK_PALACE_CHAT_4_1,"Bu zırhların içi boş, biliyor musun?",You know there's nobody in that armour?
+TALK_PALACE_CHAT_4_2,Askerler nerede peki?,Then where are the soldiers?
+TALK_PALACE_CHAT_4_3,Çoktan kaçtılar. Zırhlar daha fark etmedi.,They ran off long ago. The armour hasn't noticed.
+TALK_PALACE_CHAT_5_1,Bilge beni bir kitaba yazmış. Kitabın sonunda ölüyormuşum.,The sage wrote me into a book. He says I die at the end.
+TALK_PALACE_CHAT_5_2,Sen bugüne kadar kaç kere öldün?,How many times have you died so far?
+TALK_PALACE_CHAT_5_3,Saymayı bıraktım.,I stopped counting.
+TALK_PALACE_CHAT_5_4,O zaman o kitap çoktan bitmiş.,Then that book ended long ago.
+TALK_CROWNED_KING_MEETING_1,Sonunda geldin. Üç parçayı da bana getirdin.,You came at last. And you brought me three pieces.
+TALK_CROWNED_KING_MEETING_2,Sana getirmedim. Güneşi geri almaya geldim.,They're not for you. I came to take the sun back.
+TALK_CROWNED_KING_MEETING_3,"O gece bana ""yapma"" diyen sendin.","You're the one who told me ""don't"" that night."
+TALK_CROWNED_KING_MEETING_4,Evet. Haklı çıktım ama hiç sevinemedim.,Yes. I was right. I didn't get to enjoy it.
+TALK_CROWNED_KING_MEETING_5,"Söyle, son parça nerede? Onu yıllardır arıyorum.","Tell me, where is the last piece? I've searched for years."
+TALK_CROWNED_KING_MEETING_6,Hiç kalkmadan mı aradın? Kalk da birlikte bakalım.,"Without getting up? Come on, let's look together."
+TALK_CROWNED_KING_AGAIN_1_1,Ölüp ölüp geri geliyorsun. Bunun sırrını bana da öğret.,"You keep dying, and you keep coming back. Teach me the trick."
+TALK_CROWNED_KING_AGAIN_2_1,"Güneşin parçalarını bana ver, seni affedeyim.","Give me the pieces of the sun, and I'll forgive you."
+TALK_CROWNED_KING_AGAIN_3_1,Ben kralım. Kimse için ayağa kalkmam.,I am the king. I stand up for nobody.
+TALK_CROWNED_KING_STANDS_1,Tahtım! Beni bugüne kadar kimse ayağa kaldıramamıştı!,My throne! Nobody has ever made me stand!
+TALK_CROWNED_KING_STANDS_2,"Dikkat et, pelerinine basıyorsun.","Careful, you're standing on your cape."
+TALK_CROWNED_KING_SEES_1,İçindeki o ışık... Son parça senmişsin!,That light inside you... You are the last piece!
+TALK_CROWNED_KING_SEES_2,Ben mi? Ben de bunca zamandır her yerde onu arıyorum.,Me? All this time I've been looking for it everywhere.
+TALK_CROWNED_KING_FAREWELL_1,Ben yalnızca ölmekten korktum.,I was only afraid to die.
+TALK_CROWNED_KING_FAREWELL_2,Biliyorum. Ama senin yüzünden kimse sabahı göremedi.,"I know. But because of you, nobody saw the morning."
+TALK_CROWNED_KING_FAREWELL_3,Sen ölürken hiç korkmadın mı?,Weren't you ever afraid of dying?
+TALK_CROWNED_KING_FAREWELL_4,Her seferinde korktum. Ama yine geldim.,Every single time. I came back anyway.
+TALK_CROWNED_KING_FAREWELL_5,Işığını verirsen güneş doğar. Ama belki bir daha geri gelemezsin.,Give your light and the sun will rise. But you may not come back.
+TALK_CROWNED_KING_FAREWELL_6,"Olsun. Sabah olsun, bana yeter.",That's all right. Morning is enough for me.
+STORY_SUNRISE_1,"İçindeki ışığı verdin. Dört parça birleşti, güneş yeniden doğdu.","You gave the light inside you. The four pieces became one, and the sun rose again."
+STORY_SUNRISE_2,"Ama sen ölmedin, güneşin ışığı sana da yetti. Miğferini ilk kez çıkardın.",But you did not die. The sun had enough light for you too. You took off your helmet for the first time.
+TALK_SUNRISE_1,Demek yüzün buymuş.,So that's your face.
+TALK_SUNRISE_2,"Nasıl, kötü mü?",Is it that bad?
+TALK_SUNRISE_3,"Miğfer daha iyiydi. Güneş de çıktı, artık kim mum alır?",The helmet was better. And the sun's out. Who'll buy candles now?
+TALK_SUNRISE_4,Ben alırım. Akşam olunca lazım olur.,I will. I'll need one when it gets dark.
+TALK_SUNRISE_5,Sonunda bir müşterim oldu.,Finally. A customer.
+GAME_WON,Sabah oldu!,It's morning!
+GAME_WON_LINE,Oyunu bitirdin. Oynadığın için teşekkürler!,You finished the game. Thank you for playing!
+GAME_WON_AGAIN,Bir sabah daha senden. Mumcu şikâyetçi.,"Another morning, thanks to you. The candle maker is not happy."
+RUN_REACHED_CROWNED_KING,Taçlı Kral'a ulaştın,You reached the Crowned King
+RUN_SLAIN_CROWNED_KING,Taçlı Kral yenildi,The Crowned King has fallen
+ENEMY_CROWNED_KING,Taçlı Kral,The Crowned King
+SPEAKER_CROWNED_KING,Kral,King
+BEAT_SHADOW_SAGE,Gölge Bilge'yi yen,Defeat the Shadow Sage
+TALK_GRAVEDIGGER_MEETING_1,Yine mi kalktın? Seni daha yeni gömdüm!,Up again? I only just buried you!
+TALK_GRAVEDIGGER_MEETING_2,Uyku tutmadı.,I couldn't sleep.
+TALK_GRAVEDIGGER_MEETING_3,"Dokuz kere gömdüm, dokuz kere kalktın. Belim koptu!",Nine times I've buried you. Nine! My back is killing me!
+TALK_GRAVEDIGGER_MEETING_4,Bu sefer yukarı çıkıp güneşi geri getireceğim.,This time I'm going up there to bring back the sun.
+TALK_GRAVEDIGGER_MEETING_5,Güneş beklesin. Sen geri yat!,The sun can wait. Get back in your grave!
+TALK_GRAVEDIGGER_FAREWELL_1,"Tamam, pes ettim. Merdiven arkamda, katedrale çıkıyor.","All right, I give up. The stairs behind me go up to the cathedral."
+TALK_GRAVEDIGGER_FAREWELL_2,Yine ölürsem beni gömecek misin?,"If I die again, will you bury me?"
+TALK_GRAVEDIGGER_FAREWELL_3,Yok artık! Yukarıda ölürsen yukarıda kalkarsın.,"Oh, no you don't! Die up there and you get up up there."
+TALK_GRAVEDIGGER_FAREWELL_4,"Anlaştık. Mezarım sana kalsın. Biraz uzan, beline iyi gelir.","Deal. You can have my grave. Lie down, it'll do your back good."
+TALK_CATHEDRAL_GREETING_NEW_1_1,"Bakıyorum, hâlâ ayaktasın.","Still on your feet, I see."
+TALK_CATHEDRAL_GREETING_NEW_1_2,"Kılıcım parlıyor ya, hiç değilse önümü görüyorum.",My sword glows. At least I can see where I'm going.
+TALK_CATHEDRAL_GREETING_NEW_1_3,"Biraz kıs, mumlarım kıskanıyor.",Turn it down a bit. You're making my candles jealous.
+LESSON_WALK,Mumların yanındaki adama yürü.,Walk to the man with the candles.
+LESSON_DASH,"Dikenlerin üstünden atılarak geç, canın yanmaz.",Dash across the spikes: nothing hurts you while you dash.
+LESSON_STRIKE,"Üst üste üç kez vur, üçüncüsü en sert vurur.",Strike three times in a row: the third hits hardest.
+LESSON_DODGE,"Düşman kızardıysa vuracak demektir. Önce kaç, sonra vur.","A red enemy is about to strike. Get away first, then hit back."
+LESSON_THROW,"Okçular uzakta, onlara ışığını fırlat.","The archers are far away, so throw your light at them."
+LESSON_SPECIAL,"Işığın doldu, şimdi hepsini birden yere ser.","Your light is full, so take them all down at once."
+ENEMY_GRAVEDIGGER,Mezarcı,The Gravedigger
+CHAPTER_CRYPT,Mezar,The Grave
+CHAPTER_CRYPT_STORY,"Mezarından çık, dövüşmeyi öğren",Climb out of your grave and learn to fight
+MENU_PROLOGUE,Bölüm 0: Mezar,Chapter 0: The Grave
+PAUSE_SKIP_PROLOGUE,Bu bölümü geç,Skip this chapter
+SPEAKER_GRAVEDIGGER,Mezarcı,Gravedigger
+PAUSE_POWERS,Güçlerin,Your powers
+BOON_TITLE,Mumcu'nun hediyesi,A gift from the candle maker
+BOON_RARE,Nadir hediye,Rare gift
+BOON_MOVE_FINISHER,Üçüncü vuruş,Third blow
+BOON_MOVE_DASH,Atılma,Dash
+BOON_MOVE_THROW,Sağ tık,Right click
+BOON_MOVE_SPECIAL,Özel saldırı,Special
+BOON_FINISHER_FIRE,Alevli Vuruş,Burning Blow
+BOON_FINISHER_FIRE_EFFECT,Üçüncü vuruşun düşmanı yakar,Your third blow sets enemies on fire
+BOON_FINISHER_ICE,Buzlu Vuruş,Icy Blow
+BOON_FINISHER_ICE_EFFECT,Üçüncü vuruşun düşmanı yavaşlatır,Your third blow slows enemies down
+BOON_FINISHER_SPARK,Şimşekli Vuruş,Lightning Blow
+BOON_FINISHER_SPARK_EFFECT,Üçüncü vuruşundan yakındaki 2 düşmana şimşek sıçrar,Lightning leaps from your third blow to 2 enemies nearby
+BOON_DASH_FIRE,Alevli Atılma,Burning Dash
+BOON_DASH_FIRE_EFFECT,Atılırken içinden geçtiğin düşman yanar,Enemies you dash through catch fire
+BOON_DASH_ICE,Buzlu Atılma,Icy Dash
+BOON_DASH_ICE_EFFECT,Atılırken içinden geçtiğin düşman yavaşlar,Enemies you dash through slow down
+BOON_DASH_SPARK,Şimşekli Atılma,Lightning Dash
+BOON_DASH_SPARK_EFFECT,Atılırken içinden geçtiğin düşmandan 2 düşmana şimşek sıçrar,Lightning leaps from enemies you dash through to 2 others
+BOON_THROW_FIRE,Yakan Işık,Burning Light
+BOON_THROW_FIRE_EFFECT,Sağ tıkla vurduğun düşman yanar,Enemies you hit with right click catch fire
+BOON_THROW_ICE,Soğuk Işık,Cold Light
+BOON_THROW_ICE_EFFECT,Sağ tıkla vurduğun düşman yavaşlar,Enemies you hit with right click slow down
+BOON_THROW_SPARK,Çarpan Işık,Shocking Light
+BOON_THROW_SPARK_EFFECT,Sağ tıkla vurduğun düşmandan 2 düşmana şimşek sıçrar,Lightning leaps from enemies you hit with right click to 2 others
+BOON_SPECIAL_FIRE,Ateş Patlaması,Fire Burst
+BOON_SPECIAL_FIRE_EFFECT,Özel saldırın düşmanları yakar,Your special sets enemies on fire
+BOON_SPECIAL_ICE,Buz Patlaması,Ice Burst
+BOON_SPECIAL_ICE_EFFECT,Özel saldırın düşmanları dondurur. Donmuş düşman tek vuruşta kırılır,Your special freezes enemies. The frozen shatter in one blow
+BOON_SPECIAL_SPARK,Şimşek Fırtınası,Lightning Storm
+BOON_SPECIAL_SPARK_EFFECT,Özel saldırının vurduğu her düşmandan 2 düşmana şimşek sıçrar,Lightning leaps from every enemy your special hits to 2 others
+BOON_EMBER_HEART,Kor Yürek,Ember Heart
+BOON_EMBER_HEART_EFFECT,Yanarken ölen düşman patlar,Enemies that die burning explode
+BOON_STILL_SNOW,Sessiz Kar,Still Snow
+BOON_STILL_SNOW_EFFECT,Tam darbe inerken atılırsan yakındaki düşmanlar yavaşlar,Dash just as a blow lands and nearby enemies slow down
+BOON_SHADOW_STEP,Gölge Adımı,Shadow Step
+BOON_SHADOW_STEP_EFFECT,Atılır atılmaz bir düşman öldürürsen hemen yeniden atılabilirsin,Slay an enemy right after a dash and you can dash again at once
+BOON_CROWN_LIGHT,Taç Işığı,Crownlight
+BOON_CROWN_LIGHT_EFFECT,Özel saldırın en az 5 düşman öldürürse %25'i hemen geri dolar,"If your special slays 5 or more enemies, 25% of it refills at once"
+BOON_PAIR,İki güç birleşir!,Two powers combine!
+BOON_PAIR_FIRE,Ateşin yakındaki düşmana da sıçrar,Your fire also leaps to a nearby enemy
+BOON_PAIR_ICE,Buzun düşmanı 1 saniye dondurur,Your ice freezes enemies for 1 second
+BOON_PAIR_SPARK,Şimşeğin 2 yerine 4 düşmana sıçrar,Your lightning leaps to 4 enemies instead of 2
+ITEM_SCRIBE_QUILL,Kâtibin Kalemi,Scribe's Quill
+ITEM_SCRIBE_QUILL_EFFECT,Sağ tık %35 daha çabuk hazır olur,Right click is ready again 35% sooner
+ITEM_CRACKED_CROWN,Kırık Taç,Cracked Crown
+ITEM_CRACKED_CROWN_EFFECT,Seçkin düşman öldürünce özel saldırın %15 dolar,Slaying an elite fills your special by 15%
+ITEM_GOLEM_HEART,Golem Kalbi,Golem Heart
+ITEM_GOLEM_HEART_EFFECT,Bir kalbin daha olur,Gives you one more heart
+ITEM_WOLF_FANG,Kurt Dişi,Wolf Fang
+ITEM_WOLF_FANG_EFFECT,Tam darbe inerken atılırsan sonraki 3 vuruşun %50 daha sert olur,Dash just as a blow lands and your next 3 blows hit 50% harder
+ITEM_TWIN_SHADOW,İkiz Gölge,Twin Shadow
+ITEM_TWIN_SHADOW_EFFECT,Her üçüncü sağ tıktan sonra beklemeden bir daha kullanabilirsin,After every third right click you can use it again at once
+ITEM_KINGS_SEAL,Kralın Mührü,King's Seal
+ITEM_KINGS_SEAL_EFFECT,Dükkânda her şey %20 ucuz olur,Everything in the shop costs 20% less
+GOAL_GOLEM_FLAWLESS,Kor Golemi'ni hiç kalp kaybetmeden yen,Defeat the Ember Golem without losing a heart
+GOAL_UNTOUCHED_ROOMS,Sönen Katedral'de toplam 10 odayı hiç kalp kaybetmeden bitir,Clear 10 rooms of the Fading Cathedral in total without losing a heart
+GOAL_COMMANDER_FLAWLESS,Şafaksız Komutan'ı hiç kalp kaybetmeden yen,Defeat the Dawnless Commander without losing a heart
+GOAL_STATUES_BROKEN,Donmuş Surlar'da toplam 40 buz heykeli kır,Break 40 ice statues on the Frozen Ramparts in total
+GOAL_SAGE_FLAWLESS,Gölge Bilge'yi hiç kalp kaybetmeden yen,Defeat the Shadow Sage without losing a heart
+GOAL_TRUTHS_FOUND,Batık Kütüphane'de sahtelerin arasından gerçeği 20 kez bul,Find the real one among the fakes 20 times in the Sunken Library
+GOAL_KING_FLAWLESS,Taçlı Kral'ı hiç kalp kaybetmeden yen,Defeat the Crowned King without losing a heart
+GOAL_PUSHED_OVER,Kopuk Saray'da toplam 30 düşmanı kenardan aşağı düşür,Knock 30 enemies off the edge in the Broken Palace in total
+PART_PISTOL_BARREL,Tabanca Namlusu,Pistol Barrel
+PART_PISTOL_LOCK,Tabanca Tetiği,Pistol Lock
+PART_PISTOL_GRIP,Tabanca Kabzası,Pistol Grip
+PART_PISTOL_POWDER,Işık Barutu,Light Powder
+PART_EFFECT,Dört parça birleşince Antik Tabanca olur,Four parts make the Antique Pistol
+SWORD_ANTIQUE_PISTOL,Antik Tabanca,Antique Pistol
+SWORD_ANTIQUE_PISTOL_STYLE,"Uzaktan vurur. Altıncı atışı en sertidir, sonra yeniden doldurur",Strikes from afar. The sixth shot hits hardest. Then it reloads
+SWORD_ANTIQUE_PISTOL_SPECIAL,Işık Seli,Flood of Light
+SWORD_ANTIQUE_PISTOL_WAY,Her bölümü 3. seviyede bitir ve dört parçayı topla,Beat every chapter on level 3 and collect the four parts
+SWORD_ANTIQUE_PISTOL_READY,Dört parça da sende. Tabancayı koşuya başlarken seçebilirsin,You have all four parts. Choose the pistol when you start a run
+LOOK_USUAL,Eski Zırh,Old Armour
+LOOK_EMBER,Kor Zırhı,Ember Armour
+LOOK_FROST,Buz Zırhı,Frost Armour
+LOOK_INK,Mürekkep Zırhı,Ink Armour
+LOOK_MARBLE,Mermer Zırh,Marble Armour
+LOOK_DAWN,Şafak Zırhı,Dawn Armour
+LOOK_CANDLE,Mum Işığı Zırhı,Candlelight Armour
+LOOK_EFFECT,Şövalyenin yeni zırhı ve pelerini. Gücünü değiştirmez,A new armour and cape for your knight. It does not change your strength
+MENU_ACHIEVEMENTS,Başarımlar,Achievements
+ACHIEVEMENTS_GENERAL,Genel hedefler,General goals
+WAY_LEVEL,"%s, seviye %d","%s, level %d"
+REWARD_WON,Kazandın,Won
+REWARD_NEXT,Sıradaki,Next
+LEVEL_REWARD,Bu seviyenin ödülü,Reward of this level
+RUN_NEXT_REWARD,Seviye %d ödülü,Level %d reward
+HUD_RELOADING,Dolduruyor,Reloading
+PAUSE_GIFTS,Mumcu'nun hediyeleri,The candle maker's gifts
+MENU_CANDLES,Mumcu,Candle Maker
+CANDLE_HEART,Kalp Mumu,Heart Candle
+CANDLE_HEART_EFFECT,Her koşuda %d kalbin daha olur,Extra hearts in every run: %d
+CANDLE_BLADE,Kılıç Mumu,Blade Candle
+CANDLE_BLADE_EFFECT,Işığın %%%d daha sert vurur,Your light hits %d%% harder
+CANDLE_BREATH,Nefes Mumu,Breath Candle
+CANDLE_BREATH_EFFECT,"Her koşuda bir kez, ölünce %d kalple geri kalkarsın",Once per run you rise again with %d hearts
+CANDLE_PURSE,Kese Mumu,Purse Candle
+CANDLE_PURSE_EFFECT,Koşuya %d altınla başlarsın,You start every run with %d gold
+CANDLE_SUN,Güneş Mumu,Sun Candle
+CANDLE_SUN_EFFECT,Özel saldırın koşuya %%%d dolu başlar,Your special starts every run %d%% full
+CANDLE_WIND,Rüzgâr Mumu,Wind Candle
+CANDLE_WIND_EFFECT,Atılma ve sağ tık %%%d daha çabuk hazır olur,Dash and right click are ready %d%% sooner
+CANDLE_FULL,Tam yanıyor,Fully lit
+CANDLES_WELCOME,Balmumun yetiyor. Hangisini yakalım?,You have enough wax. Which one shall we light?
+CANDLES_WAIT,Biraz daha balmumu getir. Ben buradayım.,Bring me a little more wax. I will be here.
+CANDLES_LIT,Güzel! Bu mum artık hiç sönmez.,Good! This candle will never go out.
+CANDLES_TOO_DEAR,Buna balmumun yetmiyor.,You do not have enough wax for this one.
+CANDLES_DONE,Bu mum daha fazla parlamaz.,This candle cannot burn any brighter.
+CANDLES_ALL_LIT,Bütün mumların yanıyor. Yolun aydınlık olsun.,All your candles are burning. May your way be bright.
+WAX_TOTAL,%d balmumu,%d wax
+WAX_GAINED,+%d balmumu,+%d wax
+WAX_READY,Yeni bir mum yakabilirsin!,You can light a new candle!
+WAX_MISSING,Sıradaki mum için %d balmumu daha topla,Collect %d more wax for the next candle
+WAX_ALL_LIT,Bütün mumların yanıyor,All your candles are burning
+CANDLE_BREATH_WORKED,Nefes Mumu seni kaldırdı!,The Breath Candle raised you again!
+TIP_GIFTS,Mumcu her koşuda üç kez hediye verir. Her seferinde üç hediyeden birini seçersin. Hediyeler koşu bitene kadar seninle kalır,The candle maker brings gifts three times in every run. Each time you choose one of three. They last until the run ends
+TIP_PAIR,"Aynı elementten iki hediye birbirini güçlendirir: ateş sıçrar, buz dondurur, şimşek daha çok düşmana ulaşır","Two gifts of one element make each other stronger: fire spreads, ice freezes, lightning reaches more enemies"
+TIP_WAX,Yenilsen bile bitirdiğin her oda balmumu kazandırır. Zor seviyeler daha çok balmumu verir,"Every room you clear earns wax, even when you fall later. Harder levels give more"
+TIP_CANDLES,Balmumuyla Mumcu'da mum yakarsın. Mumlar hiç sönmez ve her koşuda seni güçlendirir,Use wax to light candles at the candle maker. They never go out and make you stronger in every run
+SKIP_SCENE_PAD,A: devam     Start: geç,A: next     Start: skip

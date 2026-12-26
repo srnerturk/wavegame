@@ -1,0 +1,33 @@
+[gd_resource type="Environment" format=3]
+
+[sub_resource type="Gradient" id="grading"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.03, 0.02, 0.03, 1, 0.38, 0.35, 0.35, 1, 0.74, 0.71, 0.68, 1, 1, 0.99, 0.95, 1)
+
+[sub_resource type="GradientTexture1D" id="grading_strip"]
+gradient = SubResource("grading")
+
+[resource]
+background_mode = 1
+background_color = Color(0.98, 0.78, 0.66, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.88, 0.82, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.03
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.2
+ssao_power = 1.4
+ssao_light_affect = 0.2
+adjustment_enabled = true
+adjustment_saturation = 1.08
+adjustment_color_correction = SubResource("grading_strip")
+fog_enabled = true
+fog_light_color = Color(0.98, 0.78, 0.66, 1)
+fog_sun_scatter = 0.0
+fog_density = 0.0
+fog_height = -0.2
+fog_height_density = 1.2

@@ -1,7 +1,7 @@
 # Işık Kılıcı
 
 İzometrik, dark gothic bir zindanda geçen roguelike. Üzerine koşan düşmanları ışık hüzmesi salan
-kılıcınla biçer, kombo yapar, topladığın altınla eşya alır ve sekiz odanın sonunda bölümün boss'uyla
+silahınla biçer, kombo yapar, topladığın altınla eşya alır ve sekiz odanın sonunda bölümün boss'uyla
 dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 
 ## Çalıştırma
@@ -13,10 +13,10 @@ dövüşürsün. Bir koşu yaklaşık 10 dakika sürer.
 | Eylem | Klavye ve fare | Oyun kolu (Xbox) |
 |---|---|---|
 | Hareket / nişan | WASD / fare | Sol / sağ çubuk |
-| Kes | Sol tık | X |
+| Vur | Sol tık | X |
 | Atıl | Boşluk | A |
-| Özel saldırı | Sağ tık | Y |
-| Büyü | Q | B |
+| Silahın ikinci hareketi | Sağ tık | Y |
+| Özel saldırı | R | RB |
 | Duraklat | Esc | Start |
 
 Oyun Türkçe ve İngilizcedir; dil, sesler, sarsıntı, parlama, çözünürlük ve kare hızı ana menüdeki **Ayarlar**'dan değişir.
@@ -29,6 +29,7 @@ Oyunda bölüm, boss ya da eşya açan bir tuş yoktur; ilerlemek için oynamak 
 tools/test.sh all                     # bütün testler
 tools/test.sh shop screens            # yalnızca adı verilen test dosyaları
 tools/bot.sh normal:1:0 boss:3:2      # botlar koşu oynar, denge sayılarını yazar
+tools/career.sh                       # oyuncu gibi oynayan botlar: tek koşu, kariyer, denge tablosu
 tools/diary.sh                        # bu bilgisayarda oynanan koşuları özetler
 art/build.sh                          # modelleri ve resimleri Blender ile yeniden üretir
 ```
@@ -51,8 +52,8 @@ altındadır ve yalnızca gerektiğinde açılır.
 
 ## Durum
 
-İki bölüm (Sönen Katedral ve Donmuş Surlar), beş kılıç, 19 eşya, iki büyü, iki boss ve bölüm başına beş zorluk seviyesi
-oynanabilir durumda. Sıradaki işler [yol haritasında](docs/superpowers/plans/yol-haritasi.md).
+Oyun baştan sona oynanır: prolog ve dört bölüm, bölüm başına beş zorluk seviyesi, altı silah, 25 eşya,
+Mumcu'nun hediyeleri, kalıcı mumlar, seviye ödülleri ve başarımlar. Sıradaki işler [yol haritasında](docs/superpowers/plans/yol-haritasi.md).
 
 Sesler ve müzik yapay zekâ ile üretildi; kaynakları `art/sounds/sources.csv` dosyasında. Oyun
 yayımlanmadan önce bu servislerin ticari kullanım koşulları doğrulanmalı.

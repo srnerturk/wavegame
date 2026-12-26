@@ -1,11 +1,6 @@
 class_name ShardRise
-extends Node3D
+extends BossFarewell
 ## A piece of the sun rises from what is left of a boss and flies into the sword.
-
-## It hovers now and waits until it is sent into the sword.
-signal risen
-signal over
-signal heard(sound: StringName)
 
 const CHIMES := &"sun_shard"
 const AWAKENING := &"sword_awakening"
@@ -23,9 +18,6 @@ var _goal: Vector3
 var _seconds_until_dust := 0.0
 var _tween: Tween
 
-## The camera follows it.
-@onready var focus: Node3D = $Shard
-
 @onready var _shard: MeshInstance3D = $Shard
 @onready var _light: OmniLight3D = $Shard/Light
 
@@ -38,6 +30,7 @@ static func create(goal: Vector3) -> ShardRise:
 
 
 func _ready() -> void:
+	focus = _shard
 	heard.emit(CHIMES)
 	_shard.scale = Vector3.ONE * 0.01
 	_tween = create_tween()
@@ -58,7 +51,6 @@ func fly() -> void:
 	_tween.tween_callback(over.emit)
 
 
-## Whatever it is doing is done at once.
 func advance() -> void:
 	_tween.custom_step(SECONDS)
 

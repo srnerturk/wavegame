@@ -32,8 +32,7 @@ func test_however_hard_the_blow_he_rises_once(source: int = use_parameters(
 
 
 func test_nothing_harms_him_until_he_stands_again() -> void:
-	fight.cast(Spell.find(Spell.FLAME_WAVE), Vector2.ZERO, Vector2.RIGHT,
-		[ArenaSession.Target.new(1, Vector2(1, 0), 0.6)])
+	Elements.burn(fight, [1])
 	_hit(100_000)
 	assert_null(fight.boss.burn, "the ice puts the fire out")
 	fight.tick(BossStages.RISE_SECONDS - 0.1, false)

@@ -2,9 +2,11 @@ class_name LayoutCatalog
 extends RefCounted
 ## The hand-made rooms and the hazard each one is known for.
 
-enum HazardKind { NONE, SPIKES, FLAMES, FIRE_BARS, ICE, ICICLES }
+enum HazardKind { NONE, SPIKES, FLAMES, FIRE_BARS, ICE, ICICLES, SHELVES, WIND, BALLS }
 
 const HAZARDS: Dictionary[StringName, HazardKind] = {
+	&"crypt": HazardKind.SPIKES,
+	&"crypt_hall": HazardKind.NONE,
 	&"open_hall": HazardKind.NONE,
 	&"pillars": HazardKind.NONE,
 	&"split_hall": HazardKind.SPIKES,
@@ -24,4 +26,22 @@ const HAZARDS: Dictionary[StringName, HazardKind] = {
 	&"guarded_dais": HazardKind.ICICLES,
 	&"last_watch": HazardKind.ICICLES,
 	&"commander_yard": HazardKind.NONE,
+	&"reading_hall": HazardKind.NONE,
+	&"drowned_aisles": HazardKind.NONE,
+	&"spiked_stacks": HazardKind.SPIKES,
+	&"spiked_reading_room": HazardKind.SPIKES,
+	&"falling_shelves": HazardKind.SHELVES,
+	&"leaning_stacks": HazardKind.SHELVES,
+	&"dark_archive": HazardKind.SHELVES,
+	&"black_water": HazardKind.SPIKES,
+	&"sage_hall": HazardKind.NONE,
+	&"marble_court": HazardKind.NONE,
+	&"long_gallery": HazardKind.NONE,
+	&"windy_passage": HazardKind.WIND,
+	&"pennant_court": HazardKind.WIND,
+	&"broken_bridge": HazardKind.NONE,
+	&"pendulum_yard": HazardKind.BALLS,
+	&"ring_terrace": HazardKind.WIND,
+	&"throne_stairs": HazardKind.BALLS,
+	&"throne_terrace": HazardKind.NONE,
 }

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChapterTale" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/chapter_tale.gd" id="tale"]
+[ext_resource type="Resource" path="res://content/story/opening.tres" id="opening"]
+[ext_resource type="PackedScene" path="res://game/cinematics/gravedigger_rising.tscn" id="entrance"]
+
+[resource]
+script = ExtResource("tale")
+opening = ExtResource("opening")
+entrance_id = &"gravedigger_meeting"
+entrance = ExtResource("entrance")
+ending_id = &"gravedigger_farewell"

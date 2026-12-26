@@ -9,7 +9,6 @@ var _was_open := false
 var _fading: Tween
 
 @onready var _screen: CanvasLayer = get_parent()
-@onready var _content: CanvasItem = $"../Center"
 
 
 func _ready() -> void:
@@ -28,10 +27,12 @@ func _fade_in() -> void:
 	if _fading:
 		_fading.kill()
 	modulate.a = 0.0
-	_content.modulate.a = 0.0
 	_fading = _create_steady_tween(self).set_parallel()
 	_fading.tween_property(self, "modulate:a", 1.0, SECONDS)
-	_fading.tween_property(_content, "modulate:a", 1.0, SECONDS)
+	for content in _screen.get_children():
+		if content is CanvasItem and content != self:
+			content.modulate.a = 0.0
+			_fading.tween_property(content, "modulate:a", 1.0, SECONDS)
 
 
 func _leave_shade() -> void:

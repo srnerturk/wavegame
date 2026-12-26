@@ -26,7 +26,7 @@ Rules decide, `game` only shows: input → `RunSession` → report → effects, 
 tools/test.sh shop screens    # test files by name, without "test_"
 tools/test.sh all             # once, at the end of a task
 tools/bot.sh normal:1:0       # a bot plays a whole run in seconds; see the file for modes
-tools/demo.sh                 # the owner tries chapters and bosses: 1, 2, B, L
+tools/demo.sh                 # the owner tries chapters and bosses: 0-4, B, L
 tools/diary.sh                # sums up the real runs written down on this computer
 art/build.sh items/icons.py   # rebuild models or pictures
 tools/hitch.sh                # the owner runs it: does the first use of an effect halt the game?
@@ -55,6 +55,7 @@ tools/look.sh COMMIT          # the owner runs it: real pictures of that commit 
 | `sound-designer` | sounds, music, sources |
 | `cinematic-director` | 10-15 s cinematics |
 | `storyteller` | story, subtitles, narration texts |
+| `turkish-editor` | judges the Turkish of story and dialogue, changes nothing |
 | `playtester` | finds bugs, measures balance, changes nothing |
 
 - Small or connected work: do it yourself. Delegate large, separate pieces, and give the plan's path, the

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/door.gd" id="door"]
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_portal.glb" id="crypt_portal"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_gate.glb" id="crypt_gate"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/crypt_daylight.glb" id="crypt_daylight"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(3.2, 1, 1)
+
+[node name="Door" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("door")
+open_color = Color(1, 0.94, 0.8, 1)
+
+[node name="Portal" parent="." instance=ExtResource("crypt_portal")]
+script = ExtResource("scenery")
+
+[node name="Gate" parent="." instance=ExtResource("crypt_gate")]
+script = ExtResource("scenery")
+
+[node name="Passage" parent="." instance=ExtResource("crypt_daylight")]
+visible = false
+
+[node name="Zone" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.5)
+shape = SubResource("zone")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.2)
+light_color = Color(1, 0.94, 0.8, 1)
+omni_range = 8.0
+
+[node name="StairLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -1.4)
+light_color = Color(0.86, 0.9, 1, 1)
+light_energy = 1.6
+omni_range = 3.4

@@ -1,23 +1,30 @@
 class_name HowToPlayScreen
 extends MenuScreen
-## Three short pages: the keys, how to stay alive, how to grow stronger.
+## Four short pages: the keys, how to stay alive, how to grow stronger, and what the candle maker does.
 
-const PAGES: Array[String] = ["HOW_TO_KEYS", "HOW_TO_SURVIVE", "HOW_TO_GROW"]
-const ACTIONS: Array[String] = ["MOVE", "AIM", "SLASH", "DASH", "SPECIAL", "SPELL", "PAUSE"]
+const PAGES: Array[String] = ["HOW_TO_KEYS", "HOW_TO_SURVIVE", "HOW_TO_GROW", "MENU_CANDLES"]
+const ACTIONS: Array[String] = ["MOVE", "AIM", "SLASH", "THROW", "DASH", "SPECIAL", "PAUSE"]
 ## For each page with tips: the text and its picture. The seal is not a picture but the real one.
 const TIPS: Dictionary[int, Dictionary] = {
 	1: {
 		"TIP_DANGER": "",
 		"TIP_DASH": "res://content/icons/wind_boots.png",
+		"TIP_DASH_BLOW": "res://content/icons/light_trail.png",
+		"TIP_THROW": "res://content/icons/crescent.png",
 		"TIP_TRAPS": "res://content/icons/trap_master.png",
 	},
 	2: {
 		"TIP_COMBO": "res://content/icons/chain_spark.png",
 		"TIP_SPECIAL": "res://content/interface/sun_seal_lit.png",
-		"TIP_SPELL": "res://content/icons/ice_wave.png",
 		"TIP_SHOP": "res://content/icons/points.png",
 		"TIP_GOALS": "res://content/icons/spear.png",
 		"TIP_LEVELS": "res://content/icons/fading_cathedral.png",
+	},
+	3: {
+		"TIP_GIFTS": "res://content/icons/finisher_fire.png",
+		"TIP_PAIR": "res://content/icons/still_snow.png",
+		"TIP_WAX": "res://content/interface/wax.png",
+		"TIP_CANDLES": "res://content/icons/candle_heart.png",
 	},
 }
 const TIP_WIDTH := 1100.0
@@ -64,13 +71,20 @@ func turn_to(number: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_left"):
-		turn_to(page - 1)
-	elif event.is_action_pressed("ui_right"):
-		turn_to(page + 1)
+	if MenuScreen.is_step(event, "ui_left"):
+		_leaf(-1)
+	elif MenuScreen.is_step(event, "ui_right"):
+		_leaf(1)
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _leaf(by: int) -> void:
+	var before := page
+	turn_to(page + by)
+	if page != before:
+		ScreenBoard.play(RunSounds.MOVE)
 
 
 func _first_choice() -> Control:

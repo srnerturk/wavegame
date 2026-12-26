@@ -67,9 +67,9 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_left", true):
+	if MenuScreen.is_step(event, "ui_left"):
 		_step(-1)
-	elif event.is_action_pressed("ui_right", true):
+	elif MenuScreen.is_step(event, "ui_right"):
 		_step(1)
 	elif _gems and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		grab_focus()
@@ -78,7 +78,10 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _step(by: int) -> void:
-	_choose(clampi(_value() + by, 0, _last))
+	var wanted := clampi(_value() + by, 0, _last)
+	if wanted != _value():
+		_choose(wanted)
+		ScreenBoard.play(RunSounds.MOVE)
 	accept_event()
 
 

@@ -46,6 +46,11 @@ func face(angle: float) -> void:
 	facing = angle
 
 
+## Thrown back a little, and home again at once.
+func kick(push: Vector2) -> void:
+	behind += push
+
+
 ## A blow falls where one aims, so the body has to be there too.
 func hurry() -> void:
 	_hurry_seconds = HURRY_SECONDS

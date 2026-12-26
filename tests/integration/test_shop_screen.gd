@@ -60,12 +60,3 @@ func test_a_reroll_shows_new_cards_and_its_next_price() -> void:
 func test_a_reroll_needs_gold() -> void:
 	_open(0)
 	assert_true((screen.get_node("%Reroll") as Button).disabled)
-
-
-func test_an_offer_tells_how_it_reacts_with_the_learned_spell() -> void:
-	var seed_only: Array[Item] = [ItemCatalog.find(ItemCatalog.EMBER_SEED)]
-	var run := RunSession.new(TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new())
-	var shop := Shop.new(run.wallet, run.hearts, run.inventory, ScriptedRandom.new(), 1.0, seed_only)
-	screen.open(shop, run.wallet, false, Spell.find(Spell.ICE_WAVE))
-	var card: ItemCard = screen.get_node("%Cards").get_child(0)
-	assert_eq(card.get_node("%Effect").text, "ITEM_EMBER_SEED_WITH_ICE_WAVE")

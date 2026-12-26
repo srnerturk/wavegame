@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/library_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://game/rooms/candelabrum.tscn" id="candle"]
+[ext_resource type="PackedScene" path="res://game/hazards/falling_shelf.tscn" id="shelf"]
+
+[node name="DarkArchive" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(24, 16)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Awakening" parent="Shell"]
+darkest = 0.235
+lowest_fire = 0.38
+
+[node name="FallingShelf1" parent="." instance=ExtResource("shelf")]
+transform = Transform3D(0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.529919, 4.118306, 0, -2.278609)
+
+[node name="FallingShelf2" parent="." instance=ExtResource("shelf")]
+transform = Transform3D(-0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, -0.529919, 3.853346, 0, 2.702633)
+head_start_seconds = 0.8
+
+[node name="FallingShelf3" parent="." instance=ExtResource("shelf")]
+transform = Transform3D(-0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, -0.529919, -4.118306, 0, 2.278609)
+head_start_seconds = 1.6
+
+[node name="FallingShelf4" parent="." instance=ExtResource("shelf")]
+transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -3.853346, 0, -2.702633)
+head_start_seconds = 2.4
+
+[node name="Candelabrum1" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Candelabrum2" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 0)
+
+[node name="Candelabrum3" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0, 0)
+
+[node name="Candelabrum4" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
+
+[node name="Candelabrum5" parent="." instance=ExtResource("candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6)
+
+[editable path="Shell"]

@@ -44,14 +44,6 @@ func _go_to_first_shop() -> void:
 
 func _go_on() -> void:
 	run.enter_door()
-	if run.state == State.LEARNING:
-		run.choose_spell(0)
-
-
-func _go_to_spells() -> void:
-	for i in 2:
-		_clear_room()
-		run.enter_door()
 
 
 func test_starts_fighting_in_the_first_room() -> void:
@@ -186,10 +178,14 @@ func test_only_the_door_after_the_fourth_room_offers_a_choice() -> void:
 	assert_true(run.offers_hard_door)
 
 
+func _budget_of(room: int) -> int:
+	return ChapterCatalog.first().budgets[room - 1]
+
+
 func test_the_hard_room_has_half_again_as_many_enemies_and_a_reward() -> void:
 	_go_to_hard_choice()
 	run.enter_door(true)
-	assert_eq(run.room_budget, 63)
+	assert_eq(run.room_budget, roundi(_budget_of(5) * 1.5))
 	_clear_room()
 	run.enter_door()
 	assert_eq(run.state, State.REWARD)
@@ -205,7 +201,7 @@ func test_the_hard_room_has_half_again_as_many_enemies_and_a_reward() -> void:
 func test_the_normal_door_has_no_reward() -> void:
 	_go_to_hard_choice()
 	run.enter_door(false)
-	assert_eq(run.room_budget, 42)
+	assert_eq(run.room_budget, _budget_of(5))
 	_clear_room()
 	run.enter_door()
 	assert_eq(run.state, State.FIGHTING)
@@ -222,7 +218,7 @@ func test_the_last_shop_has_a_hard_way_out_that_pays_before_the_boss() -> void:
 	assert_true(run.offers_hard_door)
 	run.leave_shop(true)
 	assert_eq(run.room_number, 8)
-	assert_eq(run.room_budget, 87)
+	assert_eq(run.room_budget, roundi(_budget_of(8) * 1.5))
 	_clear_room()
 	run.enter_door()
 	assert_eq(run.state, State.REWARD)
@@ -234,7 +230,7 @@ func test_the_first_shop_has_no_hard_way_out() -> void:
 	_go_to_first_shop()
 	assert_false(run.offers_hard_door)
 	run.leave_shop(true)
-	assert_eq(run.room_budget, 36)
+	assert_eq(run.room_budget, _budget_of(4))
 
 
 func test_shops_and_rewards_only_offer_what_is_unlocked() -> void:
@@ -256,7 +252,7 @@ func test_shops_and_rewards_only_offer_what_is_unlocked() -> void:
 func test_a_hard_door_that_is_not_there_changes_nothing() -> void:
 	_clear_room()
 	run.enter_door(true)
-	assert_eq(run.room_budget, 28)
+	assert_eq(run.room_budget, _budget_of(2))
 
 
 func test_hazards_wound_a_runner_but_a_bomber_slays_it() -> void:
@@ -283,9 +279,14 @@ func test_an_enemy_that_destroys_itself_pays_nothing_but_counts_as_gone() -> voi
 	assert_eq(run.total_score, 0)
 
 
-func _charge_fully() -> void:
-	for i in SpecialCharge.KILLS_NEEDED:
+## Slays as much as the enemies of so many rooms.
+func _slay_rooms(rooms: float) -> void:
+	for i in ceili(rooms * run.room_budget / EnemyCatalog.find(EnemyCatalog.RUNNER).cost):
 		_slay()
+
+
+func _charge_fully() -> void:
+	_slay_rooms(SpecialCharge.ROOMS_NEEDED)
 
 
 func _use_special(target_count: int) -> StrikeReport:
@@ -295,14 +296,27 @@ func _use_special(target_count: int) -> StrikeReport:
 	return run.strike(run.try_special(Vector2.ZERO, Vector2.RIGHT), targets)
 
 
-func test_the_special_needs_twenty_five_kills() -> void:
-	for i in 24:
-		_slay()
+func test_the_special_needs_more_than_one_room() -> void:
+	_slay_rooms(1.0)
 	assert_false(run.is_special_ready)
 	assert_null(run.try_special(Vector2.ZERO, Vector2.RIGHT))
-	_slay()
+	_slay_rooms(SpecialCharge.ROOMS_NEEDED - 1.0)
 	assert_true(run.is_special_ready)
 	assert_eq(run.special_ratio, 1.0)
+
+
+func test_a_crowd_of_small_ones_fills_the_special_no_faster() -> void:
+	_slay(EnemyCatalog.SWARMLING)
+	var small := run.special_ratio
+	_slay(EnemyCatalog.RUNNER)
+	assert_almost_eq(
+		small / (run.special_ratio - small),
+		EnemyCatalog.find(EnemyCatalog.SWARMLING).cost / EnemyCatalog.find(EnemyCatalog.RUNNER).cost, 0.001)
+
+
+func test_a_perfect_dodge_feeds_the_special() -> void:
+	run.dodge_perfectly()
+	assert_gt(run.special_ratio, 0.0)
 
 
 func test_using_the_special_empties_it_and_its_kills_do_not_refill_it() -> void:
@@ -357,55 +371,28 @@ func test_trap_master_strengthens_traps_but_not_bombers() -> void:
 
 func test_light_trail_hurts_only_for_its_owner() -> void:
 	var id := _enter(EnemyCatalog.EMBER_MAGE).id
-	assert_eq(run.trail_struck([id]).hits.size(), 0)
+	assert_eq(run.path_struck([id]).hits.size(), 0)
 	run.inventory.add(ItemCatalog.find(ItemCatalog.LIGHT_TRAIL))
-	assert_eq(run.trail_struck([id]).hits[0].damage, 8)
+	assert_eq(run.path_struck([id]).hits[0].damage, 8)
 
 
 func test_wind_boots_shorten_the_dash_cooldown() -> void:
-	assert_eq(run.dash_cooldown_seconds, 2.5)
-	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
 	assert_eq(run.dash_cooldown_seconds, 1.5)
+	run.inventory.add(ItemCatalog.find(ItemCatalog.WIND_BOOTS))
+	assert_eq(run.dash_cooldown_seconds, 1.0)
 
 
-func test_a_free_spell_follows_the_second_room() -> void:
-	_go_to_spells()
-	assert_eq(run.state, State.LEARNING)
-	assert_null(run.spells.spell)
-	assert_eq(run.spell_options.size(), 2)
-	run.choose_spell(1)
-	assert_eq(run.spells.spell, run.spell_options[1])
+func test_the_third_room_follows_the_second_at_once() -> void:
+	for i in 2:
+		_clear_room()
+		run.enter_door()
 	assert_eq(run.state, State.FIGHTING)
 	assert_eq(run.room_number, 3)
 
 
-func test_nothing_is_cast_without_a_spell() -> void:
-	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, [_enter(EnemyCatalog.RUNNER)]))
-
-
-func test_a_cast_tells_whom_it_reached() -> void:
-	run.spells.learn(Spell.find(Spell.ICE_WAVE))
-	var target := _enter(EnemyCatalog.RUNNER)
-	var cast := run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
-	assert_eq(cast.enemy_ids, [target.id] as Array[int])
-	assert_eq(cast.spell.id, Spell.ICE_WAVE)
-	assert_eq(cast.area.origin, Vector2.ZERO)
-	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target]), "it needs time to return")
-	run.tick(Spell.COOLDOWN_SECONDS)
-	assert_true(run.spells.is_ready)
-
-
-func test_nothing_is_cast_once_the_room_is_clear() -> void:
-	run.spells.learn(Spell.find(Spell.ICE_WAVE))
-	_clear_room()
-	assert_null(run.try_cast(Vector2.ZERO, Vector2.RIGHT, []))
-	assert_true(run.spells.is_ready)
-
-
 func test_deaths_by_fire_pay_and_charge_the_special() -> void:
-	run.spells.learn(Spell.find(Spell.FLAME_WAVE))
 	var target := _enter(EnemyCatalog.RUNNER)
-	run.try_cast(Vector2.ZERO, Vector2.RIGHT, [target])
+	Elements.burn(run.fight, [target.id])
 	for i in 300:
 		run.burn(1.0 / 60.0, [target])
 	assert_eq(run.wallet.balance, 27)

@@ -16,6 +16,9 @@ const LIGHT_SHADER := preload("res://game/feedback/strike_light.gdshader")
 const LIGHT_SIZE := Vector2(2.4, 1.7)
 const FINISHER_LIGHT_SIZE := Vector2(3.6, 2.6)
 const LIGHT_SECONDS := 0.2
+## What the star and the fan pour together, and how little of it always shows where a blow has landed.
+const LIGHT := 0.8
+const FAINTEST := 0.35
 
 var _star_size: float
 var _light_size: Vector2
@@ -38,6 +41,8 @@ static func try_create(tree: SceneTree, away: Vector2, spark_color: Color, is_fi
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	var share := SharedLight.claim(self, LIGHT * _star_size, STAR_SECONDS, FAINTEST)
+	amount = ceili(amount * share)
 	var streak := BoxMesh.new()
 	streak.size = STREAK_SIZE
 	var material := SpecialEffect.light_material(Color.WHITE)
@@ -58,11 +63,12 @@ func _ready() -> void:
 	scale_amount_curve = ShatterEffect.shrinking_curve()
 	finished.connect(queue_free)
 	emitting = true
-	_add_star()
-	_throw_light()
+	_add_star(share)
+	if share >= SharedLight.ADORNED:
+		_throw_light()
 
 
-func _add_star() -> void:
+func _add_star(share: float) -> void:
 	var star := MeshInstance3D.new()
 	star.mesh = QuadMesh.new()
 	var material := SpecialEffect.shader_material(STAR_SHADER, color)
@@ -71,7 +77,7 @@ func _add_star() -> void:
 	star.scale = Vector3.ONE * _star_size
 	add_child(star)
 	var tween := create_tween()
-	SpecialEffect.tween_parameter(tween, material, &"fade", 0.0, 1.0, STAR_SECONDS)
+	SpecialEffect.tween_parameter(tween, material, &"fade", 1.0 - share, 1.0, STAR_SECONDS)
 	tween.tween_callback(star.queue_free)
 
 

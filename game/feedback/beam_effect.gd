@@ -26,11 +26,16 @@ const CREST_RISE := 1.3
 const CRITICAL_CORE := Color(1.0, 0.97, 0.86)
 const CRITICAL_RIM := Color(1.0, 0.76, 0.26)
 const CRITICAL_STRENGTH := 1.9
+## A blow against the knight has the colours of danger.
+const HOSTILE_CORE := Color(0.85, 0.1, 0.04)
+const HOSTILE_RIM := BlastEffect.DANGER_COLOR
 const SPECIAL_FADE_SECONDS := 0.45
 const LIGHT_ENERGY := 3.0
 const LIGHT_HEIGHT := 2.2
 const LONGEST_LIGHT_RANGE := 14.0
 const MAX_LIGHTS := 8
+## However much shines already, the knight's blows keep half of their light: they show where the rules strike.
+const FAINTEST := 0.5
 const LIGHT_GROUP := "beam_lights"
 
 ## Whether it bursts into light.
@@ -41,7 +46,10 @@ var _direction: Vector2
 var _tier: int
 var _sweep_sign: float
 var _delay: float
+## How far its left side rises, in degrees.
+var _slope := 0.0
 var _is_special := false
+var _is_hostile := false
 
 
 ## The delay lets a reflected beam follow the one that hit the wall.
@@ -57,8 +65,18 @@ static func create(
 	return effect
 
 
+func sloping(degrees: float) -> BeamEffect:
+	_slope = degrees
+	return self
+
+
 func as_special() -> BeamEffect:
 	_is_special = true
+	return self
+
+
+func as_hostile() -> BeamEffect:
+	_is_hostile = true
 	return self
 
 
@@ -77,6 +95,8 @@ func _ready() -> void:
 		strength = FINISHER_STRENGTH
 	if is_critical:
 		strength = maxf(strength, lerpf(1.0, CRITICAL_STRENGTH, Preferences.flash_share))
+	var share := _share_of_light(strength + (TRAIL_STRENGTH + CREST_STRENGTH if leaves_trail else 0.0))
+	strength *= share
 	var fade := FADE_SECONDS
 	if _is_special:
 		fade = SPECIAL_FADE_SECONDS
@@ -87,10 +107,10 @@ func _ready() -> void:
 		var tip := BeamMesh.build_tip(_beam as WhipBeam, _direction, _sweep_sign)
 		_play(_add_layer(tip, HEIGHT, strength * WHIP_TIP_STRENGTH).material_override, fade)
 	if leaves_trail:
-		_play(_add_layer(mesh, TRAIL_HEIGHT, TRAIL_STRENGTH).material_override, TRAIL_SECONDS)
-		_raise_crest(mesh, fade)
+		_play(_add_layer(mesh, TRAIL_HEIGHT, TRAIL_STRENGTH * share).material_override, TRAIL_SECONDS)
+		_raise_crest(mesh, fade, share)
 	_flash_light(strength)
-	_scatter_dust()
+	_scatter_dust(share)
 	if _beam is BurstBeam:
 		_open_outwards()
 	create_tween().tween_callback(queue_free).set_delay(
@@ -98,16 +118,26 @@ func _ready() -> void:
 	)
 
 
+## A blow against the knight is a warning and shines in full.
+func _share_of_light(brightness: float) -> float:
+	if _is_hostile:
+		return 1.0
+	return SharedLight.claim(
+		self, SharedLight.of_beam(_beam, brightness), _delay + SWEEP_SECONDS + FADE_SECONDS, FAINTEST)
+
+
 ## The motes stay behind when the blade has passed.
-func _scatter_dust() -> void:
+func _scatter_dust(share: float) -> void:
 	var scatter := func() -> void:
-		add_child(LightDust.create(_beam, _direction, _rim(), _is_special))
+		var dust := LightDust.create(_beam, _direction, _rim(), _is_special)
+		dust.amount = maxi(1, roundi(dust.amount * share))
+		add_child(dust)
 	create_tween().tween_callback(scatter).set_delay(_delay + SWEEP_SECONDS)
 
 
 ## A second blade of light that lifts off the first one: the mark of a mighty blow.
-func _raise_crest(mesh: Mesh, fade: float) -> void:
-	var crest := _add_layer(mesh, HEIGHT, CREST_STRENGTH)
+func _raise_crest(mesh: Mesh, fade: float, share: float) -> void:
+	var crest := _add_layer(mesh, HEIGHT, CREST_STRENGTH * share)
 	_play(crest.material_override, fade * 1.5)
 	var tween := create_tween()
 	tween.tween_property(crest, "position:y", HEIGHT + CREST_RISE, fade * 1.5).set_delay(_delay + SWEEP_SECONDS)
@@ -127,10 +157,14 @@ static func rim_color(tier: int) -> Color:
 
 
 func _core() -> Color:
+	if _is_hostile:
+		return HOSTILE_CORE
 	return CRITICAL_CORE if is_critical else core_color(_tier)
 
 
 func _rim() -> Color:
+	if _is_hostile:
+		return HOSTILE_RIM
 	return CRITICAL_RIM if is_critical else rim_color(_tier)
 
 
@@ -148,6 +182,9 @@ func _add_layer(mesh: Mesh, height: float, strength: float) -> MeshInstance3D:
 	layer.mesh = mesh
 	layer.material_override = material
 	layer.position.y = height
+	# What lies on the floor stays flat.
+	if height > TRAIL_HEIGHT:
+		layer.basis = Basis(Ground.to_world(_direction), deg_to_rad(_slope))
 	add_child(layer)
 	return layer
 

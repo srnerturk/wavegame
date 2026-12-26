@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StoryReel" format=3]
+
+[ext_resource type="Script" path="res://game/cinematics/story_reel.gd" id="reel"]
+[ext_resource type="Script" path="res://game/cinematics/story_shot.gd" id="shot"]
+[ext_resource type="Texture2D" path="res://content/story/light_given.jpg" id="light_given"]
+[ext_resource type="Texture2D" path="res://content/story/first_morning.jpg" id="first_morning"]
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("shot")
+picture = ExtResource("light_given")
+text = "STORY_SUNRISE_1"
+line_delay = 1.4
+seconds = 7.75
+zoom_from = 1.0
+zoom_to = 1.06
+focus = Vector2(0.45, 0.45)
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("shot")
+picture = ExtResource("first_morning")
+text = "STORY_SUNRISE_2"
+line_delay = 1.0
+seconds = 7.4
+zoom_from = 1.0
+zoom_to = 1.06
+focus = Vector2(0.55, 0.35)
+
+[resource]
+script = ExtResource("reel")
+shots = Array[ExtResource("shot")]([SubResource("shot_1"), SubResource("shot_2")])

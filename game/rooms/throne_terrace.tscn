@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/palace_terrace_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/parapet.gd" id="parapet"]
+[ext_resource type="Script" path="res://game/rooms/loose_ledge.gd" id="ledge"]
+
+[node name="ThroneTerrace" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(24, 16)
+path_clearance = 0.75
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="SouthWest" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, 8)
+script = ExtResource("parapet")
+pieces = "=="
+
+[node name="SouthEast" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 8)
+script = ExtResource("parapet")
+pieces = "=="
+
+[node name="EastBack" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, -6)
+script = ExtResource("parapet")
+pieces = "=="
+
+[node name="EastFront" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 6)
+script = ExtResource("parapet")
+pieces = "=="
+
+[node name="WestBack" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -6)
+script = ExtResource("parapet")
+pieces = "=="
+
+[node name="WestFront" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 6)
+script = ExtResource("parapet")
+pieces = "=="
+
+[node name="SouthLedge" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 8)
+script = ExtResource("ledge")
+rail = "~~~==~~~"
+
+[node name="EastLedge" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 0)
+script = ExtResource("ledge")
+rail = "=~~="
+
+[node name="WestLedge" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 0)
+script = ExtResource("ledge")
+rail = "=~~="

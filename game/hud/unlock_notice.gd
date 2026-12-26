@@ -14,7 +14,7 @@ var _name: String
 
 
 static func of_goal(goal: Goal) -> UnlockNotice:
-	return _create("UNLOCKED", goal.unlocks, ItemCard.key_of(goal.unlocks))
+	return _create("UNLOCKED", goal.unlocks, Keepsake.name_key(goal.unlocks))
 
 
 ## No item means gold.

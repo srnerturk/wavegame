@@ -78,3 +78,14 @@ büyüleri ve dengeyi yeniden ele almayı gerektirir.
 ## Kararlar
 - Bölüm 2 ayrı başlanır: Kor Golemi yenilince açılır ve menüden seçilir. Bir koşu yaklaşık 10 dakika kalır.
 - Merdivenler yalnızca yolu değiştirir, isabeti değiştirmez.
+
+## Aşama 6: Bölüm 3
+- [x] Batık Kütüphane ve Gölge Bilge: `2026-12-25-faz-6a-bolum-3.md` (0.1.5; oyun sahibi oynadı ve onayladı)
+
+## Aşama 7: Oynanış
+- [ ] Canlı dövüş: `2026-12-25-faz-6b-oynanis.md` (0.1.6; kodlandı, ikinci kısım deneme bekliyor)
+- [x] Bölüm 4, Kopuk Saray, oyunun sonu: `2026-12-25-faz-7a-bolum-4.md` (bitti, 0.2.0)
+- [x] Prolog, Bölüm 0 "Mezar": `2026-12-25-faz-7b-prolog.md` (bitti, 0.3.0)
+- [x] Her koşuda yeni bir şey (aktif güçler, logo, ışık lütufları, seviye ödülleri, antik tabanca): `2026-12-25-faz-8-ilerleme.md` (kodlandı, oynanacak)
+- [x] Oyuncu gibi oynayan botlarla denge turu. Açık: usta için 5. seviye kolay, 4-5'te tabanca ve mızrak zayıf, ilk üç bölümün farkı küçük
+- [x] Final cilası: `2026-12-26-faz-9-final-cilasi.md` (kodlandı, oynanacak)

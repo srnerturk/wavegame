@@ -47,5 +47,15 @@ func _mark(warning: DangerMark, phase: HazardCycle.Phase) -> void:
 		warning.fill_up()
 
 
+func _heat_up(heat: Heat, phase: HazardCycle.Phase) -> void:
+	match phase:
+		HazardCycle.Phase.WARNING:
+			heat.rise(warning_seconds)
+		HazardCycle.Phase.OPEN:
+			heat.stay()
+		HazardCycle.Phase.CLOSED:
+			heat.cool()
+
+
 func _show_harmless() -> void:
 	_show_phase(HazardCycle.Phase.CLOSED)

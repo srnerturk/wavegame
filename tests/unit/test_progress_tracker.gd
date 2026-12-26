@@ -201,3 +201,14 @@ func test_critical_goals_open_their_items() -> void:
 	assert_eq(GoalCatalog.opening(ItemCatalog.GLARE).target, 15)
 	assert_null(GoalCatalog.opening(ItemCatalog.SHARP_LIGHT))
 	assert_null(GoalCatalog.opening(ItemCatalog.RISING_LIGHT))
+
+
+func test_the_first_victory_of_a_chapter_is_told_apart_from_the_others() -> void:
+	run._did_win = true
+	run.ended.emit()
+	assert_true(tracker.is_first_victory)
+	_begin()
+	assert_false(tracker.is_first_victory, "nothing is won yet")
+	run._did_win = true
+	run.ended.emit()
+	assert_false(tracker.is_first_victory)

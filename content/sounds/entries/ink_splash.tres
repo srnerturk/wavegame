@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundEntry" format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/enemies/ink_splash_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/enemies/ink_splash_02.wav" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"ink_splash"
+recordings = Array[AudioStream]([ExtResource("2"), ExtResource("3")])
+bus = &"Danger"
+volume_db = -2.0
+pitch_share = 0.07
+max_voices = 4
+gap_msec = 50
+priority = 5

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/menu/chapter_screen.gd" id="1"]
 [ext_resource type="Script" path="res://game/menu/level_row.gd" id="levels"]
+[ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
 
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 
@@ -31,7 +32,7 @@ theme_override_font_sizes/font_size = 78
 text = "CHAPTER_TITLE"
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(560, 63)
+custom_minimum_size = Vector2(560, 60)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
@@ -40,7 +41,7 @@ expand_mode = 1
 [node name="Pieces" type="Label" parent="Center/Column"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="Center/Column"]
@@ -48,6 +49,36 @@ unique_name_in_owner = true
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="Levels" type="VBoxContainer" parent="Center/Column"]
+[node name="Levels" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
 script = ExtResource("levels")
+
+[node name="Prologue" type="Button" parent="."]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -716
+offset_top = -478
+offset_right = -436
+offset_bottom = -422
+theme_type_variation = &"SlimButton"
+text = "MENU_PROLOGUE"
+
+[node name="Back" type="Button" parent="."]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 448
+offset_top = -478
+offset_right = 716
+offset_bottom = -422
+theme_type_variation = &"SlimButton"
+text = "MENU_BACK"

@@ -51,13 +51,6 @@ func test_it_turns_for_a_blow_and_back_again() -> void:
 	_assert_looks(Vector2.RIGHT)
 
 
-func test_it_turns_for_a_spell() -> void:
-	_run_right(0.5)
-	player.play_cast(Spell.ICE_WAVE)
-	_run_right(0.1)
-	_assert_looks(Vector2.LEFT)
-
-
 func test_a_dash_turns_it() -> void:
 	player._turn_to(Vector2.DOWN)
 	_run_right(0.2)

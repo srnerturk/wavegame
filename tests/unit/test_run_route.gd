@@ -5,10 +5,10 @@ const Hazard := LayoutCatalog.HazardKind
 
 func test_rooms_and_shops_come_in_the_designed_order() -> void:
 	var shape := ""
-	var letters := {RunRoute.Kind.ROOM: "R", RunRoute.Kind.SHOP: "S", RunRoute.Kind.BOSS: "B", RunRoute.Kind.SPELL: "P"}
+	var letters := {RunRoute.Kind.ROOM: "R", RunRoute.Kind.SHOP: "S", RunRoute.Kind.BOSS: "B"}
 	for step in RunRoute.new(ScriptedRandom.new()).steps:
 		shape += letters[step.kind]
-	assert_eq(shape, "RRPRSRRRRSRB")
+	assert_eq(shape, "RRRSRRRRSRB")
 
 
 func test_the_boss_waits_in_an_open_hall() -> void:
@@ -21,7 +21,7 @@ func test_rooms_grow_harder() -> void:
 	for step in _rooms([0]):
 		budgets.append(step.budget)
 		waves.append(step.wave_count)
-	assert_eq(budgets, [24, 28, 32, 36, 42, 48, 52, 58] as Array[int])
+	assert_eq(budgets, [23, 27, 30, 34, 40, 46, 49, 55] as Array[int])
 	assert_eq(waves, [2, 2, 3, 3, 3, 3, 3, 3] as Array[int])
 
 

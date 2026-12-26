@@ -40,6 +40,15 @@ func test_long_horizon_extends_reach() -> void:
 	assert_almost_eq(_shape().beams[0].beam.reach, 5.2, 0.001)
 
 
+func test_long_horizon_takes_nothing_else_from_a_blow() -> void:
+	_own([REACH])
+	var beam := ArcBeam.new(4.0, 120.0, 10, false)
+	var blow := Swing.new([PlacedBeam.new(beam, Vector2.ZERO, Vector2.RIGHT)], Swing.Kind.DASH, true)
+	var shaped := inventory.shape(blow, FakeWalls.none())
+	assert_eq(shaped.kind, Swing.Kind.DASH)
+	assert_true(shaped.is_critical)
+
+
 func test_forked_light_adds_half_damage_arcs_beside_the_beam() -> void:
 	_own([FORK])
 	var swing := _shape()
@@ -132,7 +141,7 @@ func test_a_forked_burst_gains_an_outer_ring() -> void:
 
 func test_brittle_ice_is_offered_only_to_owners_of_the_ice_core() -> void:
 	var count := ItemCatalog.all().size()
-	assert_eq(count, 19)
+	assert_eq(count, 25)
 	assert_false(_offered_ids().has(ItemCatalog.BRITTLE_ICE))
 	_own([ItemCatalog.ICE_CORE])
 	assert_true(_offered_ids().has(ItemCatalog.BRITTLE_ICE))

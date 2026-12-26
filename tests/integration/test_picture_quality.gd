@@ -26,6 +26,20 @@ func test_every_chapter_has_soft_corners_a_faint_glow_and_its_own_grading() -> v
 		assert_true(sky.fog_enabled, "%s: the depth below the walls fades away" % tale)
 
 
+## Orange ground under orange light would swallow a warning.
+func test_no_chapter_lies_in_the_colour_of_danger() -> void:
+	for tale in Run.LOOKS:
+		var everywhere := Run.LOOKS[tale].environment.ambient_light_color
+		assert_gt(everywhere.b, everywhere.r * 0.8, tale)
+
+
+## A room may begin in the dark, but bodies have to be read from the first moment.
+func test_no_room_begins_too_dark_to_read(layout: StringName = use_parameters(Run.LAYOUTS.keys())) -> void:
+	var room: Room = autofree(Run.LAYOUTS[layout].instantiate())
+	var awakening: RoomAwakening = room.find_children("*", "RoomAwakening", true, false)[0]
+	assert_gte(awakening.darkest, 0.23)
+
+
 func test_a_soft_sun_shines_in_the_run() -> void:
 	var scene: Node = load("res://game/run/run.tscn").instantiate()
 	var sun: DirectionalLight3D = scene.get_node("Sun")

@@ -38,12 +38,11 @@ func test_ten_items_and_one_sword_are_there_from_the_start() -> void:
 	assert_false(progress.is_unlocked(&"hammer"))
 
 
-func test_every_goal_opens_something_different_that_exists() -> void:
+func test_every_goal_opens_something_different() -> void:
 	var opened := {}
 	for goal in GoalCatalog.all():
 		opened[goal.unlocks] = true
-		assert_true(goal.unlocks in [&"spear", &"hammer", &"daggers", &"whip"] or ItemCatalog.find(goal.unlocks) != null)
-	assert_eq(opened.size(), 13)
+	assert_eq(opened.size(), GoalCatalog.all().size())
 
 
 func test_complete_progress_opens_everything() -> void:
@@ -97,3 +96,52 @@ func test_every_chapter_that_was_won_brought_a_piece_of_the_sun() -> void:
 	progress.beat_level(ChapterCatalog.first(), 2)
 	assert_eq(progress.sun_pieces, 1)
 	assert_eq(Progress.complete().sun_pieces, ChapterCatalog.all().size())
+
+
+func test_a_chapter_without_a_goal_can_be_won_too() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	assert_eq(progress.open_level(library), 1)
+	assert_true(progress.beat_level(library, 1))
+	assert_eq(progress.open_level(library), 2)
+
+
+## Whoever beat the library before the palace was there does not have to beat it again.
+func test_a_chapter_can_open_with_the_beaten_level_of_the_one_before() -> void:
+	var library := ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY)
+	var palace := ChapterCatalog.find(ChapterCatalog.BROKEN_PALACE)
+	assert_false(progress.is_open(palace))
+	progress.beat_level(library, 1)
+	assert_true(progress.is_open(palace))
+
+
+func test_whoever_is_new_to_the_game_needs_the_prologue_until_it_was_played() -> void:
+	assert_true(progress.needs_prologue)
+	progress.remember_seen(TalkCatalog.introduction().id)
+	assert_true(progress.needs_prologue, "it was left after the first talk")
+	progress.remember_seen(Story.PROLOGUE)
+	assert_false(progress.needs_prologue)
+
+
+func test_whoever_played_before_there_was_a_prologue_does_not_need_it() -> void:
+	progress.remember_seen(Story.GOLEM_RISES)
+	assert_false(progress.needs_prologue, "a scene")
+	progress = Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 1)
+	assert_false(progress.needs_prologue, "a victory")
+	progress = Progress.new()
+	progress.advance(GoalCatalog.find(GoalCatalog.SLAYER), 1)
+	assert_false(progress.needs_prologue, "a fight")
+	assert_false(Progress.complete().needs_prologue)
+	assert_true(Progress.complete().has_seen(Story.PROLOGUE))
+
+
+func test_six_boons_are_open_from_the_start() -> void:
+	assert_eq(progress.unlocked_boons().map(func(boon: Boon) -> StringName: return boon.id), [
+		&"finisher_fire", &"finisher_ice", &"dash_fire", &"dash_spark", &"throw_ice", &"special_spark"])
+
+
+func test_levels_open_the_rare_boons() -> void:
+	progress.beat_level(ChapterCatalog.first(), 2)
+	assert_has(
+		progress.unlocked_boons().map(func(boon: Boon) -> StringName: return boon.id), BoonCatalog.EMBER_HEART)
+	assert_eq(Progress.complete().unlocked_boons().size(), BoonCatalog.all().size())

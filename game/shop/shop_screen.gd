@@ -12,7 +12,6 @@ const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 var _shop: Shop
 var _wallet: Wallet
 ## What the player has learned, or null.
-var _spell: Spell
 var _offer_cards: Dictionary[Shop.Offer, ItemCard] = {}
 var _heart_card: ItemCard
 
@@ -24,6 +23,7 @@ var _heart_card: ItemCard
 
 
 func _ready() -> void:
+	add_child(LatePress.new())
 	hide()
 	_leave.pressed.connect(_on_leave_pressed.bind(false))
 	_leave_hard.pressed.connect(_on_leave_pressed.bind(true))
@@ -35,9 +35,9 @@ func _notification(what: int) -> void:
 		_refresh()
 
 
-func open(shop: Shop, wallet: Wallet, has_hard_way_out: bool = false, spell: Spell = null) -> void:
-	_spell = spell
+func open(shop: Shop, wallet: Wallet, has_hard_way_out: bool = false) -> void:
 	_leave_hard.visible = has_hard_way_out
+	MenuScreen.tie_side_by_side(_leave.get_parent().get_children())
 	_shop = shop
 	_wallet = wallet
 	_lay_out_cards()
@@ -54,6 +54,7 @@ func _lay_out_cards() -> void:
 	for offer in _shop.offers:
 		_offer_cards[offer] = _add_card(_shop.buy.bind(offer), item_bought)
 	_heart_card = _add_card(_shop.buy_heart, heart_bought)
+	MenuScreen.tie_side_by_side(_cards.get_children())
 	_refresh()
 
 
@@ -75,7 +76,7 @@ func _on_card_pressed(purchase: Callable, bought: Signal) -> void:
 func _refresh() -> void:
 	_balance.show_count(_wallet.balance)
 	for offer in _offer_cards:
-		_offer_cards[offer].show_offer(offer, _shop.can_buy(offer), _spell)
+		_offer_cards[offer].show_offer(offer, _shop.can_buy(offer))
 	_reroll.text = tr("SHOP_REROLL") % _shop.reroll_price
 	_reroll.disabled = not _shop.can_reroll()
 	_heart_card.show_heart(_shop.heart_price, _shop.can_buy_heart())

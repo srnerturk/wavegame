@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/hud/run_end_screen.gd" id="1"]
 
+[ext_resource type="Script" path="res://game/hud/reward_plate.gd" id="reward"]
+[ext_resource type="Script" path="res://game/hud/wax_note.gd" id="wax"]
+[ext_resource type="PackedScene" path="res://game/menu/candle_screen.tscn" id="candles"]
 [ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 
 [node name="RunEndScreen" type="CanvasLayer"]
@@ -32,7 +35,7 @@ theme_override_font_sizes/font_size = 90
 text = ""
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(560, 50)
+custom_minimum_size = Vector2(560, 60)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
@@ -45,13 +48,25 @@ theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
 theme_override_font_sizes/font_size = 30
 text = ""
 
-[node name="Score" type="Label" parent="Center/Column"]
+[node name="Outcome" type="HBoxContainer" parent="Center/Column"]
+theme_override_constants/separation = 56
+alignment = 1
+
+[node name="Numbers" type="VBoxContainer" parent="Center/Column/Outcome"]
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="WaxNote" type="PanelContainer" parent="Center/Column/Outcome"]
+unique_name_in_owner = true
+script = ExtResource("wax")
+
+[node name="Score" type="Label" parent="Center/Column/Outcome/Numbers"]
 unique_name_in_owner = true
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 38
 text = ""
 
-[node name="Room" type="Label" parent="Center/Column"]
+[node name="Room" type="Label" parent="Center/Column/Outcome/Numbers"]
 unique_name_in_owner = true
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 28
@@ -79,7 +94,7 @@ text = "UNLOCKED"
 
 [node name="Unlocked" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
-theme_override_constants/separation = 28
+theme_override_constants/separation = 40
 alignment = 1
 
 [node name="GoalsTitle" type="Label" parent="Center/Column"]
@@ -89,11 +104,22 @@ horizontal_alignment = 1
 theme_override_font_sizes/font_size = 34
 text = "RUN_GOALS"
 
-[node name="Goals" type="VBoxContainer" parent="Center/Column"]
+[node name="Ahead" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="NextReward" type="PanelContainer" parent="Center/Column/Ahead"]
+unique_name_in_owner = true
+script = ExtResource("reward")
+
+[node name="Goals" type="VBoxContainer" parent="Center/Column/Ahead"]
+unique_name_in_owner = true
+alignment = 1
 theme_override_constants/separation = 2
 
 [node name="Choices" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
 theme_override_constants/separation = 24
 alignment = 1
 
@@ -103,6 +129,13 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 size_flags_horizontal = 4
 text = "RETRY"
+
+[node name="Candles" type="Button" parent="Center/Column/Choices"]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 84)
+size_flags_horizontal = 4
+text = "MENU_CANDLES"
 
 [node name="ChangeSword" type="Button" parent="Center/Column/Choices"]
 script = ExtResource("lit_button")
@@ -118,3 +151,4 @@ custom_minimum_size = Vector2(360, 84)
 size_flags_horizontal = 4
 text = "MENU_MAIN"
 
+[node name="CandleScreen" parent="." instance=ExtResource("candles")]

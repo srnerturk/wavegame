@@ -27,7 +27,7 @@ func _initialize() -> void:
 	process_frame.connect(_protect_player)
 	await create_timer(3.0).timeout
 	print("HITCH %-12s %6.1f ms" % ["standing", await _worst(func() -> void: pass)])
-	for title: String in ["blow", "dash", "critical", "ice_wave", "flame_wave", "special"]:
+	for title: String in ["blow", "dash", "critical", "throw", "special"]:
 		var first: float = await _worst(_use.bind(title))
 		var second: float = await _worst(_use.bind(title))
 		print("HITCH %-12s %6.1f ms at first, %6.1f ms again" % [title, first, second])
@@ -46,16 +46,11 @@ func _use(title: String) -> void:
 			var swing: RefCounted = _run._session.fight.try_swing(place, player.aim)
 			if swing:
 				_run._release(swing.as_critical(), 0)
+		"throw":
+			_run._on_throw_requested()
 		"special":
-			_run._session._charge.add_kills(1000)
+			_run._session._charge.add_rooms(9.0)
 			_run._on_special_requested()
-		_:
-			var spell: GDScript = load("res://core/domain/spell.gd")
-			for known: RefCounted in spell.all():
-				if known.id == StringName(title):
-					_run._session.spells.learn(known)
-			_run._session.spells.tick(1000.0)
-			_run._on_spell_requested()
 
 
 func _worst(use: Callable) -> float:

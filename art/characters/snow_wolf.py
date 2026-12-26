@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from kit import *  # noqa: E402,F403
+from acting import *  # noqa: E402,F403
 
 RUN_FRAMES = 24
 # The rules crouch for 27 frames and fly for 18.
@@ -100,73 +100,164 @@ def legs():
     lathe("snow", [(0.074, 0), (0.07, 0.1), (0.0005, 0.27)], (0, 0.65, 0.462), Vector((0, 1, -0.3)).to_track_quat("Z", "Y").to_euler(), n=7)
 
 
-def tail(rig, lift, sway):
-    rig.turn("tail1", x=lift, z=sway)
-    rig.turn("tail2", x=lift * 0.5, z=sway * 1.3)
+TAIL = Dangling(("tail1", "tail2"), bounces=2.2, calm=0.30, heavy=0.25, airy=0.30, highest=165)
+SPEED = 6.5
+# Of a gallop, the share each paw is on the floor, and where it comes down, seen from its own place.
+STANCE, TOUCHES = 1 / 6, -0.20
+LEAVES = TOUCHES + SPEED * STANCE * RUN_FRAMES / FPS
+# joint, elbow or knee, wrist or heel, where the middle joint points, what carries it.
+LEGS = {
+    "arm": ((0.13, -0.22, 0.52), (0.145, -0.18, 0.28), (0.145, -0.22, 0.05), Vector((0, 1, 0)), "chest", "foot"),
+    "thigh": ((0.12, 0.34, 0.48), (0.145, 0.28, 0.28), (0.145, 0.38, 0.05), Vector((0, -1, 0.2)), "pelvis", "hind"),
+}
+STILL = {
+    "pelvis": (0.0, 0.0, 0.0), "loin": (0.0, 0.0, 0.0), "chest": (0.0, 0.0, 0.0), "head": (0.0, 0.0, 0.0), "jaw": (0.0,), "tail": (4.0, 0.0),
+    # Each paw is (ahead of its place, above the floor); behind is negative.
+    "arm.L": (0.0, 0.0), "arm.R": (0.0, 0.0), "thigh.L": (0.0, 0.0), "thigh.R": (0.0, 0.0),
+}
+
+
+def paw(rig, part, s, ahead, height, narrow=0.0):
+    """Puts a paw on a place of the floor, whatever the body above it does."""
+    k = SIDES[s]
+    joint, middle, end, bend, parent, lower = LEGS[part]
+    first = (Vector(middle) - Vector(joint)).length
+    second = (Vector(end) - Vector(middle)).length
+    here = rig.place(parent, side(joint, k))
+    way = Vector((k * (end[0] - narrow), end[1] - ahead, end[2] + height)) - here
+    long = min(way.length, (first + second) * 0.998)
+    missing = way.length - long
+    way.normalize()
+    out = (bend - way * way.dot(bend)).normalized()
+    along = max(-first, min(first, (first**2 + long**2 - second**2) / (2 * long)))
+    elbow = way * along + out * math.sqrt(max(0.0, first**2 - along**2))
+    rig.aim(f"{part}.{s}", elbow)
+    rig.aim(f"{lower}.{s}", way * long - elbow)
+    if part == "arm":
+        # A lifted paw hangs from its wrist.
+        rig.aim(f"toe.{s}", (0, -1, -0.15 - 9 * min(0.2, height)))
+    return missing
+
+
+def stand(rig, body, narrow=0.0):
+    rig.moved["pelvis"] = body["pelvis"]
+    for bone, name in (("pelvis", "loin"), ("chest", "chest"), ("head", "head")):
+        rig.turn(bone, *body[name])
+    rig.turn("jaw", x=body["jaw"][0])
+    rig.turn("tail1", x=body["tail"][0], z=body["tail"][1])
+    rig.turn("tail2", x=body["tail"][0] * 0.5, z=body["tail"][1] * 1.3)
+    for name in ("arm.L", "arm.R", "thigh.L", "thigh.R"):
+        part, s = name.split(".")
+        paw(rig, part, s, *body[name], narrow)
 
 
 def idle(rig, p):
-    breath = math.sin(2 * PI * p)
-    rig.turn("chest", x=1.5 * breath)
-    rig.turn("head", x=10 + 3 * breath, z=9 * math.sin(2 * PI * p))
-    rig.turn("jaw", x=7 + 4 * breath)
-    tail(rig, 4, 7 * breath)
+    """It pants, sniffs along the floor for whoever smells warm, and its tail never rests."""
+    pant, lean = wave(p, 0, 6), wave(p)
+    sniff = glance(p, 0.36, 0.62, 0.09)
+    prick = glance(p, 0.72, 0.84, 0.03)
+    stand(rig, STILL | {
+        "pelvis": (0.022 * lean, 0, -0.012 + 0.004 * pant - 0.014 * sniff),
+        "loin": (2.5 * sniff, 2.5 * lean, 3 * lean),
+        "chest": (1.2 * pant + 6 * sniff - 3 * prick, 2 * lean, -4 * lean),
+        "head": (8 + 1.5 * wave(p, 0.1, 6) + 13 * sniff - 12 * prick, 5 * wave(p, 0.1), 16 * wave(p, 0.12) + 8 * math.sin(2 * PI * 5 * p) * sniff),
+        "jaw": (9 + 6 * pant - 9 * max(sniff, prick),),
+        "tail": (4 + 9 * prick - 5 * sniff, 15 * wave(p, 0, 2)),
+        "arm.R": (0.0, 0.05 * prick),
+    })
+
+
+def stride(q):
+    """One paw through its round: (how far ahead, how high). On the floor it goes back exactly as fast as the wolf goes on."""
+    q %= 1
+    if q <= STANCE:
+        return -mix(TOUCHES, LEAVES, q / STANCE), 0.0
+    back, up = flow([(STANCE, (LEAVES, 0.0)), (0.30, (LEAVES + 0.12, 0.10)), (0.55, (0.02, 0.21)), (0.80, (TOUCHES - 0.15, 0.17)), (0.93, (TOUCHES - 0.10, 0.05)), (1.0, (TOUCHES, 0.0))], q)
+    return -back, up
 
 
 def run(rig, p):
-    """A gallop: the back folds while the hind legs reach past the front ones."""
-    bound, reach = math.sin(2 * PI * p), math.cos(2 * PI * p)
-    rig.moved["pelvis"] = (0, 0, 0.05 + 0.06 * math.sin(2 * PI * p + 0.6))
-    rig.turn("pelvis", x=10 * bound)
-    rig.turn("chest", x=-17 * bound)
-    rig.turn("head", x=14 + 9 * bound)
-    rig.turn("jaw", x=12)
-    for s, k in SIDES.items():
-        front, hind = 2 * PI * p + 0.3 * k, 2 * PI * p + 0.25 * k
-        rig.turn(f"arm.{s}", x=-46 * math.sin(front))
-        rig.turn(f"foot.{s}", x=26 + 30 * math.cos(front))
-        rig.turn(f"toe.{s}", x=18 * reach)
-        rig.turn(f"thigh.{s}", x=42 * math.sin(hind))
-        rig.turn(f"hind.{s}", x=-16 + 26 * math.cos(hind))
-    tail(rig, -22 - 12 * bound, 6 * reach)
+    """A gallop: hind paws, a long flight, front paws, and a short one with everything gathered under the belly."""
+    gather = math.cos(2 * PI * (p - 0.86))
+    pitch = math.sin(2 * PI * (p - 0.30))
+    height = math.cos(4 * PI * (p - 0.37))
+    sway = math.sin(2 * PI * p)
+    rig.moved["pelvis"] = (0.012 * sway, 0.03 * gather, -0.03 + 0.045 * height)
+    rig.turn("pelvis", x=7 * pitch - 10 * gather, y=3 * sway)
+    rig.turn("chest", x=19 * gather - 1 * pitch, y=-3 * sway, z=4 * sway)
+    # The head stays on its prey.
+    rig.turn("head", x=11 - 8 * gather - 6 * math.sin(2 * PI * (p - 0.36)), z=-4 * sway)
+    rig.turn("jaw", x=13 + 7 * math.sin(2 * PI * (p - 0.15)))
+    rig.turn("tail1", x=-10 - 9 * gather, z=5 * sway)
+    rig.turn("tail2", x=-6)
+    # Each pair comes down one paw after the other.
+    for part, s, at in (("thigh", "R", 0.02), ("thigh", "L", 0.09), ("arm", "L", 0.44), ("arm", "R", 0.52)):
+        q = (p - at) % 1
+        missing = paw(rig, part, s, *stride(q), 0.035)
+        if q < STANCE and missing > 0.02:
+            print(f"MODEL snow_wolf: {part}.{s} lacks {missing:.3f} m")
+
+
+ATTACK = [
+    (0, STILL | {"loin": (3, 0, 0), "head": (12, 0, 0), "jaw": (12,)}),
+    (6, STILL | {"pelvis": (0, 0.03, -0.07), "chest": (4, 0, 0), "head": (2, 0, 0), "jaw": (20,), "arm.L": (0.08, 0.05), "tail": (16, 0)}),
+    # Low in front, the hips high behind it: ready to spring.
+    (14, STILL | {"pelvis": (0, 0.15, -0.13), "loin": (7, 0, 0), "chest": (6, 0, 0), "head": (-14, 0, 0), "jaw": (24,), "arm.L": (0.09, 0), "arm.R": (0.03, 0), "tail": (26, 0)}),
+    (24, STILL | {"pelvis": (0, 0.20, -0.20), "loin": (8, 0, 0), "chest": (9, 0, 0), "head": (-17, 0, 0), "jaw": (30,), "arm.L": (0.09, 0), "arm.R": (0.03, 0), "tail": (30, 0)}),
+    (28, STILL | {"pelvis": (0, -0.10, 0.02), "loin": (-16, 0, 0), "chest": (-10, 0, 0), "head": (12, 0, 0), "jaw": (38,), "arm.L": (0.44, 0.40), "arm.R": (0.38, 0.32), "thigh.L": (-0.24, 0.02), "thigh.R": (-0.20, 0.02), "tail": (-8, 0)}),
+    # Stretched out in the air, all teeth.
+    (33, STILL | {"pelvis": (0, -0.12, 0.06), "loin": (-8, 0, 0), "chest": (-12, 0, 0), "head": (15, 0, 0), "jaw": (46,), "arm.L": (0.64, 0.50), "arm.R": (0.60, 0.42), "thigh.L": (-0.42, 0.22), "thigh.R": (-0.36, 0.17), "tail": (-14, 0)}),
+    (39, STILL | {"pelvis": (0, -0.08, 0.05), "loin": (4, 0, 0), "chest": (2, 0, 0), "head": (4, 0, 0), "jaw": (30,), "arm.L": (0.46, 0.20), "arm.R": (0.40, 0.14), "thigh.L": (-0.12, 0.26), "thigh.R": (-0.06, 0.22), "tail": (4, 0)}),
+    (45, STILL | {"pelvis": (0, -0.05, -0.01), "loin": (14, 0, 0), "chest": (4, 0, 0), "head": (-12, 0, 0), "jaw": (2,), "arm.L": (0.24, 0), "arm.R": (0.17, 0), "thigh.L": (0.12, 0.12), "thigh.R": (0.16, 0.08), "tail": (34, 0)}),
+    # Skids, head down, and shakes what it has bitten.
+    (50, STILL | {"pelvis": (0, 0.04, -0.13), "loin": (6, 0, 10), "chest": (8, 0, 8), "head": (-16, 0, 22), "jaw": (0,), "arm.L": (0.22, 0), "arm.R": (0.14, 0), "thigh.L": (0.10, 0), "thigh.R": (0.13, 0), "tail": (16, 0)}),
+    (56, STILL | {"pelvis": (0, 0.03, -0.10), "loin": (4, 0, -6), "chest": (6, 0, -8), "head": (-10, 0, -22), "jaw": (6,), "arm.L": (0.16, 0), "arm.R": (0.10, 0), "thigh.L": (0.05, 0), "thigh.R": (0.08, 0), "tail": (2, 0)}),
+    (63, STILL | {"pelvis": (0, 0.01, -0.05), "loin": (2, 0, 2), "chest": (2, 0, 3), "head": (4, 0, 9), "jaw": (12,), "arm.L": (0.05, 0.03), "arm.R": (0.03, 0), "tail": (6, 0)}),
+    (LENGTH, STILL),
+]
 
 
 def attack(rig, p):
     t = p * LENGTH
-    down = ease(t / 14)
-    leap = ease((t - CROUCH) / 5)
-    land = ease((t - CROUCH - LEAP + 4) / 6)
-    rest = ease((t - CROUCH - LEAP - 6) / (LENGTH - CROUCH - LEAP - 6))
-    crouch, flight, landed = down * (1 - leap), leap * (1 - land), land * (1 - rest)
-    tremble = math.sin(t * 2.2) * crouch
-    rig.moved["pelvis"] = (0, 0.1 * crouch, -0.13 * crouch + 0.03 * flight - 0.09 * landed)
-    rig.turn("pelvis", x=5 * crouch - 12 * flight + 9 * landed)
-    rig.turn("chest", x=9 * crouch - 9 * flight + 7 * landed)
-    rig.turn("head", x=-9 * crouch + 14 * flight - 18 * landed, y=2 * tremble)
-    rig.turn("jaw", x=10 + 14 * crouch + 26 * flight - 6 * landed)
-    for s, k in SIDES.items():
-        rig.turn(f"arm.{s}", x=30 * crouch - 78 * flight - 28 * landed)
-        rig.turn(f"foot.{s}", x=-62 * crouch + 22 * flight - 8 * landed)
-        rig.turn(f"toe.{s}", x=20 * crouch + 20 * flight + 20 * landed)
-        rig.turn(f"thigh.{s}", x=-32 * crouch + 62 * flight - 24 * landed)
-        rig.turn(f"hind.{s}", x=36 * crouch + 18 * flight + 20 * landed)
-    tail(rig, 14 * crouch - 34 * flight, 10 * math.sin(t * 0.8) * crouch)
+    leads = {"loin": 1.0, "chest": 0.0, "head": -0.6, "jaw": -0.6, "tail": -1.0}
+    body = {name: flow([(frame, moment[name]) for frame, moment in ATTACK], t + leads.get(name, 0.4)) for name in STILL}
+    # Before it springs, its hips find their place.
+    ready = ease((t - 9) / 4) * (1 - ease((t - 23) / 3))
+    wiggle = math.sin((t - 9) * 2 * PI / 7.5) * ready
+    x, y, z = body["pelvis"]
+    body["pelvis"] = (x + 0.035 * wiggle, y, z)
+    body["loin"] = (body["loin"][0], 5 * wiggle, 7 * wiggle)
+    body["chest"] = (body["chest"][0], -3 * wiggle, body["chest"][2] - 8 * wiggle)
+    stand(rig, body)
 
 
 def hurt(rig, p):
-    hit = math.sin(PI * min(1, p + 0.25))
-    rig.turn("chest", x=-14 * hit, z=16 * hit)
-    rig.turn("head", x=-22 * hit, z=14 * hit)
-    rig.turn("jaw", x=24 * hit)
-    tail(rig, 26 * hit, 0)
+    """In the game its legs go on running, and only its root tells of the blow: that throws the whole wolf round."""
+    t = p * HURT
+    hit, after = flow([(0, (0.55, 0.2)), (3, (1.0, 0.9)), (6, (0.85, 1.0)), (13, (-0.22, -0.1)), (HURT, (0.0, 0.0))], t)
+    rig.moved["root"] = (0, 0.07 * hit, 0.035 * max(0.0, hit))
+    rig.turn("root", x=-11 * hit, y=7 * hit, z=17 * hit)
+    rig.turn("chest", x=-9 * after, z=13 * after)
+    rig.turn("head", x=-12 * after, y=-10 * after, z=24 * after)
+    rig.turn("jaw", x=26 * max(0.0, after))
+    rig.turn("tail1", x=-26 * hit, z=-20 * after)
 
+
+HURT = 20
 
 start()
 rig = skeleton()
 for part in (body, head, legs):
     part()
-for name, frames, pose, loops, every in (
-    ("idle", 80, idle, True, 4), ("run", RUN_FRAMES, run, True, 1), ("attack", LENGTH, attack, False, 1), ("hurt", 14, hurt, False, 1),
+
+
+def flying(t):
+    return (0, 4.0 / (LEAP / FPS) * 0.6, 0) if CROUCH <= t < CROUCH + LEAP else (0, 0, 0)
+
+
+for name, frames, pose, loops, every, wind in (
+    ("idle", 200, idle, True, 2, (0, 0, 0)), ("run", RUN_FRAMES, run, True, 1, (0, SPEED, 0)), ("attack", LENGTH, attack, False, 1, flying), ("hurt", HURT, hurt, False, 1, (0, 0, 0)),
 ):
-    rig.clip(name, frames, lambda p, pose=pose: pose(rig, p), loops, every)
+    swung = dangle(rig, [TAIL], lambda p, pose=pose: pose(rig, p), frames, loops, wind)
+    rig.clip(name, frames, swung, loops, every)
 finish("snow_wolf", rig)

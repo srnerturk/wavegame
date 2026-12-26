@@ -3,8 +3,6 @@ extends GutTest
 
 var fight: ArenaSession
 var inventory: Inventory
-var ice := Spell.find(Spell.ICE_WAVE)
-var flame := Spell.find(Spell.FLAME_WAVE)
 
 
 func before_each() -> void:
@@ -17,32 +15,31 @@ func _enter(id: int, kind: StringName, place := Vector2(1, 0)) -> ArenaSession.T
 	return ArenaSession.Target.new(id, place, 0.4)
 
 
-func _cast(spell: Spell, targets: Array[ArenaSession.Target]) -> Array[int]:
-	return fight.cast(spell, Vector2.ZERO, Vector2.RIGHT, targets)
-
-
 func test_the_frostling_does_not_freeze() -> void:
-	assert_eq(_cast(ice, [_enter(1, EnemyCatalog.FROSTLING)]), [] as Array[int])
+	_enter(1, EnemyCatalog.FROSTLING)
+	assert_eq(Elements.freeze(fight, [1]), [] as Array[int])
 
 
 func test_fire_bites_the_frostling_twice_as_hard() -> void:
 	var targets: Array[ArenaSession.Target] = [_enter(1, EnemyCatalog.FROSTLING)]
-	assert_eq(_cast(flame, targets), [1] as Array[int])
+	assert_eq(Elements.burn(fight, [1]), [1] as Array[int])
 	assert_eq(fight.burn(Burn.SECONDS_PER_BITE, targets).hits[0].damage, Burn.DAMAGE * 2)
 
 
 func test_the_emberling_does_not_burn_nor_catch_fire() -> void:
 	var emberling := _enter(1, EnemyCatalog.EMBERLING)
-	assert_eq(_cast(flame, [emberling]), [] as Array[int])
+	assert_eq(Elements.burn(fight, [1]), [] as Array[int])
 	var runner := _enter(2, EnemyCatalog.RUNNER, Vector2(1.5, 0))
-	_cast(flame, [runner])
+	Elements.burn(fight, [2])
 	var report := fight.burn(Burn.SECONDS_PER_BITE, [emberling, runner])
 	assert_eq(report.caught_fire, [] as Array[int])
 	assert_eq(report.hits.size(), 1)
 
 
 func test_ice_holds_the_emberling_twice_as_long() -> void:
-	_cast(ice, [_enter(1, EnemyCatalog.EMBERLING), _enter(2, EnemyCatalog.RUNNER)])
+	_enter(1, EnemyCatalog.EMBERLING)
+	_enter(2, EnemyCatalog.RUNNER)
+	Elements.freeze(fight, [1, 2])
 	assert_almost_eq(fight.frozen_seconds_of(1), Frost.SECONDS * 2.0, 0.001)
 	assert_almost_eq(fight.frozen_seconds_of(2), Frost.SECONDS, 0.001)
 

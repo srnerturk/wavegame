@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/palace_throne_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/parapet.gd" id="parapet"]
+[ext_resource type="PackedScene" path="res://game/rooms/broken_column.tscn" id="stump"]
+[ext_resource type="PackedScene" path="res://game/hazards/swinging_ball.tscn" id="ball"]
+[ext_resource type="PackedScene" path="res://game/rooms/throne_dais.tscn" id="dais"]
+
+[node name="ThroneStairs" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(28, 18)
+path_clearance = 0.75
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="South" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 9)
+script = ExtResource("parapet")
+pieces = "=======~~~===="
+
+[node name="East" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14, 0, 0)
+script = ExtResource("parapet")
+pieces = "==~~~===="
+
+[node name="ThroneDais" parent="." instance=ExtResource("dais")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 0)
+
+[node name="StairBall" parent="." instance=ExtResource("ball")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3, 0, 2.2)
+reach = 5.5
+
+[node name="EastBall" parent="." instance=ExtResource("ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, -2)
+reach = 5.5
+head_start_seconds = 1.7
+
+[node name="BrokenColumn1" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 2.8)
+
+[node name="BrokenColumn2" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 4)
+
+[node name="BrokenColumn3" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -5.9)

@@ -30,9 +30,24 @@ var has_shield := false
 var rises_again := false
 ## Comes out on a terrace and stays there, if the room has one.
 var holds_high_ground := false
+## Thrown over a broken edge for the first time, it holds on and climbs back.
+var clings := false
+## How many images of itself it casts, and their kind.
+var images := 0
+var image: StringName
+## Only looks like the one it is an image of.
+var is_image := false
+## What an image becomes when it is struck instead of the real one.
+var wakes_as: StringName
+## How many blows of the knight it writes down.
+var pages := 0
+## Is already there when the knight comes in, and looks like something else.
+var lurks := false
 var is_boss := false
 ## Only for a boss: the shares of its health at which its next stages begin.
 var stage_thresholds: Array[float] = []
+## Only for a boss: the stage in which light shields it. None by default.
+var shielded_stage := 0
 var is_elite := false
 
 
@@ -63,6 +78,11 @@ func as_boss(thresholds: Array[float] = BossStages.THRESHOLDS) -> EnemyKind:
 	return self
 
 
+func shielded_in(stage: int) -> EnemyKind:
+	shielded_stage = stage
+	return self
+
+
 func resisting(element: Element) -> EnemyKind:
 	resists = element
 	return self
@@ -76,7 +96,9 @@ func to_elite(elite_id: StringName, elite_health: int, elite_cost: float) -> Ene
 	elite.has_shield = has_shield
 	elite.rises_again = rises_again
 	elite.holds_high_ground = holds_high_ground
+	elite.pages = pages
 	elite.is_elite = true
+	elite.clings = true
 	elite.cost = elite_cost
 	elite.max_alive = 1
 	return elite
@@ -96,6 +118,38 @@ func rising_again() -> EnemyKind:
 
 func on_high_ground() -> EnemyKind:
 	holds_high_ground = true
+	return self
+
+
+func clinging() -> EnemyKind:
+	clings = true
+	return self
+
+
+func with_images(p_images: int, p_image: StringName) -> EnemyKind:
+	images = p_images
+	image = p_image
+	return self
+
+
+func with_body_of(other: StringName) -> EnemyKind:
+	body = other
+	return self
+
+
+func as_image(p_wakes_as: StringName) -> EnemyKind:
+	is_image = true
+	wakes_as = p_wakes_as
+	return self
+
+
+func with_pages(p_pages: int) -> EnemyKind:
+	pages = p_pages
+	return self
+
+
+func lurking() -> EnemyKind:
+	lurks = true
 	return self
 
 

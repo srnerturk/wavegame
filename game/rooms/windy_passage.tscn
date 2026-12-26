@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/palace_gallery_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/parapet.gd" id="parapet"]
+[ext_resource type="PackedScene" path="res://game/rooms/broken_column.tscn" id="stump"]
+[ext_resource type="PackedScene" path="res://game/rooms/pennant_mast.tscn" id="mast"]
+[ext_resource type="PackedScene" path="res://game/hazards/wind.tscn" id="wind"]
+
+[node name="WindyPassage" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(30, 12)
+path_clearance = 0.75
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="South" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 6)
+script = ExtResource("parapet")
+pieces = "==============="
+
+[node name="East" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0, 0)
+script = ExtResource("parapet")
+pieces = "=~~~~="
+
+[node name="Mast1" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.92, 6.25)
+
+[node name="Mast2" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.92, 6.25)
+
+[node name="Mast3" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.92, 6.25)
+
+[node name="Wind" parent="." node_paths=PackedStringArray("pennants") instance=ExtResource("wind")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+area = Vector2(26, 11)
+pennants = [NodePath("../Mast1/Pennant"), NodePath("../Mast2/Pennant"), NodePath("../Mast3/Pennant")]
+
+[node name="BrokenColumn1" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 0.6)
+
+[node name="BrokenColumn2" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -1.8)
+
+[node name="BrokenColumn3" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 1.8)

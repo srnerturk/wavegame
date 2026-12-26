@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/room.gd" id="room"]
+[ext_resource type="PackedScene" path="res://game/rooms/palace_ring_shell.tscn" id="shell"]
+[ext_resource type="Script" path="res://game/rooms/parapet.gd" id="parapet"]
+[ext_resource type="PackedScene" path="res://game/rooms/broken_column.tscn" id="stump"]
+[ext_resource type="PackedScene" path="res://game/rooms/pennant_mast.tscn" id="mast"]
+[ext_resource type="PackedScene" path="res://game/hazards/wind.tscn" id="wind"]
+
+[node name="RingTerrace" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(22, 20)
+path_clearance = 0.75
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="South" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 10)
+script = ExtResource("parapet")
+pieces = "==========="
+
+[node name="East" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11, 0, 0)
+script = ExtResource("parapet")
+pieces = "=========="
+
+[node name="PitNorth" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="PitSouth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="PitWest" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0.01, 0)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="PitEast" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4, 0.01, 0)
+script = ExtResource("parapet")
+pieces = "=~~="
+
+[node name="Mast1" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0.92, -3.8)
+
+[node name="Mast2" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0.92, 3.8)
+
+[node name="Mast3" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.92, -3.8)
+
+[node name="Mast4" parent="." instance=ExtResource("mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.92, 3.8)
+
+[node name="WestWind" parent="." node_paths=PackedStringArray("pennants") instance=ExtResource("wind")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
+area = Vector2(7, 10)
+pennants = [NodePath("../Mast1/Pennant"), NodePath("../Mast2/Pennant")]
+
+[node name="EastWind" parent="." node_paths=PackedStringArray("pennants") instance=ExtResource("wind")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.5, 0, 0)
+area = Vector2(7, 10)
+pennants = [NodePath("../Mast3/Pennant"), NodePath("../Mast4/Pennant")]
+head_start_seconds = 3.5
+
+[node name="BrokenColumn1" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, -6.8)
+
+[node name="BrokenColumn2" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, -6.8)
+
+[node name="BrokenColumn3" parent="." instance=ExtResource("stump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 6.8)

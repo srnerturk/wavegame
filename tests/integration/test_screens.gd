@@ -99,10 +99,10 @@ func test_a_locked_sword_tells_how_to_open_it_and_cannot_be_taken() -> void:
 	var screen: SwordSelectScreen = _add("res://game/swords/sword_select_screen.tscn")
 	screen.open(Run.SWORDS, progress)
 	var cards := (screen.get_node("%Cards") as Control).get_children()
-	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true, true, true])
+	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true, true, true, true])
 	var hammer: ItemCard = cards[2]
 	assert_eq((hammer.get_node("%Effect") as Label).text, "GOAL_SLAYER")
-	assert_eq((hammer.get_node("%Price") as Label).text, "640 / 1000")
+	assert_eq((hammer.get_node("%Price") as Label).text, "640 / " + CountLabel.written(1000))
 	assert_eq(((cards[1] as ItemCard).get_node("%Price") as Label).text, "LOCKED")
 
 
@@ -203,3 +203,125 @@ func test_the_result_names_the_level_that_was_played() -> void:
 	screen.show_result(run, tracker)
 	assert_string_contains((screen.get_node("%Room") as Label).text, tr("LEVEL_NUMBER") % 1)
 	assert_false((screen.get_node("%Opened") as Label).visible, "nothing was opened")
+
+
+func _win(chapter: StringName, progress: Progress) -> RunEndScreen:
+	run = RunSession.new(
+		TestSwords.dawn(), FakeWalls.none(), ScriptedRandom.new(), ItemCatalog.all(), ChapterCatalog.find(chapter))
+	tracker = ProgressTracker.new(run, progress, FakeProgressStore.new())
+	run._did_win = true
+	run.ended.emit()
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	return screen
+
+
+func test_the_end_of_the_story_has_a_screen_of_its_own() -> void:
+	var progress := Progress.new()
+	var screen := _win(ChapterCatalog.BROKEN_PALACE, progress)
+	assert_eq((screen.get_node("%Title") as Label).text, "GAME_WON")
+	var line := (screen.get_node("%Line") as Label).text
+	assert_string_contains(line, tr("GAME_WON_LINE"))
+	assert_string_contains(line, tr("SUN_PIECES") % [1, Story.SUN_PIECES])
+	assert_string_contains((screen.get_node("%Room") as Label).text, tr("RUN_SLAIN_CROWNED_KING"))
+	await _assert_fits(screen)
+	screen = _win(ChapterCatalog.BROKEN_PALACE, progress)
+	assert_eq((screen.get_node("%Title") as Label).text, "GAME_WON")
+	assert_string_contains((screen.get_node("%Line") as Label).text, tr("GAME_WON_AGAIN"))
+	await _assert_fits(screen)
+
+
+func test_beating_the_sage_tells_of_the_palace_only_once() -> void:
+	var progress := Progress.new()
+	var screen := _win(ChapterCatalog.SUNKEN_LIBRARY, progress)
+	assert_eq((screen.get_node("%Title") as Label).text, "RUN_WON")
+	assert_string_contains((screen.get_node("%Opened") as Label).text, tr("CHAPTER_BROKEN_PALACE"))
+	await _assert_fits(screen)
+	screen = _win(ChapterCatalog.SUNKEN_LIBRARY, progress)
+	assert_does_not_have(Array((screen.get_node("%Opened") as Label).text.split("     ")), tr("CHAPTER_OPENED") % tr("CHAPTER_BROKEN_PALACE"))
+
+
+func _opened_names(screen: RunEndScreen) -> Array:
+	return screen.get_node("%Unlocked").find_children("*", "Label", true, false).map(
+		func(label: Label) -> String: return label.text)
+
+
+func test_the_end_shows_the_reward_of_the_level_and_the_pistol() -> void:
+	tracker._level_reward = &"pistol_powder"
+	tracker._opened_pistol = true
+	tracker._advance(GoalCatalog.KING_FLAWLESS, 1)
+	run._did_win = true
+	tracker.progress.earn_wax(65)
+	tracker._earned_wax = 65
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_eq(_opened_names(screen), ["PART_PISTOL_POWDER", "LOOK_DAWN", "SWORD_ANTIQUE_PISTOL"])
+	await _assert_fits(screen)
+
+
+func test_what_a_level_and_a_goal_open_together_is_shown_once() -> void:
+	var screen := _win(ChapterCatalog.FADING_CATHEDRAL, Progress.new())
+	assert_eq(_opened_names(screen).count("ITEM_ECHO"), 1)
+
+
+func test_the_end_looks_forward_to_the_next_reward_of_the_chapter() -> void:
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	var plate: Control = screen.get_node("%NextReward")
+	var texts := plate.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	assert_eq(texts, [tr("RUN_NEXT_REWARD") % 1, "ITEM_ECHO"])
+	assert_eq((screen.get_node("%Goals") as Control).get_child_count(), 3, "after a defeat too")
+
+
+func test_nothing_is_promised_once_everything_is_won() -> void:
+	tracker = ProgressTracker.new(run, Progress.complete(), FakeProgressStore.new())
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	for node: String in ["%NextReward", "%GoalsTitle", "%Ahead"]:
+		assert_false((screen.get_node(node) as Control).visible, node)
+
+
+func test_the_end_shows_the_boons_too() -> void:
+	run.inventory.add(ItemCatalog.find(ItemCatalog.ECHO))
+	run.boons.add(BoonCatalog.find(&"dash_fire"))
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	assert_eq((screen.get_node("%Items") as Control).get_child_count(), 2)
+
+
+func _finish_with_wax(earned: int, owned: int) -> RunEndScreen:
+	tracker.progress.earn_wax(owned)
+	tracker._earned_wax = earned
+	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
+	screen.show_result(run, tracker)
+	return screen
+
+
+func _wax_texts(screen: RunEndScreen) -> Array:
+	return screen.get_node("%WaxNote").find_children("*", "Label", true, false).map(
+		func(label: Label) -> String: return label.text)
+
+
+func test_a_defeat_tells_how_much_wax_it_brought() -> void:
+	var screen := _finish_with_wax(4, 4)
+	assert_eq(_wax_texts(screen), [tr("WAX_GAINED") % 4, tr("WAX_MISSING") % 6])
+	await _assert_fits(screen)
+
+
+func test_the_end_leads_to_the_candle_that_can_be_lit_now() -> void:
+	var screen := _finish_with_wax(6, 12)
+	watch_signals(screen)
+	assert_eq(_wax_texts(screen)[1], "WAX_READY")
+	(screen.get_node("%Candles") as Button).pressed.emit()
+	var candles: CandleScreen = screen.get_node("CandleScreen")
+	assert_true(candles.visible)
+	(candles._first_choice() as Button).pressed.emit()
+	assert_signal_emit_count(screen, "candle_lit", 1)
+	candles.close()
+	assert_eq(_wax_texts(screen)[1], tr("WAX_MISSING") % 13, "he has 2 left, the next costs 15")
+
+
+func test_without_wax_nobody_is_sent_to_the_candle_maker() -> void:
+	var screen := _finish_with_wax(0, 0)
+	for node: String in ["%WaxNote", "%Candles"]:
+		assert_false((screen.get_node(node) as Control).visible, node)

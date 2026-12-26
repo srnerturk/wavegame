@@ -32,16 +32,14 @@ func test_whoever_steps_aside_is_safe() -> void:
 	var wolf := _enter(Vector2(3, 0))
 	watch_signals(wolf)
 	await wait_for_signal(wolf.attack_started, 3.0)
-	var mark: DangerMark = wolf.get_node("Body/Warning")
-	assert_true(mark.visible)
-	assert_eq(mark.shape, FloorSeal.Shape.LANE)
+	assert_gt(wolf._body.menace, 0.0)
 	prey.position = Vector3(0, 0, 1.6)
 	await wait_physics_frames(roundi((SnowWolf.CROUCH_SECONDS + SnowWolf.LEAP_SECONDS) * 60.0) + 3)
 	assert_signal_not_emitted(wolf, "struck_prey")
-	assert_false(mark.visible)
+	assert_eq(wolf._body.menace, 0.0)
 
 
-func test_the_marked_lane_is_as_long_as_the_leap() -> void:
+func test_the_leap_is_as_long_as_it_says() -> void:
 	var wolf := _enter(Vector2(3, 0))
 	await wait_for_signal(wolf.attack_started, 3.0)
 	var from := Ground.to_plane(wolf.global_position)

@@ -1,7 +1,8 @@
 extends GutTest
-## The mark on the floor covers exactly the ground that is about to hurt, from its first moment.
+## What strikes from where it stands turns red itself. A mark on the floor covers exactly the ground on which
+## something else is about to fall.
 
-const RINGS := {"runner": 1.2, "swarmling": 1.0, "shieldbearer": 1.5, "frozen_soldier": 1.4, "bomber": Bomber.BLAST_RADIUS}
+const STRIKERS := ["runner", "swarmling", "shieldbearer", "frozen_soldier", "bomber", "snow_wolf", "hollow_armour", "stone_whelp", "ram_bearer"]
 
 var prey: Node3D
 
@@ -24,23 +25,29 @@ func _charging(kind: String) -> Enemy:
 	return enemy
 
 
-func test_an_attack_shows_its_whole_reach_at_once(kind: String = use_parameters(RINGS.keys())) -> void:
-	var mark: DangerMark = _charging(kind).get_node("Warning")
-	assert_false(mark.visible)
-	assert_true(await wait_until(func() -> bool: return mark.visible, 2.0), kind)
-	assert_lt(mark.progress, 0.5)
-	assert_almost_eq(_size_of(mark), Vector2.ONE * RINGS[kind] * 2.0, Vector2.ONE * 0.01)
+func test_who_is_about_to_strike_reddens(kind: String = use_parameters(STRIKERS)) -> void:
+	var enemy := _charging(kind)
+	assert_null(enemy.find_child("Warning"), "nothing is drawn below it")
+	assert_eq(enemy._body.menace, 0.0)
+	assert_true(await wait_until(func() -> bool: return enemy._body.menace > 0.0, 2.0), kind)
+	assert_gte(enemy._body.menace, Enemy.FIRST_MENACE, "it is seen at once")
+	assert_true(await wait_until(func() -> bool: return enemy._body.menace > 0.9, 2.0), "and grows until the blow")
 
 
-func test_the_mark_fills_up_until_the_blow_lands() -> void:
+func test_the_red_goes_once_the_blow_has_landed() -> void:
 	var enemy := _charging("runner")
-	var mark: DangerMark = enemy.get_node("Warning")
 	watch_signals(enemy)
-	await wait_until(func() -> bool: return mark.visible and mark.progress > 0.6, 2.0)
+	await wait_until(func() -> bool: return enemy._body.menace > 0.7, 2.0)
 	assert_signal_not_emitted(enemy, "struck_prey")
 	await wait_for_signal(enemy.struck_prey, 1.0)
-	assert_almost_eq(mark.progress, 1.0, 0.01)
-	assert_false(mark.visible)
+	assert_eq(enemy._body.menace, 0.0)
+
+
+func test_a_slain_enemy_threatens_nobody() -> void:
+	var enemy := _charging("runner")
+	await wait_until(func() -> bool: return enemy._body.menace > 0.0, 2.0)
+	var remains: CharacterModel = autofree(enemy.give_up_body())
+	assert_eq(remains.menace, 0.0)
 
 
 func test_burning_ground_is_marked_to_its_edge() -> void:
@@ -52,21 +59,32 @@ func test_burning_ground_is_marked_to_its_edge() -> void:
 	)
 
 
-func test_a_trap_is_marked_where_it_strikes(kind: String = use_parameters(["spikes", "flame_jet"])) -> void:
+func test_a_trap_glows_itself_before_it_strikes(kind: String = use_parameters(["spikes", "flame_jet"])) -> void:
 	var trap: TimedHazard = load("res://game/hazards/%s.tscn" % kind).instantiate()
-	trap.closed_seconds = 0.1
+	trap.closed_seconds = 0.6
 	trap.warning_seconds = 0.4
+	trap.open_seconds = 0.3
 	add_child_autofree(trap)
-	var mark: DangerMark = trap.get_node("Warning")
-	var zone: CollisionShape3D = trap.get_node("Zone")
-	assert_false(mark.visible)
-	assert_true(await wait_until(func() -> bool: return mark.visible, 1.0))
-	assert_lt(mark.progress, 0.6)
-	var area := (zone.shape as BoxShape3D).size
-	assert_almost_eq(_size_of(mark), Vector2(area.x, area.z), Vector2.ONE * 0.01)
-	assert_almost_eq(mark.position.x, zone.position.x, 0.01)
-	await wait_seconds(0.5)
-	assert_almost_eq(mark.progress, 1.0, 0.01)
+	var heat: Heat = trap.get_node("Heat")
+	assert_null(trap.find_child("Warning"), "nothing is drawn on the floor")
+	assert_eq(heat.share, 0.0)
+	assert_true(await wait_until(func() -> bool: return heat.share > 0.0, 1.0))
+	assert_gte(heat.share, Heat.FIRST_SHARE, "it is seen at once")
+	assert_eq(trap.phase, HazardCycle.Phase.WARNING)
+	await wait_until(func() -> bool: return trap.phase == HazardCycle.Phase.OPEN, 1.0)
+	assert_eq(heat.share, 1.0)
+	await wait_until(func() -> bool: return trap.phase == HazardCycle.Phase.CLOSED, 1.0)
+	assert_true(await wait_until(func() -> bool: return heat.share == 0.0, 0.5), "it cools down")
+
+
+func test_the_mouth_of_a_flame_jet_lights_up() -> void:
+	var trap: FlameJet = load("res://game/hazards/flame_jet.tscn").instantiate()
+	add_child_autofree(trap)
+	var heat: Heat = trap.get_node("Heat")
+	heat.share = 0.0
+	assert_false(heat.get_node("Light").visible)
+	heat.share = 0.5
+	assert_true(heat.get_node("Light").visible)
 
 
 ## A mark on the floor is under the feet of those who stand on it, never drawn over them.

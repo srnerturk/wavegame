@@ -44,7 +44,8 @@ theme_override_constants/separation = 6
 [node name="Back" type="Button" parent="Center/Column"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 84)
+theme_type_variation = &"SlimButton"
+custom_minimum_size = Vector2(268, 56)
 size_flags_horizontal = 4
 text = "MENU_BACK"
 

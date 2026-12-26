@@ -8,12 +8,15 @@ const RUN := &"run"
 ## Not every body has one. The others run in reverse.
 const RUN_BACK := &"run_back"
 const REST := &"rest"
+## Not every body has one. The others run in the empty air.
+const FALL := &"fall"
 const ACTION_FADE_IN_SECONDS := 0.02
 const ACTION_FADE_OUT_SECONDS := 0.1
 ## How quickly the body falls in and out of a run.
 const GAIT_CHANGES_PER_SECOND := 9.0
 ## Short enough to read as a blow and not as a change of colour.
 const FLASH_SECONDS := 0.12
+const HOLLOW := preload("res://game/characters/hollow.tres")
 const RIGHT_HAND := "hand.R"
 const LEFT_HAND := "hand.L"
 ## From the wrist to the middle of the fist.
@@ -24,8 +27,20 @@ const GRIP := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.035, 0.0))
 @export var whole_body_actions: Array[StringName] = [&"dash"]
 ## Flows from one action into the next, and steps into its actions while it stands.
 @export var is_fluid := false
+## How many times as fast it steps, for clips made with short steps.
+@export var stride_rate := 1.0
 ## Carried from the start, like a shield.
 @export var in_left_hand: PackedScene
+
+## How red the whole body glows because it is about to strike, everything it carries included.
+var menace := 0.0:
+	set(value):
+		if value != menace:
+			var was_warning := menace > 0.0
+			menace = value
+			_set_on_meshes(&"menace", menace)
+			if was_warning != (menace > 0.0):
+				BodyTint.warn(self, menace > 0.0)
 
 var _skeleton: Skeleton3D
 var _tree := AnimationTree.new()
@@ -42,6 +57,8 @@ var _has_back_steps := false
 ## The actions that leave the legs alone while it runs.
 var _upper_body_actions: Array[AnimationNodeOneShot] = []
 var _is_running := true
+## A blow keeps the legs that long, even in the middle of a run.
+var _busy_legs_seconds := 0.0
 
 
 func _ready() -> void:
@@ -64,11 +81,34 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_busy_legs_seconds = maxf(0.0, _busy_legs_seconds - delta)
 	_gait = move_toward(_gait, _wanted_gait, GAIT_CHANGES_PER_SECOND * delta)
 	_tree.set("parameters/gait/blend_amount", _gait)
 	if _has_back_steps:
 		_retreat = move_toward(_retreat, _wanted_retreat, GAIT_CHANGES_PER_SECOND * delta)
 		_tree.set("parameters/retreat/blend_amount", _retreat)
+
+
+## What it does while it stands and nothing else is asked of it.
+func rest_in(loop: StringName) -> void:
+	((_tree.tree_root as AnimationNodeBlendTree).get_node(IDLE) as AnimationNodeAnimation).animation = loop
+
+
+## Stands and runs the way one does with this weapon, as far as there are clips for it.
+func move_in_style(style: StringName) -> void:
+	for gait: StringName in [IDLE, RUN, RUN_BACK]:
+		var node := (_tree.tree_root as AnimationNodeBlendTree).get_node(gait) as AnimationNodeAnimation
+		node.animation = in_style(style, gait)
+
+
+## The clip of that style, or the usual one.
+func in_style(style: StringName, clip: StringName) -> StringName:
+	var own := StringName("%s_%s" % [style, clip])
+	return own if knows(own) else clip
+
+
+func knows(clip: StringName) -> bool:
+	return _clips.has_animation(clip)
 
 
 ## The movement as the body sees it: x is ahead, y is to its right, full speed is 1 long.
@@ -78,22 +118,44 @@ func move(movement: Vector2) -> void:
 	_wanted_gait = minf(1.0, absf(stride.pace))
 	if stride.pace != 0.0:
 		_wanted_retreat = 1.0 if stride.pace < 0.0 else 0.0
-		_tree.set("parameters/pace/scale", absf(stride.pace) if _has_back_steps else stride.pace)
+		_tree.set("parameters/pace/scale", (absf(stride.pace) if _has_back_steps else stride.pace) * stride_rate)
 	if is_fluid:
-		_give_legs_to_run(stride.pace != 0.0)
+		_give_legs_to_run(stride.pace != 0.0 and _busy_legs_seconds == 0.0)
 
 
-## Plays an action from its first frame, cutting off the one before.
-func play(action: StringName) -> void:
+## Rows with its arms and legs where no floor is.
+func fall() -> void:
+	if _clips.has_animation(FALL):
+		rest_in(FALL)
+		move(Vector2.ZERO)
+	else:
+		move(Vector2.RIGHT)
+
+
+## Plays an action from its first frame, cutting off the one before. It may take the legs away from a run
+## for a moment. With another pace it goes that many times as fast.
+func play(action: StringName, legs_seconds := 0.0, pace := 1.0) -> void:
+	if _actions.has(action):
+		_set_pace(action, pace)
+	_busy_legs_seconds = legs_seconds
 	if is_fluid:
 		_carry.begin()
 		_begin_rest()
-		_give_legs_to_run(_wanted_gait > 0.0)
+		_give_legs_to_run(_wanted_gait > 0.0 and legs_seconds == 0.0)
 	for other in _actions:
 		var request := AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
 		if other == action:
 			request = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 		_tree.set("parameters/%s/request" % other, request)
+
+
+func _set_pace(action: StringName, pace: float) -> void:
+	var clip := (_tree.tree_root as AnimationNodeBlendTree).get_node(action + "_clip") as AnimationNodeAnimation
+	if pace == 1.0 and not clip.use_custom_timeline:
+		return
+	clip.use_custom_timeline = pace != 1.0
+	clip.stretch_time_scale = true
+	clip.timeline_length = _clips.get_animation(action).length / pace
 
 
 ## Nothing comes after it: the body stays the way it ends.
@@ -155,6 +217,17 @@ func stand_out(share: float) -> void:
 	_set_on_meshes(&"presence", share)
 
 
+## Whether water shows it.
+func show_reflection(is_shown: bool) -> void:
+	_set_on_meshes(&"reflected", 1.0 if is_shown else 0.0)
+
+
+## One can look through it, everything it carries included.
+func turn_hollow(is_hollow: bool) -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = HOLLOW if is_hollow else null
+
+
 ## Puts something in a hand, instead of what was there.
 func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> Node3D:
 	drop(hand)
@@ -165,9 +238,22 @@ func hold(thing: PackedScene, hand: String = RIGHT_HAND) -> Node3D:
 	return held
 
 
+## Hangs something on any bone, for as long as the body lasts.
+func carry(thing: Node3D, bone: StringName) -> void:
+	var holder := BoneAttachment3D.new()
+	holder.bone_name = bone
+	_skeleton.add_child(holder)
+	holder.add_child(thing)
+
+
 func drop(hand: String) -> void:
 	for held in _hands[hand].get_children():
 		held.queue_free()
+
+
+## Where a hand is now.
+func hand_place(hand: String) -> Vector3:
+	return _hands[hand].global_position
 
 
 func _give_legs_to_run(is_running: bool) -> void:

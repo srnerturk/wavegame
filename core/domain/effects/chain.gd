@@ -19,7 +19,8 @@ class Link:
 
 ## Takes positions by enemy id. Returns the leaps, those to the frozen first, then the shortest.
 static func leaps(
-	struck: Dictionary[int, Vector2], others: Dictionary[int, Vector2], frozen: Array[int] = []
+	struck: Dictionary[int, Vector2], others: Dictionary[int, Vector2], frozen: Array[int] = [],
+	most := LEAPS
 ) -> Array[Link]:
 	var links: Array[Link] = []
 	for id in others:
@@ -31,7 +32,7 @@ static func leaps(
 		if (a.target_id in frozen) != (b.target_id in frozen):
 			return a.target_id in frozen
 		return a.from.distance_squared_to(a.to) < b.from.distance_squared_to(b.to))
-	return links.slice(0, LEAPS)
+	return links.slice(0, most)
 
 
 static func _shortest_link(id: int, to: Vector2, struck: Dictionary[int, Vector2]) -> Link:

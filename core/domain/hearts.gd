@@ -16,6 +16,9 @@ var is_full: bool:
 	get:
 		return _current == _maximum
 
+## The last one that is lost brings all of them back.
+var return_when_lost := false
+
 var _maximum: int
 var _current: int
 var _has_shield := false
@@ -32,11 +35,19 @@ func take_hit(hearts: int = 1) -> Outcome:
 		_has_shield = false
 		return Outcome.BLOCKED
 	_current = maxi(0, _current - hearts)
+	if _current == 0 and return_when_lost:
+		_current = _maximum
 	return Outcome.DIED if _current == 0 else Outcome.HURT
 
 
 func heal(amount: int) -> void:
 	_current = mini(_maximum, _current + amount)
+
+
+## The new one comes full.
+func raise_maximum() -> void:
+	_maximum += 1
+	_current += 1
 
 
 ## Takes a full heart along, but never the last one.

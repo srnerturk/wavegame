@@ -40,6 +40,19 @@ func test_many_deaths_become_one_great_shatter() -> void:
 	assert_eq(StrikeSounds.deaths(_report(12)), [&"enemy_death_crowd"])
 
 
+func test_whoever_falls_over_the_edge_cries_instead_of_breaking() -> void:
+	var report := _report(2)
+	report.hits[0].fell = true
+	assert_eq(StrikeSounds.deaths(report), [&"edge_fall", &"enemy_death"])
+
+
+func test_whoever_holds_on_to_the_edge_is_heard() -> void:
+	var report := StrikeReport.new()
+	assert_does_not_have(StrikeSounds.aftermath(report), StrikeSounds.CLING)
+	report.clung = [7]
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.CLING)
+
+
 func test_a_bigger_crowd_is_louder_up_to_a_limit() -> void:
 	assert_eq(StrikeSounds.crowd_boost_db(4), 0.0)
 	assert_between(StrikeSounds.crowd_boost_db(8), 0.5, 3.5)
@@ -133,3 +146,56 @@ func test_a_critical_blow_lands_like_a_finisher_and_rings_like_glass() -> void:
 	report.blasts = [StrikeReport.Blast.critical(Vector2.ZERO, 1.6, 1)]
 	assert_eq(StrikeSounds.hit(report), StrikeSounds.FINISHER_HIT)
 	assert_eq(StrikeSounds.aftermath(report), [StrikeSounds.CRITICAL], "its blast is no ember seed")
+
+
+func test_images_that_become_real_are_heard() -> void:
+	var report := StrikeReport.new()
+	assert_does_not_have(StrikeSounds.aftermath(report), StrikeSounds.IMAGES_AWAKE)
+	report.awakened = [7]
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.IMAGES_AWAKE)
+
+
+func test_an_image_breaks_like_glass_and_not_like_a_body() -> void:
+	var report := StrikeReport.new()
+	var hit := StrikeReport.Hit.new()
+	hit.was_image = true
+	report.hits.append(hit)
+	assert_has(StrikeSounds.aftermath(report), StrikeSounds.REFLECTION)
+	assert_eq(StrikeSounds.deaths(report), [] as Array[StringName])
+
+
+func test_a_thrown_crescent_rings_and_a_blow_out_of_a_dash_weighs() -> void:
+	var beams: Array[PlacedBeam] = [PlacedBeam.new(ArcBeam.new(4.0, 120.0, 10), Vector2.ZERO, Vector2.RIGHT)]
+	assert_eq(StrikeSounds.throw(&"dawn"), [&"swing_dawn", StrikeSounds.REFLECTION] as Array[StringName])
+	assert_has(StrikeSounds.swing(&"dawn", Swing.new(beams, Swing.Kind.DASH)), StrikeSounds.FINISHER_SWING)
+
+
+func test_the_elements_of_boons_are_heard() -> void:
+	var report := _report(0, 1)
+	assert_eq(StrikeSounds.aftermath(report), [])
+	report.sparks.append(Chain.Link.new())
+	report.slowed.append(1)
+	report.froze.append(2)
+	assert_eq(StrikeSounds.aftermath(report), [&"touch_ice", &"soldier_freeze", &"touch_spark"])
+
+
+func test_whoever_catches_fire_is_heard() -> void:
+	var report := _report(0, 1)
+	report.caught_fire = [1]
+	assert_eq(StrikeSounds.aftermath(report), [&"touch_fire"])
+
+
+func test_a_boon_that_chills_is_not_heard_twice() -> void:
+	var report := _report(0, 1)
+	report.hits[0].slow_seconds = 1.0
+	report.slowed.append(1)
+	assert_eq(StrikeSounds.aftermath(report), [&"touch_ice"])
+
+
+func test_the_last_shot_of_the_pistol_is_a_heavy_one_of_its_own() -> void:
+	assert_eq(StrikeSounds.swing(&"antique_pistol", _swing(Swing.Kind.SLASH)), [&"swing_antique_pistol"])
+	assert_eq(StrikeSounds.swing(&"antique_pistol", _swing(Swing.Kind.SLASH, true)), [&"pistol_heavy"])
+
+
+func test_the_pistol_scatters_its_shots_with_one_sound() -> void:
+	assert_eq(StrikeSounds.throw(&"antique_pistol"), [&"pistol_fan"] as Array[StringName])

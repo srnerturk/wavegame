@@ -17,6 +17,8 @@ const FLOOR_SHAKES := 6
 const BAR_HEIGHT := 110.0
 const BAR_SECONDS := 0.5
 
+@export var roar_seconds := ROAR_SECONDS
+
 var has_risen := false
 
 var _room: Room
@@ -89,7 +91,7 @@ func _cross_floor(tween: Tween, sound: StringName, seconds: float) -> void:
 func _rise_and_roar() -> void:
 	_rise()
 	_tween = create_tween()
-	_tween.tween_interval(ROAR_SECONDS)
+	_tween.tween_interval(roar_seconds)
 	_tween.tween_callback(over.emit)
 
 

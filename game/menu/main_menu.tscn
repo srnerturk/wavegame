@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" path="res://game/menu/settings_screen.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://game/menu/how_to_play_screen.tscn" id="how_to"]
 [ext_resource type="PackedScene" path="res://game/menu/chapter_screen.tscn" id="chapters"]
+[ext_resource type="PackedScene" path="res://game/menu/achievements_screen.tscn" id="achievements"]
+[ext_resource type="PackedScene" path="res://game/menu/candle_screen.tscn" id="candles"]
 [ext_resource type="Script" path="res://game/menu/screen_sounds.gd" id="sounds"]
-[ext_resource type="Script" path="res://game/sound/soundboard.gd" id="board"]
-[ext_resource type="Resource" path="res://content/sounds/library.tres" id="library"]
 
 [ext_resource type="Script" path="res://game/menu/title_picture.gd" id="title_picture"]
 [ext_resource type="Shader" path="res://game/menu/title_picture.gdshader" id="alive"]
@@ -98,6 +98,20 @@ custom_minimum_size = Vector2(460, 84)
 size_flags_horizontal = 4
 text = "MENU_START"
 
+[node name="Candles" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 84)
+size_flags_horizontal = 4
+text = "MENU_CANDLES"
+
+[node name="Achievements" type="Button" parent="Interface/Column"]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 84)
+size_flags_horizontal = 4
+text = "MENU_ACHIEVEMENTS"
+
 [node name="HowTo" type="Button" parent="Interface/Column"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true
@@ -141,10 +155,9 @@ horizontal_alignment = 2
 
 [node name="HowToPlayScreen" parent="." instance=ExtResource("how_to")]
 
+[node name="AchievementsScreen" parent="." instance=ExtResource("achievements")]
+
+[node name="CandleScreen" parent="." instance=ExtResource("candles")]
+
 [node name="Sounds" type="Node" parent="."]
 script = ExtResource("sounds")
-
-[node name="Board" type="Node" parent="Sounds"]
-process_mode = 3
-script = ExtResource("board")
-library = ExtResource("library")

@@ -1,6 +1,6 @@
 class_name SnowWolf
 extends Enemy
-## Crouches, then leaps along a marked lane and bites whoever is still in it.
+## Crouches and reddens, then leaps straight ahead and bites whoever is still in its way.
 ## From higher ground it does not look for the stairs: it jumps down.
 
 signal leapt
@@ -20,7 +20,6 @@ const JUMP_SPEED := 9.0
 ## Stairs never fall this much within one stride, only edges do.
 const DROP := 0.5
 const LOOK_AHEAD := 1.2
-const EYE_HEIGHT := 0.6
 
 var _state := State.CHASING
 var _state_seconds := 0.0
@@ -29,17 +28,6 @@ var _takeoff_height := 0.0
 var _landing_height := 0.0
 
 @onready var _own_mask := collision_mask
-@onready var _warning: DangerMark = $Body/Warning
-
-
-func _ready() -> void:
-	super()
-	var length := LEAP_LENGTH + body_radius
-	_warning.shape = FloorSeal.Shape.LANE
-	_warning.size = Vector2(length, LANE_WIDTH)
-	_warning.position = Vector3(length / 2.0, DangerMark.HEIGHT, 0.0)
-	_warning.hide()
-
 
 func _act(delta: float) -> void:
 	_state_seconds += delta
@@ -47,7 +35,7 @@ func _act(delta: float) -> void:
 		State.CHASING:
 			_chase(delta)
 		State.CROUCHING:
-			_warning.progress = _state_seconds / CROUCH_SECONDS
+			_threaten(_state_seconds / CROUCH_SECONDS)
 			if _state_seconds >= CROUCH_SECONDS:
 				_take_off(State.LEAPING, LEAP_LENGTH)
 		State.LEAPING:
@@ -84,7 +72,7 @@ func _strikes_within(seconds: float) -> bool:
 
 
 func _chase(delta: float) -> void:
-	if _offset_to_prey().length() <= LEAP_FROM and _is_way_clear():
+	if _offset_to_prey().length() <= LEAP_FROM and _is_way_clear(Room.WALL_LAYER | Room.EDGE_LAYER):
 		facing = _offset_to_prey().normalized()
 		_enter(State.CROUCHING)
 	elif relief.height_at(Ground.to_plane(prey.global_position)) < global_position.y - DROP:
@@ -134,11 +122,12 @@ func _bite() -> void:
 func _enter(state: State) -> void:
 	_state = state
 	_state_seconds = 0.0
-	_warning.visible = state == State.CROUCHING
 	if state == State.CROUCHING:
 		_has_bitten = false
+		_threaten(0.0)
 		_start_attack()
 	elif state in [State.CHASING, State.RECOVERING]:
+		_calm_down()
 		_body.position.y = 0.0
 		collision_mask = _own_mask
 
@@ -150,13 +139,3 @@ func _height_ahead(distance: float) -> float:
 ## The prey as the leap sees it: x is ahead, y to the side.
 func _offset_along_leap() -> Vector2:
 	return _offset_to_prey().rotated(-facing.angle())
-
-
-## Neither a wall nor the edge of a terrace lies in between. Both stand on the plane.
-func _is_way_clear() -> bool:
-	var query := PhysicsRayQueryParameters3D.create(
-		Ground.to_world(Ground.to_plane(global_position), EYE_HEIGHT),
-		Ground.to_world(Ground.to_plane(prey.global_position), EYE_HEIGHT),
-		Room.WALL_LAYER | Room.EDGE_LAYER
-	)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()

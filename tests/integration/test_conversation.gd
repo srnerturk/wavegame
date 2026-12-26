@@ -22,7 +22,7 @@ func before_each() -> void:
 	body = Node3D.new()
 	screen.add_child(body)
 	speakers = {}
-	for id: StringName in [Talk.KNIGHT, Talk.CANDLE_MAKER] + ChapterCatalog.all().map(func(c: Chapter) -> StringName: return c.boss):
+	for id: StringName in [Talk.KNIGHT, Talk.CANDLE_MAKER, EnemyCatalog.GRAVEDIGGER] + ChapterCatalog.all().map(func(c: Chapter) -> StringName: return c.boss):
 		speakers[id] = Speaker.new(body, 1.0)
 
 
@@ -87,6 +87,31 @@ func test_the_tail_points_at_the_one_who_speaks() -> void:
 	assert_almost_eq(bubble.position + bubble._tip, mouth, Vector2.ONE)
 	assert_gt(Geometry2D.triangulate_polygon(bubble._outline()).size(), 0, "it can be drawn")
 	bubble.free()
+
+
+func test_whoever_is_only_drawn_can_speak_too() -> void:
+	var line := TalkCatalog.last_words().lines[0]
+	var bubble := SpeechBubble.create(line, PicturedSpeaker.new(Vector2(0.75, 0.5)))
+	screen.add_child(bubble)
+	assert_almost_eq(
+		bubble.position + bubble._tip, SCREEN * Vector2(0.75, 0.5), Vector2(SpeechBubble.CORNER + 1.0, 1.0))
+	bubble.free()
+
+
+## Where they are in the last picture once the camera has come closer, in shares of the screen.
+const DRAWN_FACES: Array[Rect2] = [Rect2(0.38, 0.085, 0.12, 0.245), Rect2(0.635, 0.37, 0.17, 0.32)]
+
+
+func test_the_last_words_hide_no_face(language: String = use_parameters(["tr", "en"])) -> void:
+	TranslationServer.set_locale(language)
+	var mouths := StoryStage.TALES[ChapterCatalog.BROKEN_PALACE].mouths
+	for line in TalkCatalog.last_words().lines:
+		var bubble := SpeechBubble.create(line, PicturedSpeaker.new(mouths[line.speaker]))
+		screen.add_child(bubble)
+		for face in DRAWN_FACES:
+			assert_false(
+				Rect2(bubble.position, bubble.size).intersects(Rect2(face.position * SCREEN, face.size * SCREEN)), line.text)
+		bubble.free()
 
 
 func test_the_words_are_still_inside_a_moment_later() -> void:

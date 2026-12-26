@@ -13,6 +13,7 @@ func before_each() -> void:
 	add_child_autofree(camera)
 	player = load("res://game/player/player.tscn").instantiate()
 	add_child_autofree(player)
+	player.equip(Run.SWORDS[0])
 	player.set_active(false)
 	rehearsal = Rehearsal.create(player, Run.SWORDS)
 	add_child(rehearsal)
@@ -41,12 +42,28 @@ func test_every_effect_of_a_fight_is_rehearsed() -> void:
 	rehearsal.play()
 	assert_true(await wait_for_signal(rehearsal.over, Rehearsal.LONGEST_SECONDS))
 	for wanted: String in [
-		"BeamEffect", "BlastEffect", "ShatterEffect", "SparkEffect", "DashEffect", "TrailEffect", "RemainsEffect",
+		"BeamEffect", "BlastEffect", "ShatterEffect", "SparkEffect", "DashEffect", "TrailEffect", "LightCrescent", "RemainsEffect",
 		"LightningEffect", "SoulLight", "LightFlood", "LeapingNumber", "DangerMark", "GroundScar", "ScreenRipple",
 		"SunriseEffect", "HorizonEffect", "SunfallEffect", "ThousandCutsEffect", "CometTailEffect",
-		"IceWaveEffect", "FlameWaveEffect", "FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
+		"FrostShell", "BurningFlames", "EmberGolem", "DawnlessCommander", "Snowstorm", "CandleMaker", "SpeechBubble",
+		"CrownedKing", "AnchorChain", "Wind",
+		"ElementTouch", "ElementBlade", "ElementSwing", "ElementPath", "ElementFlight", "SparkLeap", "EmberHeartEffect", "StillSnowEffect",
+		"ShadowStepEffect", "LightCrown", "BlessingEffect", "PistolShot", "RewardBurst", "PistolForging", "ReloadGlints", "MeridianEffect",
 	]:
 		assert_has(seen, wanted)
+
+
+func test_the_shaders_of_the_last_scenes_are_rehearsed() -> void:
+	var seen: Array[String] = []
+	var note := func(node: Node) -> void:
+		if node is MeshInstance3D and node.material_override is ShaderMaterial:
+			seen.append((node.material_override as ShaderMaterial).shader.resource_path.get_file())
+	get_tree().node_added.connect(note)
+	rehearsal.play()
+	await wait_for_signal(rehearsal.over, Rehearsal.LONGEST_SECONDS)
+	get_tree().node_added.disconnect(note)
+	assert_has(seen, "drawn_light.gdshader")
+	assert_has(seen, "rising_sun.gdshader")
 
 
 func test_nothing_is_left_of_it_and_the_player_stays_the_same() -> void:

@@ -65,10 +65,15 @@ func test_every_text_of_the_guide_is_known() -> void:
 		assert_ne(tr(page), page)
 	for action in HowToPlayScreen.ACTIONS:
 		for key: String in ["KEYS_" + action, "KEYS_%s_MOUSE" % action, "KEYS_%s_PAD" % action]:
-			assert_ne(tr(key), "" if action == "SPELL" else key)
+			assert_ne(tr(key), key)
 	for tips: Dictionary in HowToPlayScreen.TIPS.values():
 		for tip: String in tips:
 			assert_ne(tr(tip), tip)
+
+
+func test_the_guide_tells_of_the_gifts_and_of_the_candles() -> void:
+	var tips: Dictionary = HowToPlayScreen.TIPS[HowToPlayScreen.PAGES.find("MENU_CANDLES")]
+	assert_eq(tips.keys(), ["TIP_GIFTS", "TIP_PAIR", "TIP_WAX", "TIP_CANDLES"])
 
 
 func test_pages_turn_and_stop_at_the_ends() -> void:
@@ -78,9 +83,9 @@ func test_pages_turn_and_stop_at_the_ends() -> void:
 	assert_eq(screen.page, 0)
 	await _press(&"ui_right")
 	assert_eq(screen.page, 1)
-	await _press(&"ui_right")
-	await _press(&"ui_right")
-	assert_eq(screen.page, 2)
+	for turn in HowToPlayScreen.PAGES.size():
+		await _press(&"ui_right")
+	assert_eq(screen.page, HowToPlayScreen.PAGES.size() - 1)
 
 
 func test_settings_change_with_left_and_right_and_stop_at_the_ends() -> void:
@@ -257,7 +262,9 @@ func test_the_shop_speaks_the_new_language_at_once() -> void:
 	assert_string_starts_with(shop.get_node("%Reroll").text, "Refresh")
 
 
+## The prologue lies behind them.
 func _open_chapters(progress: Progress) -> ChapterScreen:
+	progress.remember_seen(Story.PROLOGUE)
 	var store := FakeProgressStore.new()
 	store.progress = progress
 	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
@@ -265,6 +272,12 @@ func _open_chapters(progress: Progress) -> ChapterScreen:
 	add_child_autofree(menu)
 	menu.get_node("%Start").pressed.emit()
 	return menu.get_node("ChapterScreen")
+
+
+## Nothing that is chosen here begins a real run.
+func _stay(screen: ChapterScreen) -> void:
+	var menu: MainMenu = screen.get_parent()
+	menu.run_chosen.disconnect(menu._begin)
 
 
 func _chapter_cards(screen: ChapterScreen) -> Array:
@@ -281,10 +294,23 @@ func test_the_second_chapter_is_shown_but_locked_until_the_golem_falls() -> void
 	await _assert_fits(screen, "chapters")
 
 
+func test_the_palace_waits_until_the_sage_is_beaten() -> void:
+	var progress := Progress.new()
+	var palace: ItemCard = _chapter_cards(_open_chapters(progress)).back()
+	assert_true(palace.disabled)
+	assert_eq(palace.get_node("%Name").text, "CHAPTER_BROKEN_PALACE")
+	assert_eq(palace.get_node("%Effect").text, "BEAT_SHADOW_SAGE")
+	assert_ne(tr("BEAT_SHADOW_SAGE"), "BEAT_SHADOW_SAGE")
+	progress.beat_level(ChapterCatalog.find(ChapterCatalog.SUNKEN_LIBRARY), 1)
+	palace = _chapter_cards(_open_chapters(progress)).back()
+	assert_false(palace.disabled)
+	assert_eq(palace.get_node("%Effect").text, "CHAPTER_BROKEN_PALACE_STORY")
+
+
 func test_an_open_chapter_can_be_chosen_with_the_keys() -> void:
 	var screen := _open_chapters(Progress.complete())
 	watch_signals(screen)
-	screen.chosen.disconnect((screen.get_parent() as MainMenu)._begin)
+	_stay(screen)
 	await _press(&"ui_right")
 	assert_eq(_focus(), _chapter_cards(screen)[1])
 	_chapter_cards(screen)[1].pressed.emit()
@@ -298,7 +324,7 @@ func test_the_chapters_can_be_left_again() -> void:
 	assert_false(screen.visible)
 	assert_eq(_focus(), screen.get_parent().get_node("%Start"))
 	screen.open_for(Progress.complete())
-	assert_eq(_chapter_cards(screen).size(), 2, "no card comes twice")
+	assert_eq(_chapter_cards(screen).size(), Story.SUN_PIECES, "no card comes twice")
 
 
 func test_a_run_plays_the_chosen_chapter() -> void:
@@ -317,7 +343,7 @@ func test_a_run_plays_the_chosen_chapter() -> void:
 
 func test_the_chapters_tell_how_much_of_the_sun_is_found() -> void:
 	var screen := _open_chapters(Progress.complete())
-	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [2, 4])
+	assert_eq((screen.get_node("%Pieces") as Label).text, tr("SUN_PIECES") % [4, 4])
 
 
 func _levels(screen: ChapterScreen) -> LevelRow:
@@ -337,7 +363,7 @@ func test_up_and_down_choose_among_the_open_levels() -> void:
 	progress.beat_level(ChapterCatalog.first(), 1)
 	var screen := _open_chapters(progress)
 	watch_signals(screen)
-	screen.chosen.disconnect((screen.get_parent() as MainMenu)._begin)
+	_stay(screen)
 	await _press(&"ui_up")
 	assert_eq(_levels(screen).level, 2, "the third is not open yet")
 	await _press(&"ui_down")
@@ -412,3 +438,230 @@ func test_the_pause_tells_what_is_being_played() -> void:
 
 func test_the_guide_tells_about_the_levels() -> void:
 	assert_true(HowToPlayScreen.TIPS[2].has("TIP_LEVELS"))
+
+
+func _menu_of(progress: Progress) -> MainMenu:
+	var store := FakeProgressStore.new()
+	store.progress = progress
+	var menu: MainMenu = load("res://game/menu/main_menu.tscn").instantiate()
+	menu.progress_store = store
+	add_child_autofree(menu)
+	menu.run_chosen.disconnect(menu._begin)
+	watch_signals(menu)
+	return menu
+
+
+func test_the_first_start_leads_straight_into_the_prologue() -> void:
+	var menu := _menu_of(Progress.new())
+	menu.get_node("%Start").pressed.emit()
+	assert_signal_emitted_with_parameters(menu, "run_chosen", [ChapterCatalog.CRYPT, 1])
+	assert_false(menu.get_node("ChapterScreen").visible)
+
+
+func test_whoever_played_before_chooses_a_chapter() -> void:
+	var menu := _menu_of(Progress.complete())
+	menu.get_node("%Start").pressed.emit()
+	assert_signal_not_emitted(menu, "run_chosen")
+	assert_true(menu.get_node("ChapterScreen").visible)
+	menu.get_node("ChapterScreen/%Prologue").pressed.emit()
+	assert_signal_emitted_with_parameters(menu, "run_chosen", [ChapterCatalog.CRYPT, 1])
+
+
+func test_the_prologue_stands_before_the_first_chapter() -> void:
+	var screen := _open_chapters(Progress.complete())
+	var prologue: Button = screen.get_node("%Prologue")
+	assert_eq(_focus(), _chapter_cards(screen)[0])
+	await _press(&"ui_left")
+	assert_eq(_focus(), prologue)
+	assert_eq(_levels(screen).modulate.a, 0.0, "it has no levels")
+	_levels(screen).asked_for.emit(2)
+	assert_eq(_levels(screen).modulate.a, 0.0)
+	await _press(&"ui_left")
+	assert_eq(_focus(), screen.get_node("%Back"))
+	await _press(&"ui_left")
+	assert_eq(_focus(), _chapter_cards(screen).back())
+	await _press(&"ui_right")
+	await _press(&"ui_right")
+	assert_eq(_focus(), prologue)
+	await _press(&"ui_down")
+	assert_eq(_focus(), _chapter_cards(screen)[0])
+	assert_eq(_levels(screen).modulate.a, 1.0)
+
+
+func test_the_mouse_lights_the_prologue_and_a_click_plays_it() -> void:
+	var screen := _open_chapters(Progress.complete())
+	_stay(screen)
+	watch_signals(screen)
+	var prologue: Button = screen.get_node("%Prologue")
+	prologue.mouse_entered.emit()
+	assert_eq(_focus(), prologue)
+	prologue.pressed.emit()
+	assert_signal_emitted(screen, "prologue_chosen")
+
+
+func test_the_prologue_covers_nothing_on_every_visit() -> void:
+	var picture := SubViewport.new()
+	picture.size = SCREEN
+	add_child_autofree(picture)
+	var screen: ChapterScreen = load("res://game/menu/chapter_screen.tscn").instantiate()
+	picture.add_child(screen)
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		screen.open_for(Progress.complete())
+		await wait_process_frames(3)
+		var prologue := (screen.get_node("%Prologue") as Control).get_global_rect()
+		var cards := (screen.get_node("%Cards") as Control).get_global_rect()
+		assert_true(Rect2(Vector2.ZERO, SCREEN).encloses(prologue), language)
+		assert_false(prologue.intersects(cards), language)
+		assert_almost_eq(prologue.position.x, cards.position.x, 1.0)
+		for path: String in ["Center/Column/Title", "Center/Column/Ornament", "%Pieces"]:
+			assert_lt(prologue.end.x, _left_of(screen.get_node(path)), "%s in %s" % [path, language])
+		screen.close()
+		await wait_process_frames(2)
+
+
+## Where the letters begin, not the space around them.
+func _left_of(control: Control) -> float:
+	var label := control as Label
+	if label == null:
+		return control.get_global_rect().position.x
+	var wide := label.get_theme_font("font").get_string_size(
+		tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+	return label.get_global_rect().get_center().x - wide / 2.0
+
+
+func test_only_the_prologue_can_be_skipped() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.open()
+	var skip: Button = screen.get_node("%Skip")
+	assert_false(skip.visible)
+	screen.close()
+	screen.offers_skip = true
+	screen.open()
+	assert_true(skip.visible)
+	assert_eq(_focus(), screen.get_node("%Resume"))
+	await _press(&"ui_down")
+	assert_eq(_focus(), skip)
+	await _press(&"ui_down")
+	assert_eq(_focus(), screen.get_node("%Settings"))
+	await _assert_fits(screen, "pause in the prologue")
+	watch_signals(screen)
+	skip.pressed.emit()
+	assert_signal_emit_count(screen, "skip_requested", 1)
+	assert_false(screen.visible, "nothing is lost, so nothing is asked")
+	assert_false(get_tree().paused)
+
+
+func test_the_focus_passes_over_a_skip_that_is_not_there() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.open()
+	await _press(&"ui_down")
+	assert_eq(_focus(), screen.get_node("%Settings"))
+
+
+func test_the_prologue_has_no_level() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.offers_skip = true
+	screen.show_place(ChapterCatalog.prologue(), Difficulty.at(1))
+	assert_eq((screen.get_node("%Place") as Label).text, tr("CHAPTER_CRYPT"))
+
+
+func test_the_pause_explains_every_power_of_this_run() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	var powers: Control = screen.get_node("%Powers")
+	screen.open()
+	assert_false(powers.visible, "there is none yet")
+	screen.close()
+	screen.show_powers([ItemCatalog.find(ItemCatalog.ECHO), ItemCatalog.find(ItemCatalog.ICE_CORE)])
+	screen.open()
+	assert_true(powers.visible)
+	var texts := powers.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	for key: String in ["ITEM_ECHO", "ITEM_ECHO_EFFECT", "ITEM_ICE_CORE", "ITEM_ICE_CORE_EFFECT"]:
+		assert_has(texts, key)
+
+
+func _full_boons(count: int) -> Array[Boon]:
+	return BoonCatalog.basic().slice(0, count - 4) + BoonCatalog.rare()
+
+
+## Everything there is, and what a usual run brings.
+func test_the_powers_fit_beside_the_choices(
+	counts: Array = use_parameters([[ItemCatalog.all().size(), 7], [8, 4], [PowerList.FEW, 7]])
+) -> void:
+	var window := SubViewport.new()
+	window.size = SCREEN
+	add_child_autofree(window)
+	var screen: PauseScreen = load(PAUSE).instantiate()
+	window.add_child(screen)
+	screen.show_powers(ItemCatalog.all().slice(-counts[0]), _full_boons(counts[1]))
+	screen.open()
+	var choices: Control = screen.get_node("%Choices")
+	for language in Settings.LANGUAGES:
+		TranslationServer.set_locale(language)
+		await wait_process_frames(3)
+		for side: String in ["%Powers", "%Gifts"]:
+			var rows := screen.get_node(side).get_children()
+			var place := (rows[0] as Control).get_global_rect().merge((rows[-1] as Control).get_global_rect())
+			var what := "%s %s in %s" % [side, counts, language]
+			assert_true(Rect2(Vector2.ZERO, SCREEN).grow(-10.0).encloses(place), "%s %s" % [what, place])
+			assert_false(place.intersects(choices.get_global_rect()), "%s %s %s" % [what, place, choices.get_global_rect()])
+
+
+func test_the_pause_explains_the_boons() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	var gifts: Control = screen.get_node("%Gifts")
+	screen.show_powers([])
+	screen.open()
+	assert_false(gifts.visible, "there are none yet")
+	screen.close()
+	screen.show_powers([], [BoonCatalog.find(&"dash_fire")])
+	screen.open()
+	assert_true(gifts.visible)
+	var texts := gifts.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	for key: String in ["BOON_DASH_FIRE", "BOON_DASH_FIRE_EFFECT"]:
+		assert_has(texts, key)
+
+
+## The button is heard although its screen has already made way for the next one.
+func test_a_choice_is_heard_even_if_the_screen_is_gone() -> void:
+	var screen: PauseScreen = _add(PAUSE)
+	screen.open()
+	await wait_process_frames(2)
+	var button: Button = screen.get_node("%HowTo")
+	button.pressed.connect(func() -> void: screen.get_parent().remove_child(screen), CONNECT_ONE_SHOT)
+	watch_signals(ScreenBoard)
+	button.grab_focus()
+	button.pressed.emit()
+	assert_signal_emitted_with_parameters(ScreenBoard, "played", [RunSounds.CONFIRM])
+	screen.free()
+
+
+func test_the_chosen_level_shows_what_it_brings() -> void:
+	var progress := Progress.new()
+	progress.beat_level(ChapterCatalog.first(), 1)
+	var screen := _open_chapters(progress)
+	var texts := func() -> Array:
+		return _levels(screen).get_child(1).find_children("*", "Label", true, false).map(
+			func(label: Label) -> String: return label.text)
+	assert_eq(texts.call(), ["LEVEL_REWARD", "BOON_EMBER_HEART"])
+	await _press(&"ui_down")
+	assert_eq(texts.call(), ["REWARD_WON", "ITEM_ECHO"])
+
+
+func test_the_reward_covers_no_card(language: String = use_parameters(["tr", "en"])) -> void:
+	TranslationServer.set_locale(language)
+	var picture := SubViewport.new()
+	picture.size = SCREEN
+	add_child_autofree(picture)
+	var screen: ChapterScreen = load("res://game/menu/chapter_screen.tscn").instantiate()
+	picture.add_child(screen)
+	screen.open_for(Progress.complete())
+	for card: ItemCard in _chapter_cards(screen):
+		card.grab_focus()
+		for level in range(1, Difficulty.HIGHEST + 1):
+			_levels(screen).asked_for.emit(level)
+			await wait_process_frames(2)
+			var row := _levels(screen).get_global_rect()
+			assert_gte(row.position.y, card.get_global_rect().end.y)
+			assert_lte(row.end.y, SCREEN.y - 10.0)
+			assert_lte(row.size.x, SCREEN.x - 80.0)

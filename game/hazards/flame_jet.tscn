@@ -1,6 +1,6 @@
 [gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
+[ext_resource type="Script" path="res://game/feedback/heat.gd" id="heat"]
 
 [ext_resource type="Script" path="res://game/hazards/flame_jet.gd" id="1"]
 
@@ -30,6 +30,20 @@ rings = 4
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
+[sub_resource type="StandardMaterial3D" id="ember_light"]
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.06, 1)
+emission_enabled = true
+emission = Color(1, 0.22, 0.04, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="ember"]
+material = SubResource("ember_light")
+radius = 0.13
+height = 0.22
+radial_segments = 10
+rings = 5
+
 [node name="FlameJet" type="Area3D"]
 collision_layer = 0
 collision_mask = 6
@@ -44,11 +58,22 @@ shape = SubResource("BoxShape3D_1")
 [node name="Gargoyle" parent="." instance=ExtResource("fire_gargoyle")]
 script = ExtResource("scenery")
 
-[node name="Warning" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.08, 0)
-script = ExtResource("danger_mark")
-shape = 2
-size = Vector2(5, 1.2)
+[node name="Heat" type="Node3D" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("heat")
+model = NodePath("../Gargoyle")
+
+[node name="Ember" type="MeshInstance3D" parent="Heat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.59, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("ember")
+
+[node name="Light" type="OmniLight3D" parent="Heat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.6, 0)
+visible = false
+light_color = Color(1, 0.22, 0.05, 1)
+light_energy = 2.5
+omni_range = 1.8
 
 [node name="Flames" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.6, 0)

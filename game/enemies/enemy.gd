@@ -11,9 +11,30 @@ signal attack_started
 signal threat_released(threat: Threat)
 ## It is free again.
 signal ice_broken
+## Thrown back, it has met a wall or somebody else.
+signal crashed
+## Thrown back, it has left the floor where nothing holds it.
+signal went_over(outward: Vector2)
 
 const EMERGE_SECONDS := 0.4
 const REPATH_SECONDS := 0.2
+const FIRST_MENACE := 0.35
+## How far a heavy blow throws it, and how fast.
+const THROWN_DISTANCE := 2.4
+const THROWN_SPEED := 14.0
+## Whoever stood right before a wall is only pushed against it.
+const LEAST_CRASH_DISTANCE := 0.4
+## Where a body hangs that clings to an edge, and how long it takes down and up.
+const HANGING_OUT := 0.55
+const HANGING_DEPTH := 0.95
+const HANGING_MOVE_SECONDS := 0.22
+const HANGING_SWAY := 0.14
+const HANGING_SWAYS_PER_SECOND := 1.6
+const REELED_IN_DISTANCE := 1.3
+const REELING_SPEED := 26.0
+## How far a blow throws the body back for a moment, and how soon it is home.
+const JOLT_DISTANCE := 0.24
+const JOLT_SECONDS := 0.22
 const KNOCKBACK_DISTANCE := 0.5
 ## On ice a push does not end where it would on stone.
 const KNOCKBACK_GLIDE_SPEED := 6.0
@@ -28,6 +49,10 @@ const SIZE_SPREAD := 0.12
 ## Between the head and the crown.
 const CROWN_GAP := 0.2
 const INSTANT_TURN := 0.0
+const EYE_HEIGHT := 0.6
+## What holds a room together.
+const BARRIERS := Room.WALL_LAYER | Room.EDGE_LAYER | Room.BROKEN_LAYER
+const IMAGES := &"images"
 const ATTACK := &"attack"
 const HURT := &"hurt"
 
@@ -40,9 +65,21 @@ var prey: Node3D
 ## The ground it walks on. Set it before the enemy enters the tree.
 var relief := Relief.new()
 var facing := Vector2.RIGHT
+## Which way it went over the end of the floor. Zero while it stands on it.
+var edge := Vector2.ZERO
+## It only looks like the others of its kind, and harms nobody.
+var is_image := false
 
 ## Of the body one sees. The body others bump into stays the same, or it could get stuck.
 var _size := 1.0
+## Null until something has struck it.
+var _jolting: Tween
+## On its way through the air. It does nothing else until it lands.
+var _thrown := Vector2.ZERO
+var _thrown_so_far := 0.0
+var _is_reeled_in := false
+var _clinging_seconds := 0.0
+var _hanging_seconds := 0.0
 var _emerging_seconds := 0.0
 var _slow_seconds := 0.0
 var _frozen_seconds := 0.0
@@ -56,6 +93,15 @@ var _drift := Vector2.ZERO
 var _has_walked := false
 ## Which way this enemy steps around others, so that a crowd surrounds its prey.
 var _detour_side := 1.0 if randf() < 0.5 else -1.0
+
+var is_thrown: bool:
+	get:
+		return not _thrown.is_zero_approx()
+
+## It hangs on a broken edge and can do nothing else.
+var is_clinging: bool:
+	get:
+		return _clinging_seconds > 0.0
 
 @onready var _body: CharacterModel = $Body
 @onready var _portal: Node3D = $Portal
@@ -80,6 +126,12 @@ func _physics_process(delta: float) -> void:
 	if _emerging_seconds < EMERGE_SECONDS:
 		_emerge(delta)
 		return
+	if is_thrown:
+		_fly_on(delta)
+		return
+	if is_clinging:
+		_hang(delta)
+		return
 	if _ice:
 		_glide(delta)
 		return
@@ -97,14 +149,33 @@ func _physics_process(delta: float) -> void:
 @abstract func _act(delta: float) -> void
 
 
-func knock_back(direction: Vector2) -> void:
-	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
+## The weight is only seen, the distance counts.
+func knock_back(direction: Vector2, distance := KNOCKBACK_DISTANCE, weight := 1.0) -> void:
+	if is_clinging:
+		_body.flash()
+		return
+	_shift(direction * distance)
 	if _is_on_ice():
 		_drift = direction * KNOCKBACK_GLIDE_SPEED
 	_body.flash()
+	_jolt(direction, JOLT_DISTANCE * weight)
 	# An attack goes on whatever hits it, so its body must not pretend otherwise.
 	if not _body.is_playing(ATTACK):
 		_body.play(HURT)
+
+
+## Only the look: the body is thrown back and swings home.
+func _jolt(direction: Vector2, distance: float) -> void:
+	if _jolting:
+		_jolting.kill()
+	_lean_away(distance, direction)
+	_jolting = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_jolting.tween_method(_lean_away.bind(direction), distance, 0.0, JOLT_SECONDS)
+
+
+func _lean_away(distance: float, direction: Vector2) -> void:
+	_body.position.x = direction.x * distance
+	_body.position.z = direction.y * distance
 
 
 ## Slides towards a point without passing the given distance from it.
@@ -112,7 +183,100 @@ func pull_towards(center: Vector2, nearest_distance: float, step: float) -> void
 	var offset := center - Ground.to_plane(global_position)
 	var way := minf(step, offset.length() - nearest_distance)
 	if way > 0.0:
-		move_and_collide(Ground.to_world(offset.normalized() * way))
+		_shift(offset.normalized() * way)
+
+
+## Flies away until it lands or crashes into something.
+func throw_back(direction: Vector2) -> void:
+	_let_go()
+	_is_reeled_in = false
+	_thrown_so_far = 0.0
+	_thrown = direction * THROWN_DISTANCE
+
+
+## Comes flying to whoever stands there.
+func reel_in(center: Vector2) -> void:
+	_let_go()
+	var offset := center - Ground.to_plane(global_position)
+	_is_reeled_in = true
+	_thrown_so_far = 0.0
+	_thrown = offset.normalized() * maxf(0.0, offset.length() - REELED_IN_DISTANCE)
+
+
+func _fly_on(delta: float) -> void:
+	var step := _thrown.limit_length((REELING_SPEED if _is_reeled_in else THROWN_SPEED) * delta)
+	var own_mask := collision_mask
+	# Nobody in between holds up what is reeled in.
+	if _is_reeled_in:
+		collision_mask = Room.WALL_LAYER
+	var collision := _shift(step)
+	collision_mask = own_mask
+	_thrown -= step
+	_thrown_so_far += step.length()
+	if collision == null:
+		return
+	if _falls_at(collision):
+		return
+	var is_crash := not _is_reeled_in and _thrown_so_far >= LEAST_CRASH_DISTANCE
+	_thrown = Vector2.ZERO
+	if is_crash:
+		crashed.emit()
+
+
+## The wind takes it along, over a broken edge if there is one.
+func blow_along(step: Vector2) -> void:
+	if is_thrown or is_clinging or _emerging_seconds < EMERGE_SECONDS:
+		return
+	var collision := _shift(step)
+	if collision:
+		_falls_at(collision)
+
+
+func _falls_at(collision: KinematicCollision3D) -> bool:
+	if not _is_gap(collision):
+		return false
+	_thrown = Vector2.ZERO
+	edge = -Ground.to_plane(collision.get_normal()).normalized()
+	went_over.emit(edge)
+	return true
+
+
+func _is_gap(collision: KinematicCollision3D) -> bool:
+	return (collision.get_collider() as CollisionObject3D).collision_layer == Room.BROKEN_LAYER
+
+
+## Holds on to the edge it was thrown over, and is back on its feet after this time.
+func cling(outward: Vector2, seconds: float) -> void:
+	edge = outward
+	_clinging_seconds = seconds
+	_hanging_seconds = 0.0
+	facing = -outward
+	_calm_down()
+	if _jolting:
+		_jolting.kill()
+
+
+func _hang(delta: float) -> void:
+	_hanging_seconds += delta
+	_clinging_seconds -= delta
+	if not is_clinging:
+		_let_go()
+		return
+	var down := minf(_hanging_seconds, _clinging_seconds) / HANGING_MOVE_SECONDS
+	var depth := smoothstep(0.0, 1.0, down)
+	_body.position = Ground.to_world(edge) * HANGING_OUT * depth + Vector3.DOWN * HANGING_DEPTH * depth
+	_body.rotation.y = -facing.angle()
+	_body.rotation.z = sin(_hanging_seconds * TAU * HANGING_SWAYS_PER_SECOND) * HANGING_SWAY * depth
+	_body.move(Vector2.RIGHT)
+
+
+func _let_go() -> void:
+	if edge == Vector2.ZERO:
+		return
+	edge = Vector2.ZERO
+	_clinging_seconds = 0.0
+	_body.position = Vector3.ZERO
+	_body.rotation.z = 0.0
 
 
 func slow(seconds: float) -> void:
@@ -155,9 +319,20 @@ func make_elite() -> void:
 	add_child(crown)
 
 
+func become_image() -> void:
+	is_image = true
+	add_to_group(IMAGES)
+	_body.show_reflection(false)
+
+
+## Somebody saw through its trick. Only those who split have one.
+func stagger() -> void:
+	pass
+
+
 ## Whether its blow lands within this time, if the prey stays where it is.
 func is_about_to_strike(seconds: float) -> bool:
-	return _ice == null and _strikes_within(seconds)
+	return _ice == null and not is_clinging and _strikes_within(seconds)
 
 
 ## The shield is gone for good. Only bearers have one to lose.
@@ -168,7 +343,11 @@ func lose_shield() -> void:
 ## Hands the body over to whoever shows the end of this enemy.
 func give_up_body() -> Node3D:
 	set_physics_process(false)
+	if _jolting:
+		_jolting.kill()
 	_body.position = Vector3.ZERO
+	_body.rotation.z = 0.0
+	_calm_down()
 	remove_child(_body)
 	return _body
 
@@ -176,6 +355,15 @@ func give_up_body() -> Node3D:
 ## For enemies that strike with their own body. What others release tells for itself.
 func _strikes_within(_seconds: float) -> bool:
 	return false
+
+
+## Turns red from the first moment of its windup until its blow, so that nothing has to be drawn on the floor.
+func _threaten(share: float) -> void:
+	_body.menace = lerpf(FIRST_MENACE, 1.0, clampf(share, 0.0, 1.0))
+
+
+func _calm_down() -> void:
+	_body.menace = 0.0
 
 
 func _start_attack() -> void:
@@ -237,7 +425,7 @@ func _walk(heading: Vector2) -> void:
 func _glide(delta: float) -> void:
 	_drift = Slide.towards(_drift, Vector2.ZERO, delta) if _is_on_ice() else Vector2.ZERO
 	if _drift != Vector2.ZERO:
-		move_and_collide(Ground.to_world(_drift * delta))
+		_shift(_drift * delta)
 
 
 func _is_on_ice() -> bool:
@@ -264,10 +452,36 @@ func _find_heading(delta: float) -> Vector2:
 	_seconds_until_repath -= delta
 	if _seconds_until_repath <= 0.0:
 		_seconds_until_repath = REPATH_SECONDS
-		_navigation.target_position = prey.global_position
+		_navigation.target_position = _goal()
 	var waypoint := Ground.to_plane(_navigation.get_next_path_position() - global_position)
-	var direction := _offset_to_prey() if waypoint.length() < 0.05 else waypoint
+	var direction := Ground.to_plane(_goal() - global_position) if waypoint.length() < 0.05 else waypoint
 	return direction.normalized()
+
+
+## Where it wants to go.
+func _goal() -> Vector3:
+	return prey.global_position
+
+
+## Moves this far or until something is in the way. In a crowd the bodies push each other apart, which could end
+## behind a wall, where nobody ever gets back from.
+func _shift(step: Vector2) -> KinematicCollision3D:
+	var from := global_position
+	var collision := move_and_collide(Ground.to_world(step))
+	if not _is_open_between(from, global_position, collision_mask & BARRIERS):
+		global_position = from
+	return collision
+
+
+## Nothing of these layers lies in between. Walls and edges stand on the plane.
+func _is_way_clear(layers := Room.WALL_LAYER) -> bool:
+	return _is_open_between(global_position, prey.global_position, layers)
+
+
+func _is_open_between(from: Vector3, to: Vector3, layers: int) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(
+		Ground.to_world(Ground.to_plane(from), EYE_HEIGHT), Ground.to_world(Ground.to_plane(to), EYE_HEIGHT), layers)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _offset_to_prey() -> Vector2:

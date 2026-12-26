@@ -24,8 +24,11 @@ const CORNER_STEPS := 6
 const NAME_COLORS: Dictionary[StringName, Color] = {
 	Talk.KNIGHT: Color(0.08, 0.28, 0.5),
 	Talk.CANDLE_MAKER: Color(0.5, 0.27, 0.04),
+	EnemyCatalog.GRAVEDIGGER: Color(0.3, 0.24, 0.08),
 	EnemyCatalog.EMBER_GOLEM: Color(0.58, 0.16, 0.05),
 	EnemyCatalog.DAWNLESS_COMMANDER: Color(0.27, 0.2, 0.5),
+	EnemyCatalog.SHADOW_SAGE: Color(0.05, 0.34, 0.3),
+	EnemyCatalog.CROWNED_KING: Color(0.45, 0.07, 0.16),
 }
 
 var _speaker: Speaker
@@ -106,11 +109,11 @@ func _width_of(label: Label) -> float:
 
 
 func _follow() -> void:
-	if not is_instance_valid(_speaker.body) or not _speaker.body.is_inside_tree():
+	if not _speaker.is_here():
 		return
-	var mouth := get_viewport().get_camera_3d().unproject_position(_speaker.mouth())
+	var mouth := _speaker.mouth_on(get_viewport())
 	var screen := get_viewport_rect().size
-	var wanted := mouth - Vector2(size.x / 2.0, size.y + TAIL_LENGTH)
+	var wanted := mouth - Vector2(size.x * _speaker.lean(), size.y + TAIL_LENGTH)
 	position = wanted.clamp(Vector2.ONE * EDGE, screen - size - Vector2(EDGE, EDGE + TAIL_LENGTH))
 	var tip := mouth - position
 	tip.x = clampf(tip.x, CORNER, size.x - CORNER)

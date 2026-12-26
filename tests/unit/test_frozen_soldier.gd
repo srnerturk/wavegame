@@ -58,7 +58,7 @@ func test_fire_leaves_nothing_that_could_rise() -> void:
 
 
 func test_whoever_burns_does_not_turn_to_ice() -> void:
-	fight.ignite([1])
+	Elements.burn(fight, [1])
 	assert_true(_hit(_health()).died)
 
 
@@ -66,8 +66,8 @@ func test_a_mighty_blow_breaks_it_at_once() -> void:
 	assert_true(_hit(_health() * ArenaSession.OVERKILL_FACTOR).died)
 
 
-func test_one_frozen_by_a_spell_shatters_like_everybody_else() -> void:
-	fight.cast(Spell.find(Spell.ICE_WAVE), Vector2.ZERO, Vector2.RIGHT, [ArenaSession.Target.new(1, Vector2(1, 0), 0.4)])
+func test_one_frozen_by_a_blow_shatters_like_everybody_else() -> void:
+	Elements.freeze(fight, [1])
 	assert_true(_hit(1).died)
 
 
@@ -104,9 +104,9 @@ func test_whoever_the_bell_woke_can_rise_once_more() -> void:
 	assert_true(_hit(_health()).died, "without the bell the next death is the last")
 
 
-func test_the_bell_does_not_melt_the_ice_of_a_spell() -> void:
+func test_the_bell_does_not_melt_the_ice_of_a_blow() -> void:
 	_hit(_health())
 	fight.tick(Frost.STATUE_SECONDS + 0.01, true)
-	fight.cast(Spell.find(Spell.ICE_WAVE), Vector2.ZERO, Vector2.RIGHT, [ArenaSession.Target.new(1, Vector2(1, 0), 0.4)])
+	Elements.freeze(fight, [1])
 	assert_eq(fight.wake_statues(), [] as Array[int])
 	assert_gt(fight.frozen_seconds_of(1), 0.0)

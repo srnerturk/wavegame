@@ -25,6 +25,7 @@ func save_progress(progress: Progress) -> void:
 	_file.write({
 		"version": VERSION, "best_score": progress.best_score, "tallies": progress.tallies,
 		"seen_scenes": progress.seen_scenes, "open_levels": progress.open_levels,
+		"look": progress.look, "wax": progress.wax, "strengths": progress.strengths.steps,
 	})
 
 
@@ -51,4 +52,16 @@ func _parse(data: Dictionary) -> Progress:
 	var open_levels: Dictionary[StringName, int] = {}
 	for chapter: String in levels:
 		open_levels[StringName(chapter)] = int(levels[chapter])
-	return Progress.new(int(data["best_score"]), tallies, seen_scenes, open_levels)
+	var look: Variant = data.get("look", "")
+	if not look is String:
+		return null
+	var wax: Variant = data.get("wax", 0.0)
+	var lit: Variant = data.get("strengths", {})
+	if not (wax is float and lit is Dictionary and lit.values().all(func(step: Variant) -> bool: return step is float)):
+		return null
+	var steps: Dictionary[StringName, int] = {}
+	for id: String in lit:
+		steps[StringName(id)] = int(lit[id])
+	return Progress.new(
+		int(data["best_score"]), tallies, seen_scenes, open_levels, StringName(look), int(wax),
+		Strengths.new(steps))

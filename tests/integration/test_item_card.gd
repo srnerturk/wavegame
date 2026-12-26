@@ -4,7 +4,7 @@ extends GutTest
 const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 ## The frame stands on this.
 const SILL := 44.0
-const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici", "ikiz_hancer", "isik_kamcisi"]
+const SWORDS := ["safak", "mizrak_isigi", "gunes_cekici", "ikiz_hancer", "isik_kamcisi", "antik_tabanca"]
 
 
 var _language := TranslationServer.get_locale()
@@ -62,6 +62,14 @@ func test_every_item_fits_on_its_card(item: Item = use_parameters(ItemCatalog.al
 	await _assert_fits(card, item.id)
 
 
+func test_every_chapter_fits_on_its_card(is_open: bool = use_parameters([true, false])) -> void:
+	for chapter in ChapterCatalog.all().slice(0 if is_open else 1):
+		var card := _add_card()
+		card.show_chapter(chapter, Story.SUN_PIECES, is_open)
+		assert_not_null(_picture(card), chapter.id)
+		await _assert_fits(card, chapter.id)
+
+
 func test_a_sword_card_shows_the_real_sword(file: String = use_parameters(SWORDS)) -> void:
 	var sword: SwordResource = load("res://content/swords/%s.tres" % file)
 	var model: Node = autofree(sword.model.instantiate())
@@ -73,29 +81,6 @@ func test_a_sword_card_shows_the_real_sword(file: String = use_parameters(SWORDS
 	)
 	assert_has(shown, wanted.mesh)
 	await _assert_fits(card, file)
-
-
-func _pairs() -> Array:
-	var pairs := []
-	for spell_id in Reactions.PARTNERS:
-		for item_id in Reactions.PARTNERS[spell_id]:
-			pairs.append([spell_id, item_id])
-	return pairs
-
-
-func test_an_item_tells_how_it_reacts_with_the_spell(pair: Array = use_parameters(_pairs())) -> void:
-	var card := _add_card()
-	card.show_reward(ItemCatalog.find(pair[1]), Spell.find(pair[0]))
-	var text: String = card.get_node("%Effect").text
-	assert_ne(text, ItemCard.name_key(ItemCatalog.find(pair[1])) + "_EFFECT")
-	assert_ne(tr(text), text, "it is translated")
-	await _assert_fits(card, text)
-
-
-func test_an_item_that_does_not_react_reads_as_always() -> void:
-	var card := _add_card()
-	card.show_reward(ItemCatalog.find(ItemCatalog.ECHO), Spell.find(Spell.ICE_WAVE))
-	assert_eq(card.get_node("%Effect").text, "ITEM_ECHO_EFFECT")
 
 
 func test_a_chosen_card_turns_to_gold() -> void:

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rooms/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://content/models/dungeon/palace_fallen_column.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(3.4, 0.84, 1)
+
+[node name="FallenColumn" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Mesh" parent="." instance=ExtResource("model")]
+script = ExtResource("scenery")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+shape = SubResource("shape")
