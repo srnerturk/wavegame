@@ -69,3 +69,11 @@ func test_a_slain_archer_takes_its_ember_along() -> void:
 	var ember: ArrowEmber = archer.find_children("*", "ArrowEmber", true, false)[0]
 	autofree(archer.give_up_body())
 	assert_false(ember.visible)
+
+
+func test_no_coat_of_colour_covers_the_light_of_the_ember(kind: String = use_parameters(KINDS)) -> void:
+	var archer := await _aiming(kind)
+	var star: MeshInstance3D = archer.find_children("*", "ArrowEmber", true, false)[0].get_child(0)
+	assert_null(star.material_overlay, "a painted light is a red square")
+	archer.freeze(1.0)
+	assert_null(star.material_overlay)
