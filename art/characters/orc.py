@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from biped import *  # noqa: E402,F403
+from acting import *  # noqa: E402,F403
 
 HIP, KNEE, ANKLE = (0.17, 0.0, 0.64), (0.20, -0.03, 0.38), (0.21, 0.0, 0.11)
 SHOULDER, ELBOW, WRIST = (0.42, 0.0, 1.17), (0.53, 0.03, 0.90), (0.56, -0.05, 0.63)
@@ -86,64 +86,115 @@ def mace():
     ring("rust", (x, -0.57, z), 0.045, 0.018, (PI / 2, 0, 0), n=8, sides=4)
 
 
-class Moves(Biped):
-    def shield_up(self, push=0.0, breath=0.0):
-        """The shield is upright and faces ahead, whatever the body does."""
-        self.arm("L", heading(-22, -0.75 + 0.1 * push), heading(26 - 8 * push, 0.12 + 0.02 * breath), Vector((0, 0, 1)), heading(0))
+UP = Vector((0, 0, 1))
+EDGE = heading(-60)
+
+
+def shielded(push=0.0, lift=0.0, turn=0.0, tip=0.0):
+    """The shield stands upright before it. push is towards the enemy, turn opens it to the side, tip leans it over."""
+    upright = Vector((0.0, 0.0, 1.0)) + heading(turn) * tip
+    return limb(heading(-22, -0.75 + 0.1 * push + lift), heading(26 - 8 * push, 0.12 + 0.6 * lift), upright, heading(turn))
+
+
+class Moves(Actor):
+    """A wall on legs. Nothing about it is quick but the last moment of its blow."""
+
+    HOME = Stance(
+        pelvis=(0, 0, -0.05), hips=(0, 0, -8), spine=(11, 0, 0), chest=(9, 0, 8), head=(-16, 0, 0),
+        left=(-0.13, 0, 0, 0.04), right=(0.13, 0, 0, 0.06),
+        right_arm=limb(heading(70, -1.2), heading(35, -0.5), heading(30, 0.55), EDGE), left_arm=shielded(),
+    )
+    STRUCK = replace(
+        HOME, pelvis=(0, 0.07, -0.05), spine=(-12, -5, -6), chest=(-14, -6, -14), head=(14, 10, 14),
+        right_arm=limb(heading(100, -0.7), heading(70, -0.1), heading(50, 0.9), EDGE), left_arm=shielded(-1.4, 0.12, -14, -0.32),
+    )
+    BENT = replace(
+        HOME, spine=(19, 0, 2), chest=(15, 0, 12), head=(-22, -4, -6),
+        right_arm=limb(heading(55, -1.2), heading(15, -0.6), heading(10, 0.1), EDGE), left_arm=shielded(0.8, -0.05, 4, 0.12),
+    )
 
     def idle(self, p):
-        rig, breath = self.rig, math.sin(2 * PI * p)
-        rig.moved["pelvis"] = (0, 0, -0.04 + 0.01 * breath)
-        rig.turn("pelvis", z=-8)
-        self.stand(0.12, 0.1)
-        rig.turn("spine", x=10)
-        rig.turn("chest", x=8 + 1.5 * breath, z=8)
-        rig.turn("head", x=-14)
-        self.shield_up(0, breath)
-        self.arm("R", heading(70, -1.2), heading(35, -0.5), heading(30, 0.55 + 0.06 * breath), heading(-60))
+        """Breathes with its whole back and lets the mace swing in its fist."""
+        breath, lean, heft = wave(p, 0, 2), wave(p), glance(p, 0.55, 0.62, 0.07)
+        after = wave(p, 0.12, 2)
+        self.show(replace(
+            self.HOME,
+            pelvis=(0.035 * lean, 0, -0.055 + 0.012 * breath - 0.03 * heft),
+            hips=(0, 2.5 * lean, -8 + 3 * lean),
+            spine=(11 - 2 * breath + 4 * heft, -2.5 * lean, -2 * lean),
+            chest=(9 - 3.5 * breath, -1.5 * lean, 8 - 3 * lean),
+            head=(-16 + 4 * after, 3 * lean, 12 * wave(p, 0.15) - 4 * heft),
+            right_arm=limb(
+                heading(70, -1.2 + 0.12 * breath + 0.3 * heft), heading(35 + 7 * wave(p, 0.1), -0.5 + 0.10 * after + 0.2 * heft),
+                heading(30 + 16 * wave(p, 0.2), 0.55 + 0.22 * after + 0.5 * heft), EDGE,
+            ),
+            left_arm=shielded(0.25 * after, 0.03 * breath + 0.10 * heft, 3 * lean, -0.05 * heft),
+        ))
 
     def run(self, p):
+        """Every step falls: it drops onto the foot, and shield and mace come down after it."""
         rig, swing = self.rig, math.cos(2 * PI * (p - 0.02))
-        bob = math.sin(4 * PI * p - 0.75 * PI)
-        rig.moved["pelvis"] = (0, 0, -0.06 + 0.03 * bob)
-        rig.turn("pelvis", x=5, z=-7 * swing, y=4 * swing)
-        self.run_legs(p, GAIT)
-        rig.turn("spine", x=12, z=6 * swing, y=-5 * swing)
-        rig.turn("chest", x=9, z=4 * swing)
-        rig.turn("head", x=-20, z=-4 * swing)
-        self.shield_up(0.3, bob)
-        self.arm("R", heading(80, -0.8) + Vector((0, 0.3 * swing, 0)), heading(60, 0.1), heading(40, 1.1 + 0.15 * bob), heading(-60))
+        bob, late, sway = math.sin(4 * PI * p - 0.75 * PI), math.sin(4 * PI * p - 1.2 * PI), math.sin(2 * PI * p + 0.25)
+        fall = max(0.0, -bob) ** 2
+        rig.moved["pelvis"] = (0.055 * sway, 0, -0.075 + 0.035 * bob - 0.015 * fall)
+        rig.turn("pelvis", x=6, y=7 * sway, z=-11 * swing)
+        self.step(p, GAIT, wide=-0.03)
+        rig.turn("spine", x=14 - 3 * bob, y=-6 * sway, z=9 * swing)
+        rig.turn("chest", x=11 - 4 * late, y=-5 * sway, z=9 * swing)
+        rig.turn("head", x=-25 + 8 * late, y=5 * sway, z=-7 * swing)
+        self.limb("L", shielded(0.4 + 0.25 * swing, 0.07 * late, 4 * swing, 0.05 + 0.05 * late))
+        after = math.cos(2 * PI * (p - 0.12))
+        self.arm("R", heading(82, -0.9 + 0.2 * late) + Vector((0, -0.55 * swing, 0)), heading(60 - 18 * after, -0.05 + 0.2 * late), heading(42 - 22 * after, 1.0 + 0.55 * math.sin(4 * PI * p - 1.45 * PI)), EDGE)
 
     def attack(self, p):
-        rig, t = self.rig, p * LENGTH
-        up = ease(t / (WINDUP - 6))
-        hit = ease((t - WINDUP + 6) / 6)
-        rest = ease((t - WINDUP - 14) / (LENGTH - WINDUP - 14))
-        high, low = up * (1 - hit), hit * (1 - rest)
-        floor = BUILD.ankle[2]
-        rig.moved["pelvis"] = (0, 0.05 * high - 0.12 * low, -0.04 - 0.07 * low)
-        rig.turn("pelvis", z=-8 - 14 * high + 10 * low)
-        self.leg("L", (-0.12 - 0.14 * low, floor), wide=0.1)
-        self.leg("R", (0.12 + 0.12 * low, floor), 14 * low, wide=0.14)
-        rig.turn("spine", x=10 - 20 * high + 20 * low, z=-10 * high + 8 * low)
-        rig.turn("chest", x=8 - 18 * high + 18 * low, z=8 - 26 * high + 14 * low)
-        rig.turn("head", x=-14 + 22 * high - 22 * low, z=24 * high - 10 * low)
-        self.shield_up(0.6 * high - 0.4 * low)
-        stay = 1 - high - low
-        poses = zip(
-            (heading(70, -1.2), heading(35, -0.5), heading(30, 0.55)),
-            (heading(60, 1.3), heading(40, 2.4), heading(170, 0.6)),
-            (heading(20, -0.05), heading(4, -0.2), heading(0, -0.42)),
+        """The mace goes all the way around: down, back, up over the shoulder, and through the floor."""
+        home = self.HOME
+        dip = replace(
+            home, pelvis=(0.04, 0.0, -0.13), hips=(4, 0, -10), spine=(20, 0, -6), chest=(14, 0, -4), head=(-26, 0, 16),
+            right=(0.16, 0, 0, 0.07),
+            right_arm=limb(heading(85, -1.3), heading(95, -1.0), heading(110, -0.7), EDGE), left_arm=shielded(0.3, -0.04, 2, 0.08),
         )
-        self.arm("R", *(a.normalized() * stay + b.normalized() * high + c.normalized() * low for a, b, c in poses), flat=heading(-90))
+        back = replace(
+            dip, pelvis=(-0.02, 0.09, -0.09), hips=(0, 0, -22), spine=(2, 0, -14), chest=(0, 0, -16), head=(-8, 0, 40),
+            left=(-0.16, 0.05, -8, 0.05), right=(0.22, 0, 0, 0.09),
+            right_arm=limb(heading(115, -0.2), heading(130, 0.3), heading(150, 0.9), EDGE), left_arm=shielded(0.9, 0.10, -8, -0.05),
+        )
+        high = replace(
+            back, pelvis=(-0.05, 0.14, -0.02), hips=(-6, 0, -26), spine=(-13, 0, -14), chest=(-12, 0, -20), head=(8, 0, 46),
+            left=(-0.17, 0.12, -16, 0.06), right=(0.23, 0, 0, 0.10),
+            right_arm=limb(heading(70, 1.3), heading(60, 2.3), heading(150, 1.4), EDGE), left_arm=shielded(1.2, 0.20, -16, -0.12),
+        )
+        held = replace(
+            high, pelvis=(-0.05, 0.18, -0.04), hips=(-7, 0, -29), spine=(-16, 0, -15), chest=(-15, 0, -23), head=(10, 0, 50), left=(-0.18, 0.16, -20, 0.06),
+            right_arm=limb(heading(80, 1.4), heading(95, 2.4), heading(172, 0.8), EDGE),
+        )
+        landed = replace(
+            home, pelvis=(0.04, -0.20, -0.16), hips=(12, 0, 8), spine=(24, 0, 8), chest=(22, 0, 14), head=(-34, 0, -14),
+            left=(-0.40, 0, 0, 0.05), right=(0.20, 0.04, 28, 0.08),
+            right_arm=limb(heading(16, -0.05), heading(4, -0.25), heading(0, -0.30), EDGE), left_arm=shielded(0.4, -0.04, -34, 0.06),
+        )
+        through = replace(
+            landed, pelvis=(0.05, -0.21, -0.23), hips=(15, 0, 14), spine=(30, 0, 12), chest=(27, 0, 18), head=(-42, 0, -20),
+            right=(0.17, 0.07, 36, 0.08),
+            right_arm=limb(heading(6, -0.45), heading(-4, -0.6), heading(-6, -0.55), EDGE), left_arm=shielded(0.3, -0.12, -38, 0.14),
+        )
+        # The floor throws the mace back up once.
+        thrown = replace(
+            through, pelvis=(0.04, -0.17, -0.17), spine=(24, 0, 11), chest=(20, 0, 16), head=(-32, 0, -16),
+            right_arm=limb(heading(10, -0.35), heading(-2, -0.25), heading(0, 0.15), EDGE), left_arm=shielded(0.3, 0.02, -30, 0.02),
+        )
+        spent = replace(
+            thrown, pelvis=(0.03, -0.12, -0.18), hips=(9, 0, 6), spine=(26, 0, 7), chest=(21, 0, 12), head=(-30, 0, -8), right=(0.15, 0.02, 14, 0.07),
+            right_arm=limb(heading(25, -0.9), heading(8, -0.75), heading(5, -0.5), EDGE), left_arm=shielded(-0.2, -0.05, -10, 0.10),
+        )
+        self.act([(0, home), (7, dip), (17, back), (25, high), (31, held), (WINDUP, landed), (39, through), (44, thrown), (53, spent), (LENGTH, home)], p * LENGTH)
 
     def hurt(self, p):
-        self.idle(0)
-        hit = math.sin(PI * min(1, p + 0.25))
-        self.rig.turn("spine", x=10 - 16 * hit)
-        self.rig.turn("chest", x=8 - 12 * hit, z=8 - 10 * hit)
-        self.rig.turn("head", x=-14 + 20 * hit)
-        self.shield_up(0)
+        """The shield takes it: it is beaten back against its bearer, who shoves it out again."""
+        self.recoil(self.HOME, self.STRUCK, self.BENT, HURT)(p)
+
+
+HURT = 22
 
 
 def tower_shield():
@@ -177,10 +228,10 @@ rig = skeleton(BUILD)
 for part in (body, head, mace):
     part()
 moves = Moves(rig, BUILD)
-rig.clip("idle", 100, moves.idle, loops=True, every=4)
+rig.clip("idle", 200, moves.idle, loops=True, every=2)
 rig.clip("run", GAIT.frames, moves.run, loops=True)
 rig.clip("attack", LENGTH, moves.attack)
-rig.clip("hurt", 14, moves.hurt)
+rig.clip("hurt", HURT, moves.hurt)
 finish("orc", rig)
 
 start()

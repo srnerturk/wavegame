@@ -38,7 +38,7 @@ func behind(swing: Swing) -> Boon:
 			return on(Boon.Move.FINISHER) if swing.is_finisher else null
 		Swing.Kind.DASH:
 			return on(Boon.Move.DASH)
-		Swing.Kind.THROWN, Swing.Kind.LANDING, Swing.Kind.PULL:
+		Swing.Kind.THROWN, Swing.Kind.LANDING, Swing.Kind.PULL, Swing.Kind.SCATTERED:
 			return on(Boon.Move.THROW)
 		Swing.Kind.SPECIAL:
 			return on(Boon.Move.SPECIAL)

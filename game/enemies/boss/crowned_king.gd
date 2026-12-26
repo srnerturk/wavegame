@@ -68,8 +68,8 @@ func rest_in(loop: StringName) -> void:
 	_body.rest_in(loop)
 
 
-func knock_back(direction: Vector2) -> void:
-	super(direction)
+func knock_back(direction: Vector2, distance := KNOCKBACK_DISTANCE, weight := 1.0) -> void:
+	super(direction, distance, weight)
 	if is_riding:
 		_king.flash()
 

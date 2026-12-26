@@ -81,6 +81,16 @@ func test_a_key_lights_what_the_wax_is_enough_for() -> void:
 	assert_eq(_stand(StrengthCatalog.BLADE).find_children("*", "CPUParticles2D", true, false).size(), 1)
 
 
+func test_a_lasting_candle_has_a_sound_of_its_own() -> void:
+	# The board outlives the tests and never plays the same sound twice in a moment.
+	await wait_seconds(0.2)
+	progress.earn_wax(20)
+	watch_signals(ScreenBoard)
+	screen.open_for(progress)
+	await _press(&"ui_accept")
+	assert_signal_emitted_with_parameters(ScreenBoard, "played", [RunSounds.LASTING_CANDLE])
+
+
 func test_too_little_wax_lights_nothing() -> void:
 	watch_signals(screen)
 	screen.open_for(progress)

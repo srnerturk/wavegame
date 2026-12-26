@@ -11,6 +11,9 @@ signal boss_met
 signal report_settled(report: StrikeReport)
 ## An owned item or a boon has just done what it is there for.
 signal power_worked(power_id: StringName)
+## The drum is empty, and full again after this time.
+signal reload_started(seconds: float)
+signal reloaded
 ## The knight may dash again at once.
 signal dash_returned
 ## Tells who or what did it. A blocked blow hurts nobody.
@@ -121,7 +124,22 @@ var second_move: SecondMove:
 ## How far the second move has returned.
 var second_move_ratio: float:
 	get:
+		if _sword.has_to_be_loaded:
+			return fight.load_ratio
 		return _second.ratio if _second else 0.0
+
+## How many shots the weapon holds. Zero for one that never has to be loaded.
+var shots: int:
+	get:
+		return _sword.series_length if _sword.has_to_be_loaded else 0
+
+var shots_left: int:
+	get:
+		return fight.shots_left
+
+var is_reloading: bool:
+	get:
+		return fight.is_reloading
 
 var pulls_before_special: bool:
 	get:
@@ -162,7 +180,7 @@ var room_progress: float:
 ## How much more items cost than in the first chapter on its first level, before the second shop.
 var item_price_factor: float:
 	get:
-		return chapter.price_factor * difficulty.budget_factor * _shop_discount()
+		return chapter.price_factor * difficulty.budget_factor_in(chapter) * _shop_discount()
 
 var chapter: Chapter
 var difficulty: Difficulty
@@ -241,12 +259,9 @@ func _init(
 ## Returns the kinds of enemies that come out now.
 func tick(delta: float) -> Array[StringName]:
 	var is_fighting := _state == State.FIGHTING
-	fight.tick(delta, is_fighting)
+	_tick_weapon(delta, is_fighting)
 	_counter.tick(delta)
 	_shadow_step.tick(delta)
-	if _second:
-		var quill := QUILL_SPEED if inventory.has(ItemCatalog.SCRIBE_QUILL) else 1.0
-		_second.tick(delta * quill / _strengths.cooldown_factor)
 	if not is_fighting:
 		return []
 	# Whatever becomes of the light, the lesson about it can be passed.
@@ -255,9 +270,37 @@ func tick(delta: float) -> Array[StringName]:
 	return _waves.tick(delta, fight.count_alive())
 
 
+## A second move and an empty drum return at the same speed.
+func _tick_weapon(delta: float, is_fighting: bool) -> void:
+	var quill := QUILL_SPEED if inventory.has(ItemCatalog.SCRIBE_QUILL) else 1.0
+	var speed := quill / _strengths.cooldown_factor
+	if _second:
+		_second.tick(delta * speed)
+	var was_reloading := is_reloading
+	fight.tick(delta, is_fighting, speed)
+	if is_reloading and not was_reloading:
+		reload_started.emit(_sword.reload_seconds / speed)
+	elif was_reloading and not is_reloading:
+		reloaded.emit()
+
+
+func _load_at_once() -> void:
+	var was_reloading := is_reloading
+	fight.refill_drum()
+	if was_reloading:
+		reloaded.emit()
+
+
 func add_enemy(id: int, kind: StringName) -> void:
 	var known := EnemyCatalog.find(kind)
-	fight.add_enemy(id, known, difficulty.boss_health_factor if known.is_boss else 1.0)
+	fight.add_enemy(id, known, _endurance_of(known))
+
+
+## The crowd is as easy to break in every chapter.
+func _endurance_of(kind: EnemyKind) -> float:
+	if kind.is_boss:
+		return difficulty.boss_health_factor
+	return 1.0 if kind.is_horde else chapter.endurance
 
 
 func strike(swing: Swing, targets: Array[ArenaSession.Target]) -> StrikeReport:
@@ -297,11 +340,14 @@ func try_special(origin: Vector2, direction: Vector2) -> Swing:
 
 ## Returns null while the second move has not returned, or when the weapon has none.
 func try_second_move(origin: Vector2, direction: Vector2) -> SecondStrike:
-	if _state != State.FIGHTING or second_move == null or not _second.try_spend():
+	if _state != State.FIGHTING or second_move == null:
+		return null
+	var shots_scattered := fight.empty_drum()
+	if shots_scattered == 0 and (_sword.has_to_be_loaded or not _second.try_spend()):
 		return null
 	_tell(Lesson.Deed.SECOND_MOVE)
 	_count_second_move()
-	return SecondStrike.new(second_move, origin, direction, _walls)
+	return SecondStrike.new(second_move, origin, direction, _walls, shots_scattered)
 
 
 ## What the fires on enemies do in this time.
@@ -393,6 +439,7 @@ func dodge_perfectly(
 	if inventory.has(ItemCatalog.WOLF_FANG):
 		_fang_blows = FANG_BLOWS
 	_charge.add_dodge()
+	_load_at_once()
 	if not boons.has(BoonCatalog.STILL_SNOW):
 		return StrikeReport.new()
 	var report := fight.slow_around(place, BoonCatalog.STILL_SNOW_REACH, targets)
@@ -535,6 +582,7 @@ func _count_second_move() -> void:
 	_second_moves = (_second_moves + 1) % TWIN_SHADOW_ROUND
 	if _second_moves == 0:
 		_second.finish()
+		fight.refill_drum()
 		_tell_worked(ItemCatalog.TWIN_SHADOW)
 
 
@@ -659,7 +707,7 @@ func _advance() -> void:
 func _open_shop(step: RunRoute.Step) -> void:
 	var price_factor := SHOP_PRICE_FACTORS[step.number - 1] * item_price_factor
 	shop = Shop.new(
-		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor * _shop_discount())
+		wallet, hearts, inventory, _random, price_factor, _items, difficulty.heart_price_factor * item_price_factor)
 	_state = State.SHOPPING
 
 
@@ -670,7 +718,7 @@ func _enter_room(step: RunRoute.Step) -> void:
 	var factor := HARD_BUDGET_FACTOR if _is_room_hard else 1.0
 	if _is_room_cursed:
 		factor += CURSE_BUDGET_SHARE
-	_room_budget = roundi(step.budget * factor * difficulty.budget_factor)
+	_room_budget = roundi(step.budget * factor * difficulty.budget_factor_in(chapter))
 	if course:
 		_enter(step, [course.current.foes])
 		return
@@ -683,7 +731,8 @@ func _enter_room(step: RunRoute.Step) -> void:
 
 func _enter(step: RunRoute.Step, waves: Array[Array]) -> void:
 	_room = step
-	_waves = WaveDirector.new(waves)
+	_waves = WaveDirector.new(waves, difficulty.next_wave_share)
 	_state = State.FIGHTING
+	fight.refill_drum()
 	if inventory.grants_shield:
 		hearts.raise_shield()

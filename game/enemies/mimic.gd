@@ -26,9 +26,9 @@ func _ready() -> void:
 	_portal.hide()
 
 
-func knock_back(direction: Vector2) -> void:
+func knock_back(direction: Vector2, distance := KNOCKBACK_DISTANCE, weight := 1.0) -> void:
 	_wake()
-	super(direction)
+	super(direction, distance, weight)
 
 
 func pull_towards(center: Vector2, nearest_distance: float, step: float) -> void:

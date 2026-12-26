@@ -61,6 +61,14 @@ func candle_place() -> Vector3:
 	return global_position + Vector3.UP * HEIGHT
 
 
+## Whoever takes his gift at the door has heard enough.
+func hush() -> void:
+	if _conversation:
+		_conversation.queue_free()
+		_has_told = true
+		_fall_silent()
+
+
 func _process(_delta: float) -> void:
 	var distance := Ground.to_plane(_listener.global_position - global_position).length()
 	if _conversation:

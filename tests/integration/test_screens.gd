@@ -99,10 +99,10 @@ func test_a_locked_sword_tells_how_to_open_it_and_cannot_be_taken() -> void:
 	var screen: SwordSelectScreen = _add("res://game/swords/sword_select_screen.tscn")
 	screen.open(Run.SWORDS, progress)
 	var cards := (screen.get_node("%Cards") as Control).get_children()
-	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true, true, true])
+	assert_eq(cards.map(func(card: ItemCard) -> bool: return card.disabled), [false, true, true, true, true, true])
 	var hammer: ItemCard = cards[2]
 	assert_eq((hammer.get_node("%Effect") as Label).text, "GOAL_SLAYER")
-	assert_eq((hammer.get_node("%Price") as Label).text, "640 / 1000")
+	assert_eq((hammer.get_node("%Price") as Label).text, "640 / " + CountLabel.written(1000))
 	assert_eq(((cards[1] as ItemCard).get_node("%Price") as Label).text, "LOCKED")
 
 
@@ -255,7 +255,7 @@ func test_the_end_shows_the_reward_of_the_level_and_the_pistol() -> void:
 	tracker._earned_wax = 65
 	var screen: RunEndScreen = _add("res://game/hud/run_end_screen.tscn")
 	screen.show_result(run, tracker)
-	assert_eq(_opened_names(screen), ["SWORD_ANTIQUE_PISTOL", "PART_PISTOL_POWDER", "LOOK_DAWN"])
+	assert_eq(_opened_names(screen), ["PART_PISTOL_POWDER", "LOOK_DAWN", "SWORD_ANTIQUE_PISTOL"])
 	await _assert_fits(screen)
 
 

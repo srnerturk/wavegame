@@ -157,7 +157,7 @@ mesh = SubResource("deep_plane")
 
 [node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("nave", "fires")]
 script = ExtResource("awakening")
-darkest = 0.24
+darkest = 0.36
 nave = NodePath("../Foundations/Pillars")
 haze_color = Color(0.3, 0.21, 0.135, 1)
 haze_depth = Vector2(-6, 4)

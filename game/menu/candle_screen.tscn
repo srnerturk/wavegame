@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
+[ext_resource type="Texture2D" path="res://content/interface/ornament.png" id="ornament"]
 [ext_resource type="Script" path="res://game/menu/candle_screen.gd" id="1"]
 [ext_resource type="Script" path="res://game/menu/candle_maker_view.gd" id="maker"]
 [ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
@@ -58,8 +59,15 @@ alignment = 1
 theme_type_variation = &"Title"
 script = ExtResource("gilded")
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 90
 text = "MENU_CANDLES"
+
+[node name="Ornament" type="TextureRect" parent="Center/Column"]
+custom_minimum_size = Vector2(560, 60)
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("ornament")
+expand_mode = 1
 
 [node name="Place" type="HBoxContainer" parent="Center/Column"]
 mouse_filter = 2

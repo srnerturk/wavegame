@@ -6,7 +6,7 @@ const SHORT_WAVES := 2
 const USUAL_WAVES := 3
 
 var id: StringName
-## One for each room.
+## What the enemies of each room cost together, on the first level.
 var budgets: Array[int]
 var layouts: Array[StringName]
 var boss: StringName
@@ -40,7 +40,11 @@ var short_rooms := 0
 ## Specials may take up to this share of a budget, so the crowd never disappears.
 var special_share := 0.5
 var first_room_with_elites := 6
-## Follows the budgets, because more enemies also pay more.
+## How much its budgets grow with each step of a level.
+var growth := 0.28
+## Its enemies endure this many times as much, but the crowd does not.
+var endurance := 1.0
+## Follows what a run earns here, because more enemies also pay more.
 var price_factor := 1.0
 
 ## The room that introduces each special enemy.

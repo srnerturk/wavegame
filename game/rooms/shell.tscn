@@ -336,6 +336,7 @@ mesh = SubResource("veil_plane")
 
 [node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("glass", "nave", "fires", "moonlight")]
 script = ExtResource("awakening")
+darkest = 0.32
 glass = NodePath("../Glass")
 nave = NodePath("../Nave")
 fires = [NodePath("../Decoration/DoorWestFire"), NodePath("../Decoration/DoorEastFire"), NodePath("../Decoration/WestFire"), NodePath("../Decoration/EastFire")]

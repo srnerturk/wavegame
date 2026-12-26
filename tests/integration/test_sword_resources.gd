@@ -23,7 +23,7 @@ func test_spear() -> void:
 func test_hammer() -> void:
 	var sword := _load("gunes_cekici")
 	assert_true(sword.beam is BurstBeam)
-	assert_eq([sword.beam.reach, sword.beam.damage, sword.seconds_per_swing], [3.2, 20, 1.0 / 0.9])
+	assert_eq([sword.beam.reach, sword.beam.damage, sword.seconds_per_swing], [4.0, 26, 1.0 / 0.9])
 	assert_eq([sword.special.reach, sword.special.damage], [5.0, 80])
 
 
@@ -42,7 +42,15 @@ func test_whip() -> void:
 	var sword := _load("isik_kamcisi")
 	assert_true(sword.beam is WhipBeam)
 	assert_between(sword.beam.reach, 6.0, 8.0)
+	assert_gte(sword.beam.damage, EnemyCatalog.find(EnemyCatalog.PAGE_CREATURE).health, "one blow for one of the crowd")
 	assert_true(sword.special is BurstBeam)
+
+
+## They come in crowds, and a thin beam strikes few of them at a time.
+func test_a_thin_weapon_breaks_hollow_armour_at_the_first_blow(
+	file: String = use_parameters(["mizrak_isigi", "isik_kamcisi", "antik_tabanca"])
+) -> void:
+	assert_gte(_load(file).beam.damage, EnemyCatalog.find(EnemyCatalog.HOLLOW_ARMOUR).health)
 
 
 func test_the_whip_is_carried_as_a_living_chain() -> void:

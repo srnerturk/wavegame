@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SwordResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://adapters/sword_resource.gd" id="1"]
+[ext_resource type="PackedScene" path="res://content/models/swords/antique_pistol.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"antique_pistol"
+swings_per_second = 3.2
+series_length = 6
+reload_seconds = 1.0
+shoots = true
+shape = 5
+reach = 6.0
+width = 1.1
+damage = 14
+special_shape = 1
+special_reach = 24.0
+special_width = 2.0
+special_damage = 50
+special_seconds = 1.6
+model = ExtResource("2")
+second_kind = 5
+second_clip = &"fan"
+aim_help_degrees = 35.0
+slowed_share = 0.9
+push = 0.9
+second_reach = 6.0
+second_width = 0.7
+second_damage = 20
+second_cooldown_seconds = 1.0
+sweeps = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+slopes = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+weight = 0.6

@@ -49,7 +49,8 @@ alignment = 1
 [node name="Previous" type="Button" parent="Center/Column/Turning"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 84)
+theme_type_variation = &"SlimButton"
+custom_minimum_size = Vector2(268, 56)
 size_flags_horizontal = 4
 focus_mode = 0
 text = "HOW_TO_PREVIOUS"
@@ -57,14 +58,16 @@ text = "HOW_TO_PREVIOUS"
 [node name="Back" type="Button" parent="Center/Column/Turning"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 84)
+theme_type_variation = &"SlimButton"
+custom_minimum_size = Vector2(268, 56)
 size_flags_horizontal = 4
 text = "MENU_BACK"
 
 [node name="Next" type="Button" parent="Center/Column/Turning"]
 script = ExtResource("lit_button")
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 84)
+theme_type_variation = &"SlimButton"
+custom_minimum_size = Vector2(268, 56)
 size_flags_horizontal = 4
 focus_mode = 0
 text = "HOW_TO_NEXT"

@@ -178,10 +178,14 @@ func test_only_the_door_after_the_fourth_room_offers_a_choice() -> void:
 	assert_true(run.offers_hard_door)
 
 
+func _budget_of(room: int) -> int:
+	return ChapterCatalog.first().budgets[room - 1]
+
+
 func test_the_hard_room_has_half_again_as_many_enemies_and_a_reward() -> void:
 	_go_to_hard_choice()
 	run.enter_door(true)
-	assert_eq(run.room_budget, 63)
+	assert_eq(run.room_budget, roundi(_budget_of(5) * 1.5))
 	_clear_room()
 	run.enter_door()
 	assert_eq(run.state, State.REWARD)
@@ -197,7 +201,7 @@ func test_the_hard_room_has_half_again_as_many_enemies_and_a_reward() -> void:
 func test_the_normal_door_has_no_reward() -> void:
 	_go_to_hard_choice()
 	run.enter_door(false)
-	assert_eq(run.room_budget, 42)
+	assert_eq(run.room_budget, _budget_of(5))
 	_clear_room()
 	run.enter_door()
 	assert_eq(run.state, State.FIGHTING)
@@ -214,7 +218,7 @@ func test_the_last_shop_has_a_hard_way_out_that_pays_before_the_boss() -> void:
 	assert_true(run.offers_hard_door)
 	run.leave_shop(true)
 	assert_eq(run.room_number, 8)
-	assert_eq(run.room_budget, 87)
+	assert_eq(run.room_budget, roundi(_budget_of(8) * 1.5))
 	_clear_room()
 	run.enter_door()
 	assert_eq(run.state, State.REWARD)
@@ -226,7 +230,7 @@ func test_the_first_shop_has_no_hard_way_out() -> void:
 	_go_to_first_shop()
 	assert_false(run.offers_hard_door)
 	run.leave_shop(true)
-	assert_eq(run.room_budget, 36)
+	assert_eq(run.room_budget, _budget_of(4))
 
 
 func test_shops_and_rewards_only_offer_what_is_unlocked() -> void:
@@ -248,7 +252,7 @@ func test_shops_and_rewards_only_offer_what_is_unlocked() -> void:
 func test_a_hard_door_that_is_not_there_changes_nothing() -> void:
 	_clear_room()
 	run.enter_door(true)
-	assert_eq(run.room_budget, 28)
+	assert_eq(run.room_budget, _budget_of(2))
 
 
 func test_hazards_wound_a_runner_but_a_bomber_slays_it() -> void:

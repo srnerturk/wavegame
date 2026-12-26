@@ -11,6 +11,7 @@ const CARD_SCENE := preload("res://game/shop/item_card.tscn")
 
 
 func _ready() -> void:
+	add_child(LatePress.new())
 	hide()
 
 
@@ -26,6 +27,7 @@ func open(options: Array[Boon], owned: BoonSet) -> void:
 		var partner := _partner_of(options[index], owned)
 		_pairs.add_child(PairNote.create(partner, options[index]) if partner else PairNote.nothing())
 		_pairs.visible = _pairs.visible or partner != null
+	MenuScreen.tie_side_by_side(_cards.get_children())
 	show()
 	(_cards.get_child(0) as ItemCard).grab_focus()
 

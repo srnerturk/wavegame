@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Everything the player reads while fighting.
 
 const NOTICE_SECONDS := 1.5
+## The player has just died, and needs a moment to read why it goes on.
+const RETURN_SECONDS := 4.0
 const SPECIAL_TITLE_SECONDS := 1.2
 const BOSS_TITLE_SECONDS := 2.2
 ## What a weapon throws, where it is not the weapon itself.
@@ -101,6 +103,11 @@ func announce(key: String, seconds := NOTICE_SECONDS) -> void:
 	_notice.text = key
 	_notice.modulate.a = 1.0
 	create_tween().tween_property(_notice, "modulate:a", 0.0, seconds).set_ease(Tween.EASE_IN)
+
+
+## Only one candle lets the knight rise again.
+func show_return() -> void:
+	announce("CANDLE_BREATH_WORKED", RETURN_SECONDS)
 
 
 func show_unlocked(goal: Goal) -> void:

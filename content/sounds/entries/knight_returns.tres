@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
+[ext_resource type="AudioStream" path="res://content/sounds/player/knight_returns_01.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"knight_returns"
+recordings = Array[AudioStream]([ExtResource("2")])
+bus = &"Effects"
+volume_db = -5.1
+pitch_share = 0.0
+max_voices = 1
+gap_msec = 50
+priority = 4

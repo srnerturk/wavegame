@@ -12,8 +12,8 @@ size = Vector2(24, 16)
 [node name="Shell" parent="." instance=ExtResource("shell")]
 
 [node name="Awakening" parent="Shell"]
-darkest = 0.2
-lowest_fire = 0.25
+darkest = 0.235
+lowest_fire = 0.38
 
 [node name="FallingShelf1" parent="." instance=ExtResource("shelf")]
 transform = Transform3D(0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.529919, 4.118306, 0, -2.278609)

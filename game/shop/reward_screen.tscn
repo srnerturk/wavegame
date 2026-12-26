@@ -30,7 +30,7 @@ theme_override_font_sizes/font_size = 90
 text = "REWARD_TITLE"
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(640, 72)
+custom_minimum_size = Vector2(560, 60)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")

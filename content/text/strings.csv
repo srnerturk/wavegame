@@ -1,14 +1,14 @@
 keys,tr,en
 ITEM_MIRROR_SHARD,Ayna Kırığı,Mirror Shard
-ITEM_MIRROR_SHARD_EFFECT,Hüzmen duvardan bir kez seker,Your beam bounces off a wall once
+ITEM_MIRROR_SHARD_EFFECT,Işığın duvardan bir kez seker,Your light bounces off a wall once
 ITEM_FORKED_LIGHT,Çatal Işık,Forked Light
-ITEM_FORKED_LIGHT_EFFECT,İki yanına yarım hasarlı hüzme eklenir,Adds a beam of half damage on each side
+ITEM_FORKED_LIGHT_EFFECT,İki yanına birer ışık daha eklenir. Yarım hasar verirler,Adds a light of half damage on each side
 ITEM_EMBER_SEED,Kor Tohumu,Ember Seed
 ITEM_EMBER_SEED_EFFECT,Kestiğin düşman patlar ve çevresini yakar,Enemies you cut down explode and hurt those around them
 ITEM_LONG_HORIZON,Uzun Ufuk,Long Horizon
-ITEM_LONG_HORIZON_EFFECT,Hüzmenin menzili %30 artar,Your beam reaches 30% farther
+ITEM_LONG_HORIZON_EFFECT,Işığın %30 daha uzağa ulaşır,Your light reaches 30% farther
 ITEM_WARD_SEAL,Kalkan Mührü,Ward Seal
-ITEM_WARD_SEAL_EFFECT,Her odada ilk hasar engellenir,Blocks the first blow in every room
+ITEM_WARD_SEAL_EFFECT,Her odada seni ilk darbeden korur,Blocks the first blow in every room
 HEART,Kalp,Heart
 HEART_EFFECT,Bir kalbini yeniler,Restores one heart
 SHOP_TITLE,Dükkân,Shop
@@ -19,9 +19,9 @@ DOOR_OPEN,Kapı açıldı!,The door is open!
 RUN_PREPARING,Işıklar hazırlanıyor…,Preparing the lights…
 RUN_WON,Koşu tamamlandı!,Run complete!
 RUN_LOST,Yenildin,You have fallen
-RUN_SCORE,Skor: %d,Score: %d
+RUN_SCORE,Skor: %s,Score: %s
 RUN_ROOM,Ulaşılan oda: %d,Room reached: %d
-RETRY,Tekrar,Try again
+RETRY,Tekrar oyna,Play again
 ITEM_ICE_CORE,Buz Özü,Ice Core
 ITEM_ICE_CORE_EFFECT,Vurduğun ama ölmeyen düşman yavaşlar,Enemies that survive your blow slow down
 HARD_DOOR,ZOR: bedava eşya,HARD: free item
@@ -38,11 +38,11 @@ ITEM_CHAIN_SPARK_EFFECT,Vuruşun yakındaki iki düşmana daha sıçrar,Your blo
 ITEM_ECHO,Yankı,Echo
 ITEM_ECHO_EFFECT,Üçüncü vuruşun kendini tekrarlar,Your third blow repeats itself
 ITEM_BLACK_HOLE,Kara Delik,Black Hole
-ITEM_BLACK_HOLE_EFFECT,Özel saldırı önce düşmanları sana çeker,Your special first pulls enemies to you
+ITEM_BLACK_HOLE_EFFECT,Özel saldırın önce düşmanları sana çeker,Your special first pulls enemies to you
 ITEM_BRITTLE_ICE,Kırılgan Buz,Brittle Ice
 ITEM_BRITTLE_ICE_EFFECT,Yavaşlamış düşman %50 fazla hasar alır,Slowed enemies take 50% more damage
 ITEM_GREEDY_LIGHT,Açgözlü Işık,Greedy Light
-ITEM_GREEDY_LIGHT_EFFECT,%25 fazla skor ve altın ama bir kalp eksik,"25% more score and gold, but one heart less"
+ITEM_GREEDY_LIGHT_EFFECT,%25 daha çok skor ve altın kazanırsın ama bir kalbin eksilir,"25% more score and gold, but one heart less"
 ITEM_LAST_BREATH,Son Nefes,Last Breath
 ITEM_LAST_BREATH_EFFECT,Tek kalbin kalınca hasarın ikiye katlanır,With one heart left your damage doubles
 ITEM_TRAP_MASTER,Tuzak Ustası,Trap Master
@@ -54,8 +54,8 @@ ITEM_RISING_LIGHT_EFFECT,Kombon büyüdükçe kritik şansın %20'ye kadar artar
 ITEM_BLIND_SPOT,Kör Nokta,Blind Spot
 ITEM_BLIND_SPOT_EFFECT,Atılmadan sonraki ilk vuruşun kesin kritik olur,Your first blow after a dash is always critical
 ITEM_GLARE,Parlama,Glare
-ITEM_GLARE_EFFECT,Kritik patlaman %50 daha geniş alana yayılır,Your critical burst covers 50% more ground
-SWORD_TITLE,Kılıcını seç,Choose your sword
+ITEM_GLARE_EFFECT,Kritik vuruşunun patlaması %50 daha geniş alana yayılır,The burst of your critical blow covers 50% more ground
+SWORD_TITLE,Silahını seç,Choose your weapon
 SWORD_DAWN,Şafak,Dawn
 SWORD_DAWN_STYLE,Geniş yay. Kalabalığı önünden biçer,A wide arc. Mows down the crowd ahead
 SWORD_DAWN_SPECIAL,Gün Doğumu,Sunrise
@@ -65,7 +65,7 @@ SWORD_SPEAR_SPECIAL,Ufuk Çizgisi,Skyline
 SWORD_HAMMER,Güneş Çekici,Sunhammer
 SWORD_HAMMER_STYLE,Yavaş ve ağır. Etrafın sarılınca vur,Slow and heavy. Strike when surrounded
 SWORD_HAMMER_SPECIAL,Güneş Düşüşü,Sunfall
-CHANGE_SWORD,Kılıç değiştir,Change sword
+CHANGE_SWORD,Silah değiştir,Change weapon
 ENEMY_EMBER_GOLEM,Kor Golemi,Ember Golem
 RUN_REACHED_EMBER_GOLEM,Kor Golemi'ne ulaştın,You reached the Ember Golem
 RUN_SLAIN_EMBER_GOLEM,Kor Golemi yıkıldı,The Ember Golem has fallen
@@ -73,17 +73,17 @@ KEY_SPACE,Boşluk,Space
 UNLOCKED,Yeni açıldı,Unlocked
 LOCKED,Kilitli,Locked
 GOAL_BOSS_MET,Kor Golemi'ne ulaş,Reach the Ember Golem
-GOAL_SLAYER,Toplam 1000 düşman öldür,Slay 1000 enemies in total
+GOAL_SLAYER,Toplam 1.000 düşman öldür,"Slay 1,000 enemies in total"
 GOAL_COMBO,x10 komboya ulaş,Reach an x10 combo
 GOAL_BOSS_SLAIN,Kor Golemi'ni yen,Defeat the Ember Golem
 GOAL_SPECIAL_KILLS,Tek özel saldırıyla 10 düşman öldür,Slay 10 enemies with one special
-GOAL_ICE_KILLS,Bir koşuda Buz Özü ile 50 düşman öldür,Slay 50 enemies with Ice Core in one run
-GOAL_HIGH_SCORE,Tek koşuda 50000 skor yap,Score 50000 in one run
+GOAL_ICE_KILLS,Tek koşuda Buz Özü ile 50 düşman öldür,Slay 50 enemies with Ice Core in one run
+GOAL_HIGH_SCORE,Tek koşuda 50.000 skor yap,"Score 50,000 in one run"
 GOAL_LAST_HEART,Bir odayı tek kalple bitir,Clear a room with one heart left
 GOAL_TRAPPER,Tuzaklarla toplam 30 düşman öldür,Slay 30 enemies with traps in total
 GOAL_CRITICALS,Toplam 50 kritik vuruş yap,Land 50 critical blows in total
-GOAL_BRIGHT_RUN,Bir koşuda 15 kritik vuruş yap,Land 15 critical blows in one run
-RUN_BEST,En yüksek: %d,Best: %d
+GOAL_BRIGHT_RUN,Tek koşuda 15 kritik vuruş yap,Land 15 critical blows in one run
+RUN_BEST,En yüksek: %s,Best: %s
 RUN_NEW_BEST,Yeni rekor!,New record!
 RUN_GOALS,Sıradaki hedefler,Next goals
 SHOP_LEAVE_HARD,Zor oda: bedava eşya,Hard room: free item
@@ -136,7 +136,7 @@ HOW_TO_GROW,Güçlen,Grow stronger
 HOW_TO_NEXT,Sonraki,Next
 HOW_TO_PREVIOUS,Önceki,Previous
 HOW_TO_MOUSE,Klavye ve fare,Keyboard and mouse
-HOW_TO_PAD,Gamepad,Gamepad
+HOW_TO_PAD,Oyun kolu,Gamepad
 KEYS_MOVE,Hareket,Move
 KEYS_MOVE_MOUSE,W A S D,W A S D
 KEYS_MOVE_PAD,Sol çubuk,Left stick
@@ -152,22 +152,22 @@ KEYS_DASH_PAD,A / Çarpı,A / Cross
 KEYS_SPECIAL,Özel saldırı,Special
 KEYS_SPECIAL_MOUSE,R,R
 KEYS_SPECIAL_PAD,RB / R1,RB / R1
-KEYS_THROW,Silahın ikinci hareketi,Second move of the weapon
+KEYS_THROW,İkinci saldırı,Second attack
 KEYS_THROW_MOUSE,Sağ tık,Right click
 KEYS_THROW_PAD,Y / Üçgen,Y / Triangle
-TIP_THROW,Sağ tık her silahta başka bir şey yapar. Mızrağı fırlatınca bir daha basarsan geri gelir,Right click does something else with every weapon. Press it again to call a thrown spear back
+TIP_THROW,Sağ tık her silahta başka bir saldırı yapar. Fırlattığın mızrak yeniden basınca geri gelir,Right click is a different attack with every weapon. Press it again to call a thrown spear back
 TIP_DASH_BLOW,Atılırken vur: ileri fırlayıp daha uzağa ve daha sert vurursun,Strike while you dash: you leap ahead and hit farther and harder
 KEYS_PAUSE,Duraklat,Pause
 KEYS_PAUSE_MOUSE,Esc,Esc
 KEYS_PAUSE_PAD,Start,Start
 TIP_DANGER,Kızaran düşman ve tuzak birazdan vurur. Yerdeki kırmızı mühür dolunca oraya darbe iner,What turns red is about to strike. A red seal on the floor strikes once it is full
 TIP_DASH,Atılırken hasar almazsın. Tam darbe inerken atılırsan sonraki vuruşun iki kat güçlü olur,Nothing hurts you while you dash. Dash just as a blow lands and your next one hits twice as hard
-TIP_TRAPS,Dikenler ve alevler düşmanları da yakar. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
+TIP_TRAPS,Dikenler ve alevler düşmanlara da zarar verir. Onları tuzağın üstüne çek,Spikes and flames hurt enemies too. Lure them in
 TIP_COMBO,"Darbe almadan kestikçe kombo büyür: ışığın renk değiştirir, skorun ve altının artar","Keep cutting without being hit and your combo grows: brighter light, more score, more gold"
-TIP_SPECIAL,Özel saldırın yaklaşık iki odada bir dolar. En zor anda R ile kullan,Your special takes about two rooms to fill. Press R when it matters most
+TIP_SPECIAL,Özel saldırın yaklaşık iki odada bir dolar. Onu en zor ana sakla,Your special takes about two rooms to fill. Save it for the hardest moment
 TIP_SHOP,Altınla dükkândan eşya al. Zor kapıların ardında bedava eşya bekler,Spend gold in shops. Behind hard doors a free item awaits
-TIP_GOALS,Hedefleri tamamladıkça yeni kılıçlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new swords and items for good
-TIP_LEVELS,Her bölümün 5 zorluk seviyesi var. Boss'u yenince bir sonraki açılır; bölüm ekranında seçersin,Every chapter has 5 levels. Defeat the boss to open the next one; choose it on the chapter screen
+TIP_GOALS,Hedefleri tamamladıkça yeni silahlar ve eşyalar kalıcı olarak açılır,Reach goals to unlock new weapons and items for good
+TIP_LEVELS,Her bölümün 5 seviyesi var. Boss'u yenince sonraki seviye açılır. Bölüm ekranında yukarı ve aşağı ile seçersin,Every chapter has 5 levels. Defeat the boss to open the next one. Choose it with up and down on the chapter screen
 SKIP_SCENE,Tık: devam     Esc: geç,Click: next     Esc: skip
 STORY_OPENING_1,Kral yaşlanmıştı ve ölmekten korkuyordu. Hiç ölmemek için güneşin gücünü çalmaya kalktı.,"The king was old and afraid to die. To live forever, he tried to steal the power of the sun."
 STORY_OPENING_2,Ama büyü elinde patladı. Güneş dört parçaya ayrıldı.,But the spell went wrong. The sun broke into four pieces.
@@ -204,10 +204,10 @@ CHAPTER_SUNKEN_LIBRARY,Batık Kütüphane,The Sunken Library
 CANDLES_SHOW_IMAGES,Mumlara vur! Sahteler ışıkta belli olur.,Strike the candles! Their light reveals the fakes.
 CHAPTER_SUNKEN_LIBRARY_STORY,"Gölge Bilge'yi yen, güneşin üçüncü parçasını al. Daha da zor",Beat the Shadow Sage and take the third piece of the sun. Harder still
 ENEMY_SHADOW_SAGE,Gölge Bilge,The Shadow Sage
-EDGE_IS_BROKEN,"Düşmanları kırık kenara sıkıştır, vurunca aşağı düşerler!","Corner them at the broken edge. Your blows send them over!"
+EDGE_IS_BROKEN,"Düşmanları kırık kenara sıkıştırıp vur, aşağı düşerler!",Corner them at the broken edge. Your blows send them over!
 GUARDS_BREAK_SHIELD,"Muhafızları Kral'ın üstüne savur, kalkanı kırılır!","Knock the guards into the King to break his shield!"
 LIGHT_IS_PULLED,"Işığını çekiyor, ondan uzaklaş!","He is pulling your light out. Get away from him!"
-SCRIBE_WRITES,Kâtip vuruşunu yazdı. Aynısıyla sana vuracak!,The Scribe wrote down your blow. It will strike you the same way!
+SCRIBE_WRITES,Kâtip vuruşunu yazdı. Birazdan aynısını sana yapacak!,The Scribe wrote down your blow. It will strike you the same way!
 LIBRARIAN_HEARS,Seni duydu! Kör ama kulağı keskin. Sessiz ol.,It heard you! It is blind but has sharp ears. Stay quiet.
 LIGHT_SWALLOWED,Işıkları yutuyor! Mumlara vurup geri al.,He is swallowing the light! Strike the candles to take it back.
 LIGHT_TAKEN_BACK,Işık patladı! Şimdi vur!,The light burst out! Strike now!
@@ -216,12 +216,12 @@ CHAPTER_NUMBER,Bölüm %d,Chapter %d
 CHAPTER_OPENED,Yeni bölüm açıldı: %s,New chapter opened: %s
 LEVEL_NUMBER,Seviye %d,Level %d
 LEVEL_OPENED,Seviye %d açıldı!,Level %d opened!
-LEVEL_NEXT,Sonraki seviye için bu seviyenin bossunu yen,Defeat the boss on this level to open the next one
+LEVEL_NEXT,Boss'u yenince sonraki seviye açılır,Defeat the boss to open the next level
 LEVEL_1_RULE,Işığın ilk yolculuğu,The first journey of the light
-LEVEL_2_RULE,Daha çok ve daha hızlı düşman. Seçkin düşmanlar erken gelir,More and faster enemies. Elites come sooner
-LEVEL_3_RULE,Düşmanlar güçlenir. Dükkânda can yenileme pahalanır,Enemies grow stronger. Hearts cost more in the shop
-LEVEL_4_RULE,Düşmanlar daha da güçlenir. Seçkin düşmanlar sık çıkar,Enemies grow stronger still. Elites are frequent
-LEVEL_5_RULE,En zor yol. Bir kalp eksik başlarsın,The hardest way. You begin with one heart less
+LEVEL_2_RULE,Düşmanlar çoğalır ve hızlanır. Seçkin düşmanlar daha erken gelir,More and faster enemies. Elites come sooner
+LEVEL_3_RULE,Bir kalp eksik başlarsın. Dalgalar sıklaşır ve kalpler pahalanır,You begin with one heart less. Waves come faster and hearts cost more
+LEVEL_4_RULE,Düşmanlar daha da çoğalır. Seçkin düşmanlar sık çıkar,Even more enemies. Elites are frequent
+LEVEL_5_RULE,"En zor yol. En kalabalık odalar, en hızlı düşmanlar, en dayanıklı boss","The hardest way. The fullest rooms, the fastest enemies, the toughest boss"
 HUD_SCORE,Skor,Score
 HUD_COMBO,Kombo,Combo
 TALK_CATHEDRAL_GREETING_1_1,"Aa, sen ölmedin mi?",Oh. Didn't you die?
@@ -388,7 +388,7 @@ TALK_SHADOW_SAGE_FAREWELL_5,Kral onu yıllardır arıyor. Yanlış yerde arıyor
 TALK_SHADOW_SAGE_FAREWELL_6,O gece ölen şövalyeye bak. Neden hep geri geliyor?,Look at the knight who died that night. Why does he keep coming back?
 SPEAKER_SHADOW_SAGE,Bilge,Sage
 CHAPTER_BROKEN_PALACE,Kopuk Saray,The Broken Palace
-CHAPTER_BROKEN_PALACE_STORY,"Taçlı Kral'ı yen, güneşi geri getir. Son bölüm",Beat the Crowned King and bring back the sun. The last chapter
+CHAPTER_BROKEN_PALACE_STORY,"Taçlı Kral'ı yen, güneşi geri getir. Son ve en zor bölüm",Beat the Crowned King and bring back the sun. The last chapter and the hardest
 STORY_PALACE_1,"Kral ölmemek için güneşi çalmaya kalktı. Güneş dört parçaya ayrıldı, saray da göğe savruldu.","The king was afraid to die, so he tried to steal the sun. It broke into four, and his palace was thrown into the sky."
 STORY_PALACE_2,"Kral o günden beri tahtından hiç kalkmadı. Yanında kimse kalmadı, onu boş zırhlar koruyor.",The king has not left his throne since that day. Everyone is gone. Only empty armour guards him.
 STORY_PALACE_3,"Sen o gece ölen şövalyesin. Üç parçayı topladın, dördüncüyü kimse bulamadı. Şimdi sıra kralda.",You are the knight who died that night. You have three pieces. Nobody ever found the fourth. Now for the king.
@@ -455,9 +455,6 @@ RUN_REACHED_CROWNED_KING,Taçlı Kral'a ulaştın,You reached the Crowned King
 RUN_SLAIN_CROWNED_KING,Taçlı Kral yenildi,The Crowned King has fallen
 ENEMY_CROWNED_KING,Taçlı Kral,The Crowned King
 SPEAKER_CROWNED_KING,Kral,King
-GOAL_KING_SLAIN,Taçlı Kral'ı yen,Defeat the Crowned King
-WIND_IS_COMING,Flamalar gerilince rüzgâr herkesi iter!,"When the banners pull tight, the wind pushes everyone!"
-RAM_CANNOT_STOP,"Koçbaşı duramaz. Kırık kenarda bekle, son anda kaç!","The Ram can't stop. Wait at a broken edge, then dodge!"
 BEAT_SHADOW_SAGE,Gölge Bilge'yi yen,Defeat the Shadow Sage
 TALK_GRAVEDIGGER_MEETING_1,Yine mi kalktın? Seni daha yeni gömdüm!,Up again? I only just buried you!
 TALK_GRAVEDIGGER_MEETING_2,Uyku tutmadı.,I couldn't sleep.
@@ -481,7 +478,7 @@ ENEMY_GRAVEDIGGER,Mezarcı,The Gravedigger
 CHAPTER_CRYPT,Mezar,The Grave
 CHAPTER_CRYPT_STORY,"Mezarından çık, dövüşmeyi öğren",Climb out of your grave and learn to fight
 MENU_PROLOGUE,Bölüm 0: Mezar,Chapter 0: The Grave
-PAUSE_SKIP_PROLOGUE,Prologu geç,Skip the prologue
+PAUSE_SKIP_PROLOGUE,Bu bölümü geç,Skip this chapter
 SPEAKER_GRAVEDIGGER,Mezarcı,Gravedigger
 PAUSE_POWERS,Güçlerin,Your powers
 BOON_TITLE,Mumcu'nun hediyesi,A gift from the candle maker
@@ -521,7 +518,7 @@ BOON_STILL_SNOW_EFFECT,Tam darbe inerken atılırsan yakındaki düşmanlar yava
 BOON_SHADOW_STEP,Gölge Adımı,Shadow Step
 BOON_SHADOW_STEP_EFFECT,Atılır atılmaz bir düşman öldürürsen hemen yeniden atılabilirsin,Slay an enemy right after a dash and you can dash again at once
 BOON_CROWN_LIGHT,Taç Işığı,Crownlight
-BOON_CROWN_LIGHT_EFFECT,Özel saldırın en az 5 düşman öldürürse yeniden %25 dolu başlar,If your special slays 5 or more enemies it starts again 25% full
+BOON_CROWN_LIGHT_EFFECT,Özel saldırın en az 5 düşman öldürürse %25'i hemen geri dolar,"If your special slays 5 or more enemies, 25% of it refills at once"
 BOON_PAIR,İki güç birleşir!,Two powers combine!
 BOON_PAIR_FIRE,Ateşin yakındaki düşmana da sıçrar,Your fire also leaps to a nearby enemy
 BOON_PAIR_ICE,Buzun düşmanı 1 saniye dondurur,Your ice freezes enemies for 1 second
@@ -535,7 +532,7 @@ ITEM_GOLEM_HEART_EFFECT,Bir kalbin daha olur,Gives you one more heart
 ITEM_WOLF_FANG,Kurt Dişi,Wolf Fang
 ITEM_WOLF_FANG_EFFECT,Tam darbe inerken atılırsan sonraki 3 vuruşun %50 daha sert olur,Dash just as a blow lands and your next 3 blows hit 50% harder
 ITEM_TWIN_SHADOW,İkiz Gölge,Twin Shadow
-ITEM_TWIN_SHADOW_EFFECT,Her üçüncü sağ tıktan sonra beklemeden yine kullanırsın,After every third right click you can use it again at once
+ITEM_TWIN_SHADOW_EFFECT,Her üçüncü sağ tıktan sonra beklemeden bir daha kullanabilirsin,After every third right click you can use it again at once
 ITEM_KINGS_SEAL,Kralın Mührü,King's Seal
 ITEM_KINGS_SEAL_EFFECT,Dükkânda her şey %20 ucuz olur,Everything in the shop costs 20% less
 GOAL_GOLEM_FLAWLESS,Kor Golemi'ni hiç kalp kaybetmeden yen,Defeat the Ember Golem without losing a heart
@@ -543,7 +540,7 @@ GOAL_UNTOUCHED_ROOMS,Sönen Katedral'de toplam 10 odayı hiç kalp kaybetmeden b
 GOAL_COMMANDER_FLAWLESS,Şafaksız Komutan'ı hiç kalp kaybetmeden yen,Defeat the Dawnless Commander without losing a heart
 GOAL_STATUES_BROKEN,Donmuş Surlar'da toplam 40 buz heykeli kır,Break 40 ice statues on the Frozen Ramparts in total
 GOAL_SAGE_FLAWLESS,Gölge Bilge'yi hiç kalp kaybetmeden yen,Defeat the Shadow Sage without losing a heart
-GOAL_TRUTHS_FOUND,Batık Kütüphane'de kopyaların arasından gerçeği 20 kez bul,Find the real one among the copies 20 times in the Sunken Library
+GOAL_TRUTHS_FOUND,Batık Kütüphane'de sahtelerin arasından gerçeği 20 kez bul,Find the real one among the fakes 20 times in the Sunken Library
 GOAL_KING_FLAWLESS,Taçlı Kral'ı hiç kalp kaybetmeden yen,Defeat the Crowned King without losing a heart
 GOAL_PUSHED_OVER,Kopuk Saray'da toplam 30 düşmanı kenardan aşağı düşür,Knock 30 enemies off the edge in the Broken Palace in total
 PART_PISTOL_BARREL,Tabanca Namlusu,Pistol Barrel
@@ -552,7 +549,7 @@ PART_PISTOL_GRIP,Tabanca Kabzası,Pistol Grip
 PART_PISTOL_POWDER,Işık Barutu,Light Powder
 PART_EFFECT,Dört parça birleşince Antik Tabanca olur,Four parts make the Antique Pistol
 SWORD_ANTIQUE_PISTOL,Antik Tabanca,Antique Pistol
-SWORD_ANTIQUE_PISTOL_STYLE,"Uzaktan vurur. Altıncı atışı en serti, sonra doldurur",Strikes from afar. The sixth shot hits hardest. Then it reloads
+SWORD_ANTIQUE_PISTOL_STYLE,"Uzaktan vurur. Altıncı atışı en sertidir, sonra yeniden doldurur",Strikes from afar. The sixth shot hits hardest. Then it reloads
 SWORD_ANTIQUE_PISTOL_SPECIAL,Işık Seli,Flood of Light
 SWORD_ANTIQUE_PISTOL_WAY,Her bölümü 3. seviyede bitir ve dört parçayı topla,Beat every chapter on level 3 and collect the four parts
 SWORD_ANTIQUE_PISTOL_READY,Dört parça da sende. Tabancayı koşuya başlarken seçebilirsin,You have all four parts. Choose the pistol when you start a run
@@ -579,7 +576,7 @@ CANDLE_HEART_EFFECT,Her koşuda %d kalbin daha olur,Extra hearts in every run: %
 CANDLE_BLADE,Kılıç Mumu,Blade Candle
 CANDLE_BLADE_EFFECT,Işığın %%%d daha sert vurur,Your light hits %d%% harder
 CANDLE_BREATH,Nefes Mumu,Breath Candle
-CANDLE_BREATH_EFFECT,Ölünce bir kez %d kalple kalkarsın,Once per run you rise again with %d hearts
+CANDLE_BREATH_EFFECT,"Her koşuda bir kez, ölünce %d kalple geri kalkarsın",Once per run you rise again with %d hearts
 CANDLE_PURSE,Kese Mumu,Purse Candle
 CANDLE_PURSE_EFFECT,Koşuya %d altınla başlarsın,You start every run with %d gold
 CANDLE_SUN,Güneş Mumu,Sun Candle
@@ -598,3 +595,9 @@ WAX_GAINED,+%d balmumu,+%d wax
 WAX_READY,Yeni bir mum yakabilirsin!,You can light a new candle!
 WAX_MISSING,Sıradaki mum için %d balmumu daha topla,Collect %d more wax for the next candle
 WAX_ALL_LIT,Bütün mumların yanıyor,All your candles are burning
+CANDLE_BREATH_WORKED,Nefes Mumu seni kaldırdı!,The Breath Candle raised you again!
+TIP_GIFTS,Mumcu her koşuda üç kez hediye verir. Her seferinde üç hediyeden birini seçersin. Hediyeler koşu bitene kadar seninle kalır,The candle maker brings gifts three times in every run. Each time you choose one of three. They last until the run ends
+TIP_PAIR,"Aynı elementten iki hediye birbirini güçlendirir: ateş sıçrar, buz dondurur, şimşek daha çok düşmana ulaşır","Two gifts of one element make each other stronger: fire spreads, ice freezes, lightning reaches more enemies"
+TIP_WAX,Yenilsen bile bitirdiğin her oda balmumu kazandırır. Zor seviyeler daha çok balmumu verir,"Every room you clear earns wax, even when you fall later. Harder levels give more"
+TIP_CANDLES,Balmumuyla Mumcu'da mum yakarsın. Mumlar hiç sönmez ve her koşuda seni güçlendirir,Use wax to light candles at the candle maker. They never go out and make you stronger in every run
+SKIP_SCENE_PAD,A: devam     Start: geç,A: next     Start: skip

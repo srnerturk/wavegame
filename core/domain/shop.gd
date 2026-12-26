@@ -1,6 +1,6 @@
 class_name Shop
 extends RefCounted
-## One visit's offers. Items get pricier in later shops, hearts only on harder levels.
+## One visit's offers. Items get pricier in later shops, hearts do not.
 
 const MAX_OFFERS := 4
 const HEART_PRICE := 1000

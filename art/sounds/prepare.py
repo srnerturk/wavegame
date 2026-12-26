@@ -34,7 +34,9 @@ BLOWS = {"hit_beam", "hit_finisher", "enemy_death", "enemy_death_crowd", "player
          "statue_break", "icicle_fall", "bell_toll", "swing_daggers",
          "golem_fist", "golem_crash",
          "librarian_slam", "shelf_crash", "ink_splash", "light_bursts",
-         "edge_cling", "whelp_stuck", "anchor_hit", "throne_falls", "sun_returns", "crown_rolls"}
+         "edge_cling", "whelp_stuck", "anchor_hit", "throne_falls", "sun_returns", "crown_rolls",
+         "swing_antique_pistol", "pistol_heavy", "pistol_fan", "pistol_loaded",
+         "touch_fire", "touch_ice", "touch_spark"}
 # These fade away slowly, and even the quiet end belongs to them.
 FADING = 10 ** (-50 / 20)
 SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_ready",
@@ -49,7 +51,9 @@ SLOW_FADERS = {"player_death", "player_ward_block", "bomber_blast", "special_rea
                "golem_fist", "golem_crash",
                "librarian_slam", "shelf_crash", "images_awake", "light_swallowed", "light_bursts",
                "sage_roar", "sage_fall",
-               "edge_fall", "throne_falls", "king_roar", "sun_returns", "king_fall", "crown_rolls"}
+               "edge_fall", "throne_falls", "king_roar", "sun_returns", "king_fall", "crown_rolls",
+               "pistol_heavy", "special_meridian", "boon_received", "candle_lit", "knight_returns",
+               "goal_unlocked"}
 # One sharp peak would keep all the rest too quiet, so it is pressed down by this much.
 PRESSED_DB = {"shieldbearer_windup": 5, "ember_warning": 3, "spikes_warning": 6,
               "bomber_blast": 5, "special_sunfall": 9, "special_horizon": 4,
@@ -104,6 +108,10 @@ LONGEST = {
     "iron_ball_swing": 1.2, "terrace_cracks": 1.2, "throne_windup": 1.0, "throne_teeter": 2.0,
     "throne_falls": 2.5, "king_windup": 1.0, "king_cut": 1.0, "king_roar": 2.5, "helmet_cracks": 2.0,
     "sun_returns": 3.5, "king_fall": 3.5, "crown_rolls": 3.5,
+    "swing_antique_pistol": 0.45, "pistol_heavy": 0.9, "pistol_reload": 1.0, "pistol_loaded": 0.35,
+    "pistol_fan": 0.8, "special_meridian": 1.9,
+    "touch_fire": 0.35, "touch_ice": 0.35, "touch_spark": 0.3,
+    "boon_received": 1.6, "candle_lit": 1.4, "knight_returns": 2.2, "goal_unlocked": 1.6,
 }
 # The encoder garbles an incomplete last block, which would click at every turn of a loop.
 BLOCK = 1024

@@ -58,3 +58,10 @@ func test_a_dash_ends_it() -> void:
 	lunge.stop()
 	assert_eq(_travel(lunge), 0.0)
 	assert_eq(lunge.run_share, 1.0)
+
+
+func test_a_light_weapon_slows_the_knight_less() -> void:
+	var lunge := Lunge.new()
+	lunge.start(Vector2.RIGHT, 0.0, Vector2.ZERO, _enemies(), 0.9)
+	lunge.advance(STEP)
+	assert_eq(lunge.run_share, 0.9)

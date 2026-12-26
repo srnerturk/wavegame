@@ -2,7 +2,7 @@ class_name AimAssist
 extends RefCounted
 ## Turns a blow a little towards the enemy it was meant for.
 
-## Further off, somebody else was meant.
+## Further off, somebody else was meant. A weapon can be more forgiving than this.
 const MOST_BEND := deg_to_rad(25.0)
 
 
@@ -16,9 +16,9 @@ static func distance(aim: Vector2, enemies: Array[Vector2], farthest: float) -> 
 
 
 ## Where the enemies stand is told from the one who strikes.
-static func bend(aim: Vector2, enemies: Array[Vector2], reach: float) -> Vector2:
+static func bend(aim: Vector2, enemies: Array[Vector2], reach: float, most := MOST_BEND) -> Vector2:
 	var bent := aim
-	var least := MOST_BEND
+	var least := most
 	for enemy in enemies:
 		if enemy.is_zero_approx() or enemy.length() > reach:
 			continue

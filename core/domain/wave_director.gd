@@ -20,6 +20,7 @@ var cleared_share: float:
 		return minf(1.0, float(_deaths) / (all + _joined))
 
 var _waves: Array[Array]
+var _dead_share_for_next_wave: float
 var _next_wave := 0
 var _enemies_in_started_waves := 0
 var _waiting: Array[StringName] = []
@@ -31,8 +32,9 @@ var _wave_seconds := 0.0
 var _seconds_until_spawn := SECONDS_BETWEEN_SPAWNS
 
 
-func _init(waves: Array[Array]) -> void:
+func _init(waves: Array[Array], dead_share_for_next_wave := DEAD_SHARE_FOR_NEXT_WAVE) -> void:
 	_waves = waves
+	_dead_share_for_next_wave = dead_share_for_next_wave
 
 
 func enemy_died() -> void:
@@ -68,7 +70,7 @@ func _start_wave() -> void:
 	_next_wave += 1
 	_waiting.append_array(wave)
 	_deaths_for_next_wave = (
-		_enemies_in_started_waves + ceili(wave.size() * DEAD_SHARE_FOR_NEXT_WAVE)
+		_enemies_in_started_waves + ceili(wave.size() * _dead_share_for_next_wave)
 	)
 	_enemies_in_started_waves += wave.size()
 	_wave_seconds = 0.0

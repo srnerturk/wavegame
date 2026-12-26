@@ -21,7 +21,7 @@
 [ext_resource type="Texture2D" path="res://content/interface/socket_crowned.png" id="socket_crowned"]
 [ext_resource type="Texture2D" path="res://content/interface/charge.png" id="charge"]
 [ext_resource type="Texture2D" path="res://content/interface/boss_frame.png" id="boss_frame"]
-[ext_resource type="Texture2D" path="res://content/interface/mouse_right.png" id="mouse"]
+[ext_resource type="Script" path="res://game/hud/seal_key.gd" id="seal_key"]
 [ext_resource type="Texture2D" path="res://content/interface/sun_seal.png" id="sun"]
 [ext_resource type="Texture2D" path="res://content/icons/wind_boots.png" id="boots"]
 [ext_resource type="Texture2D" path="res://content/icons/crescent.png" id="crescent"]
@@ -214,9 +214,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -392
+offset_left = -252
 offset_top = -174
-offset_right = -276
+offset_right = -136
 offset_bottom = -58
 pivot_offset = Vector2(58, 58)
 mouse_filter = 2
@@ -274,20 +274,19 @@ texture = ExtResource("boots")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Key" type="Label" parent="Dash"]
+[node name="Key" type="CenterContainer" parent="Dash"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -46
-offset_top = 62
-offset_right = 46
-offset_bottom = 94
-theme_type_variation = &"Key"
-text = "KEY_SPACE"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = -60
+offset_top = 60
+offset_right = 60
+offset_bottom = 96
+mouse_filter = 2
+script = ExtResource("seal_key")
+action = &"dash"
 
 [node name="Throw" type="TextureProgressBar" parent="."]
 anchors_preset = 7
@@ -295,9 +294,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -252
+offset_left = 136
 offset_top = -174
-offset_right = -136
+offset_right = 252
 offset_bottom = -58
 pivot_offset = Vector2(58, 58)
 mouse_filter = 2
@@ -355,31 +354,19 @@ texture = ExtResource("crescent")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Key" type="Label" parent="Throw"]
+[node name="Key" type="CenterContainer" parent="Throw"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20
-offset_top = 58
-offset_right = 20
-offset_bottom = 98
-theme_type_variation = &"Key"
-
-[node name="Mouse" type="TextureRect" parent="Throw/Key"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -12
-offset_top = -16
-offset_right = 12
-offset_bottom = 16
+offset_left = -60
+offset_top = 60
+offset_right = 60
+offset_bottom = 96
 mouse_filter = 2
-texture = ExtResource("mouse")
-expand_mode = 1
+script = ExtResource("seal_key")
+action = &"throw"
 
 [node name="Shots" type="Control" parent="."]
 visible = false
@@ -388,9 +375,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -252
+offset_left = 136
 offset_top = -174
-offset_right = -136
+offset_right = 252
 offset_bottom = -58
 mouse_filter = 2
 script = ExtResource("shots")
@@ -460,20 +447,19 @@ texture = ExtResource("sun")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Key" type="Label" parent="Special"]
+[node name="Key" type="CenterContainer" parent="Special"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20
-offset_top = 78
-offset_right = 20
-offset_bottom = 118
-theme_type_variation = &"Key"
-text = "R"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = -60
+offset_top = 80
+offset_right = 60
+offset_bottom = 116
+mouse_filter = 2
+script = ExtResource("seal_key")
+action = &"special"
 
 [node name="Notice" type="Label" parent="."]
 anchors_preset = 10

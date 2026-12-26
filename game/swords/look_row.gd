@@ -65,11 +65,14 @@ func _create_choice(look: StringName) -> Button:
 
 func _choose(look: StringName) -> void:
 	_wear(look)
+	ScreenBoard.play(RunSounds.CONFIRM)
 	chosen.emit(look)
 
 
 ## The worn one stands in a crowned ring.
 func _wear(look: StringName) -> void:
+	if look not in _looks.values():
+		look = _looks.values()[0]
 	_worn = look
 	for choice in choices:
 		var medal: Medal = choice.get_child(0)

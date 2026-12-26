@@ -39,6 +39,10 @@ const ATTEMPTS := 16
 const WALL_DISTANCE := 0.8
 ## Wide enough that nobody in a pack touches another. Bodies on one spot are thrown out of the room.
 const PACK_RADIUS := 0.65
+## Whoever would appear nearer to another one than this stands beside it.
+const NEAREST := 0.3
+## Nobody gets so far beyond the walls alive. Whoever is there was thrown out by the physics.
+const LOST_BEYOND := 5.0
 ## After so many rounds the first one has long walked away from its entry.
 const ENTRY_ROUNDS := 5
 ## In a lesson nobody of the crowd comes out nearer to the knight.
@@ -67,6 +71,18 @@ var _pack_place := Vector2.ZERO
 var _pack_members_left := 0
 
 
+func _physics_process(_delta: float) -> void:
+	var world := _half_extents + Vector2.ONE * LOST_BEYOND
+	for child in get_children():
+		# What is left of the dead lies here too, and stays where it fell.
+		var enemy := child as Enemy
+		if enemy == null:
+			continue
+		var place := Ground.to_plane(enemy.global_position)
+		if absf(place.x) > world.x or absf(place.y) > world.y:
+			enemy.global_position = _relief.on_ground(place.clamp(-_half_extents, _half_extents))
+
+
 func move_into(room: Room) -> void:
 	_half_extents = room.size / 2.0 - Vector2.ONE * WALL_DISTANCE
 	_relief = room.relief
@@ -76,7 +92,7 @@ func move_into(room: Room) -> void:
 
 func spawn(kinds: Array[StringName]) -> void:
 	for id in kinds:
-		spawn_at(id, Ground.to_world(_pick_place(EnemyCatalog.find(id))))
+		spawn_at(id, Ground.to_world(_beside_others(_pick_place(EnemyCatalog.find(id)))))
 
 
 func spawn_at(id: StringName, place: Vector3) -> void:
@@ -119,6 +135,19 @@ func _pick_place(kind: EnemyKind) -> Vector2:
 		_pack_place = _pick_far_point(_random_edge_point).clamp(-room_for_all, room_for_all)
 	_pack_members_left -= 1
 	return _pack_place + Vector2.from_angle(TAU * _pack_members_left / kind.pack_size) * PACK_RADIUS
+
+
+## Steps towards the middle of the room, away from the walls, until nobody stands there.
+func _beside_others(place: Vector2) -> Vector2:
+	var step := place.direction_to(Vector2.ZERO) * NEAREST
+	while step != Vector2.ZERO and _is_taken(place):
+		place += step
+	return place
+
+
+func _is_taken(place: Vector2) -> bool:
+	return get_children().any(func(child: Node) -> bool:
+		return child is Enemy and Ground.to_plane((child as Enemy).position).distance_to(place) < NEAREST * 0.99)
 
 
 ## The crowd skips the entries close to the knight. The others have places of their own.

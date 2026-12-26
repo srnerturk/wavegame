@@ -6,5 +6,5 @@
 [resource]
 script = ExtResource("1")
 environment = ExtResource("2")
-sun_color = Color(1, 0.86, 0.68, 1)
+sun_color = Color(1, 0.93, 0.83, 1)
 sun_energy = 0.5

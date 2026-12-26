@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/hud/gilded_label.gd" id="gilded"]
+[ext_resource type="Script" path="res://game/hud/forged_button.gd" id="lit_button"]
 [ext_resource type="PackedScene" path="res://game/hud/backdrop.tscn" id="backdrop"]
 [ext_resource type="Script" path="res://game/swords/sword_select_screen.gd" id="1"]
 
@@ -32,7 +33,7 @@ theme_override_font_sizes/font_size = 90
 text = "SWORD_TITLE"
 
 [node name="Ornament" type="TextureRect" parent="Center/Column"]
-custom_minimum_size = Vector2(640, 72)
+custom_minimum_size = Vector2(560, 60)
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("ornament")
@@ -53,3 +54,11 @@ unique_name_in_owner = true
 size_flags_horizontal = 4
 theme_override_constants/separation = 18
 script = ExtResource("looks")
+
+[node name="Back" type="Button" parent="Center/Column"]
+script = ExtResource("lit_button")
+unique_name_in_owner = true
+theme_type_variation = &"SlimButton"
+custom_minimum_size = Vector2(268, 56)
+size_flags_horizontal = 4
+text = "MENU_BACK"

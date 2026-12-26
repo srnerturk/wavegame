@@ -23,6 +23,7 @@ var _heart_card: ItemCard
 
 
 func _ready() -> void:
+	add_child(LatePress.new())
 	hide()
 	_leave.pressed.connect(_on_leave_pressed.bind(false))
 	_leave_hard.pressed.connect(_on_leave_pressed.bind(true))
@@ -36,6 +37,7 @@ func _notification(what: int) -> void:
 
 func open(shop: Shop, wallet: Wallet, has_hard_way_out: bool = false) -> void:
 	_leave_hard.visible = has_hard_way_out
+	MenuScreen.tie_side_by_side(_leave.get_parent().get_children())
 	_shop = shop
 	_wallet = wallet
 	_lay_out_cards()
@@ -52,6 +54,7 @@ func _lay_out_cards() -> void:
 	for offer in _shop.offers:
 		_offer_cards[offer] = _add_card(_shop.buy.bind(offer), item_bought)
 	_heart_card = _add_card(_shop.buy_heart, heart_bought)
+	MenuScreen.tie_side_by_side(_cards.get_children())
 	_refresh()
 
 

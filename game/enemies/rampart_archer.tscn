@@ -1,8 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/feedback/summoning_seal.gd" id="summoning_seal"]
 
-[ext_resource type="Script" path="res://game/feedback/danger_mark.gd" id="danger_mark"]
 
 [ext_resource type="Script" path="res://game/enemies/rampart_archer.gd" id="1"]
 
@@ -22,7 +21,7 @@ script = ExtResource("1")
 body_radius = 0.32
 speed = 3.5
 nearest_distance = 5.0
-arrow_speed = 17.0
+arrow_speed = 12.0
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
@@ -33,18 +32,12 @@ script = ExtResource("2")
 model = ExtResource("3")
 whole_body_actions = Array[StringName]([&"attack"])
 
-[node name="AimLine" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.08, 0)
-script = ExtResource("danger_mark")
-shape = 2
-size = Vector2(18, 0.3)
-
 [node name="Portal" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 script = ExtResource("summoning_seal")
 size = Vector2(1.54, 1.54)
 
 [node name="Navigation" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.7
+path_desired_distance = 0.4
 target_desired_distance = 0.7
 radius = 0.32

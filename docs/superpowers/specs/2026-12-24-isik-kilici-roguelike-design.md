@@ -56,10 +56,20 @@ O1 → O2 → O3 → DÜKKÂN → O4 → O5* → O6 → O7 → DÜKKÂN → O8* 
 - **Dükkân:** Koşuda henüz alınmamış, açılmış eşyalardan 4 tanesi ve can yenileme satılır.
 - **Ölüm:** Can bitince koşu biter. Skor, ulaşılan oda ve yeni açılan içerik gösterilir.
   "Tekrar" düğmesi 3 saniye içinde yeni koşuyu başlatır.
-- **Zafer:** Boss ölünce o bölümün bir üst zorluk seviyesi açılır (bölüm başına 5 seviye). Her seviye düşman
-  bütçesini ve eşya fiyatlarını %15, düşman hızını %5, boss canını %10 artırır [T]. 2. seviyeden itibaren seçkinler iki
-  oda erken gelir, 3.'den itibaren can yenileme 1,5 kat pahalıdır, 4.'den itibaren seçkinler sıklaşır, 5. seviye
-  4 kalple başlar. Uyarı süreleri hiç kısalmaz.
+- **Zafer:** Boss ölünce o bölümün bir üst zorluk seviyesi açılır (bölüm başına 5 seviye). Sayılar
+  `core/domain/difficulty.gd` içindedir ve Plan 8'in denge turunda botlarla ayarlandı:
+
+  | Seviye | Bütçe ve fiyat, büyüme x | Hız | Boss canı | Sonraki dalga, ölen pay | Kalp | Ayrıca |
+  |---|---|---|---|---|---|---|
+  | 1 | 0 | 1,00 | 1,00 | %80 | 5 | |
+  | 2 | 1,0 | 1,06 | 1,12 | %72 | 5 | Seçkinler iki oda erken gelir |
+  | 3 | 2,9 | 1,12 | 1,24 | %64 | 4 | Can yenileme 1,5 kat pahalıdır |
+  | 4 | 3,4 | 1,18 | 1,36 | %56 | 4 | Seçkinler sıklaşır |
+  | 5 | 4,4 | 1,24 | 1,48 | %48 | 4 | |
+
+  Bütçe = 1 + tablodaki sayı x bölümün büyümesi. Büyüme Bölüm 1'de 0,40, 2'de 0,28, 3'te 0,26, 4'te 0,21'dir: ilk bölüm hafif başlar, bu yüzden en
+  hızlı o büyür. 3. seviyeye kadar hızlı artar, çünkü kalıcı mumların çoğu o zamana kadar yanar. Uyarı süreleri hiç kısalmaz; tek vuruşluk
+  kalabalık her seviyede tek vuruşluk kalır.
 
 **Yeniden oynama:** Her bölümün her seviyesi ilk yenildiğinde kalıcı bir şey açar (4 x 5 = 20 ödül). 1. seviye eşya ya da silah, 2. seviye
 nadir bir ışık lütfu, 3. seviye antik tabancanın bir parçası, 4. seviye yeni bir eşya, 5. seviye şövalyenin yeni görünüşüdür. Dört parça
@@ -105,7 +115,8 @@ Sonunda Mezarcı vardır. Bölüm ekranından yeniden oynanır, duraklatma ekran
   | Çekiç | Sıçrar, havada hasar almaz, indiği yerin çevresine vurur | 6 m | 2,8 m yarıçap | 26 | 4,5 sn |
   | Hançerler | Yelpaze gibi beş ışık bıçağı | 7 m | 0,6 m | bıçak başına 8 | 2,5 sn |
   | Kırbaç | Vurduğunu yanına çeker; boss çekilmez | 7,5 m | 1,8 m | 12 | 4 sn |
-- **Savurma [T]:** bitiriş, atılma vuruşu ve çekicin inişi sağ kalan düşmanı 2,4 m geriye atar. En az 0,4 m uçup duvara ya da başka
+  | Tabanca | Kalan mermileri 18° arayla saçar, sağ kalanı savurur, altıncı mermi de gittiği için kalkanı kırar | 6 m | 0,7 m | mermi başına 20 | doldurma 1 sn |
+- **Savurma [T]:** bitiriş, atılma vuruşu ve çekicin inişi ve tabancanın saçışı sağ kalan düşmanı 2,4 m geriye atar. En az 0,4 m uçup duvara ya da başka
   düşmana çarpan 6 hasar alır. Boss savrulmaz, kalkanı tutan da savrulmaz.
 - **Kusursuz kaçış:** Bir darbeden önceki son 0,25 sn'de atılınca zaman 0,5 sn yavaşlar ve 3 sn içindeki
   ilk isabetli vuruş iki kat hasar verir. Zaten yanan ateş ve oda tuzakları sayılmaz.
@@ -124,11 +135,19 @@ Hüzme saldırının kendisidir: değdiği her düşmana hasar verir [Ö]. **Kı
 |---|---|---|---|---|---|
 | Şafak | 120° yay | 4 m | 10 | 2,5 | Baştan açık |
 | Mızrak Işığı | 1 m enli çizgi | 9 m | 14 | 1,8 | İlk kez boss'a ulaş |
-| Güneş Çekici | 360° patlama | 3,2 m | 20 | 0,9 | Toplam 1.000 düşman öldür |
+| Güneş Çekici | 360° patlama | 4 m | 26 | 0,9 | Toplam 1.000 düşman öldür |
 | İkiz Hançer | 22° ayrılan, 0,9 m enli iki çizgi | 3,4 m | 8 | 4,4 | Donmuş Surlar'a ilk kez gir |
-| Işık Kamçısı | 60° ince yay | 6,5 m | 9, son 1,6 m'de 18 | 1,5 | Şafaksız Komutan'ı yen |
+| Işık Kamçısı | 75° ince yay | 6,5 m | 14, son 1,6 m'de 28 | 1,5 | Şafaksız Komutan'ı yen |
+| Antik Tabanca | 1,1 m enli mermi, beşinci düşmanda ya da duvarda durur | 6 m | 14 | 3,2; altıda bir 1 sn doldurma | Dört bölümü de 3. seviyede bitir |
 
 Işık Kamçısı fizikle sallanan bir zincir olarak görünür; vuruşu yine hüzmenin alanı belirler.
+
+Antik Tabanca'nın serisi altı atıştır; altıncısı bitiricidir (1,5 kat); kalkanı o ve saçış kırar. Atarken öne adım
+atılmaz ve hızın %90'ıyla koşulur (kılıçlarda %50). Nişan 35° içindeki düşmana döner (kılıçlarda 25°), mermi 0,9 m iter
+(kılıçlar 0,5 m). Kusursuz kaçış namluyu o anda doldurur. Duraklamak ya da atılmak namluyu boşaltmaz ve doldurmayı kesmez; her odaya dolu girilir. Doldurma, ikinci
+hareketin dolması sayılır: Kâtip Kalemi ve Rüzgâr Mumu hızlandırır, İkiz Gölge her üçüncü saçışta hemen doldurur.
+Ultisi 24 m x 2 m'lik, 50 hasarlık ışındır; 1,6 sn durur, içine giren herkese bir kez vurur. Bu sırada şövalye
+kıpırdayamaz, hasar da almaz.
 
 Her kılıcın üç vuruşluk serisi vardır. Şafak'ın üç ayrı serisi sırayla gelir: dans, yükseliş, hamle. Hüzme, kılıcın
 yönünü ve eğimini izler. Üçüncü vuruş %50 daha geniş ve güçlüdür. "Genişlik"
@@ -235,7 +254,7 @@ ve lütuf seçilir.
   eşya verir (eşya kalmadıysa 2.000 altın). Sonraki odanın bütçesi normalin yarısı kadar artar ve o odadaki
   ilk darbe 2 kalp götürür. Kalkanın engellediği darbe laneti bitirmez.
 - Son dükkândan sonra kazanılan altın kullanılmaz. Boss puanı çarpanla artmaz.
-- **Can yenileme:** 1 kalp, 1.000 altın. Her dükkânda en fazla 2 kez alınır.
+- **Can yenileme:** 1 kalp, 1. bölümün 1. seviyesinde 1.000 altın; fiyatı eşyalarla birlikte artar. Her dükkânda en fazla 2 kez alınır.
 - İçerik yalnızca hedeflerle açılır, altınla değil [Ö].
 
 ## 7. Düşmanlar ve engeller [T]
@@ -252,7 +271,7 @@ ve lütuf seçilir.
 | Kor Goblini | Koşucu gibi; yanmaz, iki kat uzun donar ve yavaşlar | 20 | 60 | 2 | 7 |
 | Donmuş Asker (Bölüm 2) | İlk ölümde 4 sn buz heykeli olur, kırılmazsa tam canla kalkar | 10 | 45 | 1,5 | 1 |
 | Kar Kurdu (Bölüm 2) | 3'lü gelir, 0,45 sn çöküp 4 m sıçrar, terastan atlar | 10 | 25 | 1 | 1 |
-| Sur Okçusu (Bölüm 2) | Terastan inmez, 1 sn nişan alıp uzağa hızlı ok atar | 15 | 70 | 2,5 | 2 |
+| Sur Okçusu (Bölüm 2) | Terastan inmez, 1 sn nişan alıp uzağa ok atar, aynı anda en çok 2 tane | 15 | 70 | 4 | 2 |
 | Çancı (Bölüm 2) | Dövüşmez; 1,2 sn savurup çalar, heykeller hemen kalkar | 25 | 120 | 3 | 4 |
 | Yansıma (Bölüm 3) | Üçe bölünür; gerçeğe vurulursa sahteler ölür, sahteye vurulursa üçü de gerçek olur (uyanan 20 can) | 30 | 170 | 6 | 1 |
 | Sayfa yaratığı (Bölüm 3) | Kalabalık, tek vuruşluk, hızlı | 10 | 30 | 1 | 1 |
@@ -260,7 +279,7 @@ ve lütuf seçilir.
 | Kâtip (Bölüm 3) | Son vuruşunun biçimiyle vurur, 0,95 sn uyarı | 40 | 120 | 4 | 4 |
 | Kör Kütüphaneci (Bölüm 3) | Atılma, üçüncü vuruş ve özel saldırıyı duyar; oraya 2 canlık vuruş, 0,9 sn uyarı | 70 | 180 | 6 | 6 |
 | Mimik (Bölüm 3) | Zor kapı odasında sandık gibi bekler, arada nefes alır | 60 | 300 | - | zor kapı |
-| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; saniyede 4,8 m koşar, 0,38 sn uyarı, savrulunca hemen düşer | 20 | 45 | 1,5 | 1 |
+| Boş Zırh (Bölüm 4) | Koşucu gibi, içi boş geçit zırhı; saniyede 4,8 m koşar, 0,38 sn uyarı, savrulunca hemen düşer; ince silahlar ilk vuruşta kırar | 14 | 45 | 1,5 | 1 |
 | Taş Yavru (Bölüm 4) | 3'lü gelir, 6 m yaklaşana, vurulana ya da en çok 5 sn geçene kadar heykel gibi durur; Kar Kurdu gibi sıçrar, kaçırırsa 1,6 sn başı yerde saplı kalır | 10 | 25 | 1 | 1 |
 | Koçbaşı (Bölüm 4) | 0,8 sn yeri eşeler, 14 m dümdüz koşar; duvarda 1,6 sn sersemler, kırık kenarda 0,55 sn sallanıp düşer ve tutunamaz | 60 | 150 | 5 | 3 |
 | Çapacı (Bölüm 4) | 0,9 sn çapa çevirir, 9 m atar; yakaladığını çeker (can almaz), sonra 0,6 sn uyarıyla vurur. Sütun keser, atılma kurtarır; çapası elindeyken savrulmaz | 60 | 140 | 4,5 | 5 |
@@ -268,7 +287,8 @@ ve lütuf seçilir.
 **Seçkinler:** 6. odadan itibaren üç dalganın birinde taçlı, altın kenarlı ve %30 büyük bir düşman gelir:
 Koşucu (50 can), Okçu (45) ya da Kalkanlı (120). Puanı 3, altını 4 kattır.
 
-Oda bütçeleri: 24, 28, 32, 36, 42, 48, 52, 58. Bölüm 2: 40, 46, 60, 68, 80, 91, 99, 110; eşya fiyatları 1,5 kat. Bölüm 3: 54, 62, 80, 92, 108, 122, 134, 148; 2 kat. Bölüm 4: 68, 78, 100, 116, 134, 152, 168, 184; 2,3 kat. Ekranda aynı anda en fazla 40 düşman bulunur;
+Oda bütçeleri: 23, 27, 30, 34, 40, 46, 49, 55. Bölüm 2: 35, 41, 53, 59, 70, 80, 87, 97; eşya fiyatları 1,2 kat. Bölüm 3: 52, 60, 77, 88, 104, 117, 129, 142; 2,5 kat. Bölüm 4: 79, 91, 117, 135, 156, 177, 196, 215; 3,3 kat. Fiyat, bölümün kazandırdığı altını izler.
+Bölüm 4'te kalabalık dışındaki düşmanlar %15 daha dayanıklıdır; Boş Zırh kalabalıktan sayılır. Ekranda aynı anda en fazla 40 düşman bulunur;
 fazlası yer açıldıkça gelir.
 
 | Engel | Davranış | İlk oda |
@@ -297,7 +317,7 @@ kızarır). Tek aşamadır. Yenilince ölmez, pes edip oturur.
 2. %60-25: Koşucu çağırır, zeminde yanan şeritler açar.
 3. %25-0: Hızlanır, dönen ateş çubuklarını vücudundan çıkarır.
 
-**Bölüm 2'nin boss'u: Şafaksız Komutan, 1.000 can, 8.000 puan.**
+**Bölüm 2'nin boss'u: Şafaksız Komutan, 850 can, 8.000 puan.**
 1. %100-50: Peş peşe iki kesik (uyarılı daireler) ve dar bir şerit boyunca hamle.
 2. %50-0: Üç kesik, üç kola ayrılan buz hilalleri, Donmuş Asker çağırır.
 3. Canı bitince 3 sn buz heykeli olur, zarar görmez; %35 canla kalkar. Kar fırtınası başlar, hızlanır ve üst üste üç hamle yapar.
@@ -324,13 +344,26 @@ olur, onun kılıcıyla üçlü seri yapar. Ayrıntı: `../plans/2026-12-25-faz-
 | Ölüm | yok | yok | Işık parçalarına dağılma, uçan skor |
 | Özel saldırı | 0,12 sn + yavaş çekim | Yakınlaşma | Ekran kararır, büyük hüzme, şok dalgası |
 
+Donma, sarsıntı ve düşmanın gövdesinin savruluşu silahın ağırlığıyla çarpılır; hasarı değiştirmez:
+
+| Silah | Ağırlık | Normal / üçüncü vuruşta donma | Kendine özgü |
+|---|---|---|---|
+| Şafak, Işık Kamçısı | 1 | 0,045 / 0,08 sn | Kılıcın izi, zincir |
+| Mızrak Işığı | 1,15 | 0,052 / 0,092 sn | Uzun iz |
+| Güneş Çekici | 1,7 | 0,077 / 0,136 sn | Hüzmeden 0,06 sn sonra yer çatlar, taş sıçrar, kamera sarsılır; kimse vurulmasa da |
+| İkiz Hançer | 0,6 | 0,027 / 0,048 sn | Hızlı ve hafif |
+| Antik Tabanca | 0,6 | 0,027 / 0,048 sn | Her atış gövdeyi 14 cm geri teper ve kamerayı hafifçe, altıncı atış sertçe sarsar |
+
+Donmalar üst üste eklenmez: kalabalığa vurmak tek düşmana vurmak kadar durdurur. Bir donmanın ardından oyun onun 1,5 katı kadar
+akmadan aynı ya da daha zayıf bir donma gelmez. Zayıf sarsıntı güçlü olanı kesmez.
+
 - **Kombo hüzmeyi büyütür:** x1-2 camgöbeği, x3-5 mavi, x6-9 mor, x10 beyaz ve altın kenarlı.
   Genişlik her renk
   basamağında %10, en fazla %30 artar ve vuruş alanını da büyütür.
 - **Tehlike rengi ayrıdır:** Parlak kırmızı ve turuncu yalnızca oyuncuya zarar veren şeylerde
-  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Durduğu yerden vuran düşman, vuruşuna kadar kendisi kızarır; altına bir şey çizilmez. Alev püskürtecinin ağzı, diken
+  kullanılır; mumlar soluk sarı, kumaşlar mat bordodur. Durduğu yerden vuran düşman, vuruşuna kadar kendisi kızarır; altına bir şey çizilmez. Okçular da öyledir: 1 sn boyunca okçu ve yayı kızarır, okun ucunda kor toplanır, son 0,4 sn gövde dönmez; ok o yöne uçar. Alev püskürtecinin ağzı, diken
   zemininin ızgarası da öyle kızarır. Zemindeki kırmızı işaret yalnızca darbe başka bir yere inecekse çizilir: boss
-  saldırıları, okçunun nişanı, Kâtip, Kör Kütüphaneci, yere atılan ateş, düşen buz ve raf. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
+  saldırıları, Kâtip, Kör Kütüphaneci, yere atılan ateş, düşen buz ve raf. Zemindeki uyarılar her zaman oyuncu efektlerinin üstünde çizilir. Karakterler ise uyarının üstünde durur.
 - **Kalabalık tek tip değildir:** Aynı türün düşmanları boyda en fazla %12, ten ve zırh tonunda da ayrılır.
   Vuruş alanları aynıdır; seçkinler ve boss'lar kendi boyunda kalır.
 - **Kalabalık sınırı:** Aynı anda en fazla 8 dinamik ışık yanar; aynı vuruşta çok sayıda düşman

@@ -21,6 +21,9 @@ const STICK_AXES: Array[JoyAxis] = [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]
 ## The pictures are twice as sharp as they are shown.
 const SHARPNESS := 2.0
 const CAP_HEIGHT := 92.0
+## Under a seal there is only room for a small one.
+const SMALL_HEIGHT := 34.0
+const SMALL_MOUSE := preload("res://content/interface/mouse_right.png")
 ## Four keys stand as on a keyboard, one above three, and are a little smaller.
 const SMALL_CAP := 66.0
 const OVERLAP := -6
@@ -28,6 +31,8 @@ const LETTER_SIZE := 38
 const LETTER_COLOR := Color(1.0, 0.86, 0.56)
 ## The face of a pad button lies a little above the middle of its picture.
 const FACE_SHIFT := 3.5
+
+var is_small := false
 
 ## What is shown, for whoever cannot see it.
 var names: Array[String] = []
@@ -114,8 +119,11 @@ func _create_key(event: InputEvent, key_name: String) -> Control:
 
 func _cap(letter: String) -> Label:
 	var cap := Label.new()
-	cap.theme_type_variation = &"KeyCap"
 	cap.text = letter
+	if is_small:
+		cap.theme_type_variation = &"Key"
+		return cap
+	cap.theme_type_variation = &"KeyCap"
 	cap.custom_minimum_size = Vector2.ONE * CAP_HEIGHT
 	cap.add_theme_color_override("font_color", LETTER_COLOR)
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -127,7 +135,8 @@ func _picture(texture: Texture2D) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.texture = texture
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.custom_minimum_size = texture.get_size() / SHARPNESS
+	picture.custom_minimum_size = texture.get_size() / SHARPNESS * _share_of(texture)
+	picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return picture
 
 
@@ -136,16 +145,22 @@ func _lettered(texture: Texture2D, letter: String) -> TextureRect:
 	var label := Label.new()
 	label.theme_type_variation = &"Number"
 	label.text = letter
-	label.add_theme_font_size_override("font_size", LETTER_SIZE)
+	var share := _share_of(texture)
+	label.add_theme_font_size_override("font_size", roundi(LETTER_SIZE * share))
 	label.add_theme_color_override("font_color", LETTER_COLOR)
 	label.add_theme_constant_override("outline_size", 0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	picture.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.offset_top = -FACE_SHIFT
-	label.offset_bottom = -FACE_SHIFT
+	label.offset_top = -FACE_SHIFT * share
+	label.offset_bottom = -FACE_SHIFT * share
 	return picture
+
+
+## Small ones are all equally high.
+func _share_of(texture: Texture2D) -> float:
+	return SMALL_HEIGHT * SHARPNESS / texture.get_height() if is_small else 1.0
 
 
 func _arranged() -> Control:

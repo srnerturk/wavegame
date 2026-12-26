@@ -30,6 +30,12 @@ static func blade(element: Boon.Element, placed: PlacedBeam) -> BoonEffect:
 	return ElementBlade.new(element, placed)
 
 
+## Over all beams of a swing, however they came to be. It needs no place: the relief tells where the ground is.
+## The delay is that of the beam which comes back from a wall.
+static func swing(element: Boon.Element, released: Swing, relief: Relief, reflection_delay := 0.0) -> BoonEffect:
+	return ElementSwing.new(element, released, relief, reflection_delay)
+
+
 ## Behind one step of a dash, or behind all of it. Place it halfway between the two.
 static func path(element: Boon.Element, from: Vector2, to: Vector2) -> BoonEffect:
 	return ElementPath.new(element, to - from)
@@ -83,12 +89,12 @@ func _add_mesh(mesh: Mesh, material: Material, height := 0.0) -> MeshInstance3D:
 	return shown
 
 
-func _add_star(color: Color, size: float, place: Vector3, seconds := 0.25) -> void:
+func _add_star(color: Color, size: float, place: Vector3, seconds := 0.25, share := 1.0) -> void:
 	var material := SpecialEffect.shader_material(SparkEffect.STAR_SHADER, color)
 	var star := _add_mesh(QuadMesh.new(), material)
 	star.position = place
 	star.scale = Vector3.ONE * size
-	SpecialEffect.tween_parameter(create_tween(), material, &"fade", 0.0, 1.0, seconds)
+	SpecialEffect.tween_parameter(create_tween(), material, &"fade", 1.0 - share, 1.0, seconds)
 
 
 ## Nothing when the beams have lit the room enough already.

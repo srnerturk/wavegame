@@ -10,6 +10,8 @@ const COOLING_SECONDS := 0.3
 
 var share := 0.0:
 	set(value):
+		if (share > 0.0) != (value > 0.0):
+			BodyTint.warn(model, value > 0.0)
 		share = value
 		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			mesh.set_instance_shader_parameter(&"menace", share)

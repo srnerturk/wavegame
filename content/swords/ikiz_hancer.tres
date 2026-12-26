@@ -23,3 +23,4 @@ second_width = 0.6
 second_damage = 8
 sweeps = Array[float]([-1.0, 1.0, -1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0])
 slopes = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+weight = 0.6

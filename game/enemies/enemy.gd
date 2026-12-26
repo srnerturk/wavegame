@@ -50,6 +50,8 @@ const SIZE_SPREAD := 0.12
 const CROWN_GAP := 0.2
 const INSTANT_TURN := 0.0
 const EYE_HEIGHT := 0.6
+## What holds a room together.
+const BARRIERS := Room.WALL_LAYER | Room.EDGE_LAYER | Room.BROKEN_LAYER
 const IMAGES := &"images"
 const ATTACK := &"attack"
 const HURT := &"hurt"
@@ -147,27 +149,28 @@ func _physics_process(delta: float) -> void:
 @abstract func _act(delta: float) -> void
 
 
-func knock_back(direction: Vector2) -> void:
+## The weight is only seen, the distance counts.
+func knock_back(direction: Vector2, distance := KNOCKBACK_DISTANCE, weight := 1.0) -> void:
 	if is_clinging:
 		_body.flash()
 		return
-	move_and_collide(Ground.to_world(direction * KNOCKBACK_DISTANCE))
+	_shift(direction * distance)
 	if _is_on_ice():
 		_drift = direction * KNOCKBACK_GLIDE_SPEED
 	_body.flash()
-	_jolt(direction)
+	_jolt(direction, JOLT_DISTANCE * weight)
 	# An attack goes on whatever hits it, so its body must not pretend otherwise.
 	if not _body.is_playing(ATTACK):
 		_body.play(HURT)
 
 
 ## Only the look: the body is thrown back and swings home.
-func _jolt(direction: Vector2) -> void:
+func _jolt(direction: Vector2, distance: float) -> void:
 	if _jolting:
 		_jolting.kill()
-	_lean_away(JOLT_DISTANCE, direction)
+	_lean_away(distance, direction)
 	_jolting = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_jolting.tween_method(_lean_away.bind(direction), JOLT_DISTANCE, 0.0, JOLT_SECONDS)
+	_jolting.tween_method(_lean_away.bind(direction), distance, 0.0, JOLT_SECONDS)
 
 
 func _lean_away(distance: float, direction: Vector2) -> void:
@@ -180,7 +183,7 @@ func pull_towards(center: Vector2, nearest_distance: float, step: float) -> void
 	var offset := center - Ground.to_plane(global_position)
 	var way := minf(step, offset.length() - nearest_distance)
 	if way > 0.0:
-		move_and_collide(Ground.to_world(offset.normalized() * way))
+		_shift(offset.normalized() * way)
 
 
 ## Flies away until it lands or crashes into something.
@@ -206,7 +209,7 @@ func _fly_on(delta: float) -> void:
 	# Nobody in between holds up what is reeled in.
 	if _is_reeled_in:
 		collision_mask = Room.WALL_LAYER
-	var collision := move_and_collide(Ground.to_world(step))
+	var collision := _shift(step)
 	collision_mask = own_mask
 	_thrown -= step
 	_thrown_so_far += step.length()
@@ -224,7 +227,7 @@ func _fly_on(delta: float) -> void:
 func blow_along(step: Vector2) -> void:
 	if is_thrown or is_clinging or _emerging_seconds < EMERGE_SECONDS:
 		return
-	var collision := move_and_collide(Ground.to_world(step))
+	var collision := _shift(step)
 	if collision:
 		_falls_at(collision)
 
@@ -422,7 +425,7 @@ func _walk(heading: Vector2) -> void:
 func _glide(delta: float) -> void:
 	_drift = Slide.towards(_drift, Vector2.ZERO, delta) if _is_on_ice() else Vector2.ZERO
 	if _drift != Vector2.ZERO:
-		move_and_collide(Ground.to_world(_drift * delta))
+		_shift(_drift * delta)
 
 
 func _is_on_ice() -> bool:
@@ -460,13 +463,24 @@ func _goal() -> Vector3:
 	return prey.global_position
 
 
+## Moves this far or until something is in the way. In a crowd the bodies push each other apart, which could end
+## behind a wall, where nobody ever gets back from.
+func _shift(step: Vector2) -> KinematicCollision3D:
+	var from := global_position
+	var collision := move_and_collide(Ground.to_world(step))
+	if not _is_open_between(from, global_position, collision_mask & BARRIERS):
+		global_position = from
+	return collision
+
+
 ## Nothing of these layers lies in between. Walls and edges stand on the plane.
 func _is_way_clear(layers := Room.WALL_LAYER) -> bool:
+	return _is_open_between(global_position, prey.global_position, layers)
+
+
+func _is_open_between(from: Vector3, to: Vector3, layers: int) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(
-		Ground.to_world(Ground.to_plane(global_position), EYE_HEIGHT),
-		Ground.to_world(Ground.to_plane(prey.global_position), EYE_HEIGHT),
-		layers
-	)
+		Ground.to_world(Ground.to_plane(from), EYE_HEIGHT), Ground.to_world(Ground.to_plane(to), EYE_HEIGHT), layers)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 

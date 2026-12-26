@@ -57,6 +57,22 @@ func test_even_without_a_safe_place_they_do_not_share_one() -> void:
 	assert_eq(places.size(), 20)
 
 
+## Two packs may be sent to the same corner of the room.
+func test_two_packs_never_stand_in_each_other() -> void:
+	var pack: Array[StringName] = []
+	pack.resize(EnemyCatalog.find(EnemyCatalog.SWARMLING).pack_size)
+	pack.fill(EnemyCatalog.SWARMLING)
+	seed(7)
+	spawner.spawn(pack)
+	seed(7)
+	spawner.spawn(pack)
+	var nearest := INF
+	for a in _spawned.size():
+		for b in a:
+			nearest = minf(nearest, _spawned[a].position.distance_to(_spawned[b].position))
+	assert_gt(nearest, 0.2)
+
+
 func test_enemies_of_a_harder_level_are_faster() -> void:
 	spawner.spawn([EnemyCatalog.RUNNER])
 	spawner.pace = 1.2
@@ -125,3 +141,18 @@ func _come_out(kinds: Array[StringName]) -> Array[Vector2]:
 	var places: Array[Vector2] = []
 	places.assign(_spawned.map(func(enemy: Enemy) -> Vector2: return Ground.to_plane(enemy.position)))
 	return places
+
+
+## Two that have run onto one spot can still be thrown thousands of metres by the physics.
+func test_whoever_has_been_thrown_out_of_the_room_comes_back() -> void:
+	spawner.process_mode = Node.PROCESS_MODE_INHERIT
+	spawner.spawn_at(EnemyCatalog.STONE_WHELP, Vector3.ZERO)
+	spawner.spawn_at(EnemyCatalog.STONE_WHELP, Vector3(11.0, 0.0, 0.0))
+	for enemy in _spawned:
+		enemy.set_physics_process(false)
+	_spawned[0].global_position = Vector3(2153.0, 0.0, 4262.0)
+	await wait_physics_frames(2)
+	assert_almost_eq(Ground.to_plane(_spawned[0].global_position), Vector2(9.2, 6.2), Vector2.ONE * 0.1)
+	assert_almost_eq(_spawned[1].global_position.x, 11.0, 0.1, "whoever is only near the wall is left alone")
+	for enemy in _spawned:
+		enemy.free()

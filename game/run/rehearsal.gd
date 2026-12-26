@@ -14,8 +14,8 @@ const SCENE_SHADERS: Array[Shader] = [
 const LAST_SECONDS := 0.7
 const CROWD_RADIUS := 3.0
 const REACH := 2.0
+const REWARD_SIDE := 72.0
 const CANDELABRUM := preload("res://game/rooms/candelabrum.tscn")
-const PISTOL := &"antique_pistol"
 const WIND := preload("res://game/hazards/wind.tscn")
 
 static var is_done := false
@@ -26,8 +26,6 @@ var _player: Player
 var _swords: Array[SwordResource]
 var _enemies: Array[Enemy] = []
 var _special: SpecialEffect
-## Only looked at, so any lane will do.
-var _pistol_beam := LineBeam.new(REACH, 1.0, 0)
 
 
 static func create(player: Player, swords: Array[SwordResource]) -> Rehearsal:
@@ -88,8 +86,7 @@ func _cues() -> Array[Callable]:
 		cues.append(_show_element.bind(element))
 	cues.append(_show_rare_boons)
 	cues.append(_show_shots)
-	cues.append(_gather.bind(PISTOL, _pistol_beam))
-	cues.append(_release.bind(_pistol_beam))
+	cues.append(_show_rewards)
 	for shader in SCENE_SHADERS:
 		cues.append(_show_shader.bind(shader))
 	return cues
@@ -98,6 +95,8 @@ func _cues() -> Array[Callable]:
 func _show_element(element: Boon.Element) -> void:
 	add_child(BoonEffect.touch(element, true))
 	add_child(BoonEffect.blade(element, _placed(ArcBeam.new(REACH, 90.0, 0))))
+	var swing := Swing.new([_placed(ArcBeam.new(REACH, 90.0, 0)), _placed(LineBeam.new(REACH, 0.6, 0))])
+	add_child(BoonEffect.swing(element, swing, _player.relief))
 	add_child(BoonEffect.path(element, Vector2.ZERO, Vector2.RIGHT))
 	add_child(BoonEffect.flight(element))
 
@@ -114,6 +113,14 @@ func _show_rare_boons() -> void:
 func _show_shots() -> void:
 	add_child(PistolShot.create(_placed(LineBeam.new(REACH, 0.4, 0, true)), 0))
 	add_child(ReloadGlints.create(_player, LAST_SECONDS))
+
+
+## The screen at the end of the run is where they belong, but the light is prepared here.
+func _show_rewards() -> void:
+	for celebrate: Callable in [RewardBurst.over, PistolForging.over]:
+		var medal := Medal.of(LevelRewards.PISTOL, REWARD_SIDE)
+		add_child(medal)
+		celebrate.call(medal)
 
 
 func _show_shader(shader: Shader) -> void:

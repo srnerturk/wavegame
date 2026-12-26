@@ -27,6 +27,8 @@ const LANDING := &"hammer_land"
 const LANDED_SECONDS := 0.3
 ## How far a blow carries the knight, and the last one of a series or one out of a dash.
 const STEP_AHEAD := 0.35
+## How far a shot throws the body back, for the eye only.
+const RECOIL := 0.14
 const LEAP_AHEAD := 0.8
 const CHARGED_LIGHT := SpecialEffect.GOLD
 const OVERFLOW_REACH := 0.7
@@ -49,6 +51,8 @@ var aim := Vector2.RIGHT:
 var look := Vector2.RIGHT
 ## True while a special attack plays out.
 var is_protected := false
+## True while it holds a light that stands there: it neither moves nor aims.
+var is_held_still := false
 ## The ground it walks on.
 var relief: Relief:
 	get:
@@ -109,6 +113,7 @@ var _trail := BladeTrail.new()
 var _aim_arc := AimArc.create()
 
 @onready var _body: CharacterModel = $Body
+@onready var _loading_hand := LoadingHand.create(_body)
 @onready var _footing := Footing.new(self, $Shape)
 @onready var _lantern: OmniLight3D = $Lantern
 @onready var _lantern_energy := _lantern.light_energy
@@ -121,6 +126,7 @@ func _ready() -> void:
 	add_child(ContactShadow.create(BODY_RADIUS))
 	add_child(_aim_arc)
 	add_child(_trail)
+	add_child(_loading_hand)
 	Pointer.is_aiming = true
 	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = KNIGHT_LAYER
@@ -140,15 +146,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_tick_dash(delta)
 	_invulnerable_seconds = maxf(0.0, _invulnerable_seconds - delta)
-	var movement := _read_movement()
+	var movement := Vector2.ZERO if is_held_still else _read_movement()
 	_movement = movement
-	_update_aim(movement)
+	if not is_held_still:
+		_update_aim(movement)
 	_look(movement, delta)
-	if not _leap.is_active:
+	if not (_leap.is_active or is_held_still):
 		_update_dash(movement)
 	_move(movement, delta)
 	_sway.tick(delta, Ground.to_plane(velocity), look.angle())
-	if not _leap.is_active:
+	if not (_leap.is_active or is_held_still):
 		_update_actions(delta)
 	_body.transform = Transform3D(_sway.basis(), Ground.to_world(_sway.behind, _leap.height))
 	_body.visible = fmod(_invulnerable_seconds, BLINK_SECONDS * 2.0) <= BLINK_SECONDS
@@ -176,6 +183,8 @@ func set_active(is_active: bool) -> void:
 func equip(sword: SwordResource) -> void:
 	_sword = sword
 	_series = -1
+	_loading_hand.stop()
+	_body.move_in_style(sword.id)
 	var held := _body.hold(sword.carried_model())
 	_lash = held.get_node_or_null("Lash")
 	_trail.follow(held)
@@ -230,13 +239,13 @@ func try_hurt() -> bool:
 	if is_protected or _dash.is_active or _leap.is_active or _invulnerable_seconds > 0.0:
 		return false
 	_invulnerable_seconds = INVULNERABLE_SECONDS
-	_body.play(&"hurt")
+	_act(&"hurt")
 	return true
 
 
 ## Where a blow goes when enemies stand there, as seen from the knight.
 func aim_blow(enemies: Array[Vector2], reach := _sword.reach) -> Vector2:
-	return AimAssist.bend(aim, enemies, reach)
+	return AimAssist.bend(aim, enemies, reach, deg_to_rad(_sword.aim_help_degrees))
 
 
 ## Where a leap comes down: at the pointer, or at the enemy that a stick points at.
@@ -246,18 +255,28 @@ func aimed_distance(enemies: Array[Vector2], farthest: float) -> float:
 	return AimAssist.distance(aim, enemies, farthest)
 
 
+## A movement that every weapon knows, in the way of this one.
+func _act(clip: StringName) -> void:
+	_loading_hand.stop()
+	_body.play(_body.in_style(_sword.id, clip))
+
+
 ## Every weapon has series of blows of its own, and each step 0 begins the next of them.
 ## Returns which of all its blows this is, so that the beam can follow the blade.
 func play_swing(step: int, reach: float, direction: Vector2) -> int:
 	if step == 0:
-		_series = (_series + 1) % (_sword.sweeps.size() / SwingSeries.LENGTH)
-	var blow := maxi(0, _series) * SwingSeries.LENGTH + step
+		_series = (_series + 1) % (_sword.sweeps.size() / _sword.series_length)
+	var blow := maxi(0, _series) * _sword.series_length + step
 	_strike(swing_clip(_sword.id, blow), reach, direction, _sword.sweeps[blow])
 	return blow
 
 
-## The last blow it knows is its mightiest.
-func play_finisher() -> void:
+## A clip of its own, or the last blow it knows, which is its mightiest.
+func play_special() -> void:
+	var own := StringName("%s_special" % _sword.id)
+	if _body.knows(own):
+		_strike(own, _sword.reach, aim, 1.0)
+		return
 	var blow := _sword.sweeps.size() - 1
 	_strike(swing_clip(_sword.id, blow), _sword.reach, aim, _sword.sweeps[blow])
 
@@ -267,7 +286,15 @@ func play_dash_blow(reach: float, direction: Vector2) -> void:
 
 
 func play_throw(direction: Vector2, reach: float) -> void:
-	_strike(throw_clip(_sword.id), reach, direction, 1.0)
+	_strike(throw_clip(_sword), reach, direction, 1.0)
+
+
+## What is in the way of it, like a dash, takes its place. The time goes on all the same.
+func play_reload(seconds: float) -> void:
+	if _dash.is_active:
+		return
+	_body.play(StringName("%s_reload" % _sword.id), 0.0, LoadingHand.MADE_FOR_SECONDS / seconds)
+	_loading_hand.begin(seconds)
 
 
 func play_recall() -> void:
@@ -276,7 +303,7 @@ func play_recall() -> void:
 
 ## Up into the air, and down on whatever stands there.
 func leap(direction: Vector2, distance: float) -> void:
-	_strike(throw_clip(_sword.id), distance, direction, 1.0)
+	_strike(throw_clip(_sword), distance, direction, 1.0)
 	_lunge.stop()
 	_leap.start(direction, distance)
 
@@ -285,17 +312,20 @@ func play_landing() -> void:
 	_body.play(LANDING, LANDED_SECONDS)
 
 
-## A step towards what it strikes. Enemies are seen from the knight.
+## A step towards what it strikes. Whoever shoots only slows down. Enemies are seen from the knight.
 func lunge(direction: Vector2, distance: float, enemies: Array[Vector2]) -> void:
-	_lunge.start(direction, distance, _movement, enemies)
+	_lunge.start(direction, 0.0 if _sword.shoots else distance, _movement, enemies, _sword.slowed_share)
 
 
 func _strike(clip: StringName, reach: float, direction: Vector2, sweep_sign: float) -> void:
 	_turn_to(direction)
+	_loading_hand.stop()
 	_body.play(clip, Lunge.SLOWED_SECONDS)
 	_sway.hurry()
 	if _lash:
 		_lash.strike(direction, reach, sweep_sign)
+	elif _sword.shoots:
+		_sway.kick(-direction * RECOIL)
 	else:
 		_trail.glow(GLOWING_SECONDS)
 
@@ -326,8 +356,8 @@ static func dash_clip(sword: StringName) -> StringName:
 	return "%s_dash" % sword
 
 
-static func throw_clip(sword: StringName) -> StringName:
-	return "%s_throw" % sword
+static func throw_clip(sword: SwordResource) -> StringName:
+	return "%s_%s" % [sword.id, sword.second_clip]
 
 
 func _read_movement() -> Vector2:
@@ -379,7 +409,7 @@ func _tick_dash(delta: float) -> void:
 	var was_dashing := _dash.is_active
 	_dash.tick(delta)
 	if was_dashing and not _dash.is_active and _body.is_playing(&"dash"):
-		_body.play(&"dash_end")
+		_act(&"dash_end")
 
 
 func _update_dash(movement: Vector2) -> void:
@@ -387,6 +417,7 @@ func _update_dash(movement: Vector2) -> void:
 		_dash_direction = aim if movement.is_zero_approx() else movement.normalized()
 		_turn_to(_dash_direction)
 		_lunge.stop()
+		_loading_hand.stop()
 		_body.play(&"dash")
 		dash_started.emit(_dash_direction)
 

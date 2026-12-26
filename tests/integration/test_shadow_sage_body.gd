@@ -105,6 +105,6 @@ func test_he_ends_as_the_shadow_of_the_knight(sword: SwordResource = use_paramet
 	var placed: PlacedBeam = get_signal_parameters(sage, "blow_struck")[0]
 	assert_eq(placed.beam.reach, sword.to_sword().beam.reach)
 	assert_true(await wait_until(
-		func() -> bool: return get_signal_emit_count(sage, "blow_struck") == SwingSeries.LENGTH, 6.0))
+		func() -> bool: return get_signal_emit_count(sage, "blow_struck") == ShadowSeries.WINDUPS.size(), 6.0))
 	sage.fall()
 	assert_true((sage.get_node("Body") as Node3D).visible, "his own face at the end")

@@ -11,23 +11,23 @@ Amaç: oyuncunun her bölümü 5 zorluk seviyesinde de oynamak istemesi. Denge b
   kalabalıkla ölçüldü, hepsi yerine vardı; yürüme kodu değişmedi.
 
 ## Aşama 2: Tekrar oynama isteği
-- [ ] 4. **Işık lütufları:** Koşu başına 3 kez, üç lütuftan biri bedava seçilir (1., 4. ve 6. odadan sonra). Lütufları Mumcu verir, böylece bir işlevi de olur.
+- [x] 4. **Işık lütufları:** Koşu başına 3 kez, üç lütuftan biri bedava seçilir (1., 4. ve 6. odadan sonra). Lütufları Mumcu verir, böylece bir işlevi de olur.
   - 12 lütuf: üçüncü vuruş, atılma, sağ tık ve ulti için birer ateş, buz ve şimşek hâli. Örnek: atılma arkanda ateş bırakır.
   - Aynı elementten iki lütuf birbirini güçlendirir. Yalnızca o koşuda geçerlidir.
-- [ ] 5. **Seviye ödülleri:** Bir bölümün bir seviyesini ilk kez bitirmek her zaman bir şey açar (4 bölüm x 5 seviye = 20 ödül).
+- [x] 5. **Seviye ödülleri:** Bir bölümün bir seviyesini ilk kez bitirmek her zaman bir şey açar (4 bölüm x 5 seviye = 20 ödül).
   - Seviye 1: Bölüm 1 ve 2'de bugünkü ödüller, Bölüm 3 ve 4'te birer yeni eşya.
   - Seviye 2: o bölümün nadir lütfu. Seviye 3: tabancanın bir parçası. Seviye 4: yeni bir eşya.
   - Seviye 5: şövalyeye o bölümün pelerini ve zırh rengi. En zoru bitiren bunu gösterebilsin, oyun kolaylaşmasın.
   - **Başarımlar 4 bölüm x 5 seviyeye göre yeniden kurulur** (oyun sahibi, 25 Aralık). Bugünkü 13 hedef gözden geçirilir; çoğu Bölüm 1-2'de ve
     ilk koşularda bitiyor. Her bölümün kendi başarımları olur, her seviye yeni bir tanesine yaklaştırır, son seviyelerde de açılacak şey kalır.
     Liste, ödülleri ve metinleriyle kodlanmadan önce oyun sahibine gelir.
-- [ ] 6. **Ödül görünsün:** Bölüm kartında her seviyenin ödülü yazar. Koşu sonunda, yenilsen bile, en yakın hedefe ne kadar kaldığı çıkar.
-- [ ] 7. **Antik tabanca:** Her bölümü 3. seviyede bitirmek bir parça verir, dört parça altıncı silahı açar.
+- [x] 6. **Ödül görünsün:** Bölüm kartında her seviyenin ödülü yazar. Koşu sonunda, yenilsen bile, en yakın hedefe ne kadar kaldığı çıkar.
+- [x] 7. **Antik tabanca:** Her bölümü 3. seviyede bitirmek bir parça verir, dört parça altıncı silahı açar.
   - 6 ışık mermisi, sonra 1,4 sn doldurma. Altıncı mermi en serti; lütuflar ona işler.
   - Sağ tık kalan mermileri birden saçar, ulti odayı boydan boya kesen bir ışındır. Kılıçlardan güçlü değil, uzaktan ve riskli olacak.
   - Blender modeli, şövalyenin tutuş ve ateş animasyonları, namlu ışığı ve kart resmi.
-- [ ] 8. Bütün yeni metinler Türkçe ve İngilizce, **oyuna girmeden önce senin onayına gelir.**
-- [ ] 9. Bot, bütün testler, belgeler, sürüm 0.4.0.
+- [x] 8. Bütün yeni metinler Türkçe ve İngilizce. Oyun sahibi beklenmemesini istedi: taslaklar oyunda, onun okuması bekleniyor.
+- [x] 9. Bot, bütün testler, belgeler, sürüm 0.4.0.
 
 ## Nasıl ilerleyeceğiz
 - Önce 1, 2, 3 biter ve denersin. Sonra 4, ardından 5 ile 6, en son 7. Her adımda oynarsın.
@@ -50,7 +50,7 @@ Yeni bölüm, yeni büyü, seslendirme, oyunun gerçek adı, sayıların son den
 
 Adlar kesindir. Değişmesi gerekirse önce ana oturuma sorulur.
 
-## A. Işık lütufları
+## A. Işık lütufları (oyunda adı: Mumcu'nun hediyeleri)
 - 12 temel lütuf: hareket x element. Kimlik `<hareket>_<element>`: hareketler `finisher`, `dash`, `throw`, `special`; elementler `fire`, `ice`, `spark`.
 - **Ne yapar:** O hareketin değdiği ve ölmeyen her düşman elementi alır.
   - `fire`: tutuşur (`Burn`). `ice`: yavaşlar (`Chill`), ultide donar. `spark`: yakındaki 2 düşmana 6 hasarlık şimşek sıçrar.
@@ -100,9 +100,10 @@ Adlar kesindir. Değişmesi gerekirse önce ana oturuma sorulur.
   Bölüm ekranında seçili seviyenin ödülü simgesiyle durur. Koşu sonunda yeni ödül ve en yakın üç hedef, yenilince de görünür.
 
 ## C. Antik tabanca (`antique_pistol`)
-- 6 atış, son atış serinin bitiricisidir (1,5 kat). Sonra 1,4 sn doldurma; atılma doldurmayı kesmez. Atışlar ince çizgidir, 10 m gider, 7 hasar, saniyede 3,2.
+- 6 atış, son atış serinin bitiricisidir (1,5 kat). Sonra 1,4 sn doldurma; atılma doldurmayı kesmez. Atışlar 0,7 m enli çizgidir, 10 m gider, 13 hasar, saniyede 3,2
+  (ilk sayı 7 hasar ve 0,4 m idi; usta bot bile 4. bölümü 3. seviyede bitiremedi).
   İlk üç düşmandan sonra durur. Yakında ek güç yoktur: kılıçtan zayıf ama güvenli.
-- Sağ tık: kalan mermileri yelpaze gibi saçar, sonra doldurur. Boşken çalışmaz. Ulti: odayı boydan boya kesen 1,6 sn'lik ışın.
+- Sağ tık: kalan mermileri 18° arayla yelpaze gibi saçar (mermi başına 20), sağ kalanı savurur, sonra doldurur. Boşken çalışmaz, kalkan kırmaz. Ulti: odayı boydan boya kesen 1,6 sn'lik ışın.
 - Seri uzunluğu silaha geçer: `Sword.series_length` (kılıçlarda 3), `Sword.reload_seconds` (kılıçlarda 0). `RunSession.shots_left`, `is_reloading`.
 
 ## D. Oyuncu gibi oynayan bot

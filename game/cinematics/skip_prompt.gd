@@ -16,8 +16,14 @@ var _seconds := 0.0
 
 
 func _ready() -> void:
+	Pointer.device_changed.connect(_name_keys)
+	_name_keys()
 	_hint.modulate.a = 0.0
 	create_tween().tween_property(_hint, "modulate:a", 1.0, FADE_SECONDS).set_delay(GRACE_SECONDS)
+
+
+func _name_keys() -> void:
+	_hint.text = "SKIP_SCENE_PAD" if Pointer.is_pad_used else "SKIP_SCENE"
 
 
 ## Something new begins that nobody should miss.

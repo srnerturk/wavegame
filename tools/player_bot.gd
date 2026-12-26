@@ -229,7 +229,7 @@ func _progress_for(gear: String, player: StringName, chapter: int, level: int) -
 
 
 ## Somebody who plays all chapters on one level before the next one: nothing is open in the very first run, later
-## the general goals are reached, and those of a chapter once its second level is beaten.
+## the general goals are reached, and those of a chapter once it is beaten: careers reach most of them on the way.
 func _usual_progress(player: StringName, chapter: int, level: int) -> Progress:
 	var progress := Progress.new()
 	if chapter == 0 and level == 1:
@@ -243,7 +243,7 @@ func _usual_progress(player: StringName, chapter: int, level: int) -> Progress:
 	for goal in GoalCatalog.all():
 		var home: Variant = goal.get("chapter")
 		var is_general: bool = home == null or home == &""
-		if is_general or progress.open_level(ChapterCatalog.find(home)) > 2:
+		if is_general or progress.open_level(ChapterCatalog.find(home)) > 1:
 			progress.advance(goal, goal.target)
 	if progress.has_method("earn_wax"):
 		progress.call("earn_wax", wax)
@@ -756,7 +756,7 @@ func _strike(target: Vector2, known: Array) -> void:
 	var will := _profile.move_will * THINK_TICKS / 60.0
 	var is_boss := _session.is_boss_fight
 	if _session.second_move and _session.second_move_ratio >= 1.0 \
-			and distance <= _session.second_move.reach and _chance.randf() < will:
+			and distance <= _session.second_move.reach and _is_throw_worth_it(here) and _chance.randf() < will:
 		_tap("throw")
 	if _session.is_special_ready and _chance.randf() < will:
 		var special_reach: float = minf(_run._sword.special_reach, 9.0)
@@ -766,6 +766,11 @@ func _strike(target: Vector2, known: Array) -> void:
 	if _count_within(here, 1.8) >= 4 and _run._player.dash_ratio >= 1.0 and _chance.randf() < _profile.dash_habit * 0.3:
 		_steer(MOVE, _dash_way(here, []))
 		_tap("dash")
+
+
+## The pistol scatters its whole drum, and has to be loaded afterwards.
+func _is_throw_worth_it(here: Vector2) -> bool:
+	return _session.shots == 0 or _count_within(here, 5.0) >= 3
 
 
 # The hands
