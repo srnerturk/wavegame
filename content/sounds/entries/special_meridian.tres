@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SoundEntry" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
-[ext_resource type="AudioStream" path="res://content/sounds/specials/special_horizon_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/specials/special_meridian_01.wav" id="2"]
 
 [resource]
 script = ExtResource("1")

@@ -1,15 +1,16 @@
-[gd_resource type="Resource" script_class="SoundEntry" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SoundEntry" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://game/sound/sound_entry.gd" id="1"]
-[ext_resource type="AudioStream" path="res://content/sounds/strikes/mirror_flash_02.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/player/pistol_loaded_01.wav" id="2"]
+[ext_resource type="AudioStream" path="res://content/sounds/player/pistol_loaded_02.wav" id="3"]
 
 [resource]
 script = ExtResource("1")
 id = &"pistol_loaded"
-recordings = Array[AudioStream]([ExtResource("2")])
+recordings = Array[AudioStream]([ExtResource("2"), ExtResource("3")])
 bus = &"Action"
-volume_db = -10.0
-pitch_share = 0.06
+volume_db = -6.7
+pitch_share = 0.03
 max_voices = 2
 gap_msec = 50
 priority = 0
