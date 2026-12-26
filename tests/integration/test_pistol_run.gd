@@ -132,7 +132,8 @@ func test_the_knight_shoots_nearly_at_a_run() -> void:
 
 
 func test_a_bullet_pushes_further_than_a_blade() -> void:
-	var enemy := _enemy_at(Vector2(4.0, 0.0), EnemyCatalog.EMBER_MAGE)
+	# Tough enough to outlive a critical shot: the dead are not pushed.
+	var enemy := _enemy_at(Vector2(4.0, 0.0), EnemyCatalog.BLIND_LIBRARIAN)
 	await wait_physics_frames(1)
 	var from := enemy.global_position.x
 	run._on_slash_requested()
