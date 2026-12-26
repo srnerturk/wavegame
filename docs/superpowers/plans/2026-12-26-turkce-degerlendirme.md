@@ -1,6 +1,6 @@
 # Türkçe değerlendirmesi: hikâye ve konuşmalar
 
-Durum: 49 önerinin hepsi oyun sahibinin onayıyla uygulandı (2026-12-26). Yırtık sayfa sorusu açık.
+Durum: 49 önerinin hepsi oyun sahibinin onayıyla uygulandı (2026-12-26). Yırtık sayfa için Bilge'nin vedasına bir balon eklendi (`TALK_SHADOW_SAGE_FAREWELL_5`), sonrakiler birer kaydı.
 
 Kapsam: 256 satır (217 konuşma balonu, geri kalanı altyazı, ders ve konuşan adları). 49 satır değişmeli, gerisi kalsın.
 

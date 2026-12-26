@@ -64,6 +64,13 @@ func test_the_king_and_the_knight_talk_while_they_fight() -> void:
 		assert_false(talk.is_story)
 
 
+## The candle maker tells about the page in his chats.
+func test_the_sage_answers_where_the_last_piece_is_and_why_he_tore_the_page() -> void:
+	var speakers := TalkCatalog.farewell(EnemyCatalog.SHADOW_SAGE).lines.map(
+		func(line: Talk.Line) -> StringName: return line.speaker)
+	assert_eq(speakers.slice(3), [Talk.KNIGHT, EnemyCatalog.SHADOW_SAGE, EnemyCatalog.SHADOW_SAGE, EnemyCatalog.SHADOW_SAGE])
+
+
 func test_the_candle_maker_has_the_last_word() -> void:
 	var talk := TalkCatalog.last_words()
 	assert_eq(talk.lines.size(), 5)

@@ -40,7 +40,7 @@ static var _farewells: Dictionary[StringName, Talk] = {
 	Z: Talk.new(Story.GRAVEDIGGER_FALLS, [Z, K, Z, K]),
 	G: Talk.new(Story.GOLEM_FALLS, [G, K, G, K, G, K]),
 	C: Talk.new(Story.COMMANDER_FALLS, [C, K, C, K, C, C]),
-	S: Talk.new(Story.SAGE_FALLS, [S, K, S, K, S, S]),
+	S: Talk.new(Story.SAGE_FALLS, [S, K, S, K, S, S, S]),
 	R: Talk.new(Story.KING_FALLS, [R, K, R, K, R, K]),
 }
 static var _greetings_again: Dictionary[StringName, Array] = {
